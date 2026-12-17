@@ -35,26 +35,11 @@ const rowOf = (row, names) => {
 };
 
 Promise.resolve(mod.open(path)).then((r) => {
-  const tables = [
-    {
-      name: "DocumentDataModel",
-      rows: r.objects("DocumentDataModel").map((row) =>
-        rowOf(row, ["id", "rootBlockId", "offSchemaProperties"]),
-      ),
-    },
-    {
-      name: "BlockDataModel",
-      rows: r.objects("BlockDataModel").map((row) =>
-        rowOf(row, ["id", "documentId", "type", "content", "style", "tags", "blocks"]),
-      ),
-    },
-    {
-      name: "FolderDataModel",
-      rows: r.objects("FolderDataModel").map((row) =>
-        rowOf(row, ["id", "name", "parentFolderId", "documentIds"]),
-      ),
-    },
-  ];
+  // Exhaustive: every class in my app idea's schema, every property on each class.
+  const tables = Array.from(r.schema).map((c) => ({
+    name: c.name,
+    rows: r.objects(c.name).map((row) => rowOf(row, Object.keys(c.properties))),
+  }));
   process.stdout.write(JSON.stringify(tables));
 }).catch((e) => {
   console.error("extract failed:", String(e).slice(0, 300));

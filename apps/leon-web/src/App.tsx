@@ -80,12 +80,15 @@ interface LeonSnapshot {
   folderDocs?: Record<string, string[]>;
   tasks?: LeonTask[];
   reminders?: LeonReminder[];
+  contributors?: { name: string; role: string }[];
+  starred?: string[];
   docs: { id: string; title: string; block: LeonBlockJson; tags?: string[] }[];
 }
 interface LeonState {
   docs: Doc[]; note: string;
   folders: LeonFolder[]; folderDocs: Record<string, string[]>;
   tasks: LeonTask[]; reminders: LeonReminder[];
+  contributors: { name: string; role: string }[]; starred: string[];
 }
 
 /** Wire reminder shapes vary; normalise to one sidebar-friendly shape. */
@@ -120,6 +123,7 @@ function taskLabel(md: string): string {
 function useLeonSpace(): LeonState {
   const [st, setSt] = useState<LeonState>({
     docs: [], note: "idea · …", folders: [], folderDocs: {}, tasks: [], reminders: [],
+    contributors: [], starred: [],
   });
   useEffect(() => {
     let alive = true;
@@ -162,6 +166,7 @@ function useLeonSpace(): LeonState {
         setSt({
           docs: leonDocsFrom(items.map((it, i) => ({ id: it.id, title: it.title, block: blocks[i]! }))),
           note: "idea · live", folders, folderDocs, tasks, reminders,
+          contributors: [], starred: [],
         });
         return;
       } catch { /* no proxy (offline verify) → committed snapshot */ }
@@ -175,6 +180,7 @@ function useLeonSpace(): LeonState {
           note: "idea · snapshot " + (snap.fetchedAt?.slice(0, 10) ?? ""),
           folders: snap.folders ?? [], folderDocs: snap.folderDocs ?? {}, tasks: snap.tasks ?? [],
           reminders: snap.reminders ?? [],
+          contributors: snap.contributors ?? [], starred: snap.starred ?? [],
         });
       } catch {
         if (alive) setSt((s) => ({ ...s, note: "idea · offline" }));
@@ -358,6 +364,27 @@ export function App() {
               <span className="trunc">Today · {TODAY}</span>
             </button>
           </div>
+
+          {leon.starred.length > 0 && (
+            <div className="nav-group" data-testid="starred-group">
+              <span className="nav-sep">Starred</span>
+              {leon.starred.map((id) => {
+                const ci = leon.docs.findIndex((d) => d.id === id);
+                if (ci < 0) return null;
+                const i = DOCS.length + ci;
+                return (
+                  <button
+                    key={id}
+                    data-testid={"starred-" + id}
+                    className={i === docIdx ? "on" : ""}
+                    onClick={() => openDoc(i)}
+                  >
+                    <span className="trunc">{leon.docs[ci]?.title ?? id}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div className="nav-group">
             <span className="nav-sep">Leon vault</span>
@@ -598,7 +625,7 @@ export function App() {
           {doc.modified ? (
             <span className="info-row">Updated · {doc.modified.toLocaleDateString()}</span>
           ) : null}
-          <span className="info-row">Author · Tim</span>
+          <span className="info-row">Author · {leon.contributors[0]?.name ?? "—"}</span>
         </section>
         <section>
           <span className="info-sep">Location</span>

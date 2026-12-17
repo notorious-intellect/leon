@@ -51,8 +51,76 @@ function styleToLeon(style: unknown): LeonBlockJson {
  * Cycles are cut at revisit. Returns [] when the tables are absent.
  */
 export function leonDocsFromTables(tables: RealmTable[]): Doc[] {
-  const docsT = tables.find((t) => /documentdata/i.test(t.name));
-  const blocksT = tables.find((t) => /blockdata/i.test(t.name));
+  return leonSpaceFromTables(tables).docs;
+}
+
+/** One contributor row → a person (idea stores details as a JSON string). */
+export interface LeonContributor {
+  id: string;
+  name: string;
+  role: string;
+  email: string;
+}
+
+export interface LeonSpace {
+  docs: Doc[];
+  folders: { id: string; name: string; parentFolderId: string | null; documentIds: string[] }[];
+  folderDocs: Record<string, string[]>;
+  contributors: LeonContributor[];
+  /** Document ids the user starred (DocumentUserAttributesModel.isStarred). */
+  starred: string[];
+  /** Daily-note day identifiers from MetaObjectDataModel (type === "day"). */
+  days: string[];
+}
+
+const table = (tables: RealmTable[], re: RegExp): RealmTable | undefined =>
+  tables.find((t) => re.test(t.name));
+
+/**
+ * Exhaustive realm mapping: every class my app idea's schema carries is read —
+ * documents, blocks, folders, contributors, per-document attributes (starred),
+ * and meta objects (daily-note days). Classes without feature meaning
+ * (SyncMetaData, configs, links) pass through untouched in the tables.
+ */
+export function leonSpaceFromTables(tables: RealmTable[]): LeonSpace {
+  const docs = leonDocsFromTablesInner(tables);
+
+  const foldersT = table(tables, /folderdata/i);
+  const folders = (foldersT?.rows ?? []).map((r) => ({
+    id: str(r.id),
+    name: str(r.name),
+    parentFolderId: r.parentFolderId === null || r.parentFolderId === undefined ? null : str(r.parentFolderId),
+    documentIds: asList(r.documentIds).length ? asList(r.documentIds) : asList(r.documents),
+  }));
+  const folderDocs: Record<string, string[]> = {};
+  for (const f of folders) if (f.documentIds.length) folderDocs[f.id] = f.documentIds;
+
+  const contribT = table(tables, /contributordata/i);
+  const contributors: LeonContributor[] = (contribT?.rows ?? []).map((r) => {
+    const d = parseJson(r._userDetails) ?? {};
+    return {
+      id: str(r._userId),
+      name: str(d.firstName) || str(d.email) || str(r._userId),
+      role: str(r._role),
+      email: str(d.email),
+    };
+  });
+
+  const attrT = table(tables, /userattributes/i);
+  const starred = (attrT?.rows ?? []).filter((r) => r.isStarred === true).map((r) => str(r.documentId));
+
+  const metaT = table(tables, /metaobject/i);
+  const days = (metaT?.rows ?? [])
+    .filter((r) => str(r.type) === "day")
+    .map((r) => str((parseJson(r.rawObjectData) ?? {}).dayIdentifier))
+    .filter((s) => s !== "");
+
+  return { docs, folders, folderDocs, contributors, starred, days };
+}
+
+function leonDocsFromTablesInner(tables: RealmTable[]): Doc[] {
+  const docsT = table(tables, /documentdata/i);
+  const blocksT = table(tables, /blockdata/i);
   if (!docsT || !blocksT) return [];
   const byId = new Map<string, RealmRow>();
   for (const r of blocksT.rows) byId.set(str(r.id), r);
@@ -72,6 +140,10 @@ export function leonDocsFromTables(tables: RealmTable[]): Doc[] {
     return out;
   };
 
+  const attrT = table(tables, /userattributes/i);
+  const attrOf = (id: string): RealmRow | undefined =>
+    (attrT?.rows ?? []).find((r) => str(r.documentId) === id);
+
   const out: Doc[] = [];
   for (const d of docsT.rows) {
     const root = byId.get(str(d.rootBlockId));
@@ -82,12 +154,15 @@ export function leonDocsFromTables(tables: RealmTable[]): Doc[] {
     );
     const off = parseJson(d.offSchemaProperties) ?? {};
     const tags = Array.isArray(off.tags) ? off.tags.map(str) : asList(root.tags);
+    const modified = d.modified instanceof Date ? d.modified : d.modified ? new Date(str(d.modified)) : undefined;
     out.push({
       id: str(d.id),
       title,
       tags,
       isDailyNote: /^\d{4}-\d{2}-\d{2}$/.test(title),
       blocks,
+      modified: modified && !Number.isNaN(modified.getTime()) ? modified : undefined,
+      lastViewed: attrOf(str(d.id))?.lastViewed as number | undefined,
     });
   }
   return out;

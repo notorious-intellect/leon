@@ -93,6 +93,29 @@ for (const d of docs) {
   if (t) d.tags = t;
 }
 
+// --- realm-derived offline fields (verify writes .evidence/leon-realm-rows.json)
+// Contributor names, starred docs and daily-note day objects exist only in
+// my app idea's realm, so the snapshot carries whatever the last extraction saw.
+let realmContributors: { name: string; role: string }[] = [];
+let realmStarred: string[] = [];
+let realmDays: string[] = [];
+try {
+  const rowsPath = new URL("../.evidence/leon-realm-rows.json", import.meta.url).pathname;
+  const mod = (await import(
+    new URL("../packages/leon-core/src/realm.ts", import.meta.url).pathname
+  )) as {
+    leonSpaceFromTables: (t: unknown[]) => {
+      contributors: { name: string; role: string }[];
+      starred: string[];
+      days: string[];
+    };
+  };
+  const sp = mod.leonSpaceFromTables(JSON.parse(readFileSync(rowsPath, "utf8")));
+  realmContributors = sp.contributors.map((c) => ({ name: c.name, role: c.role }));
+  realmStarred = sp.starred;
+  realmDays = sp.days;
+} catch { /* realm rows absent (first run before any verify) */ }
+
 const out = {
   fetchedAt: new Date().toISOString(),
   api: base,
@@ -101,6 +124,9 @@ const out = {
   tasks,
   reminders,
   docs,
+  contributors: realmContributors,
+  starred: realmStarred,
+  days: realmDays,
 };
 const pubDir = new URL("../apps/leon-web/public/", import.meta.url).pathname;
 mkdirSync(pubDir, { recursive: true });

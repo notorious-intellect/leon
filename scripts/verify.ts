@@ -264,10 +264,19 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
     });
     writeFileSync(ROOT + ".evidence/leon-realm-rows.json", ex);
     const mod = (await import(new URL("../packages/leon-core/src/realm.ts", import.meta.url).pathname)) as {
-      leonDocsFromTables: (t: unknown[]) => unknown[];
+      leonSpaceFromTables: (t: unknown[]) => {
+        docs: unknown[];
+        folders: unknown[];
+        contributors: { name: string }[];
+        starred: string[];
+        days: string[];
+      };
     };
-    realmDocs = mod.leonDocsFromTables(JSON.parse(ex.toString()) as never[]).length;
-    realmDetail = `realm import yields ${realmDocs} docs`;
+    const space = mod.leonSpaceFromTables(JSON.parse(ex.toString()));
+    realmDocs = space.docs.length;
+    realmDetail =
+      `realm import yields ${realmDocs} docs · ${space.folders.length} folders · ` +
+      `${space.contributors.length} contributor(s) · ${space.starred.length} starred · ${space.days.length} day-objects`;
   } catch (e) {
     realmDetail = `realm bytes not usable (${String(e).slice(0, 60)})`;
   }
