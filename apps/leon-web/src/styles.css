@@ -25,7 +25,7 @@ body {
   padding: 14px 16px; border-bottom: 1px solid #e2e2e2; margin: 0;
 }
 .sidebar header h1 { font-size: 17px; margin: 0; letter-spacing: 3px; }
-.sidebar nav { display: flex; flex-direction: column; padding: 10px 8px; flex: 1; }
+.sidebar nav { display: flex; flex-direction: column; padding: 10px 8px; flex: 1; min-height: 0; overflow-y: auto; }
 .nav-group { margin: 10px 0 14px; }
 .nav-group:first-child { margin-top: 0; }
 .nav-sep {
@@ -295,4 +295,7 @@ textarea.edit {
   .page .children { border-left-color: #3a3a3a; }
   .leon-md code { background: rgba(255, 255, 255, 0.14); }
   .leon-md a { color: #7cb1f7; }
+  .callout { background: #3b3524; border-left-color: #8a7420; color: #e9e2c6; }
+  .math { background: #2e2a3d; border-color: #3d3752; color: #d8d2ee; }
+  .col img { background: #2c2c2c; }
 }

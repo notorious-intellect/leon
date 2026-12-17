@@ -84,7 +84,7 @@ function taskLabel(md: string): string {
 /** Live space first (dev proxy), committed snapshot second, offline last. */
 function useLeonSpace(): LeonState {
   const [st, setSt] = useState<LeonState>({
-    docs: [], note: "leon · …", folders: [], folderDocs: {}, tasks: [],
+    docs: [], note: "idea · …", folders: [], folderDocs: {}, tasks: [],
   });
   useEffect(() => {
     let alive = true;
@@ -122,7 +122,7 @@ function useLeonSpace(): LeonState {
         if (!alive) return;
         setSt({
           docs: leonDocsFrom(items.map((it, i) => ({ id: it.id, title: it.title, block: blocks[i]! }))),
-          note: "leon · live", folders, folderDocs, tasks,
+          note: "idea · live", folders, folderDocs, tasks,
         });
         return;
       } catch { /* no proxy (offline verify) → committed snapshot */ }
@@ -133,11 +133,11 @@ function useLeonSpace(): LeonState {
         if (!alive) return;
         setSt({
           docs: leonDocsFrom(snap.docs),
-          note: "leon · snapshot " + (snap.fetchedAt?.slice(0, 10) ?? ""),
+          note: "idea · snapshot " + (snap.fetchedAt?.slice(0, 10) ?? ""),
           folders: snap.folders ?? [], folderDocs: snap.folderDocs ?? {}, tasks: snap.tasks ?? [],
         });
       } catch {
-        if (alive) setSt((s) => ({ ...s, note: "leon · offline" }));
+        if (alive) setSt((s) => ({ ...s, note: "idea · offline" }));
       }
     })();
     return () => { alive = false; };
@@ -286,7 +286,7 @@ export function App() {
         </header>
         <nav>
           <div className="nav-group">
-            <span className="nav-sep">leon vault</span>
+            <span className="nav-sep">Leon vault</span>
             {DOCS.map((d, i) => (
               <button
                 key={d.id}
@@ -328,7 +328,7 @@ export function App() {
 
           {leon.tasks.length > 0 && (
             <div className="nav-group">
-              <span className="nav-sep">tasks · {leon.tasks.length}</span>
+              <span className="nav-sep">Tasks · {leon.tasks.length}</span>
               {leon.tasks.map((t) => {
                 const done = t.taskInfo?.state === "done";
                 return (
