@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-17T17:23:02.737Z",
-  "commit": "e3cbc34",
+  "generatedAt": "2026-12-17T17:56:40.201Z",
+  "commit": "4b5e43d",
   "node": "v26.3.0",
   "budgets": {
     "vaultImport": {
       "budgetMs": 100,
-      "actualMs": 0.15,
+      "actualMs": 0.23,
       "docs": 3,
       "verdict": "PASS"
     },
     "parseSerialize": {
       "budgetBlocksPerSec": 200000,
-      "actualBlocksPerSec": 3720953,
-      "parseBlocksPerSec": 2676797,
-      "serializeBlocksPerSec": 6100692,
+      "actualBlocksPerSec": 3032118,
+      "parseBlocksPerSec": 2259402,
+      "serializeBlocksPerSec": 4608083,
       "verdict": "PASS"
     },
     "browserRender": {
@@ -28,10 +28,10 @@
     "markdownChars": 2204616,
     "parsedBlocks": 50000,
     "roundTripCountPreserved": true,
-    "parseMs": 18.68,
-    "serializeMs": 8.2
+    "parseMs": 22.13,
+    "serializeMs": 10.85
   },
-  "browserRenderMs": 17.5,
+  "browserRenderMs": 16.300000190734863,
   "browserRenderBudgetMs": 250,
   "journey": [
     {
@@ -76,6 +76,10 @@
     },
     {
       "name": "leon space doc opens",
+      "ok": true
+    },
+    {
+      "name": "sidebar tasks open their source doc",
       "ok": true
     }
   ],

@@ -47,7 +47,7 @@ stop_when`.
 
 A verdict belongs to the tested commit; a new commit needs a fresh check.
 
-## 4. External surfaces — status (2026-12-17: FDA ✓, idea MCP ✓, idea REST ✓, FxTwitter ✓)
+## 4. External surfaces — status (2026-12-17: idea MCP ✓, idea REST ✓ incl. folders/tasks/reminders, FxTwitter ✓; FDA ✓ in Terminal but the agent shell runs under the Hermes app, which needs its own grant)
 
 - **X (Twitter) — VERIFIED via FxTwitter.** User skipped the xurl/X-API setup
   on purpose; `https://api.fxtwitter.com` (no auth) serves

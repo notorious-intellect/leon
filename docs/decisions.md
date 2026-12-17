@@ -102,3 +102,15 @@ Format: date — decision — why — rejected alternative.
   the app tries live first, falls back to the snapshot, then to "offline".
   Rejected: baking the key into the bundle (public repo), realm-file import
   (TCC-blocked for the toolchain).
+- **2026-12-17 — Sidebar form: folder groups + tasks + centred column.**
+  leon-web's nav is my app idea's left sidebar: a vault group, the live idea group
+  split into collapsible per-folder groups (`GET /folders` + `GET
+  /documents?folderId=…` — the API ignores `?folder=`; `folderId` is the
+  working param), and a tasks section (`GET /tasks?scope=all`) whose rows open
+  their source document. `scripts/leon-api.ts` freezes folders, membership,
+  tasks and reminders into the snapshot so offline verifies render the same
+  nav. Editor content is a centred 760px reading column while the styled
+  canvas stays full-bleed — my app idea's page layout. Journey step 12 asserts a
+  task row opens its source doc. TCC note: the realm stays EPERM for the
+  agent shell because Full Disk Access follows the *responsible* app (the
+  Hermes desktop app hosts this shell; Terminal.app's grant doesn't cover it).
