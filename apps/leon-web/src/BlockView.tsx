@@ -60,10 +60,12 @@ function TextView({ block }: { block: TextBlock }) {
     return <div className="leon-md" style={style} dangerouslySetInnerHTML={html(renderLeonFragment(md))} />;
 
   switch (block.textStyle) {
-    case "h1": return <h1 style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md))} />;
-    case "h2": return <h2 style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md))} />;
-    case "h3": return <h3 style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md))} />;
-    case "h4": return <h4 style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md))} />;
+    // Heading/list chrome may already be on the block — strip wire markers so
+    // idea docs don't render "### Title" or "• - item" twice.
+    case "h1": return <h1 style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md.replace(/^#{1,6}\s+/, "")))} />;
+    case "h2": return <h2 style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md.replace(/^#{1,6}\s+/, "")))} />;
+    case "h3": return <h3 style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md.replace(/^#{1,6}\s+/, "")))} />;
+    case "h4": return <h4 style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md.replace(/^#{1,6}\s+/, "")))} />;
     case "caption": return <p className="caption" style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md))} />;
     default: break;
   }
