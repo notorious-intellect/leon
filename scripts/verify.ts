@@ -137,9 +137,9 @@ async function main(): Promise<void> {
     tested_commit: commitRes.ok ? commitRes.out.trim() : "uncommitted",
     checks,
     unverified_checks: [
-      { name: "Live Realm read", reason: "Full Disk Access verified (TCC probes pass); my app idea's store on this Mac is empty — no Realm/documents yet; open a doc in my app idea or export a vault" },
-      { name: "idea REST API live calls", reason: "key slot in gitignored .env (LEON_API_KEY); importer accepts the same JSON shape offline" },
-      { name: "xurl (X API) search", reason: "xurl installed; ~/.xurl has 0 apps — one-time user auth setup pending (portal app + oauth2)" },
+      { name: "Live Realm read", reason: "idea is cloud-first on this Mac (container Data/ empty); docs read fine via idea MCP (connected); mark a doc 'keep on device' to materialize the Realm for offline import" },
+      { name: "idea REST API live calls", reason: "shape documented (connect.example.com/api-docs); .env LEON_API_URL + LEON_API_KEY slots empty — user edit did not land; MCP covers live reads meanwhile" },
+      { name: "X search via FxTwitter", reason: "api.fxtwitter.com verified live (no auth, GET /2/status/20 → 200); agent-side research surface — verify stays offline-first" },
     ],
   };
   await Bun.write(EVIDENCE + "verdict.json", JSON.stringify(verdict, null, 2) + "\n");

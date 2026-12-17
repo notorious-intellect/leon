@@ -57,3 +57,25 @@ Format: date — decision — why — rejected alternative.
   reasons) and merges browser numbers into `benches/report.json`. Property
   corpus bumped to 1 000 docs per the §1 floor. Rejected: criteria checked by
   separate commands (drifts out of sync).
+- **2026-12-17 — X surface via FxTwitter, not xurl.** User skipped the X-API
+  credential setup on purpose; `https://api.fxtwitter.com` (no auth) covers
+  status/thread/conversation/profile/search/typeahead/trends plus bluesky,
+  mastodon, tiktok, instagram, threads. Verified live (`GET /2/status/20` →
+  200). Research is agent-side (curl); `verify` stays offline-first.
+  Rejected: xurl OAuth setup (secrets in `~/.xurl`, one-time portal dance).
+- **2026-12-17 — idea surface via hosted MCP (`https://mcp.example.com/my/mcp`).**
+  OAuth, no API key; installed as the reference MCP server (6 tools, command
+  interface with `@1` chaining). Live census: space "Notorious Intellect",
+  8 docs (incl. "Good Rules" `1DE92A9F-…`), 2 folders, 0 collections. idea
+  is cloud-first on this Mac — container `Data/` empty (no Realm) — so local
+  import path (a) needs a "keep on device" marking; MCP/REST cover reads.
+  Rejected: local-Realm-first assumption (the 4.7 MB realm documented in
+  `docs/spec/` no longer exists on disk).
+- **2026-12-17 — MCP block JSON ≠ fixture JSON; adapter needed for live import.**
+  `blocks get --format json` returns `{data:[{id,type,textStyle,styling,
+  markdown,content[]}]}` — rendered markdown per block, not `styleRanges`.
+  REST `Accept: text/markdown` uses idea extensions (`<page>`, `<callout>`,
+  `==highlight==`, `$formula$`, `block://` links, 2-space indent nesting) that
+  closely mirror leon's markdown dialect. A small adapter maps either shape
+  into leon `Doc`s; built when a non-trivial live doc exists (Good Rules is
+  title + one empty text block today).

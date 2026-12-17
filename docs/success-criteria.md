@@ -47,22 +47,32 @@ stop_when`.
 
 A verdict belongs to the tested commit; a new commit needs a fresh check.
 
-## 4. Known BLOCKED (with reasons, not silently dropped)
+## 4. External surfaces — status (2026-12-17: FDA ✓, idea MCP ✓, FxTwitter ✓)
 
-- **Live Realm read** — Full Disk Access granted and verified (TCC probes pass:
-  Desktop/Documents/Downloads and `~/Library/Containers/...` all readable). The
-  real blocker moved: my app idea's store on this Mac is **empty** — the container
-  holds only containermanagerd metadata; no Realm, no documents, no prefs or
-  caches, no iCloud container. Unblock: create or open a document in my app idea
-  (a Realm should materialize), or export a vault to a folder. The importer
-  stays verified against golden fixtures shaped exactly like the documented
-  PlainTextSearch/REST JSON.
-- **xurl (X API) search** — xurl is installed (Homebrew); `~/.xurl` has 0 apps.
-  User runs the one-time setup outside the agent session (portal app with
-  redirect `http://localhost:8080/callback`, then `xurl auth apps add`,
-  `xurl auth oauth2 --app ...`, `xurl auth default`) per the skill's
-  secret-safety rules — secrets never enter chat or agent context. Until then,
-  @poteto research is done via web extraction of poteto.fyi + secondary sources.
-- **idea REST API live calls** — key lives in the gitignored repo `.env`
-  (`LEON_API_KEY=*** scaffold created); the importer accepts the same JSON
-  shape offline until a live call is wired.
+- **X (Twitter) — VERIFIED via FxTwitter.** User skipped the xurl/X-API setup
+  on purpose; `https://api.fxtwitter.com` (no auth) serves
+  status/thread/conversation/profile/search/typeahead/trends and also covers
+  bluesky, mastodon, tiktok, instagram, threads. Live check: `GET /2/status/20`
+  → 200. Research is agent-side (curl); `verify` stays offline-first.
+- **idea — VERIFIED via hosted MCP.** `https://mcp.example.com/my/mcp` (OAuth, no
+  key) connected as the reference MCP server: 6 tools, command interface
+  (`documents list`, `search`, `blocks get <id> --format json|markdown`,
+  `collections list`, `folders list`, `connection info`, writes, `@1`
+  chaining). Space "Notorious Intellect": 8 docs incl. **Good Rules**
+  (`1DE92A9F-…`, created 2026-12-17), 2 folders ("How to use the app" ×3,
+  "Repos" ×5), 0 collections. idea is **cloud-first** on this Mac — container
+  `Data/` is empty; nothing lives on disk unless marked "keep on device".
+- **idea REST API — shape documented, key pending.** Base
+  `https://connect.example.com/links/<id>/api/v1`, key `pdk_…` (idea →
+  Connections → New API Connection). `GET /documents`; `GET /blocks?id=` with
+  `Accept: application/json` (block properties) or `text/markdown` (idea
+  extensions: `<page>`, `<callout>`, `==highlight==`, `$formula$`, `block://`
+  links, 2-space indent = nesting). Limits: 50 req/10 s per IP, 100/60 s per
+  space, 20 000 blocks/60 s. `.env` slots (`LEON_API_URL`, `LEON_API_KEY`)
+  exist but are **empty** — the user's edit did not land; MCP covers live
+  reads meanwhile. Structure documented in `.env.example`.
+- **Live Realm read — deferred, not TCC-blocked.** Full Disk Access verified;
+  the store is empty because docs are cloud-only until marked "keep on
+  device". Marking one materializes the Realm + PlainTextSearch JSON for
+  offline import path (a). The importer stays verified against golden
+  fixtures shaped exactly like the documented PlainTextSearch/REST JSON.
