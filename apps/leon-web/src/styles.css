@@ -130,6 +130,9 @@ table.table th { background: #f0f0f0; }
 .richurl img { max-width: 72px; max-height: 48px; border-radius: 4px; }
 .richurl span { font-size: 12px; color: #666; }
 .embed::before { content: "🧩"; }
+.col > div { position: relative; }
+.col > div::before { content: "⠿"; position: absolute; left: -18px; top: 6px; color: #c4c4c4; font-size: 12px; opacity: 0; transition: opacity 0.12s; pointer-events: none; }
+.col > div:hover::before { opacity: 1; }
 .wb { width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 10px; background: #fff; display: block; }
 .wb-note rect { fill: #fdf6d8; stroke: #e6b800; stroke-width: 1.5; }
 .wb-note text { font: 13px -apple-system, system-ui, sans-serif; fill: #2a2a2a; }

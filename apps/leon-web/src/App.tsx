@@ -244,6 +244,7 @@ export function App() {
   const [stressMs, setStressMs] = useState<number | null>(null);
   const stressT0 = useRef(0);
   const stressPending = useRef(false);
+  const dragFrom = useRef<number | null>(null);
   const leon = useLeonSpace();
   const dark = useDarkMode();
   const allDocs = useMemo(() => [...DOCS, ...leon.docs], [leon.docs]);
@@ -571,6 +572,21 @@ export function App() {
               <div
                 key={b.id}
                 data-testid={"block-" + i}
+                draggable
+                onDragStart={() => { dragFrom.current = i; }}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => {
+                  const from = dragFrom.current;
+                  dragFrom.current = null;
+                  if (from === null || from === i) return;
+                  setEditing(null);
+                  setBlocks((bs) => {
+                    const next = bs.slice();
+                    const moved = next.splice(from, 1)[0] as Block;
+                    next.splice(i, 0, moved);
+                    return next;
+                  });
+                }}
                 onClick={b.type === "text" ? () => setEditing(i) : undefined}
               >
                 <BlockView

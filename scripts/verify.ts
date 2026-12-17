@@ -2,7 +2,7 @@
 // criterion below is machine-checkable. scripts/verify.ts is the trigger").
 // Runs, in order: typecheck, bun test, bench (refreshes benches/report.json),
 // the leon-core LOC budget, then the playwright e2e journey + the idea
-// feature block (P1–P17, success-criteria §5) against a live vite server
+// feature block (P1–P18, success-criteria §5) against a live vite server
 // (screenshots + trace into .evidence/). Emits the §3 verdict JSON to
 // .evidence/verdict.json, the feature criteria to .evidence/features.json, merges
 // browser numbers into the bench report, and exits non-zero on any FAIL.
@@ -25,7 +25,7 @@ interface Check {
   evidence: string[];
 }
 
-/** One idea-feature criterion (success-criteria §5, P1–P17). */
+/** One idea-feature criterion (success-criteria §5, P1–P18). */
 interface FeatureCriterion {
   id: string;
   pass: boolean;
@@ -63,7 +63,7 @@ function sh(cmd: string, args: string[]): { ok: boolean; out: string } {
 const lastLines = (s: string, n = 3): string => s.trim().split("\n").slice(-n).join(" · ");
 
 /**
- * P1–P17 against the live app (success-criteria §5). P2 rides journey step 12
+ * P1–P18 against the live app (success-criteria §5). P2 rides journey step 12
  * and P4 the bun-test sweep; everything else is measured here.
  */
 async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCriterion[]> {
@@ -356,6 +356,21 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
     detail: `whiteboard ${wb.svg} canvas, ${wb.rects} elements, ${wb.lines} connector(s)`,
   });
 
+  // P18 — editing behaviour: dragging a block row onto another reorders the doc.
+  const txt = (sel: string) => page.evaluate(
+    (s) => document.querySelector(s)?.textContent?.trim() ?? "",
+    sel,
+  );
+  const b0before = await txt('[data-testid="block-0"]');
+  const b1before = await txt('[data-testid="block-1"]');
+  await page.dragAndDrop('[data-testid="block-0"]', '[data-testid="block-1"]');
+  const b0after = await txt('[data-testid="block-0"]');
+  m.push({
+    id: "P18",
+    pass: b0after === b1before && b0before !== b0after,
+    detail: `drag reorder: block0 "${b0before.slice(0, 16)}…" → "${b0after.slice(0, 16)}…"`,
+  });
+
   return m;
 }
 
@@ -447,7 +462,7 @@ async function main(): Promise<void> {
 
   for (const p of feature) console.log(`${p.pass ? "PASS" : "FAIL"}  feature ${p.id} — ${p.detail}`);
   checks.push({
-    name: "idea form P1–P17 (nav · types · styling · form · dark)",
+    name: "idea form P1–P18 (nav · types · styling · form · dark)",
     verdict: feature.length > 0 && feature.every((p) => p.pass) ? "PASS" : "FAIL",
     evidence: feature.filter((p) => !p.pass).map((p) => `${p.id}: ${p.detail}`),
   });
