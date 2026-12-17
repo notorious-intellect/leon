@@ -183,3 +183,11 @@ Format: date — decision — why — rejected alternative.
   P19 = conf + menu source + a `.evidence/cargo-check.ok` marker written by
   `bun run desktop-check` (cargo is slow; verify stays fast). Icon is a
   generated 512 px PNG (no design asset yet).
+- **2026-12-17 — tweet cards via fxtwitter (P20).** `embed` blocks whose URL
+  matches `(x|twitter|fxtwitter).com/<user>/status/<id>` fetch
+  `api.fxtwitter.com/2/status/:id` client-side and render a card (avatar,
+  name · @handle, text); the fetch is fire-and-forget, so an unreachable API
+  degrades to the plain `.embed` link the block already rendered. WHY: the
+  X API needs creds the user skipped on purpose; fxtwitter is CORS-open and
+  auth-free. The demo fixture gained a second embed (jack/status/20) so P20
+  has a target offline-deterministic fallback and live-card live.
