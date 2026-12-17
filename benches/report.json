@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-17T16:20:52.046Z",
-  "commit": "aafc9d2",
+  "generatedAt": "2026-12-17T17:12:48.153Z",
+  "commit": "c2a24b6",
   "node": "v26.3.0",
   "budgets": {
     "vaultImport": {
       "budgetMs": 100,
-      "actualMs": 0.17,
+      "actualMs": 0.23,
       "docs": 3,
       "verdict": "PASS"
     },
     "parseSerialize": {
       "budgetBlocksPerSec": 200000,
-      "actualBlocksPerSec": 3380253,
-      "parseBlocksPerSec": 2495046,
-      "serializeBlocksPerSec": 5238962,
+      "actualBlocksPerSec": 3084246,
+      "parseBlocksPerSec": 2249525,
+      "serializeBlocksPerSec": 4903924,
       "verdict": "PASS"
     },
     "browserRender": {
@@ -28,10 +28,10 @@
     "markdownChars": 2204616,
     "parsedBlocks": 50000,
     "roundTripCountPreserved": true,
-    "parseMs": 20.04,
-    "serializeMs": 9.54
+    "parseMs": 22.23,
+    "serializeMs": 10.2
   },
-  "browserRenderMs": 14,
+  "browserRenderMs": 16.899999856948853,
   "browserRenderBudgetMs": 250,
   "journey": [
     {
@@ -72,6 +72,10 @@
     },
     {
       "name": "block count chip matches live blocks",
+      "ok": true
+    },
+    {
+      "name": "leon space doc opens",
       "ok": true
     }
   ],
