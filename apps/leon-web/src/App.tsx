@@ -1,4 +1,5 @@
-// App.tsx — LEON editor shell: vault doc picker, block canvas with
+// App.tsx — LEON editor shell: idea-style sidebar (vault docs, the live
+// idea space grouped by folder, the space's tasks), block canvas with
 // click-to-edit text, "/" slash menu for inserting any block type (the 8
 // LEON-exclusive types included), markdown export, and re-import.
 //
@@ -10,6 +11,12 @@
 // render the real space. Per-document idea `styling` (fontFamily,
 // backgroundColor pairs, backdrop gradients, themeId) renders through
 // leon-style.ts — the only place that interprets it.
+//
+// The sidebar mirrors my app idea's app: docs grouped per folder (GET /folders +
+// /documents?folderId=…) inside collapsible groups, plus a tasks section
+// (GET /tasks?scope=all) whose rows open their source document — idea shows
+// tasks in the left sidebar too. The editor column is centred like a idea
+// page while the styled canvas stays full-bleed.
 //
 // Journey hooks for scripts/verify.ts (playwright):
 //   window.__leonBlocks   — live block list (snapshot comparisons)
@@ -43,19 +50,42 @@ const DOCS: Doc[] = [
 
 // --- live idea space -------------------------------------------------------
 
+interface LeonFolder { id: string; name: string }
+interface LeonTask {
+  id: string; markdown: string;
+  taskInfo?: { state?: string };
+  location?: { type?: string; title?: string; documentId?: string };
+}
 interface LeonSnapshot {
   fetchedAt?: string;
+  folders?: LeonFolder[];
+  folderDocs?: Record<string, string[]>;
+  tasks?: LeonTask[];
   docs: { id: string; title: string; block: LeonBlockJson }[];
+}
+interface LeonState {
+  docs: Doc[]; note: string;
+  folders: LeonFolder[]; folderDocs: Record<string, string[]>;
+  tasks: LeonTask[];
 }
 
 function leonDocsFrom(entries: LeonSnapshot["docs"]): Doc[] {
   return entries.map((e) => importLeonDoc(e.block));
 }
 
+/** my app idea's /folders mixes real folders with these special locations. */
+const SPECIAL_LOCATIONS = new Set(["unsorted", "daily_notes", "trash", "templates"]);
+
+/** Task markdown carries my app idea's checkbox/quote chrome — sidebar shows text. */
+function taskLabel(md: string): string {
+  return md.replace(/^\s*>\s?/gm, "").replace(/^\s*[-*]\s?\[[ xX]?\]\s?/, "").trim();
+}
+
 /** Live space first (dev proxy), committed snapshot second, offline last. */
-function useCraftDocs(): { docs: Doc[]; note: string } {
-  const [docs, setDocs] = useState<Doc[]>([]);
-  const [note, setNote] = useState("leon · …");
+function useLeonSpace(): LeonState {
+  const [st, setSt] = useState<LeonState>({
+    docs: [], note: "leon · …", folders: [], folderDocs: {}, tasks: [],
+  });
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -68,9 +98,32 @@ function useCraftDocs(): { docs: Doc[]; note: string } {
           const b = await fetch(`/leon-api/blocks?id=${encodeURIComponent(it.id)}`);
           blocks.push((await b.json()) as LeonBlockJson);
         }
+        // Folder membership + tasks: my app idea's sidebar groups by folder and
+        // lists tasks, so the feature UI needs them from the live proxy too.
+        let folders: LeonFolder[] = [];
+        const folderDocs: Record<string, string[]> = {};
+        let tasks: LeonTask[] = [];
+        const fr = await fetch("/leon-api/folders");
+        if (fr.ok) {
+          const fj = (await fr.json()) as { items: (LeonFolder & { documentCount?: number })[] };
+          folders = fj.items
+            .filter((f) => !SPECIAL_LOCATIONS.has(f.id))
+            .map(({ id, name }) => ({ id, name }));
+          for (const f of folders) {
+            const mr = await fetch(`/leon-api/documents?folderId=${encodeURIComponent(f.id)}`);
+            if (mr.ok) {
+              const mj = (await mr.json()) as { items: { id: string }[] };
+              folderDocs[f.id] = mj.items.map((i) => i.id);
+            }
+          }
+        }
+        const tr = await fetch("/leon-api/tasks?scope=all");
+        if (tr.ok) tasks = ((await tr.json()) as { items: LeonTask[] }).items;
         if (!alive) return;
-        setDocs(leonDocsFrom(items.map((it, i) => ({ id: it.id, title: it.title, block: blocks[i]! }))));
-        setNote("leon · live");
+        setSt({
+          docs: leonDocsFrom(items.map((it, i) => ({ id: it.id, title: it.title, block: blocks[i]! }))),
+          note: "leon · live", folders, folderDocs, tasks,
+        });
         return;
       } catch { /* no proxy (offline verify) → committed snapshot */ }
       try {
@@ -78,15 +131,18 @@ function useCraftDocs(): { docs: Doc[]; note: string } {
         if (!r.ok) throw new Error(String(r.status));
         const snap = (await r.json()) as LeonSnapshot;
         if (!alive) return;
-        setDocs(leonDocsFrom(snap.docs));
-        setNote("leon · snapshot " + (snap.fetchedAt?.slice(0, 10) ?? ""));
+        setSt({
+          docs: leonDocsFrom(snap.docs),
+          note: "leon · snapshot " + (snap.fetchedAt?.slice(0, 10) ?? ""),
+          folders: snap.folders ?? [], folderDocs: snap.folderDocs ?? {}, tasks: snap.tasks ?? [],
+        });
       } catch {
-        if (alive) setNote("leon · offline");
+        if (alive) setSt((s) => ({ ...s, note: "leon · offline" }));
       }
     })();
     return () => { alive = false; };
   }, []);
-  return { docs, note };
+  return st;
 }
 
 /** idea styling picks the "light dark" half of each colour pair. */
@@ -138,9 +194,27 @@ export function App() {
   const [stressMs, setStressMs] = useState<number | null>(null);
   const stressT0 = useRef(0);
   const stressPending = useRef(false);
-  const leon = useCraftDocs();
+  const leon = useLeonSpace();
   const dark = useDarkMode();
   const allDocs = useMemo(() => [...DOCS, ...leon.docs], [leon.docs]);
+
+  // Sidebar folder groups: each real folder lists its docs; anything left
+  // over (a doc in no folder, or a dup) lands in "Unsorted".
+  const leonGroups = useMemo(() => {
+    const used = new Set<string>();
+    const groups: { name: string; ids: string[] }[] = [];
+    for (const f of leon.folders) {
+      const ids = (leon.folderDocs[f.id] ?? []).filter((id) => {
+        if (used.has(id)) return false;
+        used.add(id);
+        return true;
+      });
+      if (ids.length) groups.push({ name: f.name, ids });
+    }
+    const rest = leon.docs.filter((d) => !used.has(d.id)).map((d) => d.id);
+    if (rest.length) groups.push({ name: "Unsorted", ids: rest });
+    return groups;
+  }, [leon]);
 
   // Journey hooks: expose the live block list + stress render timing.
   useEffect(() => { window.__leonBlocks = blocks; }, [blocks]);
@@ -179,6 +253,11 @@ export function App() {
     stressPending.current = false;
   };
 
+  const openDocById = (docId: string | undefined) => {
+    const i = allDocs.findIndex((d) => d.id === docId);
+    if (i >= 0) openDoc(i);
+  };
+
   const commitEdit = (i: number, md: string) => {
     setBlocks((bs) => bs.map((b, j) => (j === i && b.type === "text" ? { ...b, markdown: md } : b)));
     setEditing(null);
@@ -201,33 +280,73 @@ export function App() {
 
   return (
     <div className="app">
-      <header>
-        <h1>LEON</h1>
+      <aside className="sidebar">
+        <header>
+          <h1>LEON</h1>
+        </header>
         <nav>
-          {DOCS.map((d, i) => (
-            <button
-              key={d.id}
-              data-testid={"doc-" + d.id}
-              className={i === docIdx ? "on" : ""}
-              onClick={() => openDoc(i)}
-            >
-              {d.title}
-            </button>
-          ))}
-          {leon.docs.length > 0 && <span className="nav-sep">{leon.note}</span>}
-          {leon.docs.map((d, ci) => {
-            const i = DOCS.length + ci;
-            return (
+          <div className="nav-group">
+            <span className="nav-sep">leon vault</span>
+            {DOCS.map((d, i) => (
               <button
                 key={d.id}
                 data-testid={"doc-" + d.id}
                 className={i === docIdx ? "on" : ""}
                 onClick={() => openDoc(i)}
               >
-                {d.title}
+                <span className="trunc">{d.title}</span>
               </button>
-            );
-          })}
+            ))}
+          </div>
+
+          {leon.docs.length > 0 && (
+            <div className="nav-group">
+              <span className="nav-sep">{leon.note}</span>
+              {leonGroups.map((g) => (
+                <details className="folder" open key={g.name}>
+                  <summary>{g.name}</summary>
+                  <div className="folder-docs">
+                    {g.ids.map((id) => {
+                      const ci = leon.docs.findIndex((d) => d.id === id);
+                      const i = DOCS.length + ci;
+                      return (
+                        <button
+                          key={id}
+                          data-testid={"doc-" + id}
+                          className={i === docIdx ? "on" : ""}
+                          onClick={() => openDoc(i)}
+                        >
+                          <span className="trunc">{leon.docs[ci]?.title ?? id}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </details>
+              ))}
+            </div>
+          )}
+
+          {leon.tasks.length > 0 && (
+            <div className="nav-group">
+              <span className="nav-sep">tasks · {leon.tasks.length}</span>
+              {leon.tasks.map((t) => {
+                const done = t.taskInfo?.state === "done";
+                return (
+                  <button
+                    key={t.id}
+                    data-testid={"task-" + t.id}
+                    className="task-row"
+                    title={`${taskLabel(t.markdown)} — ${t.location?.title ?? ""}`}
+                    onClick={() => openDocById(t.location?.documentId)}
+                  >
+                    <span className={"tick" + (done ? " on" : "")}>{done ? "☑" : "☐"}</span>
+                    <span className="trunc">{taskLabel(t.markdown)}</span>
+                    <span className="task-src">{t.location?.title ?? ""}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </nav>
         <div className="tools">
           <button data-testid="export-md" onClick={() => setExportMd(serializeMarkdown(blocks))}>
@@ -239,83 +358,87 @@ export function App() {
           <span data-testid="block-count">{blocks.length} blocks</span>
           {stressMs !== null && <span data-testid="render-ms">render {stressMs.toFixed(0)} ms</span>}
         </div>
-      </header>
+      </aside>
 
-      <div className="doc-meta">
-        <strong>{doc.title}</strong>
-        {doc.isDailyNote ? <span className="badge doing">daily note</span> : null}
-        {doc.tags.map((t) => <span key={t} className="tag">#{t}</span>)}
-        {doc.modified ? <span className="muted">{doc.modified.toLocaleDateString()}</span> : null}
-      </div>
-
-      <main
-        id="editor"
-        data-testid="editor"
-        className={doc.styling ? "styled" : ""}
-        style={leonStyle(doc.styling, dark)}
-      >
-        {blocks.map((b, i) => (
-          <div
-            key={b.id}
-            data-testid={"block-" + i}
-            onClick={b.type === "text" ? () => setEditing(i) : undefined}
-          >
-            <BlockView
-              block={b}
-              editing={editing === i}
-              onCommit={b.type === "text" ? (md) => commitEdit(i, md) : undefined}
-              onCancel={() => setEditing(null)}
-            />
-          </div>
-        ))}
-      </main>
-
-      {slash && (
-        <div className="slash" data-testid="slash-menu" role="menu">
-          {ALL_TYPES.map((t) => (
-            <button key={t} data-testid={"slash-" + t} role="menuitem" onClick={() => insertFresh(t)}>
-              {REGISTRY[t].icon} {REGISTRY[t].label}
-              {REGISTRY[t].exclusive ? " ✦" : ""}
-            </button>
-          ))}
-          <button data-testid="slash-close" onClick={() => setSlash(false)}>✕ close</button>
+      <div className="main">
+        <div className="doc-meta">
+          <strong>{doc.title}</strong>
+          {doc.isDailyNote ? <span className="badge doing">daily note</span> : null}
+          {doc.tags.map((t) => <span key={t} className="tag">#{t}</span>)}
+          {doc.modified ? <span className="muted">{doc.modified.toLocaleDateString()}</span> : null}
         </div>
-      )}
 
-      {exportMd !== null && (
+        <main
+          id="editor"
+          data-testid="editor"
+          className={doc.styling ? "styled" : ""}
+          style={leonStyle(doc.styling, dark)}
+        >
+          <div className="col">
+            {blocks.map((b, i) => (
+              <div
+                key={b.id}
+                data-testid={"block-" + i}
+                onClick={b.type === "text" ? () => setEditing(i) : undefined}
+              >
+                <BlockView
+                  block={b}
+                  editing={editing === i}
+                  onCommit={b.type === "text" ? (md) => commitEdit(i, md) : undefined}
+                  onCancel={() => setEditing(null)}
+                />
+              </div>
+            ))}
+          </div>
+        </main>
+
+        {slash && (
+          <div className="slash" data-testid="slash-menu" role="menu">
+            {ALL_TYPES.map((t) => (
+              <button key={t} data-testid={"slash-" + t} role="menuitem" onClick={() => insertFresh(t)}>
+                {REGISTRY[t].icon} {REGISTRY[t].label}
+                {REGISTRY[t].exclusive ? " ✦" : ""}
+              </button>
+            ))}
+            <button data-testid="slash-close" onClick={() => setSlash(false)}>✕ close</button>
+          </div>
+        )}
+
+        {exportMd !== null && (
+          <section className="panel">
+            <h2>Exported markdown</h2>
+            <textarea data-testid="export-area" readOnly value={exportMd} />
+            <div className="row">
+              <button onClick={() => setImportText(exportMd)}>Send to re-import ↓</button>
+              <button onClick={() => setExportMd(null)}>Close</button>
+            </div>
+          </section>
+        )}
+
         <section className="panel">
-          <h2>Exported markdown</h2>
-          <textarea data-testid="export-area" readOnly value={exportMd} />
+          <h2>Re-import markdown</h2>
+          <textarea
+            data-testid="import-area"
+            value={importText}
+            placeholder="Paste idea/LEON markdown here…"
+            onChange={(e) => setImportText(e.target.value)}
+          />
           <div className="row">
-            <button onClick={() => setImportText(exportMd)}>Send to re-import ↓</button>
-            <button onClick={() => setExportMd(null)}>Close</button>
+            <button
+              data-testid="reimport-btn"
+              onClick={() => {
+                setBlocks(parseMarkdown(importText));
+                setEditing(null);
+                setStressMs(null);
+                stressPending.current = false;
+              }}
+            >
+              Re-import
+            </button>
+            <button onClick={() => setImportText("")}>Clear</button>
           </div>
         </section>
-      )}
-
-      <section className="panel">
-        <h2>Re-import markdown</h2>
-        <textarea
-          data-testid="import-area"
-          value={importText}
-          placeholder="Paste idea/LEON markdown here…"
-          onChange={(e) => setImportText(e.target.value)}
-        />
-        <div className="row">
-          <button
-            data-testid="reimport-btn"
-            onClick={() => {
-              setBlocks(parseMarkdown(importText));
-              setEditing(null);
-              setStressMs(null);
-              stressPending.current = false;
-            }}
-          >
-            Re-import
-          </button>
-          <button onClick={() => setImportText("")}>Clear</button>
-        </div>
-      </section>
+      </div>
     </div>
   );
 }

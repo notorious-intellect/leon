@@ -158,6 +158,15 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await shot("04-leon-doc.png");
   });
 
+  // 12. Sidebar tasks (idea form): the space's tasks render in the nav and
+  // clicking one opens its source document.
+  await step("sidebar tasks open their source doc", async () => {
+    const task = page.locator('[data-testid^="task-"]').first();
+    await expect(task).toBeVisible();
+    await task.click();
+    await expect(page.locator(".doc-meta strong")).toContainText("Leon Handbook");
+  });
+
   const renderMs = (await snapshot(page)).renderMs;
   return { steps, renderMs, passed: steps.every((s) => s.ok) };
 }
