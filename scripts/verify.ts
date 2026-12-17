@@ -137,9 +137,9 @@ async function main(): Promise<void> {
     tested_commit: commitRes.ok ? commitRes.out.trim() : "uncommitted",
     checks,
     unverified_checks: [
-      { name: "Live Realm read", reason: "TCC denies shell access to ~/Library/Containers/com.lukilabs.lukiapp; golden fixtures shaped like the documented PlainTextSearch/REST JSON stand in" },
-      { name: "idea REST API live calls", reason: "needs the user's API key (connect.example.com); importer accepts the same JSON shape offline" },
-      { name: "xurl (X API) search", reason: "no app registered in ~/.xurl; @poteto research done via web extraction" },
+      { name: "Live Realm read", reason: "Full Disk Access verified (TCC probes pass); my app idea's store on this Mac is empty — no Realm/documents yet; open a doc in my app idea or export a vault" },
+      { name: "idea REST API live calls", reason: "key slot in gitignored .env (LEON_API_KEY); importer accepts the same JSON shape offline" },
+      { name: "xurl (X API) search", reason: "xurl installed; ~/.xurl has 0 apps — one-time user auth setup pending (portal app + oauth2)" },
     ],
   };
   await Bun.write(EVIDENCE + "verdict.json", JSON.stringify(verdict, null, 2) + "\n");

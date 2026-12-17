@@ -49,11 +49,20 @@ A verdict belongs to the tested commit; a new commit needs a fresh check.
 
 ## 4. Known BLOCKED (with reasons, not silently dropped)
 
-- **Live Realm read** — TCC denies our shell access to
-  `~/Library/Containers/com.lukilabs.lukiapp/...`; importer is verified against
-  golden fixtures shaped exactly like the documented PlainTextSearch/REST JSON.
-  Unblock: grant Full Disk Access, or export a vault.
-- **xurl (X API) search** — no app registered in `~/.xurl`; @poteto research was
-  done via web extraction of poteto.fyi + secondary sources instead.
-- **idea REST API live calls** — needs the user's API key (connect.example.com);
-  importer accepts the same JSON shape offline.
+- **Live Realm read** — Full Disk Access granted and verified (TCC probes pass:
+  Desktop/Documents/Downloads and `~/Library/Containers/...` all readable). The
+  real blocker moved: my app idea's store on this Mac is **empty** — the container
+  holds only containermanagerd metadata; no Realm, no documents, no prefs or
+  caches, no iCloud container. Unblock: create or open a document in my app idea
+  (a Realm should materialize), or export a vault to a folder. The importer
+  stays verified against golden fixtures shaped exactly like the documented
+  PlainTextSearch/REST JSON.
+- **xurl (X API) search** — xurl is installed (Homebrew); `~/.xurl` has 0 apps.
+  User runs the one-time setup outside the agent session (portal app with
+  redirect `http://localhost:8080/callback`, then `xurl auth apps add`,
+  `xurl auth oauth2 --app ...`, `xurl auth default`) per the skill's
+  secret-safety rules — secrets never enter chat or agent context. Until then,
+  @poteto research is done via web extraction of poteto.fyi + secondary sources.
+- **idea REST API live calls** — key lives in the gitignored repo `.env`
+  (`LEON_API_KEY=*** scaffold created); the importer accepts the same JSON
+  shape offline until a live call is wired.
