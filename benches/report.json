@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-17T18:17:46.625Z",
-  "commit": "dbff735",
+  "generatedAt": "2026-12-17T18:19:26.192Z",
+  "commit": "f38ef69",
   "node": "v26.3.0",
   "budgets": {
     "vaultImport": {
       "budgetMs": 100,
-      "actualMs": 0.14,
+      "actualMs": 0.18,
       "docs": 3,
       "verdict": "PASS"
     },
     "parseSerialize": {
       "budgetBlocksPerSec": 200000,
-      "actualBlocksPerSec": 3783210,
-      "parseBlocksPerSec": 2758989,
-      "serializeBlocksPerSec": 6016847,
+      "actualBlocksPerSec": 3736089,
+      "parseBlocksPerSec": 2672808,
+      "serializeBlocksPerSec": 6204211,
       "verdict": "PASS"
     },
     "browserRender": {
@@ -28,10 +28,10 @@
     "markdownChars": 2204616,
     "parsedBlocks": 50000,
     "roundTripCountPreserved": true,
-    "parseMs": 18.12,
-    "serializeMs": 8.31
+    "parseMs": 18.71,
+    "serializeMs": 8.06
   },
-  "browserRenderMs": 23.700000047683716,
+  "browserRenderMs": 17.199999809265137,
   "browserRenderBudgetMs": 250,
   "journey": [
     {

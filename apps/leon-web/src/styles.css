@@ -290,6 +290,11 @@ textarea.edit {
   .panel textarea { background: #262626; color: #ddd; border-color: #444; }
   textarea.edit { background: #262626; color: #eee; border-color: #555; }
   .badge.todo { background: #3a3a3a; color: #ccc; }
+  .badge.doing { background: #1e3a5f; color: #93c5fd; }
+  .badge.done { background: #14352a; color: #86efac; }
+  .badge.blocked { background: #3a1d1d; color: #fca5a5; }
+  .progress .bar { background: #3a3a3a; }
+  .progress span { color: #9a9a9a; }
   .richurl, .embed, .accordion, .page { background: #2a2a2a; border-color: #3a3a3a; }
   .accordion .children { border-top-color: #3a3a3a; }
   .page .children { border-left-color: #3a3a3a; }
