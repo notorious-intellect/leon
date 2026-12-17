@@ -14,6 +14,10 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     server: {
+      // Pinned so the Tauri shell's devUrl (http://localhost:5173) always
+      // matches the dev server — `bun run desktop-dev` relies on it for HMR.
+      port: 5173,
+      strictPort: true,
       fs: { allow: ["../.."] },
       proxy: target
         ? {

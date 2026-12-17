@@ -167,6 +167,43 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator(".doc-meta strong")).toContainText("Leon Handbook");
   });
 
+  // 13. Tweet embeds render as fxtwitter cards (P20 value inside a journey).
+  await step("tweet embed renders fxtwitter card", async () => {
+    await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    const card = page.locator('[data-testid="tweet-card"]');
+    if ((await card.count()) > 0) {
+      await expect(card.first()).toContainText("@jack");
+    } else {
+      // offline: the same block degrades to its plain link
+      await expect(page.locator('a.embed[href*="jack/status/20"]').first()).toBeVisible();
+    }
+  });
+
+  // 14. Whiteboard blocks render an SVG canvas (P17 value inside a journey).
+  await step("whiteboard block renders svg canvas", async () => {
+    await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    await expect(page.locator("svg.wb").first()).toBeVisible();
+    await expect(page.locator("svg.wb rect").first()).toBeVisible();
+  });
+
+  // 15. Drag-reorder editing feature (P18 value inside a journey).
+  await step("drag reorder moves block rows", async () => {
+    const b0 = page.locator('[data-testid="block-0"]');
+    const b1 = page.locator('[data-testid="block-1"]');
+    const before = (await b0.textContent()) ?? "";
+    await b0.dragTo(b1);
+    const after = (await b0.textContent()) ?? "";
+    expect(after).not.toBe(before);
+  });
+
+  // 16. Info inspector collapse/restore (P16 value inside a journey).
+  await step("info panel collapses and restores", async () => {
+    await page.locator('[data-testid="info-collapse"]').click();
+    await expect(page.locator(".info")).toBeHidden();
+    await page.locator('[data-testid="info-toggle"]').click();
+    await expect(page.locator(".info")).toBeVisible();
+  });
+
   const renderMs = (await snapshot(page)).renderMs;
   return { steps, renderMs, passed: steps.every((s) => s.ok) };
 }
