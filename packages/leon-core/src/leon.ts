@@ -11,7 +11,7 @@ import {
   type EmbedBlock, type FileBlock, type FontFamily, type ImageBlock,
   type LineBlock, type LineStyle, type ListStyle, type RichUrlBlock,
   type StatusBlock, type TextBlock, type TextStyle, type TocBlock,
-  type UnknownBlock,
+  type UnknownBlock, type WbElement, type WhiteboardBlock,
 } from "./types.ts";
 import { asBoolean, asNumber, asString, clampIndent, newId } from "./util.ts";
 
@@ -133,6 +133,29 @@ function importLeonBlock(c: LeonBlockJson): Block {
       if (ti) b.title = ti;
       return mk(b);
     }
+    case "whiteboard": {
+      const els: WbElement[] = (Array.isArray(c.elements) ? c.elements : []).map((e, i) => {
+        const o = (e ?? {}) as Record<string, unknown>;
+        const kind = o.kind === "shape" || o.kind === "connector" ? o.kind : "note";
+        const b: WbElement = {
+          id: asString(o.id) ?? "e" + i,
+          kind,
+          x: asNumber(o.x) ?? 0,
+          y: asNumber(o.y) ?? 0,
+          w: asNumber(o.w) ?? 0,
+          h: asNumber(o.h) ?? 0,
+        };
+        const tx = asString(o.text);
+        if (tx) b.text = tx;
+        const fr = asString(o.from);
+        if (fr) b.from = fr;
+        const to = asString(o.to);
+        if (to) b.to = to;
+        return b;
+      });
+      const b: WhiteboardBlock = { id, type: "whiteboard", elements: els };
+      return mk(b);
+    }
     case "toc": {
       const b: TocBlock = { id, type: "toc" };
       const ml = asNumber(c.maxLevel);
@@ -224,6 +247,10 @@ function exportBlock(b: Block): LeonBlockJson | LeonBlockJson[] {
     case "embed": {
       const o: Record<string, unknown> = { id: b.id, type: "richUrl", url: b.url };
       if (b.title) o.title = b.title;
+      return o as LeonBlockJson;
+    }
+    case "whiteboard": {
+      const o: Record<string, unknown> = { id: b.id, type: "whiteboard", elements: b.elements };
       return o as LeonBlockJson;
     }
     case "status":

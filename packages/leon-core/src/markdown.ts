@@ -15,6 +15,7 @@ import {
   type Block, type BlockStatus, type Decoration, type EmbedBlock, type FileBlock,
   type FontFamily, type ImageBlock, type LineStyle, type RichUrlBlock,
   type StatusBlock, type TextBlock, type TextStyle, type TocBlock,
+  type WbElement, type WhiteboardBlock,
 } from "./types.ts";
 import { clampIndent, isRecord, newId } from "./util.ts";
 
@@ -41,6 +42,7 @@ const PROGRESS_DIRECTIVE = /^::progress:(\d+)::$/;
 const RICHURL_DIRECTIVE = /^::richurl:(.+)::$/;
 const IMAGE_DIRECTIVE = /^::image:(.+)::$/;
 const EMBED_DIRECTIVE = /^::embed:(.+)::$/;
+const WHITEBOARD_DIRECTIVE = /^::whiteboard:(.+)::$/;
 const FILE_DIRECTIVE = /^::file:(.+)::$/;
 const VIDEO_DIRECTIVE = /^::video:(.+)::$/;
 const CAPTION_DIRECTIVE = /^::caption:(.*)::$/;
@@ -246,6 +248,18 @@ function parseLines(lines: string[], offset: number): Block[] {
       const b: EmbedBlock = { id: newId(), type: "embed", ...ind, url: p[0] as string };
       if (p[1] !== undefined && p[1] !== "") b.title = p[1];
       out.push(b);
+      continue;
+    }
+    const mWb = WHITEBOARD_DIRECTIVE.exec(t);
+    if (mWb) {
+      flush();
+      let els: WbElement[] = [];
+      try {
+        els = JSON.parse(mWb[1] as string) as WbElement[];
+      } catch {
+        els = [];
+      }
+      out.push({ id: newId(), type: "whiteboard", ...ind, elements: els });
       continue;
     }
     const mFile = FILE_DIRECTIVE.exec(t);
@@ -477,6 +491,7 @@ function serializeBlock(b: Block): string {
     }
     case "video": return done(["::video:" + b.url + "::"]);
     case "embed": return done(["::embed:" + pipeJoin([b.url, b.title]) + "::"]);
+    case "whiteboard": return done(["::whiteboard:" + JSON.stringify(b.elements) + "::"]);
     case "toc": return done(["::toc" + (b.maxLevel !== undefined ? ":" + b.maxLevel : "") + "::"]);
     case "status": return done(["::status:" + b.status + (b.label !== undefined ? "=" + b.label : "") + "::"]);
     case "progress": return done(["::progress:" + b.value + "::"]);

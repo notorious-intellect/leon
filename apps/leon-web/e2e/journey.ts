@@ -52,11 +52,11 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
 
   await page.goto(base, { waitUntil: "networkidle" });
 
-  // 1. App loads; the demo doc (26 blocks) is open by default.
-  await step("demo doc loaded (26 blocks)", async () => {
+  // 1. App loads; the demo doc (27 blocks) is open by default.
+  await step("demo doc loaded (27 blocks)", async () => {
     await expect(page.getByTestId("doc-doc-demo-0001")).toHaveClass(/on/);
     const { blocks } = await snapshot(page);
-    expect(blocks.length).toBe(26);
+    expect(blocks.length).toBe(27);
     await shot("01-demo-doc.png");
   });
 

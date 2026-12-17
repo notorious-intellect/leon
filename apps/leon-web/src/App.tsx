@@ -65,6 +65,7 @@ ensureDailyDoc();
 // --- live idea space -------------------------------------------------------
 
 interface LeonFolder { id: string; name: string }
+interface LeonCollection { id: string; name: string; documentIds?: string[] }
 interface LeonTask {
   id: string; markdown: string;
   taskInfo?: { state?: string };
@@ -78,6 +79,7 @@ interface LeonSnapshot {
   fetchedAt?: string;
   folders?: LeonFolder[];
   folderDocs?: Record<string, string[]>;
+  collections?: LeonCollection[];
   tasks?: LeonTask[];
   reminders?: LeonReminder[];
   contributors?: { name: string; role: string }[];
@@ -87,6 +89,7 @@ interface LeonSnapshot {
 interface LeonState {
   docs: Doc[]; note: string;
   folders: LeonFolder[]; folderDocs: Record<string, string[]>;
+  collections: LeonCollection[];
   tasks: LeonTask[]; reminders: LeonReminder[];
   contributors: { name: string; role: string }[]; starred: string[];
 }
@@ -123,7 +126,7 @@ function taskLabel(md: string): string {
 function useLeonSpace(): LeonState {
   const [st, setSt] = useState<LeonState>({
     docs: [], note: "idea · …", folders: [], folderDocs: {}, tasks: [], reminders: [],
-    contributors: [], starred: [],
+    contributors: [], starred: [], collections: [],
   });
   useEffect(() => {
     let alive = true;
@@ -166,7 +169,7 @@ function useLeonSpace(): LeonState {
         setSt({
           docs: leonDocsFrom(items.map((it, i) => ({ id: it.id, title: it.title, block: blocks[i]! }))),
           note: "idea · live", folders, folderDocs, tasks, reminders,
-          contributors: [], starred: [],
+          contributors: [], starred: [], collections: [],
         });
         return;
       } catch { /* no proxy (offline verify) → committed snapshot */ }
@@ -180,7 +183,7 @@ function useLeonSpace(): LeonState {
           note: "idea · snapshot " + (snap.fetchedAt?.slice(0, 10) ?? ""),
           folders: snap.folders ?? [], folderDocs: snap.folderDocs ?? {}, tasks: snap.tasks ?? [],
           reminders: snap.reminders ?? [],
-          contributors: snap.contributors ?? [], starred: snap.starred ?? [],
+          contributors: snap.contributors ?? [], starred: snap.starred ?? [], collections: snap.collections ?? [],
         });
       } catch {
         if (alive) setSt((s) => ({ ...s, note: "idea · offline" }));
@@ -221,6 +224,7 @@ function freshBlock(t: BlockType): Block {
     case "diagram": return { id, type: "diagram", mermaid: "graph TD;\n  A --> B" };
     case "diff": return { id, type: "diff", code: "+ added\n- removed" };
     case "embed": return { id, type: "embed", url: "https://example.com", title: "Embed" };
+    case "whiteboard": return { id, type: "whiteboard", elements: [{ id: kid, kind: "note", x: 20, y: 20, w: 200, h: 90, text: "New note" }] };
     case "toc": return { id, type: "toc" };
     case "status": return { id, type: "status", status: "todo", label: "New status" };
     case "progress": return { id, type: "progress", value: 50 };
@@ -380,6 +384,26 @@ export function App() {
                     onClick={() => openDoc(i)}
                   >
                     <span className="trunc">{leon.docs[ci]?.title ?? id}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {leon.collections.length > 0 && (
+            <div className="nav-group" data-testid="collections-group">
+              <span className="nav-sep">Collections</span>
+              {leon.collections.map((c) => {
+                const first = c.documentIds?.[0];
+                const ci = first !== undefined ? leon.docs.findIndex((d) => d.id === first) : -1;
+                return (
+                  <button
+                    key={c.id}
+                    data-testid={"col-" + c.id}
+                    className={ci >= 0 && DOCS.length + ci === docIdx ? "on" : ""}
+                    onClick={() => { if (ci >= 0) openDoc(DOCS.length + ci); }}
+                  >
+                    <span className="trunc">{c.name}</span>
                   </button>
                 );
               })}

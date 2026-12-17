@@ -158,3 +158,16 @@ Format: date — decision — why — rejected alternative.
   the proxy renders, and P1 expects one collapsible group per real folder
   PLUS one ungrouped group for folder-less docs (my app idea's daily notes).
   Offline verifies keep the old snapshot and stay deterministic.
+- **2026-12-17 — Info panel always visible; 700 px column; exhaustive realm; whiteboards + collections.**
+  User answers banked: editing/whiteboards/collections in scope; realm importer
+  exhaustive over all 15 classes; Info panel always visible with a collapse
+  toggle (supersedes the ≥1400 px gate — base grid is now
+  `244px 1fr 260px`, `.info-off` drops the third column, ≤760 px hides it);
+  reading column standardised at 700 px (panel 748 px). `leonSpaceFromTables`
+  is the single mapping entry (contributors, starred, day objects travel through
+  the snapshot; Author row reads `contributors[0]`, degrades to "—").
+  `leon-api.ts` now MERGES the previous snapshot on 429s so a rate-limited
+  refresh can never erase docs/folders/tasks/collections. Wave C: whiteboard
+  block type (SVG canvas: note/shape rects + connector lines; `::whiteboard:`
+  markdown directive round-trips), collections nav group (data-driven, hidden
+  when the space has none), P17 verifies the canvas renders.

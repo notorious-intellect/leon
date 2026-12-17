@@ -130,6 +130,11 @@ table.table th { background: #f0f0f0; }
 .richurl img { max-width: 72px; max-height: 48px; border-radius: 4px; }
 .richurl span { font-size: 12px; color: #666; }
 .embed::before { content: "🧩"; }
+.wb { width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 10px; background: #fff; display: block; }
+.wb-note rect { fill: #fdf6d8; stroke: #e6b800; stroke-width: 1.5; }
+.wb-note text { font: 13px -apple-system, system-ui, sans-serif; fill: #2a2a2a; }
+.wb-shape rect { fill: #e8f0fe; stroke: #06c; stroke-width: 1.5; }
+.wb-link { stroke: #9a9a9a; stroke-width: 2; }
 
 .image img { max-width: 100%; border-radius: 6px; }
 .file, .video { margin: 6px 0; font-size: 13px; }
@@ -340,6 +345,8 @@ textarea.edit {
   .progress .bar { background: #3a3a3a; }
   .progress span { color: #9a9a9a; }
   .richurl, .embed, .accordion, .page { background: #2a2a2a; border-color: #3a3a3a; }
+  .wb { background: #2c2c2c; border-color: #3a3a3a; }
+  .wb-note text { fill: #e9e2c6; }
   .accordion .children { border-top-color: #3a3a3a; }
   .page .children { border-left-color: #3a3a3a; }
   .leon-md code { background: rgba(255, 255, 255, 0.14); }

@@ -74,6 +74,15 @@ for (const f of realFolders) {
   console.log(`  folder ${f.name} — ${ids.length} docs`);
 }
 
+// --- collections (best effort; a space may have none) -------------------------
+let realCollections: { id: string; name: string; documentIds?: string[] }[] = [];
+try {
+  const colRaw = (await getJson<Record<string, unknown>>("/collections")) ?? {};
+  const colList = (colRaw.items ?? colRaw.collections ?? []) as { id: string; name: string; documentIds?: string[] }[];
+  realCollections = colList.map((c) => ({ id: c.id, name: c.name, ...(c.documentIds ? { documentIds: c.documentIds } : {}) }));
+} catch { /* endpoint absent */ }
+console.log(`  ${realCollections.length} collections`);
+
 // --- tasks + reminders -------------------------------------------------------
 const tasks = (await getJson<{ items: TaskItem[] }>("/tasks?scope=all"))?.items ?? [];
 const reminders = (await getJson<{ items: unknown[] }>("/reminders"))?.items ?? [];
@@ -121,6 +130,7 @@ const out = {
   api: base,
   folders: realFolders.map((f) => ({ id: f.id, name: f.name })),
   folderDocs,
+  collections: realCollections,
   tasks,
   reminders,
   docs,
@@ -144,6 +154,7 @@ try {
     out.folders = prev.folders;
     out.folderDocs = prev.folderDocs;
   }
+  if (!out.collections.length && prev.collections?.length) out.collections = prev.collections;
   if (!out.tasks.length && prev.tasks?.length) out.tasks = prev.tasks;
   if (!out.reminders.length && prev.reminders?.length) out.reminders = prev.reminders;
 } catch { /* first write */ }

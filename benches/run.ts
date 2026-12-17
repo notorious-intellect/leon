@@ -24,7 +24,7 @@ const rnd = (): number => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0)
 const pick = <T,>(a: readonly T[]): T => a[Math.floor(rnd() * a.length)] as T;
 
 const WORDS = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa", "leaf", "node", "leon", "block", "doc"];
-const FLAT_TYPES: BlockType[] = ["text", "line", "code", "table", "math", "richUrl", "image", "file", "video", "diagram", "diff", "embed", "toc", "status", "progress", "unknown"];
+const FLAT_TYPES: BlockType[] = ["text", "line", "code", "table", "math", "richUrl", "image", "file", "video", "diagram", "diff", "embed", "whiteboard", "toc", "status", "progress", "unknown"];
 
 function sentence(): string {
   const n = 3 + Math.floor(rnd() * 8);
@@ -48,6 +48,10 @@ function makeBlock(i: number): Block {
     case "diagram": return { ...base, type: "diagram", mermaid: "graph TD;\n  A --> B", ...indent };
     case "diff": return { ...base, type: "diff", code: "+ added\n- removed\n  kept", language: "diff", ...indent };
     case "embed": return { ...base, type: "embed", url: "https://x/e" + i, title: sentence(), ...indent };
+    case "whiteboard": return { ...base, type: "whiteboard", elements: [
+      { id: "e1", kind: "note", x: 20, y: 20, w: 180, h: 80, text: sentence() },
+      { id: "e2", kind: "connector", x: 0, y: 0, w: 0, h: 0, from: "e1", to: "e1" },
+    ], ...indent };
     case "toc": return { ...base, type: "toc", maxLevel: 1 + Math.floor(rnd() * 4), ...indent };
     case "status": return { ...base, type: "status", status: pick(["todo", "doing", "done", "blocked"] as const), label: sentence(), ...indent };
     case "progress": return { ...base, type: "progress", value: Math.floor(rnd() * 101), ...indent };

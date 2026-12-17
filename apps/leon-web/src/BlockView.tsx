@@ -208,6 +208,38 @@ export function BlockView({ block, editing = false, onCommit, onCancel }: Props)
         </a>
       );
 
+    case "whiteboard": {
+      const byId = new Map(block.elements.map((e) => [e.id, e]));
+      const cx = (e: (typeof block.elements)[number]) => e.x + e.w / 2;
+      const cy = (e: (typeof block.elements)[number]) => e.y + e.h / 2;
+      return (
+        <svg
+          className="wb"
+          style={indent(block)}
+          viewBox="0 0 800 400"
+          role="img"
+          aria-label={"Whiteboard, " + block.elements.length + " elements"}
+        >
+          {block.elements
+            .filter((e) => e.kind === "connector")
+            .map((e) => {
+              const a = byId.get(e.from ?? "");
+              const b = byId.get(e.to ?? "");
+              if (!a || !b) return null;
+              return <line key={e.id} className="wb-link" x1={cx(a)} y1={cy(a)} x2={cx(b)} y2={cy(b)} />;
+            })}
+          {block.elements
+            .filter((e) => e.kind !== "connector")
+            .map((e) => (
+              <g key={e.id} className={e.kind === "shape" ? "wb-shape" : "wb-note"}>
+                <rect x={e.x} y={e.y} width={e.w} height={e.h} rx={8} />
+                {e.text ? <text x={e.x + 12} y={e.y + 26}>{e.text}</text> : null}
+              </g>
+            ))}
+        </svg>
+      );
+    }
+
     case "toc":
       return (
         <div className="toc" style={indent(block)}>

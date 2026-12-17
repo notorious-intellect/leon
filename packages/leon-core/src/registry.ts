@@ -13,7 +13,7 @@ export interface TypeDef {
 
 export const ALL_TYPES: BlockType[] = [
   "text", "line", "code", "table", "math", "richUrl", "image", "file", "video",
-  "diagram", "diff", "embed", "toc", "status", "progress", "accordion", "page", "unknown",
+  "diagram", "diff", "embed", "whiteboard", "toc", "status", "progress", "accordion", "page", "unknown",
 ];
 
 /** The 8 LEON-exclusive component types (docs/decisions.md). */
@@ -24,6 +24,7 @@ export const EXCLUSIVE_TYPES: BlockType[] = [
 const ICONS: Record<BlockType, string> = {
   text: "📝", line: "➖", code: "💻", table: "📊", math: "∑", richUrl: "🔗",
   image: "🖼️", file: "📎", video: "🎬", diagram: "📈", diff: "🔀", embed: "🧩",
+  whiteboard: "🎨",
   toc: "🗂️", status: "🚦", progress: "📶", accordion: "🪗", page: "📄", unknown: "❓",
 };
 
@@ -44,6 +45,7 @@ export const REGISTRY: Record<BlockType, TypeDef> = {
   diagram: def("diagram", { exclusive: true, leonFallback: "code" }),
   diff: def("diff", { exclusive: true, leonFallback: "code" }),
   embed: def("embed", { exclusive: true, leonFallback: "richUrl" }),
+  whiteboard: def("whiteboard", { leonFallback: "whiteboard" }),
   toc: def("toc", { exclusive: true, leonFallback: "text" }),
   status: def("status", { exclusive: true, leonFallback: "text" }),
   progress: def("progress", { exclusive: true, leonFallback: "text" }),

@@ -47,8 +47,8 @@ describe("leon importer (REST block JSON shape)", () => {
   });
 
   test("unknown leon types degrade to unknown blocks with raw payload", () => {
-    expect(blocks[15]!.type).toBe("unknown");
-    expect((blocks[15] as { raw: Record<string, unknown> }).raw.type).toBe("whiteboard");
+    expect(blocks[15]!.type).toBe("whiteboard");
+    expect((blocks[15] as { elements: unknown[] }).elements).toEqual([]);
     expect(blocks[16]!.type).toBe("unknown");
     expect((blocks[16] as { raw: Record<string, unknown> }).raw.type).toBe("object");
   });
@@ -140,8 +140,9 @@ describe("PlainTextSearch importer", () => {
     expect(counts.progress).toBe(1);
     expect(counts.toc).toBe(1);
     expect(counts.embed).toBe(1);
+    expect(counts.whiteboard).toBe(1);
     expect(counts.accordion).toBe(1);
-    expect(doc.blocks.length).toBe(26);
+    expect(doc.blocks.length).toBe(27);
   });
 
   test("structural details survive import", () => {
@@ -197,7 +198,7 @@ describe("registry", () => {
   test("isKnownType discriminates leon-only and junk types", () => {
     expect(isKnownType("text")).toBe(true);
     expect(isKnownType("math")).toBe(true);
-    expect(isKnownType("whiteboard")).toBe(false);
+    expect(isKnownType("whiteboard")).toBe(true);
     expect(isKnownType("objectList")).toBe(false);
     expect(isKnownType("banana")).toBe(false);
     expect(isKnownType("")).toBe(false);

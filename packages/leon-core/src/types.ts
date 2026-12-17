@@ -94,6 +94,25 @@ export interface EmbedBlock extends BaseBlock {
   title?: string;
 }
 
+/** One canvas item on a whiteboard: a sticky note, a shape, or a connector. */
+export interface WbElement {
+  id: string;
+  kind: "note" | "shape" | "connector";
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  text?: string;
+  /** connector endpoints (element ids) */
+  from?: string;
+  to?: string;
+}
+
+export interface WhiteboardBlock extends BaseBlock {
+  type: "whiteboard";
+  elements: WbElement[];
+}
+
 export interface TocBlock extends BaseBlock {
   type: "toc";
   maxLevel?: number;
@@ -142,6 +161,7 @@ export type Block =
   | DiagramBlock
   | DiffBlock
   | EmbedBlock
+  | WhiteboardBlock
   | TocBlock
   | StatusBlock
   | ProgressBlock
@@ -213,6 +233,7 @@ export const LEON_FALLBACK_LABEL: Record<BlockType, string> = {
   diagram: "Code",
   diff: "Code",
   embed: "Embed",
+  whiteboard: "Whiteboard",
   toc: "Table of contents",
   status: "Text",
   progress: "Text",
