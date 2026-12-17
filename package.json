@@ -13,7 +13,9 @@
     "dev": "cd apps/leon-web && vite",
     "build": "cd apps/leon-web && vite build",
     "verify": "bun scripts/verify.ts",
-    "bench": "bun benches/run.ts"
+    "bench": "bun benches/run.ts",
+    "desktop-check": "cd apps/leon-desktop/src-tauri && ~/.cargo/bin/cargo check --quiet && touch ../../.evidence/cargo-check.ok && echo CARGO-CHECK-OK",
+    "desktop": "cd apps/leon-desktop/src-tauri && ~/.cargo/bin/cargo run"
   },
   "devDependencies": {
     "@types/bun": "latest",

@@ -105,6 +105,7 @@ bun-test sweep; the rest is measured in the browser block.
 | P16 | doc-header form — title ≥ 24px/600 left-aligned over a full-width rule; Info inspector shows the doc's location at desktop width | verify: computed styles at 1440 px |
 | P17 | whiteboard block — a whiteboard renders as an SVG canvas (note/shape rects + connector lines), and the markdown directive round-trips it | verify: open the demo doc, count `svg.wb` rects/lines; bun test inventory 27 blocks |
 | P18 | editing behaviour — every block row is draggable; dropping one on another reorders the doc (my app idea's drag handles) | verify: dragAndDrop block-0 → block-1, block-0 now shows the old block-1 |
+| P19 | desktop shell (Tauri 2) — shell config points at the built dist, the native File menu carries open/save/export, and `cargo check` passes | verify: conf + menu source + `.evidence/cargo-check.ok` marker from `bun run desktop-check` |
 
 Re-measure on every commit (verify is the single trigger); a feature FAIL
 blocks the verdict exactly like a journey FAIL.

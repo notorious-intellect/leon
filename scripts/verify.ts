@@ -2,14 +2,14 @@
 // criterion below is machine-checkable. scripts/verify.ts is the trigger").
 // Runs, in order: typecheck, bun test, bench (refreshes benches/report.json),
 // the leon-core LOC budget, then the playwright e2e journey + the idea
-// feature block (P1–P18, success-criteria §5) against a live vite server
+// feature block (P1–P19, success-criteria §5) against a live vite server
 // (screenshots + trace into .evidence/). Emits the §3 verdict JSON to
 // .evidence/verdict.json, the feature criteria to .evidence/features.json, merges
 // browser numbers into the bench report, and exits non-zero on any FAIL.
 // §4 BLOCKED items are recorded with reasons, never silently dropped.
 
 import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { type Browser, type Page, chromium } from "playwright";
 import { type JourneyResult, runJourney } from "../apps/leon-web/e2e/journey.ts";
 
@@ -25,7 +25,7 @@ interface Check {
   evidence: string[];
 }
 
-/** One idea-feature criterion (success-criteria §5, P1–P18). */
+/** One idea-feature criterion (success-criteria §5, P1–P19). */
 interface FeatureCriterion {
   id: string;
   pass: boolean;
@@ -63,7 +63,7 @@ function sh(cmd: string, args: string[]): { ok: boolean; out: string } {
 const lastLines = (s: string, n = 3): string => s.trim().split("\n").slice(-n).join(" · ");
 
 /**
- * P1–P18 against the live app (success-criteria §5). P2 rides journey step 12
+ * P1–P19 against the live app (success-criteria §5). P2 rides journey step 12
  * and P4 the bun-test sweep; everything else is measured here.
  */
 async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCriterion[]> {
@@ -371,6 +371,21 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
     detail: `drag reorder: block0 "${b0before.slice(0, 16)}…" → "${b0after.slice(0, 16)}…"`,
   });
 
+  // P19 — desktop shell: the Tauri config points the shell at the built dist
+  // and the native File menu (open/save/export) exists. The cargo-check
+  // verdict is a marker written by `bun run desktop-check` (cargo is slow;
+  // verify stays fast) — a missing marker fails the criterion.
+  const conf = readFileSync(ROOT + "apps/leon-desktop/src-tauri/tauri.conf.json", "utf8");
+  const shell = readFileSync(ROOT + "apps/leon-desktop/src-tauri/src/main.rs", "utf8");
+  const confOk = conf.includes('"frontendDist": "../../leon-web/dist"');
+  const menuOk = ["open", "save", "export"].every((id) => shell.includes(`with_id("${id}"`));
+  const cargoOk = existsSync(EVIDENCE + "cargo-check.ok");
+  m.push({
+    id: "P19",
+    pass: confOk && menuOk && cargoOk,
+    detail: `tauri conf→dist ${confOk}, File menu ${menuOk}, cargo check marker ${cargoOk}`,
+  });
+
   return m;
 }
 
@@ -462,7 +477,7 @@ async function main(): Promise<void> {
 
   for (const p of feature) console.log(`${p.pass ? "PASS" : "FAIL"}  feature ${p.id} — ${p.detail}`);
   checks.push({
-    name: "idea form P1–P18 (nav · types · styling · form · dark)",
+    name: "idea form P1–P19 (nav · types · styling · form · dark)",
     verdict: feature.length > 0 && feature.every((p) => p.pass) ? "PASS" : "FAIL",
     evidence: feature.filter((p) => !p.pass).map((p) => `${p.id}: ${p.detail}`),
   });

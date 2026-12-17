@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Leon",
+  "version": "0.1.0",
+  "identifier": "do.leon.desktop",
+  "build": {
+    "frontendDist": "../../leon-web/dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "cd ../.. && bun run dev",
+    "beforeBuildCommand": "cd ../.. && bun run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Leon",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 900,
+        "minHeight": 600,
+        "center": true
+      }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": []
+  }
+}

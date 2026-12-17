@@ -1,0 +1,11 @@
+{
+  "identifier": "default",
+  "description": "Leon desktop shell: window chrome + native File menu (open / save / export)",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:event:default",
+    "core:window:default",
+    "dialog:default"
+  ]
+}

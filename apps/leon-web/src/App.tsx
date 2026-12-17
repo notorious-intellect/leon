@@ -245,6 +245,30 @@ export function App() {
   const stressT0 = useRef(0);
   const stressPending = useRef(false);
   const dragFrom = useRef<number | null>(null);
+
+  // Tauri desktop shell: the native File menu drives open/save through two
+  // events; both are inert in a plain browser (no __TAURI_INTERNALS__).
+  const blocksRef = useRef<Block[]>([]);
+  useEffect(() => { blocksRef.current = blocks; }, [blocks]);
+  useEffect(() => {
+    if (!("__TAURI_INTERNALS__" in window)) return;
+    let un: (() => void) | undefined;
+    (async () => {
+      try {
+        const { listen } = await import("@tauri-apps/api/event");
+        const { invoke } = await import("@tauri-apps/api/core");
+        const u1 = await listen<{ content: string }>("leon://open", (e) => {
+          setEditing(null);
+          setBlocks(parseMarkdown(e.payload.content));
+        });
+        const u2 = await listen("leon://save", () => {
+          void invoke("save_markdown", { content: serializeMarkdown(blocksRef.current) });
+        });
+        un = () => { u1(); u2(); };
+      } catch { /* not the tauri shell */ }
+    })();
+    return () => un?.();
+  }, []);
   const leon = useLeonSpace();
   const dark = useDarkMode();
   const allDocs = useMemo(() => [...DOCS, ...leon.docs], [leon.docs]);

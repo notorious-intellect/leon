@@ -171,3 +171,15 @@ Format: date — decision — why — rejected alternative.
   block type (SVG canvas: note/shape rects + connector lines; `::whiteboard:`
   markdown directive round-trips), collections nav group (data-driven, hidden
   when the space has none), P17 verifies the canvas renders.
+- **2026-12-17 — desktop shell = Tauri 2, chrome-only milestone.** User chose
+  Tauri 2 over Electron / Swift+WKWebView / PWA (realm stays build-time, as
+  today) and scoped milestone one to window chrome + a native File menu
+  (Open… / Save Markdown… / Export Markdown…). `apps/leon-desktop/src-tauri`
+  hosts the shell: MenuBuilder File menu, dialog-plugin pickers, one command
+  (`save_markdown`), two webview events (`leon://open`, `leon://save`) that the
+  React app subscribes to only when `__TAURI_INTERNALS__` exists (browser
+  stays inert). `frontendDist` points at `leon-web/dist`, so P15's file://
+  boot and the shell share one artifact. Rust 1.100.1 via homebrew rustup;
+  P19 = conf + menu source + a `.evidence/cargo-check.ok` marker written by
+  `bun run desktop-check` (cargo is slow; verify stays fast). Icon is a
+  generated 512 px PNG (no design asset yet).

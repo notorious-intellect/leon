@@ -9,7 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@leon/core": "workspace:*"
+    "@leon/core": "workspace:*",
+    "@tauri-apps/api": "^2"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"
