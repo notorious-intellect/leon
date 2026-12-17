@@ -1,0 +1,59 @@
+# Decision log (reviewed)
+
+Format: date — decision — why — rejected alternative.
+
+- **2026-12-17 — Stack: bun + TypeScript monorepo.** bun 1.4.4 + node 26 present;
+  the reference reference tool is bun/TS, so fixture shapes transfer directly;
+  fastest test loop (`bun test`, zero config). Rejected: Swift/SwiftUI rebuild
+  (closer to idea but headless UI testing is painful), Python core (weaker
+  typing story for "invalid states unrepresentable").
+- **2026-12-17 — Web UI: vite + react; e2e: playwright.** chromium-1228 already
+  cached in `~/Library/Caches/ms-playwright`; playwright doubles as the
+  "hands and eyes" verification CLI (poteto layer 3). Rejected: TUI-only
+  (no visual evidence), native app (iteration speed).
+- **2026-12-17 — Document model: flat block list + `indentationLevel`, idea
+  semantics.** Matches Realm `BlockDataModel`, the FTS5 flat index, and the
+  idea-writing rule that toggle children are siblings with higher indent, not
+  nested `content`. Toggles/pages DO nest via `content` for page blocks only.
+  Rejected: nested tree as primary storage (harder idea interop, deeper reference
+  fidelity loss).
+- **2026-12-17 — Import paths (in priority order):** (a) idea PlainTextSearch
+  JSON (`markdownContent`), (b) idea REST block JSON (`blocks get --json`
+  shape), (c) plain markdown files, (d) LEON native JSON. Live Realm file is
+  TCC-blocked for our shell; golden fixtures stand in until Full Disk Access or
+  a vault export exists.
+- **2026-12-17 — LEON-exclusive component types:** `math`, `diagram`
+  (first-class mermaid, not a code language), `toc`, `status`, `progress`,
+  `accordion` (true nested children — improves on my app idea's flat-indent hack),
+  `diff`, `embed`. Everything else mirrors idea 1:1 for compatibility.
+  Rationale: user goal "add more component types"; each new type is registry +
+  renderer + golden fixture (no prose drift).
+- **2026-12-17 — Performance = explicit budgets, not vibes.** the reference reference measured
+  my app idea's own stores (local read ~1 ms vs API ~2 600 ms write); LEON's budgets
+  target the core path (parse/import/render) and are asserted in `benches/`.
+  Rejected: claiming "faster than idea" without a comparable measurement.
+- **2026-12-17 — Verification over prose.** `scripts/verify.ts` emits the verdict
+  JSON; `docs/spec/` is reference material, not rules. AGENTS.md stays short
+  (poteto text-debt rule: sink rules into types/lints/tests).
+- **2026-12-17 — Round-trip identity contract: ids are regenerated.** Markdown
+  carries no ids, so `parseMarkdown(serializeMarkdown(d)) ≡ d` holds with ids
+  stripped deeply (accordion `children`, page `content`) — same convention as
+  `markdown.test.ts`. Rejected: teaching the parser to preserve ids (markdown
+  has nowhere to store them without a lossy annotation).
+- **2026-12-17 — Decoration tokens consume exactly one separator space.** The
+  parser's `[!deco]` TOKEN regex uses ` ?` (not `\s*`) after the token, so the
+  serializer's `"> [!deco] " + inner` round-trips `inner` verbatim — idea
+  fixtures carry leading spaces (e.g. `" plain quote"`). Rejected: trimming in
+  the serializer (loses idea fidelity) or in the fixture (fixtures are ground
+  truth).
+- **2026-12-17 — Stress generator: diff blocks always carry `language: "diff"`.**
+  The serializer emits a ```diff fence and the parser reads the language back,
+  so a diff block without `language` gains it on round-trip. Matches the
+  canonical shape in `markdown.test.ts`.
+- **2026-12-17 — `verify` is the single trigger for every criterion.** It runs
+  typecheck → `bun test` → bench → LOC budget → playwright journey (screenshots
+  + trace into gitignored `.evidence/`), then writes the §3 verdict JSON
+  (`tested_commit`, per-check verdicts + evidence, §4 BLOCKED items with
+  reasons) and merges browser numbers into `benches/report.json`. Property
+  corpus bumped to 1 000 docs per the §1 floor. Rejected: criteria checked by
+  separate commands (drifts out of sync).

@@ -1,0 +1,162 @@
+/* LEON editor — minimal system-font styling; no build-time theming. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #1a1a1a;
+  background: #fafafa;
+}
+
+.app { max-width: 880px; margin: 0 auto; padding: 24px 20px 96px; }
+
+/* --- header ---------------------------------------------------------------- */
+header {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  border-bottom: 1px solid #e2e2e2; padding-bottom: 12px; margin-bottom: 20px;
+}
+header h1 { font-size: 17px; margin: 0; letter-spacing: 3px; }
+header nav { display: flex; gap: 6px; flex-wrap: wrap; }
+header nav button, .tools button, .panel button {
+  border: 1px solid #cfcfcf; background: #fff; border-radius: 6px;
+  padding: 4px 10px; cursor: pointer; font: inherit; font-size: 13px;
+}
+header nav button.on { border-color: #1a1a1a; font-weight: 600; }
+header nav button:hover, .tools button:hover, .panel button:hover { background: #f0f0f0; }
+.tools { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.tools span { font-size: 12px; color: #666; font-variant-numeric: tabular-nums; }
+
+/* --- editor canvas --------------------------------------------------------- */
+#editor { display: flex; flex-direction: column; gap: 2px; }
+#editor > div { border-radius: 6px; padding: 2px 6px; }
+#editor > div:hover { background: #f1f1f1; }
+#editor > div[draggable], #editor > div { cursor: default; }
+#editor > div:has(.edit) { cursor: text; }
+
+.text-wrap { white-space: pre-wrap; }
+.text-wrap p, .text-wrap h1, .text-wrap h2, .text-wrap h3, .text-wrap h4 { margin: 2px 0; white-space: pre-wrap; }
+.text-wrap h1 { font-size: 26px; } .text-wrap h2 { font-size: 21px; }
+.text-wrap h3 { font-size: 17px; } .text-wrap h4 { font-size: 15px; }
+.caption { font-size: 12px; color: #777; }
+.callout {
+  background: #fff8e1; border-left: 3px solid #e6b800;
+  padding: 6px 10px; border-radius: 4px; white-space: pre-wrap;
+}
+.text-wrap blockquote {
+  margin: 2px 0; padding: 4px 12px; border-left: 3px solid #bbb;
+  color: #444; white-space: pre-wrap;
+}
+.li { padding-left: 18px; position: relative; white-space: pre-wrap; }
+.li::before { content: "•"; position: absolute; left: 6px; color: #888; }
+.li.numbered::before { content: "1."; }
+.task { display: block; white-space: pre-wrap; }
+.task input { margin-right: 6px; }
+.toggle { white-space: pre-wrap; }
+.toggle::before { content: "▸ "; color: #888; }
+
+.line { border-top: 1px solid #ccc; margin: 10px 0; }
+.line.strong { border-top: 3px solid #555; }
+.line.light { border-top: 1px dashed #ddd; }
+.line.page-break { border-top: 2px dashed #999; margin: 18px 0; }
+
+figure { margin: 8px 0; }
+figcaption { font-size: 11px; color: #888; margin-bottom: 2px; }
+pre {
+  background: #f4f4f4; border: 1px solid #e4e4e4; border-radius: 6px;
+  padding: 8px 10px; overflow-x: auto; font-family: ui-monospace, "SF Mono", monospace;
+  font-size: 12.5px; margin: 0; white-space: pre;
+}
+.code pre { background: #1e1e2e; color: #e4e4ef; border-color: #1e1e2e; }
+.code figcaption { color: #aaa; }
+
+table.table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+table.table th, table.table td { border: 1px solid #d8d8d8; padding: 4px 10px; text-align: left; }
+table.table th { background: #f0f0f0; }
+
+.math {
+  font-family: "STIX Two Math", "Cambria Math", Georgia, serif;
+  font-size: 16px; background: #f6f4ff; border: 1px solid #e4defa;
+  border-radius: 6px; padding: 8px 12px; margin: 8px 0; text-align: center;
+}
+
+.richurl, .embed {
+  display: flex; gap: 10px; align-items: center; text-decoration: none;
+  border: 1px solid #e0e0e0; border-radius: 8px; padding: 8px 12px;
+  margin: 8px 0; background: #fff; color: inherit;
+}
+.richurl:hover, .embed:hover { border-color: #aaa; }
+.richurl img { max-width: 72px; max-height: 48px; border-radius: 4px; }
+.richurl span { font-size: 12px; color: #666; }
+.embed::before { content: "🧩"; }
+
+.image img { max-width: 100%; border-radius: 6px; }
+.file, .video { margin: 6px 0; font-size: 13px; }
+.file a, .video a { color: #06c; }
+.file span { color: #888; font-size: 12px; margin-left: 6px; }
+
+.diff .add { color: #1a7f37; background: #e6ffed; display: block; }
+.diff .del { color: #b91c1c; background: #ffebe9; display: block; }
+
+.toc { margin: 8px 0; font-size: 13px; color: #555; }
+.status { margin: 6px 0; display: flex; gap: 8px; align-items: center; }
+.badge {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 10px; letter-spacing: 0.5px;
+}
+.badge.todo { background: #ececec; color: #555; }
+.badge.doing { background: #dbeafe; color: #1d4ed8; }
+.badge.done { background: #dcfce7; color: #15803d; }
+.badge.blocked { background: #fee2e2; color: #b91c1c; }
+
+.progress { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.progress .bar { flex: 1; height: 8px; background: #e8e8e8; border-radius: 4px; overflow: hidden; }
+.progress .fill { height: 100%; background: #2563eb; border-radius: 4px; }
+.progress span { font-size: 12px; color: #666; font-variant-numeric: tabular-nums; }
+
+.accordion { margin: 6px 0; border: 1px solid #e0e0e0; border-radius: 8px; background: #fff; }
+.accordion summary { cursor: pointer; padding: 8px 12px; font-weight: 500; }
+.accordion .children { padding: 4px 12px 10px 28px; border-top: 1px dashed #eee; }
+
+.page { margin: 10px 0; border: 1px solid #dcdcdc; border-radius: 10px; background: #fff; padding: 10px 14px; }
+.page.card { box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-color: #e8e8e8; }
+.page-title { font-weight: 600; margin-bottom: 6px; }
+.page .children { padding-left: 10px; border-left: 2px solid #eee; }
+
+.unknown { color: #a55; font-size: 12px; }
+
+/* --- editing --------------------------------------------------------------- */
+textarea.edit {
+  width: 100%; min-height: 64px; font: inherit; font-size: 13.5px;
+  border: 1px solid #888; border-radius: 6px; padding: 6px 8px;
+  resize: vertical; background: #fffef8;
+}
+
+/* --- slash menu ------------------------------------------------------------ */
+.slash {
+  position: fixed; left: 50%; top: 18%; transform: translateX(-50%);
+  background: #fff; border: 1px solid #d0d0d0; border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15); padding: 8px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  max-width: 560px; z-index: 10;
+}
+.slash button {
+  border: none; background: transparent; border-radius: 6px;
+  padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px;
+  text-align: left; white-space: nowrap;
+}
+.slash button:hover { background: #f0f0f0; }
+
+/* --- doc meta bar ----------------------------------------------------------- */
+.doc-meta { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 13px; flex-wrap: wrap; }
+.doc-meta .tag { color: #06c; font-size: 12px; }
+.doc-meta .muted { color: #888; font-size: 12px; margin-left: auto; }
+
+/* --- export / re-import panels --------------------------------------------- */
+.panel { margin-top: 28px; border-top: 1px solid #e2e2e2; padding-top: 12px; }
+.panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #666; margin: 0 0 8px; }
+.panel textarea {
+  width: 100%; min-height: 140px; font-family: ui-monospace, "SF Mono", monospace;
+  font-size: 12px; border: 1px solid #d0d0d0; border-radius: 8px; padding: 8px;
+}
+.panel .row { display: flex; gap: 8px; margin-top: 8px; }

@@ -1,0 +1,218 @@
+// LEON document model — the idea-compatible block union.
+// Every variant carries `id`; `indentationLevel` (0..5) is the flat idea
+// indentation semantic — toggle children are SIBLINGS with a higher level,
+// never nested. Only `page` nests via `content`.
+
+export type TextStyle = "h1" | "h2" | "h3" | "h4" | "caption";
+export type ListStyle = "bullet" | "numbered" | "task" | "toggle";
+export type Decoration = "callout" | "quote";
+export type LineStyle = "regular" | "strong" | "light" | "pageBreak";
+export type FontFamily = "system" | "serif" | "mono" | "rounded";
+export type BlockStatus = "todo" | "doing" | "done" | "blocked";
+
+export interface BaseBlock {
+  id: string;
+  indentationLevel?: number;
+}
+
+export interface TextBlock extends BaseBlock {
+  type: "text";
+  markdown: string;
+  textStyle?: TextStyle;
+  listStyle?: ListStyle;
+  decorations?: Decoration[];
+  checked?: boolean;
+  color?: string;
+  font?: FontFamily;
+}
+
+export interface LineBlock extends BaseBlock {
+  type: "line";
+  lineStyle: LineStyle;
+}
+
+export interface CodeBlock extends BaseBlock {
+  type: "code";
+  language: string;
+  rawCode: string;
+}
+
+export interface TableBlock extends BaseBlock {
+  type: "table";
+  markdown: string;
+}
+
+export interface MathBlock extends BaseBlock {
+  type: "math";
+  latex: string;
+}
+
+export interface RichUrlBlock extends BaseBlock {
+  type: "richUrl";
+  url: string;
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+export interface ImageBlock extends BaseBlock {
+  type: "image";
+  url: string;
+  altText?: string;
+  caption?: string;
+}
+
+export interface FileBlock extends BaseBlock {
+  type: "file";
+  fileName: string;
+  url?: string;
+  mimeType?: string;
+  fileSize?: number;
+}
+
+export interface VideoBlock extends BaseBlock {
+  type: "video";
+  url: string;
+}
+
+// --- LEON-exclusive block types (no idea equivalent) ---
+
+export interface DiagramBlock extends BaseBlock {
+  type: "diagram";
+  mermaid: string;
+}
+
+export interface DiffBlock extends BaseBlock {
+  type: "diff";
+  code: string;
+  language?: string;
+}
+
+export interface EmbedBlock extends BaseBlock {
+  type: "embed";
+  url: string;
+  title?: string;
+}
+
+export interface TocBlock extends BaseBlock {
+  type: "toc";
+  maxLevel?: number;
+}
+
+export interface StatusBlock extends BaseBlock {
+  type: "status";
+  status: BlockStatus;
+  label?: string;
+}
+
+export interface ProgressBlock extends BaseBlock {
+  type: "progress";
+  value: number; // 0..100
+}
+
+export interface AccordionBlock extends BaseBlock {
+  type: "accordion";
+  title: string;
+  open?: boolean;
+  children: Block[];
+}
+
+export interface PageBlock extends BaseBlock {
+  type: "page";
+  title: string;
+  textStyle?: "page" | "card";
+  content: Block[];
+}
+
+export interface UnknownBlock extends BaseBlock {
+  type: "unknown";
+  raw: Record<string, unknown>;
+}
+
+export type Block =
+  | TextBlock
+  | LineBlock
+  | CodeBlock
+  | TableBlock
+  | MathBlock
+  | RichUrlBlock
+  | ImageBlock
+  | FileBlock
+  | VideoBlock
+  | DiagramBlock
+  | DiffBlock
+  | EmbedBlock
+  | TocBlock
+  | StatusBlock
+  | ProgressBlock
+  | AccordionBlock
+  | PageBlock
+  | UnknownBlock;
+
+export type BlockType = Block["type"];
+
+export interface Doc {
+  id: string;
+  title: string;
+  tags: string[];
+  isDailyNote?: boolean;
+  modified?: Date;
+  contentHash?: string;
+  stamp?: string;
+  lastViewed?: number;
+  plainTextContent?: string;
+  tagSearchContent?: string;
+  blockCount?: number;
+  blocks: Block[];
+}
+
+// idea wire format (as seen in leon-doc.json fixture + the reference reference types).
+export interface LeonBlockJson {
+  id?: string;
+  type?: string;
+  markdown?: string;
+  textStyle?: string;
+  listStyle?: string;
+  decorations?: string[];
+  checked?: boolean;
+  indentationLevel?: number;
+  color?: string;
+  font?: string;
+  lineStyle?: string;
+  language?: string;
+  rawCode?: string;
+  url?: string;
+  title?: string;
+  description?: string;
+  altText?: string;
+  caption?: string;
+  fileName?: string;
+  mimeType?: string;
+  fileSize?: number;
+  content?: LeonBlockJson[];
+  styling?: Record<string, unknown>;
+  separatorStyle?: string;
+  metadata?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+export const LEON_FALLBACK_LABEL: Record<BlockType, string> = {
+  text: "Text",
+  line: "Divider",
+  code: "Code",
+  table: "Table",
+  math: "Code",
+  richUrl: "Link",
+  image: "Image",
+  file: "File",
+  video: "File",
+  diagram: "Code",
+  diff: "Code",
+  embed: "Embed",
+  toc: "Table of contents",
+  status: "Text",
+  progress: "Text",
+  accordion: "Toggle",
+  page: "Page",
+  unknown: "Unknown",
+};

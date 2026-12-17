@@ -1,0 +1,16 @@
+{
+ "blockCount": 4,
+ "contentHash": "GOLDEN02",
+ "documentId": "doc-daily-0002",
+ "isDailyNote": true,
+ "lastViewed": 795611500.0,
+ "markdownContent": "# 2026-12-17\n\n- [ ] ship LEON\n- [ ] write report\n\n> [!callout] focus: core\n",
+ "modified": 795611501.0,
+ "plainTextContent": "2026-12-17",
+ "stamp": "stamp-daily-0002",
+ "tagSearchContent": "#daily",
+ "tags": [
+  "daily"
+ ],
+ "title": "2026-12-17"
+}

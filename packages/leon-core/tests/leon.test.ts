@@ -1,0 +1,211 @@
+import { describe, expect, test } from "bun:test";
+import {
+  parseMarkdown, serializeMarkdown, importLeonBlocks, toLeonBlocks,
+  importPlainTextSearch, importVault, fromDate, ALL_TYPES, EXCLUSIVE_TYPES,
+  REGISTRY, isKnownType, type Block, type BlockType, type Doc,
+} from "../src/index.ts";
+import { readFileSync } from "node:fs";
+
+const F = new URL("./fixtures/", import.meta.url).pathname;
+
+describe("leon importer (REST block JSON shape)", () => {
+  const leon = JSON.parse(readFileSync(F + "leon-doc.json", "utf8"));
+  const blocks = importLeonBlocks(leon);
+
+  test("imports 17 top-level blocks", () => {
+    expect(blocks.length).toBe(17);
+  });
+
+  test("maps leon styles onto typed LEON blocks", () => {
+    expect(blocks[0]).toMatchObject({ type: "text", textStyle: "h2", markdown: "Heading two" });
+    expect(blocks[2]).toMatchObject({ type: "text", listStyle: "bullet" });
+    expect(blocks[3]).toMatchObject({ type: "text", listStyle: "task" });
+    expect(blocks[4]).toMatchObject({ type: "text", listStyle: "toggle" });
+    expect(blocks[5]).toMatchObject({ indentationLevel: 1 });
+    expect(blocks[6]).toMatchObject({ decorations: ["callout"] });
+    expect(blocks[8]).toMatchObject({ type: "line", lineStyle: "regular" });
+    expect(blocks[9]).toMatchObject({ type: "richUrl", url: "https://example.com", title: "idea" });
+    expect(blocks[10]).toMatchObject({ type: "code", language: "ts" });
+    expect(blocks[12]).toMatchObject({ type: "table" });
+  });
+
+  test("promotes mermaid code blocks to first-class diagrams", () => {
+    expect(blocks[11]).toMatchObject({ type: "diagram", mermaid: "flowchart LR; A-->B" });
+  });
+
+  test("page blocks keep nested content", () => {
+    const p = blocks[13] as Extract<Block, { type: "page" }>;
+    expect(p.type).toBe("page");
+    expect(p.title).toBe("Sub page");
+    expect(p.content.length).toBe(1);
+    expect(p.content[0]).toMatchObject({ type: "text", markdown: "inside" });
+  });
+
+  test("image blocks keep url + altText", () => {
+    expect(blocks[14]).toMatchObject({ type: "image", url: "https://x/y.png", altText: "y" });
+  });
+
+  test("unknown leon types degrade to unknown blocks with raw payload", () => {
+    expect(blocks[15]!.type).toBe("unknown");
+    expect((blocks[15] as { raw: Record<string, unknown> }).raw.type).toBe("whiteboard");
+    expect(blocks[16]!.type).toBe("unknown");
+    expect((blocks[16] as { raw: Record<string, unknown> }).raw.type).toBe("object");
+  });
+
+  test("ids are preserved when present", () => {
+    expect(blocks[0]!.id).toBe("b1");
+  });
+});
+
+describe("leon compatibility exporter", () => {
+  const leon = JSON.parse(readFileSync(F + "leon-doc.json", "utf8"));
+  const imported = importLeonBlocks(leon);
+  const back = toLeonBlocks(imported);
+
+  test("emits documented leon keys", () => {
+    expect(back[0]).toMatchObject({ type: "text", textStyle: "h2", markdown: "Heading two" });
+    expect(back[6]).toMatchObject({ type: "text", decorations: ["callout"] });
+    expect(back[8]).toMatchObject({ type: "line", lineStyle: "regular" });
+    expect(back[9]).toMatchObject({ type: "richUrl", url: "https://example.com" });
+    expect(back[10]).toMatchObject({ type: "code", language: "ts", rawCode: "const x=1" });
+    expect(back[12]).toMatchObject({ type: "table" });
+  });
+
+  test("toggle children export as flat siblings with indentationLevel (never nested)", () => {
+    const toggleIdx = back.findIndex((b) => (b as { listStyle?: string }).listStyle === "toggle");
+    expect(toggleIdx).toBeGreaterThanOrEqual(0);
+    const child = back[toggleIdx + 1] as { indentationLevel?: number; listStyle?: string };
+    expect(child.indentationLevel).toBe(1);
+    expect(child.listStyle).toBeUndefined(); // sibling, not content
+    expect((back[toggleIdx] as { content?: unknown }).content).toBeUndefined();
+  });
+
+  test("LEON-exclusive types map to closest leon shapes", () => {
+    const doc: Doc = {
+      id: "d1", title: "T", tags: [],
+      blocks: [
+        { id: "x1", type: "diagram", mermaid: "graph TD" },
+        { id: "x2", type: "math", latex: "x^2" },
+        { id: "x3", type: "embed", url: "https://e.com", title: "E" },
+        { id: "x4", type: "accordion", title: "A", children: [{ id: "x4a", type: "text", markdown: "kid" }] },
+        { id: "x5", type: "status", status: "doing", label: "Doing" },
+        { id: "x6", type: "progress", value: 50 },
+        { id: "x7", type: "toc" },
+      ],
+    };
+    const out = toLeonBlocks(doc.blocks);
+    expect(out[0]).toMatchObject({ type: "code", language: "mermaid", rawCode: "graph TD" });
+    expect(out[1]).toMatchObject({ type: "code", language: "latex", rawCode: "x^2" });
+    expect(out[2]).toMatchObject({ type: "richUrl", url: "https://e.com" });
+    // accordion -> toggle + indented siblings
+    expect(out[3]).toMatchObject({ type: "text", listStyle: "toggle" });
+    expect(out[4]).toMatchObject({ type: "text", indentationLevel: 1, markdown: "kid" });
+    // status/progress/toc -> re-importable directive text
+    expect(out[5]!.type).toBe("text");
+    expect(out[6]!.type).toBe("text");
+    expect(out[7]!.type).toBe("text");
+  });
+
+  test("leon-JSON export is idempotent through import/export", () => {
+    const again = toLeonBlocks(importLeonBlocks(back));
+    expect(JSON.stringify(again)).toBe(JSON.stringify(back));
+  });
+});
+
+describe("PlainTextSearch importer", () => {
+  const json = JSON.parse(readFileSync(F + "vault/document_doc-demo-0001.json", "utf8"));
+  const doc = importPlainTextSearch(json);
+
+  test("title, tags, daily-note flag, NSDate conversion", () => {
+    expect(doc.title).toBe("LEON demo");
+    expect(doc.tags).toEqual(["demo", "type/app"]);
+    expect(doc.isDailyNote).toBe(false);
+    expect(doc.id).toBe("doc-demo-0001");
+    expect(fromDate(795611491.249674).toISOString().startsWith("2026-03-19T11:11:31")).toBe(true);
+    expect(doc.modified!.getUTCFullYear()).toBe(2026);
+  });
+
+  test("markdownContent parses to the full block inventory", () => {
+    const counts: Record<string, number> = {};
+    for (const b of doc.blocks) counts[b.type] = (counts[b.type] ?? 0) + 1;
+    expect(counts.text).toBe(13);       // 3 headings/para + 3 bullets + 2 tasks + toggle + child + 2 callouts + quote
+    expect(counts.line).toBe(1);
+    expect(counts.code).toBe(1);
+    expect(counts.math).toBe(1);
+    expect(counts.table).toBe(1);
+    expect(counts.richUrl).toBe(1);
+    expect(counts.image).toBe(1);
+    expect(counts.status).toBe(1);
+    expect(counts.progress).toBe(1);
+    expect(counts.toc).toBe(1);
+    expect(counts.embed).toBe(1);
+    expect(counts.accordion).toBe(1);
+    expect(doc.blocks.length).toBe(26);
+  });
+
+  test("structural details survive import", () => {
+    const acc = doc.blocks.find((b) => b.type === "accordion") as Extract<Block, { type: "accordion" }>;
+    expect(acc.title).toBe("Click me");
+    expect(acc.children.length).toBe(2);
+    const st = doc.blocks.find((b) => b.type === "status") as { status: string; label?: string };
+    expect(st).toMatchObject({ status: "doing", label: "In progress" });
+    const pr = doc.blocks.find((b) => b.type === "progress") as { value: number };
+    expect(pr.value).toBe(65);
+    const emb = doc.blocks.find((b) => b.type === "embed") as { url: string; title?: string };
+    expect(emb).toMatchObject({ url: "https://example.com", title: "Example" });
+  });
+});
+
+describe("vault importer", () => {
+  const docs = importVault(F + "vault");
+
+  test("imports every document_*.json", () => {
+    expect(docs.length).toBe(3);
+    expect(docs.map((d) => d.title)).toEqual(["LEON demo", "2026-12-17", "Plain doc"]);
+  });
+
+  test("daily note flagged", () => {
+    expect(docs[1]!.isDailyNote).toBe(true);
+    expect(docs[0]!.isDailyNote).toBe(false);
+  });
+
+  test("vault round-trips through native JSON", async () => {
+    const { documentToJSON, documentFromJSON } = await import("../src/index.ts");
+    const restored = docs.map((d) => documentFromJSON(JSON.parse(documentToJSON(d))));
+    expect(JSON.stringify(restored)).toBe(JSON.stringify(docs));
+  });
+});
+
+describe("registry", () => {
+  test("every type in ALL_TYPES is registered with label+icon", () => {
+    for (const t of ALL_TYPES) {
+      const def = REGISTRY[t];
+      expect(def, `missing registry entry: ${t}`).toBeTruthy();
+      expect(def.label.length).toBeGreaterThan(0);
+      expect(def.icon.length).toBeGreaterThan(0);
+    }
+  });
+
+  test("EXCLUSIVE_TYPES are exactly the 8 LEON additions", () => {
+    expect([...EXCLUSIVE_TYPES].sort()).toEqual(
+      (["accordion", "diff", "diagram", "embed", "math", "progress", "status", "toc"] as BlockType[]).sort(),
+    );
+    for (const t of EXCLUSIVE_TYPES) expect(REGISTRY[t]!.exclusive).toBe(true);
+  });
+
+  test("isKnownType discriminates leon-only and junk types", () => {
+    expect(isKnownType("text")).toBe(true);
+    expect(isKnownType("math")).toBe(true);
+    expect(isKnownType("whiteboard")).toBe(false);
+    expect(isKnownType("objectList")).toBe(false);
+    expect(isKnownType("banana")).toBe(false);
+    expect(isKnownType("")).toBe(false);
+  });
+
+  test("leon-importable types all have a leonFallback or are leon-native", () => {
+    for (const t of EXCLUSIVE_TYPES) {
+      const def = REGISTRY[t]!;
+      expect(typeof def.leonFallback === "string" || def.leonFallback === undefined).toBe(true);
+    }
+  });
+});

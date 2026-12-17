@@ -1,0 +1,17 @@
+{
+  "name": "@leon/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@leon/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

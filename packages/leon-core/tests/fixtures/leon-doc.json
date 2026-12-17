@@ -1,0 +1,108 @@
+[
+ {
+  "id": "b1",
+  "type": "text",
+  "textStyle": "h2",
+  "markdown": "Heading two"
+ },
+ {
+  "id": "b2",
+  "type": "text",
+  "markdown": "para with [link](block://b3)"
+ },
+ {
+  "id": "b3",
+  "type": "text",
+  "listStyle": "bullet",
+  "markdown": "item"
+ },
+ {
+  "id": "b4",
+  "type": "text",
+  "listStyle": "task",
+  "markdown": "task item"
+ },
+ {
+  "id": "b5",
+  "type": "text",
+  "listStyle": "toggle",
+  "markdown": "Toggle"
+ },
+ {
+  "id": "b6",
+  "type": "text",
+  "indentationLevel": 1,
+  "markdown": "toggle child"
+ },
+ {
+  "id": "b7",
+  "type": "text",
+  "decorations": [
+   "callout"
+  ],
+  "markdown": "callout 1"
+ },
+ {
+  "id": "b8",
+  "type": "text",
+  "decorations": [
+   "callout"
+  ],
+  "markdown": "callout 2"
+ },
+ {
+  "id": "b9",
+  "type": "line",
+  "lineStyle": "regular"
+ },
+ {
+  "id": "b10",
+  "type": "richUrl",
+  "url": "https://example.com",
+  "title": "idea"
+ },
+ {
+  "id": "b11",
+  "type": "code",
+  "language": "ts",
+  "rawCode": "const x=1"
+ },
+ {
+  "id": "b12",
+  "type": "code",
+  "language": "mermaid",
+  "rawCode": "flowchart LR; A-->B"
+ },
+ {
+  "id": "b13",
+  "type": "table",
+  "markdown": "| a |\n| --- |\n| 1 |"
+ },
+ {
+  "id": "b14",
+  "type": "page",
+  "textStyle": "page",
+  "markdown": "Sub page",
+  "content": [
+   {
+    "id": "b15",
+    "type": "text",
+    "markdown": "inside"
+   }
+  ]
+ },
+ {
+  "id": "b16",
+  "type": "image",
+  "url": "https://x/y.png",
+  "altText": "y"
+ },
+ {
+  "id": "b17",
+  "type": "whiteboard"
+ },
+ {
+  "id": "b18",
+  "type": "object"
+ }
+]

@@ -1,0 +1,29 @@
+{
+  "name": "leon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/leon-web/tsconfig.json",
+    "dev": "vite --config apps/leon-web/vite.config.ts --root apps/leon-web",
+    "build": "cd apps/leon-web && vite build",
+    "verify": "bun scripts/verify.ts",
+    "bench": "bun benches/run.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "playwright": "^1.49.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11"
+  }
+}

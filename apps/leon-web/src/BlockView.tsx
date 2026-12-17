@@ -1,0 +1,245 @@
+// BlockView.tsx — render one LEON block per type. Text blocks are
+// click-to-edit (inline textarea, commit on blur, Escape cancels); nested
+// containers (accordion, page) render their children recursively, read-only.
+
+import { type CSSProperties } from "react";
+import { type Block, type TextBlock } from "@leon/core";
+
+interface Props {
+  block: Block;
+  /** Text blocks only: true while the inline editor is open. */
+  editing?: boolean;
+  /** Commit handler (inline textarea blur). */
+  onCommit?: (markdown: string) => void;
+  onCancel?: () => void;
+}
+
+function indent(block: Block): CSSProperties | undefined {
+  return block.indentationLevel && block.indentationLevel > 0
+    ? { marginLeft: block.indentationLevel * 24 }
+    : undefined;
+}
+
+function fmtSize(n: number): string {
+  return n >= 1024 * 1024
+    ? (n / 1024 / 1024).toFixed(1) + " MB"
+    : n >= 1024
+      ? Math.round(n / 1024) + " KB"
+      : n + " B";
+}
+
+function TextView({ block }: { block: TextBlock }) {
+  const style: CSSProperties = { ...indent(block) };
+  if (block.color) style.color = block.color;
+  if (block.font) {
+    style.fontFamily =
+      block.font === "serif" ? "Georgia, serif"
+      : block.font === "mono" ? "ui-monospace, monospace"
+      : block.font === "rounded" ? "ui-rounded, system-ui, sans-serif"
+      : "system-ui, sans-serif";
+  }
+  const md = block.markdown;
+
+  if (block.decorations?.includes("callout")) return <div className="callout" style={style}>{md}</div>;
+  if (block.decorations?.includes("quote")) return <blockquote style={style}>{md}</blockquote>;
+
+  switch (block.textStyle) {
+    case "h1": return <h1 style={style}>{md}</h1>;
+    case "h2": return <h2 style={style}>{md}</h2>;
+    case "h3": return <h3 style={style}>{md}</h3>;
+    case "h4": return <h4 style={style}>{md}</h4>;
+    case "caption": return <p className="caption" style={style}>{md}</p>;
+    default: break;
+  }
+  switch (block.listStyle) {
+    case "bullet": return <div className="li" style={style}>{md}</div>;
+    case "numbered": return <div className="li numbered" style={style}>{md}</div>;
+    case "task":
+      return (
+        <label className="task" style={style}>
+          <input type="checkbox" checked={block.checked === true} readOnly />
+          {md}
+        </label>
+      );
+    case "toggle": return <div className="toggle" style={style}>{md}</div>;
+    default: return <p style={style}>{md}</p>;
+  }
+}
+
+export function BlockView({ block, editing = false, onCommit, onCancel }: Props) {
+  switch (block.type) {
+    case "text":
+      return editing && onCommit ? (
+        <textarea
+          className="edit"
+          data-testid="edit-area"
+          defaultValue={block.markdown}
+          autoFocus
+          onBlur={(e) => onCommit(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && onCancel) {
+              e.preventDefault();
+              onCancel();
+            }
+          }}
+        />
+      ) : (
+        <TextView block={block} />
+      );
+
+    case "line": {
+      const special: Record<string, string> = { strong: "strong", light: "light", pageBreak: "page-break" };
+      const cls = special[block.lineStyle];
+      return <div className={cls ? "line " + cls : "line"} style={indent(block)} />;
+    }
+
+    case "code":
+      return (
+        <figure className="code" style={indent(block)}>
+          <figcaption>{block.language || "code"}</figcaption>
+          <pre>{block.rawCode}</pre>
+        </figure>
+      );
+
+    case "table": {
+      const rows = block.markdown.split("\n").filter((l) => l.trim().includes("|"));
+      const cells = (l: string) => l.split("|").map((c) => c.trim()).slice(1, -1);
+      const body = rows.filter((l) => !/^[\s|:\-]+$/.test(l));
+      if (body.length === 0) return <p className="unknown" style={indent(block)}>empty table</p>;
+      const [head, ...rest] = body;
+      return (
+        <table className="table" style={indent(block)}>
+          <thead>
+            <tr>{cells(head).map((c, i) => <th key={i}>{c}</th>)}</tr>
+          </thead>
+          <tbody>
+            {rest.map((l, r) => (
+              <tr key={r}>{cells(l).map((c, i) => <td key={i}>{c}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    }
+
+    case "math":
+      return <div className="math" style={indent(block)}>$$ {block.latex} $$</div>;
+
+    case "richUrl":
+      return (
+        <a className="richurl" href={block.url} style={indent(block)}>
+          {block.image ? <img src={block.image} alt="" /> : null}
+          <span>
+            <strong>{block.title ?? block.url}</strong>
+            {block.description ? <><br />{block.description}</> : null}
+          </span>
+        </a>
+      );
+
+    case "image":
+      return (
+        <figure className="image" style={indent(block)}>
+          <img src={block.url} alt={block.altText ?? ""} />
+          {block.caption ? <figcaption>{block.caption}</figcaption> : null}
+        </figure>
+      );
+
+    case "file":
+      return (
+        <div className="file" style={indent(block)}>
+          📎 {block.url ? <a href={block.url}>{block.fileName}</a> : block.fileName}
+          <span>
+            {[block.mimeType, block.fileSize !== undefined ? fmtSize(block.fileSize) : null]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </div>
+      );
+
+    case "video":
+      return (
+        <div className="video" style={indent(block)}>
+          🎬 <a href={block.url}>{block.url}</a>
+        </div>
+      );
+
+    case "diagram":
+      return (
+        <figure className="diagram" style={indent(block)}>
+          <figcaption>📈 diagram</figcaption>
+          <pre>{block.mermaid}</pre>
+        </figure>
+      );
+
+    case "diff":
+      return (
+        <pre className="diff" style={indent(block)}>
+          {block.code.split("\n").map((l, i) => (
+            <span key={i} className={l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : undefined}>
+              {l}{"\n"}
+            </span>
+          ))}
+        </pre>
+      );
+
+    case "embed":
+      return (
+        <a className="embed" href={block.url} style={indent(block)}>
+          {block.title ?? block.url}
+        </a>
+      );
+
+    case "toc":
+      return (
+        <div className="toc" style={indent(block)}>
+          🗂️ Table of contents{block.maxLevel !== undefined ? ` — max level ${block.maxLevel}` : ""}
+        </div>
+      );
+
+    case "status":
+      return (
+        <div className="status" style={indent(block)}>
+          <span className={"badge " + block.status}>{block.status}</span>
+          {block.label ? <span>{block.label}</span> : null}
+        </div>
+      );
+
+    case "progress": {
+      const v = Math.max(0, Math.min(100, block.value));
+      return (
+        <div className="progress" style={indent(block)}>
+          <div className="bar">
+            <div className="fill" style={{ width: v + "%" }} />
+          </div>
+          <span>{v}%</span>
+        </div>
+      );
+    }
+
+    case "accordion":
+      return (
+        <details className="accordion" open={block.open === true} style={indent(block)}>
+          <summary>🪗 {block.title}</summary>
+          <div className="children">
+            {block.children.map((c) => <BlockView key={c.id} block={c} />)}
+          </div>
+        </details>
+      );
+
+    case "page":
+      return (
+        <div className={"page" + (block.textStyle === "card" ? " card" : "")} style={indent(block)}>
+          <div className="page-title">📄 {block.title}</div>
+          <div className="children">
+            {block.content.map((c) => <BlockView key={c.id} block={c} />)}
+          </div>
+        </div>
+      );
+
+    case "unknown":
+      return (
+        <pre className="unknown" style={indent(block)}>
+          ❓ {JSON.stringify(block.raw, null, 2)}
+        </pre>
+      );
+  }
+}
