@@ -131,5 +131,21 @@ const out = {
 const pubDir = new URL("../apps/leon-web/public/", import.meta.url).pathname;
 mkdirSync(pubDir, { recursive: true });
 const dest = pubDir + "leon-live.json";
+// Rate-limited refreshes must not erase good data: keep the previous snapshot's
+// value for anything this run failed to fetch (429s skip docs, folders, tasks).
+try {
+  const prev = JSON.parse(readFileSync(dest, "utf8")) as typeof out;
+  const oldDoc = new Map((prev.docs ?? []).map((d) => [d.id, d]));
+  out.docs = out.docs.map((d) => {
+    const has = d.block && typeof d.block === "object" && Object.keys(d.block).length > 0;
+    return has ? d : (oldDoc.get(d.id) ?? d);
+  });
+  if (!out.folders.length && prev.folders?.length) {
+    out.folders = prev.folders;
+    out.folderDocs = prev.folderDocs;
+  }
+  if (!out.tasks.length && prev.tasks?.length) out.tasks = prev.tasks;
+  if (!out.reminders.length && prev.reminders?.length) out.reminders = prev.reminders;
+} catch { /* first write */ }
 writeFileSync(dest, JSON.stringify(out, null, 1) + "\n");
 console.log(`wrote ${dest} (${docs.length}/${items.length} docs, ${realFolders.length} folders, ${tasks.length} tasks)`);
