@@ -127,3 +127,23 @@ Format: date — decision — why — rejected alternative.
   container subtree stays EPERM — it carries a `com.apple.macl` per-app access
   list that FDA does not rewrite; one `chmod -N` / `xattr -d com.apple.macl`
   from Terminal (or a idea re-save) unlocks the realm bytes.
+- **2026-12-17 — Realm import wired (P14) + desktop boot (P15).**
+  The macl gate fell to a `cp` typed into Terminal (chmod -N does not clear
+  the xattr, but the granted Terminal can read the file): the 4 718 592 B
+  LukiMain realm now lives at `.evidence/leon-fixture.realm`. Format 9 is
+  readable only by realm@10 (12/20 reject the version, ≤6 fail node-pre-gyp
+  on node 26); its API is `mod.open(path)` → Promise with `schema` as an
+  array of class descriptors. `scripts/realm-extract.cjs` (node) freezes
+  DocumentDataModel/BlockDataModel/FolderDataModel into JSON tables; the
+  pure `leonDocsFromTables` maps them through `importLeonBlocks`, so
+  realm imports equal REST imports (12 Docs from the real space). Bun can't
+  resolve the native binding, hence the node/bun split. P15 makes desktop
+  intent mechanical: `vite build --base=./` must render from `file://` with
+  `--allow-file-access-from-files` (module scripts are CORS-blocked on
+  file:// otherwise) — the flag set a Tauri/Electron shell passes anyway.
+- **2026-12-17 — Snapshot refresh at verify start; ungrouped nav group.**
+  The live space drifted (daily-note docs appeared, ungrouped), so verify
+  now runs `scripts/leon-api.ts` first: the committed snapshot equals what
+  the proxy renders, and P1 expects one collapsible group per real folder
+  PLUS one ungrouped group for folder-less docs (my app idea's daily notes).
+  Offline verifies keep the old snapshot and stay deterministic.

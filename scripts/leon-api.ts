@@ -7,7 +7,7 @@
 // Creds: LEON_API_URL + LEON_API_KEY in .env (see .env.example).
 // Auth convention verified live 2026-12-17: `Authorization: Bearer <pdk_…>`.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const base = process.env.LEON_API_URL;
 const key = process.env.LEON_API_KEY;
@@ -51,7 +51,7 @@ const docsRes = await getJson<{ items: DocItem[] }>("/documents");
 if (!docsRes) process.exit(1);
 const { items } = docsRes;
 
-const docs: { id: string; title: string; block: LeonBlockJson }[] = [];
+const docs: { id: string; title: string; block: LeonBlockJson; tags?: string[] }[] = [];
 for (const it of items) {
   const block = await getJson<LeonBlockJson>(`/blocks?id=${encodeURIComponent(it.id)}`);
   if (!block) {
@@ -78,6 +78,20 @@ for (const f of realFolders) {
 const tasks = (await getJson<{ items: TaskItem[] }>("/tasks?scope=all"))?.items ?? [];
 const reminders = (await getJson<{ items: unknown[] }>("/reminders"))?.items ?? [];
 console.log(`  ${tasks.length} tasks, ${reminders.length} reminders`);
+
+// --- tags (MCP-derived) -----------------------------------------------------
+// my app idea's REST wire carries no per-document tags; the agent-side MCP probe
+// records them in apps/leon-web/public/leon-tags.json ({docId: [tag,…]}).
+// Merging keeps tag chips and the Tags nav group alive across refreshes.
+const tagsPath = new URL("../apps/leon-web/public/leon-tags.json", import.meta.url).pathname;
+let tagMap: Record<string, string[]> = {};
+try {
+  tagMap = JSON.parse(readFileSync(tagsPath, "utf8")) as Record<string, string[]>;
+} catch { /* no tag file yet */ }
+for (const d of docs) {
+  const t = tagMap[d.id];
+  if (t) d.tags = t;
+}
 
 const out = {
   fetchedAt: new Date().toISOString(),

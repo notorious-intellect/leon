@@ -87,7 +87,7 @@ bun-test sweep; the rest is measured in the browser block.
 
 | id | criterion | measurement |
 | --- | --- | --- |
-| P1 | nav completeness — every vault + snapshot doc and task row appears exactly once; one collapsible group per real folder | verify: DOM counts vs snapshot |
+| P1 | nav completeness — every vault + snapshot doc and task row appears exactly once; one collapsible group per real folder, plus one ungrouped group for folder-less docs (daily notes) | verify: DOM counts vs snapshot |
 | P2 | a task row opens its source document | journey step 12 |
 | P3 | type coverage — every wire block type in the space renders; no unknown-fallback nodes in any doc | verify: opens every doc, `.unknown` count == 0 |
 | P4 | fragment fidelity — zero raw wire markers in rendered HTML (sweep over the snapshot) | bun test sweep |
@@ -97,6 +97,11 @@ bun-test sweep; the rest is measured in the browser block.
 | P8 | full-bleed styled canvas — canvas wider than the column on styled docs | verify: geometry |
 | P9 | row affordances — the active row carries a highlight distinct from idle rows | verify: computed backgrounds |
 | P10 | dark mode — prefers-color-scheme dark flips the chrome palette | verify: emulateMedia |
+| P11 | daily note — the nav entry opens today's note (title = ISO date, daily badge) | verify: click `[data-testid="daily-note"]`, read title + badge |
+| P12 | reminders — every snapshot reminder renders a nav row that opens its source doc | verify: row count == snapshot reminders |
+| P13 | tags — every distinct tag gets a row; clicking narrows the doc lists, clicking again restores | verify: tag rows + filter round-trip |
+| P14 | realm as offline source of truth — idea realm bytes import into Docs | verify: node extract (realm@10) + pure map > 0 docs |
+| P15 | desktop-ready boot — the production bundle renders from `file://`, no dev server | verify: `vite build --base=./` + file:// boot block count |
 
 Re-measure on every commit (verify is the single trigger); a feature FAIL
 blocks the verdict exactly like a journey FAIL.

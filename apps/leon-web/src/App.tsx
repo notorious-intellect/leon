@@ -48,6 +48,20 @@ const DOCS: Doc[] = [
   importPlainTextSearch(plainJson),
 ];
 
+/** idea names daily notes by today's date — mirror that exactly. */
+const TODAY = new Date().toISOString().slice(0, 10);
+
+/** idea opens (or creates) today's note on demand — mirror that here. */
+function ensureDailyDoc(): void {
+  if (!DOCS.some((d) => d.isDailyNote && d.title === TODAY)) {
+    DOCS.push({
+      id: "daily-" + TODAY, title: TODAY, tags: ["daily"], isDailyNote: true,
+      blocks: [{ id: newId(), type: "text", markdown: "" }],
+    });
+  }
+}
+ensureDailyDoc();
+
 // --- live idea space -------------------------------------------------------
 
 interface LeonFolder { id: string; name: string }
@@ -56,21 +70,42 @@ interface LeonTask {
   taskInfo?: { state?: string };
   location?: { type?: string; title?: string; documentId?: string };
 }
+interface LeonReminder {
+  id: string; title?: string; text?: string; due?: string;
+  location?: { documentId?: string; title?: string };
+}
 interface LeonSnapshot {
   fetchedAt?: string;
   folders?: LeonFolder[];
   folderDocs?: Record<string, string[]>;
   tasks?: LeonTask[];
-  docs: { id: string; title: string; block: LeonBlockJson }[];
+  reminders?: LeonReminder[];
+  docs: { id: string; title: string; block: LeonBlockJson; tags?: string[] }[];
 }
 interface LeonState {
   docs: Doc[]; note: string;
   folders: LeonFolder[]; folderDocs: Record<string, string[]>;
-  tasks: LeonTask[];
+  tasks: LeonTask[]; reminders: LeonReminder[];
+}
+
+/** Wire reminder shapes vary; normalise to one sidebar-friendly shape. */
+function normalizeReminders(items: unknown[]): LeonReminder[] {
+  return items.map((r, i) => {
+    const o = (r ?? {}) as Record<string, unknown>;
+    const info = (o.reminderInfo ?? {}) as Record<string, unknown>;
+    const loc = (o.location ?? {}) as Record<string, unknown>;
+    return {
+      id: String(o.id ?? "reminder-" + i),
+      title: o.title === undefined ? undefined : String(o.title),
+      text: o.text === undefined ? undefined : String(o.text),
+      due: info.dueDate === undefined ? undefined : String(info.dueDate),
+      location: loc.documentId === undefined ? undefined : { documentId: String(loc.documentId), title: loc.title === undefined ? undefined : String(loc.title) },
+    };
+  });
 }
 
 function leonDocsFrom(entries: LeonSnapshot["docs"]): Doc[] {
-  return entries.map((e) => importLeonDoc(e.block));
+  return entries.map((e) => ({ ...importLeonDoc(e.block), tags: e.tags ?? [] }));
 }
 
 /** my app idea's /folders mixes real folders with these special locations. */
@@ -84,7 +119,7 @@ function taskLabel(md: string): string {
 /** Live space first (dev proxy), committed snapshot second, offline last. */
 function useLeonSpace(): LeonState {
   const [st, setSt] = useState<LeonState>({
-    docs: [], note: "idea · …", folders: [], folderDocs: {}, tasks: [],
+    docs: [], note: "idea · …", folders: [], folderDocs: {}, tasks: [], reminders: [],
   });
   useEffect(() => {
     let alive = true;
@@ -119,10 +154,14 @@ function useLeonSpace(): LeonState {
         }
         const tr = await fetch("/leon-api/tasks?scope=all");
         if (tr.ok) tasks = ((await tr.json()) as { items: LeonTask[] }).items;
+        const rr = await fetch("/leon-api/reminders");
+        const reminders = rr.ok
+          ? normalizeReminders(((await rr.json()) as { items?: unknown[] }).items ?? [])
+          : [];
         if (!alive) return;
         setSt({
           docs: leonDocsFrom(items.map((it, i) => ({ id: it.id, title: it.title, block: blocks[i]! }))),
-          note: "idea · live", folders, folderDocs, tasks,
+          note: "idea · live", folders, folderDocs, tasks, reminders,
         });
         return;
       } catch { /* no proxy (offline verify) → committed snapshot */ }
@@ -135,6 +174,7 @@ function useLeonSpace(): LeonState {
           docs: leonDocsFrom(snap.docs),
           note: "idea · snapshot " + (snap.fetchedAt?.slice(0, 10) ?? ""),
           folders: snap.folders ?? [], folderDocs: snap.folderDocs ?? {}, tasks: snap.tasks ?? [],
+          reminders: snap.reminders ?? [],
         });
       } catch {
         if (alive) setSt((s) => ({ ...s, note: "idea · offline" }));
@@ -198,6 +238,16 @@ export function App() {
   const dark = useDarkMode();
   const allDocs = useMemo(() => [...DOCS, ...leon.docs], [leon.docs]);
 
+  // my app idea's Space Settings → Tags lists the space's tags; the sidebar can
+  // narrow the doc lists to one tag at a time. Clicking again clears.
+  const [tagFilter, setTagFilter] = useState<string | null>(null);
+  const shown = (d: Doc) => !tagFilter || d.tags.includes(tagFilter);
+  const tagAgg = useMemo(() => {
+    const m = new Map<string, string[]>();
+    for (const d of allDocs) for (const t of d.tags) m.set(t, [...(m.get(t) ?? []), d.id]);
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [allDocs]);
+
   // Sidebar folder groups: each real folder lists its docs; anything left
   // over (a doc in no folder, or a dup) lands in "Unsorted".
   const leonGroups = useMemo(() => {
@@ -258,6 +308,12 @@ export function App() {
     if (i >= 0) openDoc(i);
   };
 
+  /** my app idea's Navigation ▸ Daily Note opens today's note; vault doc wins. */
+  const openDailyNote = () => {
+    const i = DOCS.findIndex((d) => d.isDailyNote && d.title === TODAY);
+    if (i >= 0) openDoc(i);
+  };
+
   const commitEdit = (i: number, md: string) => {
     setBlocks((bs) => bs.map((b, j) => (j === i && b.type === "text" ? { ...b, markdown: md } : b)));
     setEditing(null);
@@ -286,16 +342,30 @@ export function App() {
         </header>
         <nav>
           <div className="nav-group">
+            <span className="nav-sep">Daily note</span>
+            <button
+              data-testid="daily-note"
+              className={doc.isDailyNote && doc.title === TODAY ? "on" : ""}
+              onClick={openDailyNote}
+            >
+              <span className="tick">🗓</span>
+              <span className="trunc">Today · {TODAY}</span>
+            </button>
+          </div>
+
+          <div className="nav-group">
             <span className="nav-sep">Leon vault</span>
             {DOCS.map((d, i) => (
-              <button
-                key={d.id}
-                data-testid={"doc-" + d.id}
-                className={i === docIdx ? "on" : ""}
-                onClick={() => openDoc(i)}
-              >
-                <span className="trunc">{d.title}</span>
-              </button>
+              shown(d) ? (
+                <button
+                  key={d.id}
+                  data-testid={"doc-" + d.id}
+                  className={i === docIdx ? "on" : ""}
+                  onClick={() => openDoc(i)}
+                >
+                  <span className="trunc">{d.title}</span>
+                </button>
+              ) : null
             ))}
           </div>
 
@@ -309,6 +379,8 @@ export function App() {
                     {g.ids.map((id) => {
                       const ci = leon.docs.findIndex((d) => d.id === id);
                       const i = DOCS.length + ci;
+                      const d = allDocs[i];
+                      if (!d || !shown(d)) return null;
                       return (
                         <button
                           key={id}
@@ -345,6 +417,42 @@ export function App() {
                   </button>
                 );
               })}
+            </div>
+          )}
+
+          {leon.reminders.length > 0 && (
+            <div className="nav-group">
+              <span className="nav-sep">Reminders · {leon.reminders.length}</span>
+              {leon.reminders.map((r) => (
+                <button
+                  key={r.id}
+                  data-testid={"reminder-" + r.id}
+                  className="task-row"
+                  title={`${r.title ?? r.text ?? r.id} — ${r.location?.title ?? ""}`}
+                  onClick={() => openDocById(r.location?.documentId)}
+                >
+                  <span className="tick">⏰</span>
+                  <span className="trunc">{r.title ?? r.text ?? r.id}</span>
+                  {r.due ? <span className="task-src">{r.due.slice(0, 10)}</span> : null}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {tagAgg.length > 0 && (
+            <div className="nav-group">
+              <span className="nav-sep">Tags · {tagAgg.length}</span>
+              {tagAgg.map(([name, ids]) => (
+                <button
+                  key={name}
+                  data-testid={"tag-" + name}
+                  className={tagFilter === name ? "on" : ""}
+                  onClick={() => setTagFilter(tagFilter === name ? null : name)}
+                >
+                  <span className="trunc">#{name}</span>
+                  <span className="task-src">{ids.length}</span>
+                </button>
+              ))}
             </div>
           )}
         </nav>
