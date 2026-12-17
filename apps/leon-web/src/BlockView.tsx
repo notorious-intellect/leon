@@ -47,11 +47,17 @@ function TextView({ block }: { block: TextBlock }) {
   }
   const md = block.markdown;
   const tagged = md.trimStart();
+  const calloutTagged = tagged.startsWith("<callout>");
 
-  if (block.decorations?.includes("callout") && !tagged.startsWith("<callout>"))
+  if (block.decorations?.includes("callout") && !calloutTagged)
     return <div className="callout" style={style} dangerouslySetInnerHTML={html(renderLeonFragment(md))} />;
   if (block.decorations?.includes("quote") && !tagged.startsWith(">"))
     return <blockquote style={style} dangerouslySetInnerHTML={html(renderLeonFragment(md))} />;
+  // Wire callouts (<callout>…</callout> inside the markdown) always go through
+  // the fragment renderer — the card comes from the fragment, not the
+  // decorations, and textStyle/listStyle must not steal them first.
+  if (calloutTagged)
+    return <div className="leon-md" style={style} dangerouslySetInnerHTML={html(renderLeonFragment(md))} />;
 
   switch (block.textStyle) {
     case "h1": return <h1 style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md))} />;
