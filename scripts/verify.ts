@@ -76,6 +76,10 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
   };
   await page.goto(base);
   await page.waitForSelector('nav [data-testid^="doc-"]');
+  // The idea group + tasks load from a sequential fetch chain (proxy or
+  // snapshot); wait for them before counting — same settle rule as the journey.
+  await page.waitForSelector('details.folder > summary', { timeout: 20_000 });
+  await page.waitForSelector('[data-testid^="task-"]', { timeout: 20_000 });
 
   // P1 — nav completeness: every vault + idea doc and task row, once each;
   // one collapsible group per real folder.
