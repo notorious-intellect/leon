@@ -1,9 +1,13 @@
 // BlockView.tsx — render one LEON block per type. Text blocks are
 // click-to-edit (inline textarea, commit on blur, Escape cancels); nested
 // containers (accordion, page) render their children recursively, read-only.
+// Text DISPLAY runs idea markdown fragments through leon-md.ts (callouts,
+// highlights, headings, lists, quotes, inline marks) — matching the idea
+// app, which renders its own docs' wire markup.
 
 import { type CSSProperties } from "react";
 import { type Block, type TextBlock } from "@leon/core";
+import { inlineMarkdown, renderLeonFragment } from "./leon-md.ts";
 
 interface Props {
   block: Block;
@@ -28,6 +32,9 @@ function fmtSize(n: number): string {
       : n + " B";
 }
 
+/** dangerouslySetInnerHTML with the block's inline style carried through. */
+const html = (s: string) => ({ __html: s });
+
 function TextView({ block }: { block: TextBlock }) {
   const style: CSSProperties = { ...indent(block) };
   if (block.color) style.color = block.color;
@@ -39,30 +46,35 @@ function TextView({ block }: { block: TextBlock }) {
       : "system-ui, sans-serif";
   }
   const md = block.markdown;
+  const tagged = md.trimStart();
 
-  if (block.decorations?.includes("callout")) return <div className="callout" style={style}>{md}</div>;
-  if (block.decorations?.includes("quote")) return <blockquote style={style}>{md}</blockquote>;
+  if (block.decorations?.includes("callout") && !tagged.startsWith("<callout>"))
+    return <div className="callout" style={style} dangerouslySetInnerHTML={html(renderLeonFragment(md))} />;
+  if (block.decorations?.includes("quote") && !tagged.startsWith(">"))
+    return <blockquote style={style} dangerouslySetInnerHTML={html(renderLeonFragment(md))} />;
 
   switch (block.textStyle) {
-    case "h1": return <h1 style={style}>{md}</h1>;
-    case "h2": return <h2 style={style}>{md}</h2>;
-    case "h3": return <h3 style={style}>{md}</h3>;
-    case "h4": return <h4 style={style}>{md}</h4>;
-    case "caption": return <p className="caption" style={style}>{md}</p>;
+    case "h1": return <h1 style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md))} />;
+    case "h2": return <h2 style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md))} />;
+    case "h3": return <h3 style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md))} />;
+    case "h4": return <h4 style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md))} />;
+    case "caption": return <p className="caption" style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md))} />;
     default: break;
   }
   switch (block.listStyle) {
-    case "bullet": return <div className="li" style={style}>{md}</div>;
-    case "numbered": return <div className="li numbered" style={style}>{md}</div>;
+    // The block chrome supplies the bullet/number — drop the wire marker so
+    // idea docs don't render "• - item".
+    case "bullet": return <div className="li" style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md.replace(/^[-*]\s+/, "")))} />;
+    case "numbered": return <div className="li numbered" style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md.replace(/^\d+[.)]\s+/, "")))} />;
     case "task":
       return (
         <label className="task" style={style}>
           <input type="checkbox" checked={block.checked === true} readOnly />
-          {md}
+          <span dangerouslySetInnerHTML={html(inlineMarkdown(md))} />
         </label>
       );
-    case "toggle": return <div className="toggle" style={style}>{md}</div>;
-    default: return <p style={style}>{md}</p>;
+    case "toggle": return <div className="toggle" style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md))} />;
+    default: return <div className="leon-md" style={style} dangerouslySetInnerHTML={html(renderLeonFragment(md))} />;
   }
 }
 
