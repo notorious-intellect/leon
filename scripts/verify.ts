@@ -317,11 +317,22 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
     };
   });
   await page.setViewportSize({ width: 1280, height: 900 });
+  // The Info panel collapses and reopens (user decision: always visible + toggle).
+  await page.locator('[data-testid="info-collapse"]').click();
+  const collapsed = await page.evaluate(
+    () => getComputedStyle(document.querySelector('[data-testid="info-panel"]') as HTMLElement).display === "none",
+  );
+  await page.locator('[data-testid="info-toggle"]').click();
+  const reopened = await page.evaluate(
+    () => getComputedStyle(document.querySelector('[data-testid="info-panel"]') as HTMLElement).display !== "none",
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
   m.push({
     id: "P16",
-    pass: hdr.size >= 24 && hdr.weight >= 600 && hdr.rule >= 1 && hdr.infoShown && hdr.loc.includes("📁"),
-    detail: `title ${hdr.size}px/${hdr.weight}, rule ${hdr.rule}px, info ${hdr.infoShown}, loc ${hdr.loc.trim()}`,
+    pass: hdr.size >= 24 && hdr.weight >= 600 && hdr.rule >= 1 && hdr.infoShown && hdr.loc.includes("📁") && collapsed && reopened,
+    detail: `title ${hdr.size}px/${hdr.weight}, rule ${hdr.rule}px, info ${hdr.infoShown}, loc ${hdr.loc.trim()}, collapse ${collapsed}, reopen ${reopened}`,
   });
+  await page.setViewportSize({ width: 1280, height: 900 });
 
   return m;
 }

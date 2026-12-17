@@ -9,7 +9,7 @@ body {
   background: #fafafa;
 }
 
-.app { display: grid; grid-template-columns: 244px minmax(0, 1fr); min-height: 100vh; }
+.app { display: grid; grid-template-columns: 244px minmax(0, 1fr) 260px; min-height: 100vh; }
 
 /* --- sidebar (idea form: space nav on the left) -------------------------
    my app idea's rail: ~240 px, title-case bold section headers as dividers (no
@@ -68,7 +68,7 @@ details.folder[open] > summary::before { content: "▾ "; }
 
 /* --- editor canvas --------------------------------------------------------- */
 #editor { display: flex; flex-direction: column; gap: 2px; }
-#editor > .col { max-width: 760px; width: 100%; margin: 0 auto; padding: 6px 24px 48px; }
+#editor > .col { max-width: 700px; width: 100%; margin: 0 auto; padding: 6px 24px 48px; }
 
 /* block interaction: hover halo + click-to-edit cursor (text blocks only) */
 #editor > .col > div { border-radius: 6px; padding: 2px 6px; }
@@ -197,6 +197,7 @@ textarea.edit {
   border: 0; border-radius: 999px; cursor: pointer; font: inherit;
   background: #ececec; color: #333; font-size: 12px;
 }
+.doc-actions { display: inline-flex; gap: 8px; align-items: center; }
 .doc-toolbar .round { width: 26px; height: 26px; font-size: 15px; line-height: 1; }
 .doc-toolbar .share { padding: 5px 14px; }
 .doc-meta {
@@ -263,13 +264,21 @@ textarea.edit {
 .hl-red { background: #fecaca; color: #7f1d1d; }
 
 /* --- layout extras: panels centred with the column; narrow screens --------- */
-.main .panel { max-width: 808px; margin-left: auto; margin-right: auto; padding: 12px 24px 0; }
+.main .panel { max-width: 748px; margin-left: auto; margin-right: auto; padding: 12px 24px 0; }
 
-/* --- info inspector (my app idea's right panel; ≥1400 px like the desktop shell) -- */
+/* --- info inspector (my app idea's right panel; collapse toggle, P16) ------------- */
 .info {
   border-left: 1px solid #e0e0e0; padding: 14px 16px; overflow-y: auto;
-  display: none; flex-direction: column; gap: 18px; background: #fbfbfc;
+  display: flex; flex-direction: column; gap: 18px; background: #fbfbfc;
 }
+.app.info-off { grid-template-columns: 244px minmax(0, 1fr); }
+.app.info-off .info { display: none; }
+.info-head { display: flex; align-items: center; justify-content: space-between; }
+.info-collapse {
+  border: 0; background: transparent; cursor: pointer; font: inherit;
+  font-size: 15px; line-height: 1; color: #7a7a7a; padding: 2px 6px;
+}
+.info-collapse:hover { color: inherit; }
 .info-tab { font-size: 13px; font-weight: 600; }
 .info-sep {
   display: block; font-size: 11px; text-transform: uppercase;
@@ -281,12 +290,9 @@ textarea.edit {
   background: #efefef; border-radius: 8px; padding: 7px 10px; font: inherit;
   font-size: 12px; color: #333;
 }
-@media (min-width: 1400px) {
-  .app { grid-template-columns: 244px minmax(0, 1fr) 300px; }
-  .info { display: flex; }
-}
 @media (max-width: 760px) {
   .app { grid-template-columns: 1fr; }
+  .app .info { display: none; }
   .sidebar { position: static; max-height: none; border-right: none; border-bottom: 1px solid #e2e2e2; }
 }
 

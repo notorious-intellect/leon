@@ -333,6 +333,7 @@ export function App() {
   };
 
   const doc = allDocs[docIdx];
+  const [infoOpen, setInfoOpen] = useState(true);
   // my app idea's Info panel shows a document's location; mirror that reverse lookup.
   const docLocation = doc.isDailyNote
     ? "Daily notes"
@@ -340,7 +341,7 @@ export function App() {
       ?? (DOCS.some((d) => d.id === doc.id) ? "Leon vault" : "Unsorted");
 
   return (
-    <div className="app">
+    <div className={"app" + (infoOpen ? "" : " info-off")}>
       <aside className="sidebar">
         <header>
           <h1>LEON</h1>
@@ -483,13 +484,23 @@ export function App() {
           >
             ＋
           </button>
-          <button
-            className="share"
-            data-testid="info-share"
-            onClick={() => setExportMd(serializeMarkdown(blocks))}
-          >
-            Share
-          </button>
+          <span className="doc-actions">
+            <button
+              className="round"
+              data-testid="info-toggle"
+              title="Toggle info panel"
+              onClick={() => setInfoOpen((v) => !v)}
+            >
+              ◧
+            </button>
+            <button
+              className="share"
+              data-testid="info-share"
+              onClick={() => setExportMd(serializeMarkdown(blocks))}
+            >
+              Share
+            </button>
+          </span>
         </div>
         <div className="doc-meta">
           <strong>{doc.title}</strong>
@@ -571,7 +582,17 @@ export function App() {
       </div>
 
       <aside className="info" data-testid="info-panel">
-        <span className="info-tab">Info</span>
+        <div className="info-head">
+          <span className="info-tab">Info</span>
+          <button
+            className="info-collapse"
+            data-testid="info-collapse"
+            title="Hide info"
+            onClick={() => setInfoOpen(false)}
+          >
+            ✕
+          </button>
+        </div>
         <section>
           <span className="info-sep">Properties</span>
           {doc.modified ? (
