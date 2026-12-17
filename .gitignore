@@ -6,3 +6,4 @@ dist/
 bun.lock.bak
 .env
 benches/report.json
+apps/leon-desktop/src-tauri/target/
