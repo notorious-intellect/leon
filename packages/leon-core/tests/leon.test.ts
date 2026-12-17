@@ -139,10 +139,10 @@ describe("PlainTextSearch importer", () => {
     expect(counts.status).toBe(1);
     expect(counts.progress).toBe(1);
     expect(counts.toc).toBe(1);
-    expect(counts.embed).toBe(1);
+    expect(counts.embed).toBe(2);
     expect(counts.whiteboard).toBe(1);
     expect(counts.accordion).toBe(1);
-    expect(doc.blocks.length).toBe(27);
+    expect(doc.blocks.length).toBe(28);
   });
 
   test("structural details survive import", () => {
@@ -153,7 +153,7 @@ describe("PlainTextSearch importer", () => {
     expect(st).toMatchObject({ status: "doing", label: "In progress" });
     const pr = doc.blocks.find((b) => b.type === "progress") as { value: number };
     expect(pr.value).toBe(65);
-    const emb = doc.blocks.find((b) => b.type === "embed") as { url: string; title?: string };
+    const emb = doc.blocks.find((b) => b.type === "embed" && (b as { url: string }).url === "https://example.com") as { url: string; title?: string };
     expect(emb).toMatchObject({ url: "https://example.com", title: "Example" });
   });
 });

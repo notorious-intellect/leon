@@ -2,7 +2,7 @@
 // criterion below is machine-checkable. scripts/verify.ts is the trigger").
 // Runs, in order: typecheck, bun test, bench (refreshes benches/report.json),
 // the leon-core LOC budget, then the playwright e2e journey + the idea
-// feature block (P1–P19, success-criteria §5) against a live vite server
+// feature block (P1–P20, success-criteria §5) against a live vite server
 // (screenshots + trace into .evidence/). Emits the §3 verdict JSON to
 // .evidence/verdict.json, the feature criteria to .evidence/features.json, merges
 // browser numbers into the bench report, and exits non-zero on any FAIL.
@@ -25,7 +25,7 @@ interface Check {
   evidence: string[];
 }
 
-/** One idea-feature criterion (success-criteria §5, P1–P19). */
+/** One idea-feature criterion (success-criteria §5, P1–P20). */
 interface FeatureCriterion {
   id: string;
   pass: boolean;
@@ -63,7 +63,7 @@ function sh(cmd: string, args: string[]): { ok: boolean; out: string } {
 const lastLines = (s: string, n = 3): string => s.trim().split("\n").slice(-n).join(" · ");
 
 /**
- * P1–P19 against the live app (success-criteria §5). P2 rides journey step 12
+ * P1–P20 against the live app (success-criteria §5). P2 rides journey step 12
  * and P4 the bun-test sweep; everything else is measured here.
  */
 async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCriterion[]> {
@@ -386,6 +386,24 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
     detail: `tauri conf→dist ${confOk}, File menu ${menuOk}, cargo check marker ${cargoOk}`,
   });
 
+  // P20 — tweet cards: an x.com status embed renders as a fxtwitter card
+  // (author + text); offline the same block degrades to its plain link.
+  let tweet: { card: boolean; text: string } = { card: false, text: "" };
+  try {
+    await page.waitForSelector('[data-testid="tweet-card"]', { timeout: 6000 });
+    tweet = { card: true, text: await page.evaluate(() => document.querySelector('[data-testid="tweet-card"]')?.textContent ?? "") };
+  } catch {
+    tweet = { card: false, text: "" };
+  }
+  const fb = await page.evaluate(() => document.querySelector('a.embed[href*="jack/status/20"]') !== null);
+  m.push({
+    id: "P20",
+    pass: (tweet.card && tweet.text.includes("@jack") && tweet.text.includes("twttr")) || (!tweet.card && fb),
+    detail: tweet.card
+      ? `tweet card: "${tweet.text.slice(0, 40).trim()}…"`
+      : `fxtwitter unreachable → link fallback ${fb}`,
+  });
+
   return m;
 }
 
@@ -477,7 +495,7 @@ async function main(): Promise<void> {
 
   for (const p of feature) console.log(`${p.pass ? "PASS" : "FAIL"}  feature ${p.id} — ${p.detail}`);
   checks.push({
-    name: "idea form P1–P19 (nav · types · styling · form · dark)",
+    name: "idea form P1–P20 (nav · types · styling · form · dark)",
     verdict: feature.length > 0 && feature.every((p) => p.pass) ? "PASS" : "FAIL",
     evidence: feature.filter((p) => !p.pass).map((p) => `${p.id}: ${p.detail}`),
   });

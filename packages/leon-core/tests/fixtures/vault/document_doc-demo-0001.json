@@ -1,17 +1,17 @@
 {
- "blockCount": 27,
- "contentHash": "GOLDEN01",
- "documentId": "doc-demo-0001",
- "isDailyNote": false,
- "lastViewed": 795611447.428167,
- "markdownContent": "# LEON demo\n\nintro paragraph with **bold**\n\n## Lists\n\n- bullet one\n- bullet two\n  - nested bullet\n- [ ] open task\n- [x] done task\n\n+ Toggle title\n  - child under toggle\n\n> [!callout] first callout line\n> [!callout] second callout line\n> plain quote\n\n---\n\n```ts\nconst x = 1\n```\n\n$$E = mc^2$$\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\nhttps://example.com\n\n![logo](/logo.svg)\n\n::status:doing=In progress::\n\n::progress:65::\n\n::toc::\n\n::embed:https://example.com|Example::\n\n:::accordion Click me\n  hidden child content\n  - [ ] nested task\n:::\n\n```mermaid\ngraph TD; A-->B;\n```\n\n```diff\n+ added line\n- removed line\n```\n\n::whiteboard:[{\"id\":\"e1\",\"kind\":\"note\",\"x\":40,\"y\":40,\"w\":220,\"h\":90,\"text\":\"Launch plan\"},{\"id\":\"e2\",\"kind\":\"note\",\"x\":420,\"y\":160,\"w\":220,\"h\":90,\"text\":\"Ship it\"},{\"id\":\"e3\",\"kind\":\"connector\",\"x\":0,\"y\":0,\"w\":0,\"h\":0,\"from\":\"e1\",\"to\":\"e2\"}]::\n",
- "modified": 795611491.249674,
- "plainTextContent": "LEON demo\nintro paragraph with bold\n",
- "stamp": "stamp-demo-0001",
- "tagSearchContent": "#demo #type/app",
- "tags": [
-  "demo",
-  "type/app"
- ],
- "title": "LEON demo"
+  "blockCount": 28,
+  "contentHash": "GOLDEN01",
+  "documentId": "doc-demo-0001",
+  "isDailyNote": false,
+  "lastViewed": 795611447.428167,
+  "markdownContent": "# LEON demo\n\nintro paragraph with **bold**\n\n## Lists\n\n- bullet one\n- bullet two\n  - nested bullet\n- [ ] open task\n- [x] done task\n\n+ Toggle title\n  - child under toggle\n\n> [!callout] first callout line\n> [!callout] second callout line\n> plain quote\n\n---\n\n```ts\nconst x = 1\n```\n\n$$E = mc^2$$\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\nhttps://example.com\n\n::embed:https://x.com/jack/status/20|First tweet::\n\n![logo](/logo.svg)\n\n::status:doing=In progress::\n\n::progress:65::\n\n::toc::\n\n::embed:https://example.com|Example::\n\n:::accordion Click me\n  hidden child content\n  - [ ] nested task\n:::\n\n```mermaid\ngraph TD; A-->B;\n```\n\n```diff\n+ added line\n- removed line\n```\n\n::whiteboard:[{\"id\":\"e1\",\"kind\":\"note\",\"x\":40,\"y\":40,\"w\":220,\"h\":90,\"text\":\"Launch plan\"},{\"id\":\"e2\",\"kind\":\"note\",\"x\":420,\"y\":160,\"w\":220,\"h\":90,\"text\":\"Ship it\"},{\"id\":\"e3\",\"kind\":\"connector\",\"x\":0,\"y\":0,\"w\":0,\"h\":0,\"from\":\"e1\",\"to\":\"e2\"}]::\n",
+  "modified": 795611491.249674,
+  "plainTextContent": "LEON demo\nintro paragraph with bold\n",
+  "stamp": "stamp-demo-0001",
+  "tagSearchContent": "#demo #type/app",
+  "tags": [
+    "demo",
+    "type/app"
+  ],
+  "title": "LEON demo"
 }

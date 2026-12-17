@@ -5,7 +5,7 @@
 // highlights, headings, lists, quotes, inline marks) — matching the idea
 // app, which renders its own docs' wire markup.
 
-import { type CSSProperties } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { type Block, type TextBlock } from "@leon/core";
 import { inlineMarkdown, renderLeonFragment } from "./leon-md.ts";
 
@@ -34,6 +34,53 @@ function fmtSize(n: number): string {
 
 /** dangerouslySetInnerHTML with the block's inline style carried through. */
 const html = (s: string) => ({ __html: s });
+
+/** fxtwitter payload subset a tweet card renders. */
+interface TweetData {
+  url?: string;
+  text?: string;
+  author?: { name?: string; screen_name?: string; avatar_url?: string };
+}
+
+/**
+ * Tweet card for x.com / twitter.com status embeds: fetches fxtwitter
+ * (no auth, CORS-open) and renders author + text; offline or non-tweet
+ * URLs degrade to the plain link the embed block already had.
+ */
+function TweetCard({ id, href, fallback, style }: {
+  id: string; href: string; fallback: string; style?: CSSProperties;
+}) {
+  const [tw, setTw] = useState<TweetData | null>(null);
+  useEffect(() => {
+    let on = true;
+    fetch(`https://api.fxtwitter.com/2/status/${id}`)
+      .then((r) => r.json())
+      .then((j: { status?: TweetData }) => { if (on && j.status) setTw(j.status); })
+      .catch(() => { /* offline: keep the link fallback */ });
+    return () => { on = false; };
+  }, [id]);
+  if (!tw) {
+    return (
+      <a className="embed" href={href} style={style}>
+        {fallback}
+      </a>
+    );
+  }
+  return (
+    <a className="tweet" data-testid="tweet-card" href={tw.url ?? href} style={style}>
+      {tw.author?.avatar_url ? (
+        <img className="tweet-avatar" src={tw.author.avatar_url} alt="" />
+      ) : null}
+      <span className="tweet-body">
+        <span className="tweet-name">
+          {tw.author?.name ?? tw.author?.screen_name ?? "post"}
+          {tw.author?.screen_name ? ` · @${tw.author.screen_name}` : ""}
+        </span>
+        <span className="tweet-text">{tw.text}</span>
+      </span>
+    </a>
+  );
+}
 
 function TextView({ block }: { block: TextBlock }) {
   const style: CSSProperties = { ...indent(block) };
@@ -201,12 +248,16 @@ export function BlockView({ block, editing = false, onCommit, onCancel }: Props)
         </pre>
       );
 
-    case "embed":
-      return (
+    case "embed": {
+      const tw = /(?:x|twitter|fxtwitter)\.com\/\w+\/status\/(\d+)/i.exec(block.url);
+      return tw ? (
+        <TweetCard id={tw[1] ?? ""} href={block.url} fallback={block.title ?? block.url} style={indent(block)} />
+      ) : (
         <a className="embed" href={block.url} style={indent(block)}>
           {block.title ?? block.url}
         </a>
       );
+    }
 
     case "whiteboard": {
       const byId = new Map(block.elements.map((e) => [e.id, e]));
