@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import {
-  parseMarkdown, serializeMarkdown, importLeonBlocks, toLeonBlocks,
-  importPlainTextSearch, importVault, fromDate, ALL_TYPES, EXCLUSIVE_TYPES,
-  REGISTRY, isKnownType, type Block, type BlockType, type Doc,
+  parseMarkdown, serializeMarkdown, importLeonBlocks, importLeonDoc, toLeonBlocks,
+  importPlainTextSearch, importVault, fromDate, documentFromJSON, documentToJSON,
+  ALL_TYPES, EXCLUSIVE_TYPES, REGISTRY, isKnownType,
+  type Block, type BlockType, type LeonBlockJson, type Doc,
 } from "../src/index.ts";
 import { readFileSync } from "node:fs";
 
@@ -206,6 +207,41 @@ describe("registry", () => {
     for (const t of EXCLUSIVE_TYPES) {
       const def = REGISTRY[t]!;
       expect(typeof def.leonFallback === "string" || def.leonFallback === undefined).toBe(true);
+    }
+  });
+});
+
+describe("live idea docs (REST GET /blocks?id= shape, captured 2026-12-17)", () => {
+  const F = new URL("./fixtures/leon-live/", import.meta.url).pathname;
+  const goodRules = JSON.parse(readFileSync(F + "good-rules.json", "utf8")) as LeonBlockJson;
+  const glbr = JSON.parse(readFileSync(F + "glbr.json", "utf8")) as LeonBlockJson;
+
+  test("page root becomes the Doc; content becomes the flat block list", () => {
+    const doc = importLeonDoc(goodRules);
+    expect(doc.id).toBe("1DE92A9F-3A1B-4D15-857A-7820AF71BEB5");
+    expect(doc.title).toBe("Good Rules");
+    expect(doc.tags).toEqual([]);
+    expect(doc.blocks.length).toBe(1);
+    expect(doc.blocks[0]).toMatchObject({ type: "text", markdown: "" });
+  });
+
+  test("page styling is captured verbatim for the renderer", () => {
+    expect(importLeonDoc(goodRules).styling).toMatchObject({
+      fontFamily: "system",
+      themeId: "default",
+    });
+    const styled = importLeonDoc(glbr);
+    expect(styled.title).toBe("GLBR");
+    expect(styled.blocks).toEqual([]);
+    expect(styled.styling).toMatchObject({ fontFamily: "system-mono", themeId: "silent-night" });
+  });
+
+  test("live docs round-trip through native JSON (styling included)", () => {
+    for (const raw of [goodRules, glbr]) {
+      const d = importLeonDoc(raw);
+      const restored = documentFromJSON(JSON.parse(documentToJSON(d)));
+      expect(restored).toEqual(d);
+      expect(restored.styling).toEqual(d.styling);
     }
   });
 });

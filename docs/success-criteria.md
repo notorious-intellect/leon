@@ -47,7 +47,7 @@ stop_when`.
 
 A verdict belongs to the tested commit; a new commit needs a fresh check.
 
-## 4. External surfaces — status (2026-12-17: FDA ✓, idea MCP ✓, FxTwitter ✓)
+## 4. External surfaces — status (2026-12-17: FDA ✓, idea MCP ✓, idea REST ✓, FxTwitter ✓)
 
 - **X (Twitter) — VERIFIED via FxTwitter.** User skipped the xurl/X-API setup
   on purpose; `https://api.fxtwitter.com` (no auth) serves
@@ -60,19 +60,19 @@ A verdict belongs to the tested commit; a new commit needs a fresh check.
   `collections list`, `folders list`, `connection info`, writes, `@1`
   chaining). Space "Notorious Intellect": 8 docs incl. **Good Rules**
   (`1DE92A9F-…`, created 2026-12-17), 2 folders ("How to use the app" ×3,
-  "Repos" ×5), 0 collections. idea is **cloud-first** on this Mac — container
-  `Data/` is empty; nothing lives on disk unless marked "keep on device".
-- **idea REST API — shape documented, key pending.** Base
-  `https://connect.example.com/links/<id>/api/v1`, key `pdk_…` (idea →
-  Connections → New API Connection). `GET /documents`; `GET /blocks?id=` with
-  `Accept: application/json` (block properties) or `text/markdown` (idea
-  extensions: `<page>`, `<callout>`, `==highlight==`, `$formula$`, `block://`
-  links, 2-space indent = nesting). Limits: 50 req/10 s per IP, 100/60 s per
-  space, 20 000 blocks/60 s. `.env` slots (`LEON_API_URL`, `LEON_API_KEY`)
-  exist but are **empty** — the user's edit did not land; MCP covers live
-  reads meanwhile. Structure documented in `.env.example`.
-- **Live Realm read — deferred, not TCC-blocked.** Full Disk Access verified;
-  the store is empty because docs are cloud-only until marked "keep on
-  device". Marking one materializes the Realm + PlainTextSearch JSON for
-  offline import path (a). The importer stays verified against golden
-  fixtures shaped exactly like the documented PlainTextSearch/REST JSON.
+  "Repos" ×5), 0 collections.
+- **idea REST API — VERIFIED live (2026-12-17).** `.env` creds landed
+  (`LEON_API_URL` = `connect.example.com/links/8Eq9SJySAEQ/api/v1`,
+  `LEON_API_KEY` = `pdk_…`); auth = `Authorization: Bearer`; `GET /documents`
+  → 200 (same 8 docs as MCP); `GET /blocks?id=` → ONE block object
+  `{id,type,textStyle,styling,markdown,content[]}` → `importLeonDoc` → leon
+  `Doc`s with verbatim `styling`. Limits: 50 req/10 s per IP, 100/60 s per
+  space, 20 000 blocks/60 s. `scripts/leon-api.ts` snapshots the space to
+  `apps/leon-web/public/leon-live.json`; the app renders the live space
+  (vite proxy) with snapshot fallback — feature-first per the user directive.
+- **Live Realm — LOCATED.** On-device "Repos" (2.2 MB in idea settings)
+  materialized `…/com.lukilabs.lukiapp/LukiMain_<spaceId>_<uuid>.realm`
+  (4,718,592 B, mtime 2026-12-17 11:50 — the on-device sync wrote it). The
+  shell can `stat` it but not `open` it (EPERM on the container's `Data/Library`
+  subtree — TCC), so realm bytes stay unreadable for leon; REST + snapshot are
+  the import path. PlainTextSearch JSON still absent (cloud-first space).

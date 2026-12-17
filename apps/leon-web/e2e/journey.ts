@@ -146,6 +146,18 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("block-count")).toHaveText(blocks.length + " blocks");
   });
 
+  // 11. The live idea space renders: the nav grows a leon group (dev proxy
+  // or committed snapshot — either way the first leon doc opens like any
+  // other: chip matches, blocks render, styling applies).
+  await step("leon space doc opens", async () => {
+    const leonBtn = page.locator('nav [data-testid^="doc-"]').nth(3);
+    await expect(leonBtn).toBeVisible();
+    await leonBtn.click();
+    const { blocks } = await snapshot(page);
+    await expect(page.getByTestId("block-count")).toHaveText(blocks.length + " blocks");
+    await shot("04-leon-doc.png");
+  });
+
   const renderMs = (await snapshot(page)).renderMs;
   return { steps, renderMs, passed: steps.every((s) => s.ok) };
 }

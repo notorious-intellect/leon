@@ -155,6 +155,10 @@ export interface Doc {
   id: string;
   title: string;
   tags: string[];
+  /** idea page styling (fontFamily, backgroundColor pair, backdrop, themeId…)
+   *  captured verbatim from the wire; the renderer interprets it
+   *  (apps/leon-web leon-style.ts). Absent on native/fixture docs. */
+  styling?: Record<string, unknown>;
   isDailyNote?: boolean;
   modified?: Date;
   contentHash?: string;

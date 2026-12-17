@@ -137,8 +137,8 @@ async function main(): Promise<void> {
     tested_commit: commitRes.ok ? commitRes.out.trim() : "uncommitted",
     checks,
     unverified_checks: [
-      { name: "Live Realm read", reason: "idea is cloud-first on this Mac (container Data/ empty); docs read fine via idea MCP (connected); mark a doc 'keep on device' to materialize the Realm for offline import" },
-      { name: "idea REST API live calls", reason: "shape documented (connect.example.com/api-docs); .env LEON_API_URL + LEON_API_KEY slots empty — user edit did not land; MCP covers live reads meanwhile" },
+      { name: "Live Realm read", reason: "realm LOCATED (…/com.lukilabs.lukiapp/LukiMain_<spaceId>_<uuid>.realm, 4,718,592 B, mtime 2026-12-17 11:50 — the on-device sync wrote it) but the shell can stat and not open it (EPERM on the container's Data/Library subtree), so REST + snapshot remain the import path" },
+      { name: "idea REST API live calls", reason: "verified live 2026-12-17 out-of-band (Bearer auth; GET /documents + /blocks → 200; scripts/leon-api.ts snapshots the space) — listed here because verify itself stays offline-first (snapshot fallback)" },
       { name: "X search via FxTwitter", reason: "api.fxtwitter.com verified live (no auth, GET /2/status/20 → 200); agent-side research surface — verify stays offline-first" },
     ],
   };

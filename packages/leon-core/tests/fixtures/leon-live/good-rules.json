@@ -1,0 +1,16 @@
+{
+  "id": "1DE92A9F-3A1B-4D15-857A-7820AF71BEB5",
+  "type": "page",
+  "textStyle": "page",
+  "styling": {
+    "fontFamily": "system",
+    "backgroundColor": "#FFFFFF #222222",
+    "backdrop": "none",
+    "themeId": "default",
+    "separatorStyle": "line"
+  },
+  "markdown": "Good Rules",
+  "content": [
+    { "id": "3AD20DC3-0CF7-4B1F-9E84-7B76F08FD840", "type": "text", "markdown": "" }
+  ]
+}

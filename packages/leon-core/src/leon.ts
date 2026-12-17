@@ -7,7 +7,7 @@
 //   their closest idea shape per REGISTRY leonFallback).
 
 import {
-  type Block, type BlockStatus, type LeonBlockJson, type Decoration,
+  type Block, type BlockStatus, type LeonBlockJson, type Decoration, type Doc,
   type EmbedBlock, type FileBlock, type FontFamily, type ImageBlock,
   type LineBlock, type LineStyle, type ListStyle, type RichUrlBlock,
   type StatusBlock, type TextBlock, type TextStyle, type TocBlock,
@@ -24,6 +24,24 @@ const STATUS_VALUES = new Set(["todo", "doing", "done", "blocked"]);
 export function importLeonBlocks(input: LeonBlockJson | LeonBlockJson[]): Block[] {
   const list = Array.isArray(input) ? input : [input];
   return list.map(importLeonBlock);
+}
+
+/** A live idea document (REST `GET /blocks?id=` returns ONE page-root
+ *  object) → leon Doc: the page root's `markdown` is the title, its
+ *  `content` children become the flat block list, and `styling` is captured
+ *  verbatim for the renderer — the same Doc shape importPlainTextSearch
+ *  produces, so vault-level tools (round-trip, export) treat both alike. */
+export function importLeonDoc(c: LeonBlockJson): Doc {
+  const doc: Doc = {
+    id: asString(c.id) ?? newId(),
+    title: asString(c.markdown) ?? asString(c.title) ?? "",
+    tags: [],
+    blocks: Array.isArray(c.content) ? c.content.map(importLeonBlock) : [],
+  };
+  if (typeof c.styling === "object" && c.styling !== null) {
+    doc.styling = c.styling as Record<string, unknown>;
+  }
+  return doc;
 }
 
 function importLeonBlock(c: LeonBlockJson): Block {

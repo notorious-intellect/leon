@@ -79,3 +79,26 @@ Format: date — decision — why — rejected alternative.
   closely mirror leon's markdown dialect. A small adapter maps either shape
   into leon `Doc`s; built when a non-trivial live doc exists (Good Rules is
   title + one empty text block today).
+- **2026-12-17 — Feature-first: leon matches the idea app before new features.**
+  User directive. Consequences: the app's primary content is the live idea
+  space (8 docs via REST), not just the fixture vault; per-document `styling`
+  (fontFamily, backgroundColor pairs, backdrop gradients, themeId) is captured
+  verbatim on `Doc` and interpreted at render (`leon-style.ts`); LEON-exclusive
+  types stay registry-covered so idea compatibility is never lost.
+- **2026-12-17 — idea REST auth = `Authorization: Bearer <pdk_…>`; realm found.**
+  `GET {LEON_API_URL}/documents` → 200 (same 8 docs as MCP). `GET /blocks?id=`
+  returns ONE block object `{id,type,textStyle,styling,markdown,content[]}` —
+  maps onto `LeonBlockJson` 1:1; `importLeonDoc` turns a page root into a leon
+  `Doc` (flat blocks + verbatim `styling`). The on-device "Repos" folder
+  materialized the realm: `…/com.lukilabs.lukiapp/LukiMain_<spaceId>_<uuid>.realm`
+  (4,718,592 B, mtime 2026-12-17 11:50) — the shell can stat but not open it
+  (EPERM on the container's `Data/Library` subtree), so leon reads via REST,
+  not the realm file. Supersedes the "realm no longer exists on disk" entry.
+- **2026-12-17 — Live idea in leon-web = vite proxy + committed snapshot.**
+  The dev server proxies `/leon-api/*` → `connect.example.com/links/<id>/api/v1`
+  with the Bearer key from the repo-root `.env` (loadEnv pinned to the repo
+  root via `import.meta.url`, so verify's `cwd=apps/leon-web` spawn still
+  finds it). `bun scripts/leon-api.ts` writes `apps/leon-web/public/leon-live.json`;
+  the app tries live first, falls back to the snapshot, then to "offline".
+  Rejected: baking the key into the bundle (public repo), realm-file import
+  (TCC-blocked for the toolchain).

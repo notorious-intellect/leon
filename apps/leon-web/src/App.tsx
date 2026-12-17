@@ -2,19 +2,29 @@
 // click-to-edit text, "/" slash menu for inserting any block type (the 8
 // LEON-exclusive types included), markdown export, and re-import.
 //
+// Feature-first (user directive 2026-12-17): the live idea space is the app's
+// primary content. idea docs arrive via the dev-server REST proxy
+// (/leon-api → connect.example.com, Bearer key from repo-root .env) with a
+// committed-snapshot fallback (public/leon-live.json, refreshed by
+// `bun scripts/leon-api.ts`) so offline verifies and production builds still
+// render the real space. Per-document idea `styling` (fontFamily,
+// backgroundColor pairs, backdrop gradients, themeId) renders through
+// leon-style.ts — the only place that interprets it.
+//
 // Journey hooks for scripts/verify.ts (playwright):
 //   window.__leonBlocks   — live block list (snapshot comparisons)
 //   window.__leonRenderMs — stress-render wall time (in-browser budget)
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ALL_TYPES, importPlainTextSearch, newId, parseMarkdown, REGISTRY, serializeMarkdown,
-  type Block, type BlockType, type Doc,
+  ALL_TYPES, importLeonDoc, importPlainTextSearch, newId, parseMarkdown, REGISTRY,
+  serializeMarkdown, type Block, type BlockType, type LeonBlockJson, type Doc,
 } from "@leon/core";
 import demoJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-demo-0001.json";
 import dailyJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-daily-0002.json";
 import plainJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-plain-0003.json";
 import { BlockView } from "./BlockView.tsx";
+import { leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
 
 declare global {
@@ -30,6 +40,68 @@ const DOCS: Doc[] = [
   importPlainTextSearch(dailyJson),
   importPlainTextSearch(plainJson),
 ];
+
+// --- live idea space -------------------------------------------------------
+
+interface LeonSnapshot {
+  fetchedAt?: string;
+  docs: { id: string; title: string; block: LeonBlockJson }[];
+}
+
+function leonDocsFrom(entries: LeonSnapshot["docs"]): Doc[] {
+  return entries.map((e) => importLeonDoc(e.block));
+}
+
+/** Live space first (dev proxy), committed snapshot second, offline last. */
+function useCraftDocs(): { docs: Doc[]; note: string } {
+  const [docs, setDocs] = useState<Doc[]>([]);
+  const [note, setNote] = useState("leon · …");
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const r = await fetch("/leon-api/documents");
+        if (!r.ok) throw new Error(String(r.status));
+        const { items } = (await r.json()) as { items: { id: string; title: string }[] };
+        const blocks: LeonBlockJson[] = [];
+        for (const it of items) {
+          const b = await fetch(`/leon-api/blocks?id=${encodeURIComponent(it.id)}`);
+          blocks.push((await b.json()) as LeonBlockJson);
+        }
+        if (!alive) return;
+        setDocs(leonDocsFrom(items.map((it, i) => ({ id: it.id, title: it.title, block: blocks[i]! }))));
+        setNote("leon · live");
+        return;
+      } catch { /* no proxy (offline verify) → committed snapshot */ }
+      try {
+        const r = await fetch("/leon-live.json");
+        if (!r.ok) throw new Error(String(r.status));
+        const snap = (await r.json()) as LeonSnapshot;
+        if (!alive) return;
+        setDocs(leonDocsFrom(snap.docs));
+        setNote("leon · snapshot " + (snap.fetchedAt?.slice(0, 10) ?? ""));
+      } catch {
+        if (alive) setNote("leon · offline");
+      }
+    })();
+    return () => { alive = false; };
+  }, []);
+  return { docs, note };
+}
+
+/** idea styling picks the "light dark" half of each colour pair. */
+function useDarkMode(): boolean {
+  const [dark, setDark] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const fn = (e: MediaQueryListEvent) => setDark(e.matches);
+    mq.addEventListener("change", fn);
+    return () => mq.removeEventListener("change", fn);
+  }, []);
+  return dark;
+}
 
 function freshBlock(t: BlockType): Block {
   const id = newId();
@@ -66,6 +138,9 @@ export function App() {
   const [stressMs, setStressMs] = useState<number | null>(null);
   const stressT0 = useRef(0);
   const stressPending = useRef(false);
+  const leon = useCraftDocs();
+  const dark = useDarkMode();
+  const allDocs = useMemo(() => [...DOCS, ...leon.docs], [leon.docs]);
 
   // Journey hooks: expose the live block list + stress render timing.
   useEffect(() => { window.__leonBlocks = blocks; }, [blocks]);
@@ -96,7 +171,7 @@ export function App() {
 
   const openDoc = (i: number) => {
     setDocIdx(i);
-    setBlocks(DOCS[i].blocks.map((b) => ({ ...b })));
+    setBlocks(allDocs[i].blocks.map((b) => ({ ...b })));
     setEditing(null);
     setSlash(false);
     setExportMd(null);
@@ -122,7 +197,7 @@ export function App() {
     setBlocks(stressBlocks(1000));
   };
 
-  const doc = DOCS[docIdx];
+  const doc = allDocs[docIdx];
 
   return (
     <div className="app">
@@ -139,6 +214,20 @@ export function App() {
               {d.title}
             </button>
           ))}
+          {leon.docs.length > 0 && <span className="nav-sep">{leon.note}</span>}
+          {leon.docs.map((d, ci) => {
+            const i = DOCS.length + ci;
+            return (
+              <button
+                key={d.id}
+                data-testid={"doc-" + d.id}
+                className={i === docIdx ? "on" : ""}
+                onClick={() => openDoc(i)}
+              >
+                {d.title}
+              </button>
+            );
+          })}
         </nav>
         <div className="tools">
           <button data-testid="export-md" onClick={() => setExportMd(serializeMarkdown(blocks))}>
@@ -159,7 +248,12 @@ export function App() {
         {doc.modified ? <span className="muted">{doc.modified.toLocaleDateString()}</span> : null}
       </div>
 
-      <main id="editor" data-testid="editor">
+      <main
+        id="editor"
+        data-testid="editor"
+        className={doc.styling ? "styled" : ""}
+        style={leonStyle(doc.styling, dark)}
+      >
         {blocks.map((b, i) => (
           <div
             key={b.id}

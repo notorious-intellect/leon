@@ -1,0 +1,14 @@
+{
+  "id": "21301428-866F-49CD-AA0F-388F5EF94511",
+  "type": "page",
+  "textStyle": "page",
+  "styling": {
+    "fontFamily": "system-mono",
+    "backgroundColor": "#222222 #222222",
+    "backdrop": "{\"type\":\"gradient\",\"gradientColors\":{\"startColor\":\"#010202 #010202\",\"endColor\":\"#494844 #494844\"},\"direction\":\"radial\",\"size\":\"full\"}",
+    "themeId": "silent-night",
+    "separatorStyle": "line"
+  },
+  "markdown": "GLBR",
+  "content": []
+}
