@@ -141,6 +141,17 @@ Format: date — decision — why — rejected alternative.
   intent mechanical: `vite build --base=./` must render from `file://` with
   `--allow-file-access-from-files` (module scripts are CORS-blocked on
   file:// otherwise) — the flag set a Tauri/Electron shell passes anyway.
+- **2026-12-17 — Doc-header form + Info inspector (P16), from the
+  computer-use idea↔leon comparison.** my app idea's doc view is a 3-pane layout:
+  nav sidebar | editor with a round toolbar button left, Share pill right,
+  ~30 px bold title and a full-width rule | right Info panel (Page Info /
+  Location / Actions). Leon now mirrors the editor and Info panes (P16);
+  the Info panel only shows ≥ 1400 px so the 1280 px verify viewport keeps
+  the two-column reading column (P7/P8 stay true). Logged tensions: idea
+  swaps its sidebar for a doc panel + TOC while a doc is open, leon keeps
+  the nav as its primary model; my app idea's toolbar back-chevron has no leon
+  counterpart (no doc hierarchy to go up). The demo doc's broken remote
+  logo image now points at `public/logo.svg`.
 - **2026-12-17 — Snapshot refresh at verify start; ungrouped nav group.**
   The live space drifted (daily-note docs appeared, ungrouped), so verify
   now runs `scripts/leon-api.ts` first: the committed snapshot equals what
