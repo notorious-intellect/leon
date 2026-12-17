@@ -333,6 +333,11 @@ export function App() {
   };
 
   const doc = allDocs[docIdx];
+  // my app idea's Info panel shows a document's location; mirror that reverse lookup.
+  const docLocation = doc.isDailyNote
+    ? "Daily notes"
+    : leon.folders.find((f) => (leon.folderDocs[f.id] ?? []).includes(doc.id))?.name
+      ?? (DOCS.some((d) => d.id === doc.id) ? "Leon vault" : "Unsorted");
 
   return (
     <div className="app">
@@ -469,6 +474,23 @@ export function App() {
       </aside>
 
       <div className="main">
+        <div className="doc-toolbar">
+          <button
+            className="round"
+            data-testid="add-block"
+            title="New block"
+            onClick={() => insertFresh("text")}
+          >
+            ＋
+          </button>
+          <button
+            className="share"
+            data-testid="info-share"
+            onClick={() => setExportMd(serializeMarkdown(blocks))}
+          >
+            Share
+          </button>
+        </div>
         <div className="doc-meta">
           <strong>{doc.title}</strong>
           {doc.isDailyNote ? <span className="badge doing">daily note</span> : null}
@@ -547,6 +569,37 @@ export function App() {
           </div>
         </section>
       </div>
+
+      <aside className="info" data-testid="info-panel">
+        <span className="info-tab">Info</span>
+        <section>
+          <span className="info-sep">Properties</span>
+          {doc.modified ? (
+            <span className="info-row">Updated · {doc.modified.toLocaleDateString()}</span>
+          ) : null}
+          <span className="info-row">Author · Tim</span>
+        </section>
+        <section>
+          <span className="info-sep">Location</span>
+          <span className="info-row" data-testid="info-location">📁 {docLocation}</span>
+        </section>
+        {doc.tags.length > 0 && (
+          <section>
+            <span className="info-sep">Tags</span>
+            <span className="info-row">{doc.tags.map((t) => "#" + t).join(" ")}</span>
+          </section>
+        )}
+        <section>
+          <span className="info-sep">Actions</span>
+          <button
+            className="info-btn"
+            data-testid="info-export"
+            onClick={() => setExportMd(serializeMarkdown(blocks))}
+          >
+            Export markdown
+          </button>
+        </section>
+      </aside>
     </div>
   );
 }

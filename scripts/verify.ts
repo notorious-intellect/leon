@@ -2,7 +2,7 @@
 // criterion below is machine-checkable. scripts/verify.ts is the trigger").
 // Runs, in order: typecheck, bun test, bench (refreshes benches/report.json),
 // the leon-core LOC budget, then the playwright e2e journey + the idea
-// feature block (P1–P15, success-criteria §5) against a live vite server
+// feature block (P1–P16, success-criteria §5) against a live vite server
 // (screenshots + trace into .evidence/). Emits the §3 verdict JSON to
 // .evidence/verdict.json, the feature criteria to .evidence/features.json, merges
 // browser numbers into the bench report, and exits non-zero on any FAIL.
@@ -25,7 +25,7 @@ interface Check {
   evidence: string[];
 }
 
-/** One idea-feature criterion (success-criteria §5, P1–P15). */
+/** One idea-feature criterion (success-criteria §5, P1–P16). */
 interface FeatureCriterion {
   id: string;
   pass: boolean;
@@ -63,7 +63,7 @@ function sh(cmd: string, args: string[]): { ok: boolean; out: string } {
 const lastLines = (s: string, n = 3): string => s.trim().split("\n").slice(-n).join(" · ");
 
 /**
- * P1–P15 against the live app (success-criteria §5). P2 rides journey step 12
+ * P1–P16 against the live app (success-criteria §5). P2 rides journey step 12
  * and P4 the bun-test sweep; everything else is measured here.
  */
 async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCriterion[]> {
@@ -298,6 +298,31 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
     detail: builtOk && fileBlocks > 0 ? `file:// boot renders ${fileBlocks} blocks` : "file:// boot failed",
   });
 
+  // P16 — idea doc-header form: big bold left-aligned title over a rule, and
+  // the Info inspector (location reverse lookup) at desktop width.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(250);
+  const hdr = await page.evaluate(() => {
+    const t = document.querySelector(".doc-meta strong");
+    const meta = document.querySelector(".doc-meta");
+    const cs = t ? getComputedStyle(t) : null;
+    const info = document.querySelector('[data-testid="info-panel"]');
+    const loc = document.querySelector('[data-testid="info-location"]');
+    return {
+      size: cs ? parseFloat(cs.fontSize) : 0,
+      weight: cs ? parseInt(cs.fontWeight, 10) : 0,
+      rule: meta ? parseFloat(getComputedStyle(meta).borderBottomWidth) : 0,
+      infoShown: info ? getComputedStyle(info).display !== "none" : false,
+      loc: loc ? loc.textContent ?? "" : "",
+    };
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  m.push({
+    id: "P16",
+    pass: hdr.size >= 24 && hdr.weight >= 600 && hdr.rule >= 1 && hdr.infoShown && hdr.loc.includes("📁"),
+    detail: `title ${hdr.size}px/${hdr.weight}, rule ${hdr.rule}px, info ${hdr.infoShown}, loc ${hdr.loc.trim()}`,
+  });
+
   return m;
 }
 
@@ -389,7 +414,7 @@ async function main(): Promise<void> {
 
   for (const p of feature) console.log(`${p.pass ? "PASS" : "FAIL"}  feature ${p.id} — ${p.detail}`);
   checks.push({
-    name: "idea form P1–P15 (nav · types · styling · form · dark)",
+    name: "idea form P1–P16 (nav · types · styling · form · dark)",
     verdict: feature.length > 0 && feature.every((p) => p.pass) ? "PASS" : "FAIL",
     evidence: feature.filter((p) => !p.pass).map((p) => `${p.id}: ${p.detail}`),
   });

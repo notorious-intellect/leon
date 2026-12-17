@@ -102,6 +102,7 @@ bun-test sweep; the rest is measured in the browser block.
 | P13 | tags — every distinct tag gets a row; clicking narrows the doc lists, clicking again restores | verify: tag rows + filter round-trip |
 | P14 | realm as offline source of truth — idea realm bytes import into Docs | verify: node extract (realm@10) + pure map > 0 docs |
 | P15 | desktop-ready boot — the production bundle renders from `file://`, no dev server | verify: `vite build --base=./` + file:// boot block count |
+| P16 | doc-header form — title ≥ 24px/600 left-aligned over a full-width rule; Info inspector shows the doc's location at desktop width | verify: computed styles at 1440 px |
 
 Re-measure on every commit (verify is the single trigger); a feature FAIL
 blocks the verdict exactly like a journey FAIL.

@@ -64,7 +64,7 @@ details.folder[open] > summary::before { content: "▾ "; }
 .tools span { font-size: 12px; color: #666; font-variant-numeric: tabular-nums; }
 
 /* --- main column (idea form: centred page column, full-bleed canvas) ---- */
-.main { min-width: 0; padding: 0 0 96px; }
+.main { min-width: 0; padding: 0 0 96px; background: #fcfcfd; }
 
 /* --- editor canvas --------------------------------------------------------- */
 #editor { display: flex; flex-direction: column; gap: 2px; }
@@ -188,11 +188,22 @@ textarea.edit {
 }
 .slash button:hover { background: #f0f0f0; }
 
-/* --- doc meta bar (centred over the page column, idea form) -------------- */
-.doc-meta {
-  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
-  max-width: 760px; margin: 18px auto 6px; padding: 0 24px; font-size: 13px;
+/* --- doc header (idea form: toolbar + big left-aligned title + rule) ----- */
+.doc-toolbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 24px 0;
 }
+.doc-toolbar .round, .doc-toolbar .share {
+  border: 0; border-radius: 999px; cursor: pointer; font: inherit;
+  background: #ececec; color: #333; font-size: 12px;
+}
+.doc-toolbar .round { width: 26px; height: 26px; font-size: 15px; line-height: 1; }
+.doc-toolbar .share { padding: 5px 14px; }
+.doc-meta {
+  display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+  padding: 8px 24px 14px; border-bottom: 1px solid #e0e0e0; font-size: 13px;
+}
+.doc-meta strong { font-size: 30px; font-weight: 700; line-height: 1.2; }
 .doc-meta .tag { color: #06c; font-size: 12px; }
 .doc-meta .muted { color: #888; font-size: 12px; margin-left: auto; }
 
@@ -253,6 +264,27 @@ textarea.edit {
 
 /* --- layout extras: panels centred with the column; narrow screens --------- */
 .main .panel { max-width: 808px; margin-left: auto; margin-right: auto; padding: 12px 24px 0; }
+
+/* --- info inspector (my app idea's right panel; ≥1400 px like the desktop shell) -- */
+.info {
+  border-left: 1px solid #e0e0e0; padding: 14px 16px; overflow-y: auto;
+  display: none; flex-direction: column; gap: 18px; background: #fbfbfc;
+}
+.info-tab { font-size: 13px; font-weight: 600; }
+.info-sep {
+  display: block; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 1px; color: #7a7a7a; margin-bottom: 6px;
+}
+.info-row { display: block; font-size: 12px; color: #555; padding: 3px 0; }
+.info-btn {
+  display: block; width: 100%; text-align: left; border: 0; cursor: pointer;
+  background: #efefef; border-radius: 8px; padding: 7px 10px; font: inherit;
+  font-size: 12px; color: #333;
+}
+@media (min-width: 1400px) {
+  .app { grid-template-columns: 244px minmax(0, 1fr) 300px; }
+  .info { display: flex; }
+}
 @media (max-width: 760px) {
   .app { grid-template-columns: 1fr; }
   .sidebar { position: static; max-height: none; border-right: none; border-bottom: 1px solid #e2e2e2; }
@@ -278,6 +310,12 @@ textarea.edit {
   #editor > .col > div:hover { background: #2f2f2f; }
   #editor.styled > .col > div:hover { background: rgba(255, 255, 255, 0.08); }
   .doc-meta .muted { color: #9a9a9a; }
+  .doc-meta { border-bottom-color: #333; }
+  .doc-toolbar .round, .doc-toolbar .share { background: #2a2a2a; color: #fff; }
+  .main { background: #232323; }
+  .info { background: #1e1e1e; border-left-color: #2c2c2c; }
+  .info-row { color: #9b9b9b; }
+  .info-btn { background: #2e2e2e; color: #e6e6e6; }
   pre { background: #26262a; border-color: #3a3a3a; color: #ddd; }
   .code pre { background: #191922; border-color: #191922; }
   table.table th { background: #333; }
