@@ -76,3 +76,27 @@ A verdict belongs to the tested commit; a new commit needs a fresh check.
   shell can `stat` it but not `open` it (EPERM on the container's `Data/Library`
   subtree — TCC), so realm bytes stay unreadable for leon; REST + snapshot are
   the import path. PlainTextSearch JSON still absent (cloud-first space).
+
+## 5. idea form — feature/form criteria (added 2026-12-17)
+
+Leon must match my app idea's app in feature *and* form before new features land
+(user directive). Every P-criterion is machine-checkable: `scripts/verify.ts`
+measures them on every run and writes `.evidence/features.json`
+(tested_commit + per-criterion pass/detail). P2 rides journey step 12 and P4 the
+bun-test sweep; the rest is measured in the browser block.
+
+| id | criterion | measurement |
+| --- | --- | --- |
+| P1 | nav completeness — every vault + snapshot doc and task row appears exactly once; one collapsible group per real folder | verify: DOM counts vs snapshot |
+| P2 | a task row opens its source document | journey step 12 |
+| P3 | type coverage — every wire block type in the space renders; no unknown-fallback nodes in any doc | verify: opens every doc, `.unknown` count == 0 |
+| P4 | fragment fidelity — zero raw wire markers in rendered HTML (sweep over the snapshot) | bun test sweep |
+| P5 | styling fidelity — styled docs honour idea fontFamily + backgroundColor half | verify: computed style on GLBR |
+| P6 | sidebar form — left rail 232–288 px, sticky, title-case section headers (no uppercase) | verify: geometry + computed style |
+| P7 | reading column — editor column 600–860 px, centred in the main pane (Δ ≤ 2 px) | verify: geometry |
+| P8 | full-bleed styled canvas — canvas wider than the column on styled docs | verify: geometry |
+| P9 | row affordances — the active row carries a highlight distinct from idle rows | verify: computed backgrounds |
+| P10 | dark mode — prefers-color-scheme dark flips the chrome palette | verify: emulateMedia |
+
+Re-measure on every commit (verify is the single trigger); a feature FAIL
+blocks the verdict exactly like a journey FAIL.

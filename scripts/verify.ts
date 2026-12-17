@@ -1,26 +1,35 @@
 // verify.ts — THE machine-checkable trigger (success-criteria: "Every
 // criterion below is machine-checkable. scripts/verify.ts is the trigger").
 // Runs, in order: typecheck, bun test, bench (refreshes benches/report.json),
-// the leon-core LOC budget, then the playwright e2e journey against a live
-// vite server (screenshots + trace into .evidence/). Emits the §3 verdict
-// JSON to .evidence/verdict.json, merges browser numbers into the bench
-// report, and exits non-zero on any FAIL. §4 BLOCKED items are recorded with
-// reasons, never silently dropped.
+// the leon-core LOC budget, then the playwright e2e journey + the idea
+// feature block (P1–P10, success-criteria §5) against a live vite server
+// (screenshots + trace into .evidence/). Emits the §3 verdict JSON to
+// .evidence/verdict.json, the feature criteria to .evidence/features.json, merges
+// browser numbers into the bench report, and exits non-zero on any FAIL.
+// §4 BLOCKED items are recorded with reasons, never silently dropped.
 
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
-import { type Browser, chromium } from "playwright";
+import { type Browser, type Page, chromium } from "playwright";
 import { type JourneyResult, runJourney } from "../apps/leon-web/e2e/journey.ts";
 
 const PORT = 5199;
 const BASE = `http://localhost:${PORT}`;
 const ROOT = new URL("../", import.meta.url).pathname;
 const EVIDENCE = ROOT + ".evidence/";
+const LIGHT_SIDEBAR = "rgb(244, 242, 240)";
 
 interface Check {
   name: string;
   verdict: "PASS" | "FAIL";
   evidence: string[];
+}
+
+/** One idea-feature criterion (success-criteria §5, P1–P10). */
+interface FeatureCriterion {
+  id: string;
+  pass: boolean;
+  detail: string;
 }
 
 async function waitForServer(url: string, timeoutMs = 30_000): Promise<void> {
@@ -53,6 +62,144 @@ function sh(cmd: string, args: string[]): { ok: boolean; out: string } {
 
 const lastLines = (s: string, n = 3): string => s.trim().split("\n").slice(-n).join(" · ");
 
+/**
+ * P1–P10 against the live app (success-criteria §5). P2 rides journey step 12
+ * and P4 the bun-test sweep; everything else is measured here.
+ */
+async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCriterion[]> {
+  const m: FeatureCriterion[] = [];
+  const snap = JSON.parse(readFileSync(ROOT + "apps/leon-web/public/leon-live.json", "utf8")) as {
+    docs: unknown[];
+    folders: { id: string; name: string }[];
+    folderDocs: Record<string, string[]>;
+    tasks: unknown[];
+  };
+  await page.goto(base);
+  await page.waitForSelector('nav [data-testid^="doc-"]');
+
+  // P1 — nav completeness: every vault + idea doc and task row, once each;
+  // one collapsible group per real folder.
+  const nav = await page.evaluate(() => ({
+    docs: Array.from(document.querySelectorAll('nav [data-testid^="doc-"]')).length,
+    tasks: Array.from(document.querySelectorAll('[data-testid^="task-"]')).length,
+    folders: Array.from(document.querySelectorAll("details.folder > summary")).length,
+  }));
+  const expectedDocs = 3 + snap.docs.length;
+  m.push({
+    id: "P1",
+    pass:
+      nav.docs === expectedDocs &&
+      nav.tasks === snap.tasks.length &&
+      nav.folders === snap.folders.length,
+    detail: `docs ${nav.docs}/${expectedDocs}, tasks ${nav.tasks}/${snap.tasks.length}, folders ${nav.folders}/${snap.folders.length}`,
+  });
+
+  // P3 — type coverage: open EVERY doc; no unknown-fallback nodes anywhere.
+  const testids = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('nav [data-testid^="doc-"]')).map((b) =>
+      b.getAttribute("data-testid"),
+    ),
+  );
+  let unknown = 0;
+  let rendered = 0;
+  for (const tid of testids ?? []) {
+    await page.click(`[data-testid="${tid}"]`);
+    await page.waitForTimeout(120);
+    const r = await page.evaluate(() => ({
+      unknown: document.querySelectorAll("#editor .unknown").length,
+      blocks: document.querySelectorAll("#editor > .col > div").length,
+    }));
+    unknown += r.unknown;
+    rendered += r.blocks;
+  }
+  m.push({
+    id: "P3",
+    pass: unknown === 0 && rendered > 0,
+    detail: `${rendered} blocks rendered across ${testids?.length ?? 0} docs, ${unknown} unknown-fallback`,
+  });
+
+  // P5 + P8 — styled docs honour idea styling; the styled canvas is
+  // full-bleed while the reading column stays inside it.
+  await page.locator("nav button", { hasText: "GLBR" }).first().click();
+  await page.waitForTimeout(150);
+  const styled = await page.evaluate(() => {
+    const e = document.querySelector("#editor") as HTMLElement;
+    const col = document.querySelector("#editor > .col") as HTMLElement;
+    const cs = getComputedStyle(e);
+    return {
+      font: cs.fontFamily,
+      bg: cs.backgroundImage,
+      editorW: e.getBoundingClientRect().width,
+      colW: col.getBoundingClientRect().width,
+      styled: e.className.includes("styled"),
+    };
+  });
+  m.push({
+    id: "P5",
+    pass: styled.styled && /mono/i.test(styled.font) && styled.bg !== "none",
+    detail: `${styled.font.split(",")[0]?.trim()} · bg ${styled.bg.slice(0, 28)}…`,
+  });
+  m.push({
+    id: "P8",
+    pass: styled.styled && styled.editorW > styled.colW + 40,
+    detail: `canvas ${Math.round(styled.editorW)}px vs column ${Math.round(styled.colW)}px`,
+  });
+
+  // P6 + P7 — sidebar form and centred reading column.
+  const geo = await page.evaluate(() => {
+    const s = document.querySelector(".sidebar") as HTMLElement;
+    const main = document.querySelector(".main") as HTMLElement;
+    const col = document.querySelector("#editor > .col") as HTMLElement;
+    const sep = document.querySelector(".nav-sep") as HTMLElement;
+    const sb = s.getBoundingClientRect();
+    const mb = main.getBoundingClientRect();
+    const cb = col.getBoundingClientRect();
+    return {
+      sidebarW: sb.width,
+      sticky: getComputedStyle(s).position === "sticky",
+      sepTransform: getComputedStyle(sep).textTransform,
+      colW: cb.width,
+      dCenter: Math.abs(cb.left + cb.width / 2 - (mb.left + mb.width / 2)),
+    };
+  });
+  m.push({
+    id: "P6",
+    pass: geo.sidebarW >= 232 && geo.sidebarW <= 288 && geo.sticky && geo.sepTransform === "none",
+    detail: `sidebar ${Math.round(geo.sidebarW)}px, sticky ${geo.sticky}, seps ${geo.sepTransform}`,
+  });
+  m.push({
+    id: "P7",
+    pass: geo.colW >= 600 && geo.colW <= 860 && geo.dCenter <= 2,
+    detail: `column ${Math.round(geo.colW)}px, Δcentre ${geo.dCenter.toFixed(1)}px`,
+  });
+
+  // P9 — row affordances: the active row carries a distinct highlight.
+  const afford = await page.evaluate(() => {
+    const on = document.querySelector("nav button.on") as HTMLElement | null;
+    const idle = document.querySelector("nav button:not(.on)") as HTMLElement | null;
+    return {
+      onBg: on ? getComputedStyle(on).backgroundColor : null,
+      idleBg: idle ? getComputedStyle(idle).backgroundColor : null,
+    };
+  });
+  m.push({
+    id: "P9",
+    pass: !!afford.onBg && afford.onBg !== "rgba(0, 0, 0, 0)" && afford.onBg !== afford.idleBg,
+    detail: `active ${afford.onBg} vs idle ${afford.idleBg}`,
+  });
+
+  // P10 — dark mode flips the chrome palette.
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.waitForTimeout(120);
+  const darkBg = await page.evaluate(() =>
+    getComputedStyle(document.querySelector(".sidebar") as HTMLElement).backgroundColor,
+  );
+  await page.emulateMedia({ colorScheme: "light" });
+  m.push({ id: "P10", pass: darkBg !== LIGHT_SIDEBAR, detail: `sidebar bg in dark: ${darkBg}` });
+
+  return m;
+}
+
 async function main(): Promise<void> {
   mkdirSync(EVIDENCE, { recursive: true });
   const checks: Check[] = [];
@@ -66,9 +213,10 @@ async function main(): Promise<void> {
   });
 
   // §1 goals 3-4 + §2 #2/#4/#6 — tests: property corpus, idea compat, golden.
+  // Also carries P4 (fragment-fidelity sweep over the live snapshot).
   const te = sh("bun", ["test"]);
   checks.push({
-    name: "bun test (property + idea-compat + golden)",
+    name: "bun test (property + idea-compat + golden + P4 sweep)",
     verdict: te.ok ? "PASS" : "FAIL",
     evidence: [lastLines(te.out, 2)],
   });
@@ -100,6 +248,7 @@ async function main(): Promise<void> {
   let browser: Browser | null = null;
   let result: JourneyResult | null = null;
   let renderMs: number | null = null;
+  let feature: FeatureCriterion[] = [];
   try {
     await waitForServer(BASE);
     browser = await chromium.launch();
@@ -108,6 +257,7 @@ async function main(): Promise<void> {
     const page = await context.newPage();
     try {
       result = await runJourney(page, BASE, EVIDENCE);
+      feature = await runFeatureCriteria(page, BASE);
     } finally {
       await context.tracing.stop({ path: EVIDENCE + "trace.zip" });
     }
@@ -131,18 +281,42 @@ async function main(): Promise<void> {
     evidence: [renderMs === null ? "not measured" : `${renderMs.toFixed(1)} ms`],
   });
 
+  for (const p of feature) console.log(`${p.pass ? "PASS" : "FAIL"}  feature ${p.id} — ${p.detail}`);
+  checks.push({
+    name: "idea form P1–P10 (nav · types · styling · form · dark)",
+    verdict: feature.length > 0 && feature.every((p) => p.pass) ? "PASS" : "FAIL",
+    evidence: feature.filter((p) => !p.pass).map((p) => `${p.id}: ${p.detail}`),
+  });
+
   // §3 verdict — belongs to the tested commit; a new commit needs a fresh check.
   const commitRes = sh("git", ["rev-parse", "--short", "HEAD"]);
+  const tested = commitRes.ok ? commitRes.out.trim() : "uncommitted";
   const verdict = {
-    tested_commit: commitRes.ok ? commitRes.out.trim() : "uncommitted",
+    tested_commit: tested,
     checks,
     unverified_checks: [
-      { name: "Live Realm read", reason: "realm LOCATED (…/com.lukilabs.lukiapp/LukiMain_<spaceId>_<uuid>.realm, 4,718,592 B, mtime 2026-12-17 11:50 — the on-device sync wrote it) but the shell can stat and not open it (EPERM on the container's Data/Library subtree), so REST + snapshot remain the import path" },
-      { name: "idea REST API live calls", reason: "verified live 2026-12-17 out-of-band (Bearer auth; GET /documents + /blocks → 200; scripts/leon-api.ts snapshots the space) — listed here because verify itself stays offline-first (snapshot fallback)" },
-      { name: "X search via FxTwitter", reason: "api.fxtwitter.com verified live (no auth, GET /2/status/20 → 200); agent-side research surface — verify stays offline-first" },
+      {
+        name: "Live Realm read",
+        reason:
+          "realm LOCATED (…/com.lukilabs.lukiapp/LukiMain_<spaceId>_<uuid>.realm, 4,718,592 B) and FDA now granted to the host app (Desktop/Downloads/Documents readable), but my app idea's container subtree stays EPERM — it carries a com.apple.macl per-app access list FDA does not rewrite; one `chmod -N` / `xattr -d com.apple.macl` from Terminal (or a idea re-save) unlocks the bytes. REST + snapshot remain the import path",
+      },
+      {
+        name: "idea REST API live calls",
+        reason:
+          "verified live 2026-12-17 out-of-band (Bearer auth; GET /documents, /blocks, /folders, /documents?folderId=, /tasks, /reminders → 200; scripts/leon-api.ts snapshots the space) — verify itself stays offline-first (snapshot fallback)",
+      },
+      {
+        name: "X search via FxTwitter",
+        reason:
+          "api.fxtwitter.com verified live (no auth, GET /2/status/20 → 200); agent-side research surface — verify stays offline-first",
+      },
     ],
   };
   await Bun.write(EVIDENCE + "verdict.json", JSON.stringify(verdict, null, 2) + "\n");
+  await Bun.write(
+    EVIDENCE + "features.json",
+    JSON.stringify({ tested_commit: tested, generatedAt: new Date().toISOString(), metrics: feature }, null, 2) + "\n",
+  );
 
   // Merge browser numbers into the bench report (node-side budgets are recorded there).
   const reportPath = ROOT + "benches/report.json";
@@ -155,7 +329,7 @@ async function main(): Promise<void> {
   await Bun.write(reportPath, JSON.stringify(report, null, 2) + "\n");
 
   for (const c of checks) console.log(`${c.verdict}  ${c.name}`);
-  console.log(`\nverdict: ${EVIDENCE}verdict.json  (tested_commit ${verdict.tested_commit})`);
+  console.log(`\nverdict: ${EVIDENCE}verdict.json  feature: ${EVIDENCE}features.json  (tested_commit ${tested})`);
   const code = checks.every((c) => c.verdict === "PASS") ? 0 : 1;
   console.log(code === 0 ? "VERIFY PASS" : "VERIFY FAIL");
   process.exit(code);

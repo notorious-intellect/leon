@@ -114,3 +114,16 @@ Format: date — decision — why — rejected alternative.
   task row opens its source doc. TCC note: the realm stays EPERM for the
   agent shell because Full Disk Access follows the *responsible* app (the
   Hermes desktop app hosts this shell; Terminal.app's grant doesn't cover it).
+- **2026-12-17 — Feature criteria §5 + idea sidebar form + dark mode.**
+  idea form became its own machine-checkable block (P1–P10: nav
+  completeness, task→doc, type coverage over every doc, fragment fidelity,
+  styling fidelity, sidebar form, centred column, full-bleed canvas, row
+  affordances, dark mode), measured by verify on every run into
+  `.evidence/features.json`. The sidebar follows my app idea's form: ~244 px rail,
+  title-case bold section headers as dividers (no rules), ~34 px rows with
+  page glyphs, rounded active highlight, plus a prefers-color-scheme dark
+  palette (idea follows the system appearance). Realm note: with FDA granted
+  to the host app the shell reads Desktop/Downloads/Documents, but my app idea's
+  container subtree stays EPERM — it carries a `com.apple.macl` per-app access
+  list that FDA does not rewrite; one `chmod -N` / `xattr -d com.apple.macl`
+  from Terminal (or a idea re-save) unlocks the realm bytes.
