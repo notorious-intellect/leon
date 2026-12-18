@@ -100,6 +100,8 @@ details.folder[open] > summary::before { content: "▾ "; }
 .line.strong { border-top: 3px solid #555; }
 .line.light { border-top: 1px dashed #ddd; }
 .line.page-break { border-top: 2px dashed #999; margin: 18px 0; }
+/* idea washi separators: the texture rides in as a custom property. */
+#editor .line { background-image: var(--leon-sep-image, none); background-repeat: no-repeat; background-position: center; background-size: 100% 14px; }
 
 figure { margin: 8px 0; }
 figcaption { font-size: 11px; color: #888; margin-bottom: 2px; }
@@ -195,11 +197,12 @@ table.table th { background: #f0f0f0; }
 .unknown { color: #a55; font-size: 12px; }
 
 /* --- editing --------------------------------------------------------------- */
-textarea.edit {
+textarea.edit, .wedit {
   width: 100%; min-height: 64px; font: inherit; font-size: 13.5px;
   border: 1px solid #888; border-radius: 6px; padding: 6px 8px;
   resize: vertical; background: #fffef8;
 }
+.wedit { outline: none; white-space: pre-wrap; }
 
 /* --- slash menu ------------------------------------------------------------ */
 .slash {

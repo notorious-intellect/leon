@@ -13,5 +13,13 @@
     "demo",
     "type/app"
   ],
-  "title": "LEON demo"
+  "title": "LEON demo",
+  "styling": {
+    "fontFamily": "system-rounded",
+    "backgroundColor": "#FFFFFF #222222",
+    "color": "#2A2A2A #E8E8E8",
+    "backdrop": "image(\"/theme/backdrop/winter-light-backdrop.jpeg\", \"dFMtW\")",
+    "separatorStyle": "washi(image, \"/theme/washi/washi-kids-room.jpg\", \"L1Lh\")",
+    "themeId": "default"
+  }
 }

@@ -2,7 +2,7 @@
 // criterion below is machine-checkable. scripts/verify.ts is the trigger").
 // Runs, in order: typecheck, bun test, bench (refreshes benches/report.json),
 // the leon-core LOC budget, then the playwright e2e journey + the idea
-// feature block (P1–P20, success-criteria §5) against a live vite server
+// feature block (P1–P21, success-criteria §5) against a live vite server
 // (screenshots + trace into .evidence/). Emits the §3 verdict JSON to
 // .evidence/verdict.json, the feature criteria to .evidence/features.json, merges
 // browser numbers into the bench report, and exits non-zero on any FAIL.
@@ -25,7 +25,7 @@ interface Check {
   evidence: string[];
 }
 
-/** One idea-feature criterion (success-criteria §5, P1–P20). */
+/** One idea-feature criterion (success-criteria §5, P1–P21). */
 interface FeatureCriterion {
   id: string;
   pass: boolean;
@@ -63,7 +63,7 @@ function sh(cmd: string, args: string[]): { ok: boolean; out: string } {
 const lastLines = (s: string, n = 3): string => s.trim().split("\n").slice(-n).join(" · ");
 
 /**
- * P1–P20 against the live app (success-criteria §5). P2 rides journey step 12
+ * P1–P21 against the live app (success-criteria §5). P2 rides journey step 12
  * and P4 the bun-test sweep; everything else is measured here.
  */
 async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCriterion[]> {
@@ -88,7 +88,9 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
     tasks: Array.from(document.querySelectorAll('[data-testid^="task-"]')).length,
     folders: Array.from(document.querySelectorAll("details.folder > summary")).length,
   }));
-  const expectedDocs = 3 + snap.docs.length;
+  // The fixture vault always carries a synthesised today-daily-note row
+  // (ensureDailyDoc), on top of the three fixture docs and the live docs.
+  const expectedDocs = 4 + snap.docs.length;
   // Docs idea leaves ungrouped live in their own collapsible group in the
   // app (daily notes etc.), so the folder count is real folders + that group.
   const grouped = new Set(Object.values(snap.folderDocs ?? {}).flat());
@@ -404,6 +406,22 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
       : `fxtwitter unreachable → link fallback ${fb}`,
   });
 
+  // P21 — document styles: the styled demo document renders my app idea's real
+  // theme graphics — image backdrop from the theme CDN, washi separator as a
+  // CSS custom property, and the resolved font stack (no AI replacements).
+  const editorStyle = await page.evaluate(
+    () => document.querySelector("#editor")?.getAttribute("style") ?? "",
+  );
+  const p21Backdrop = editorStyle.includes("the theme CDN");
+  const p21Washi = editorStyle.includes("--leon-sep-image");
+  const p21Font = editorStyle.includes("SF Pro Rounded");
+  const p21Color = editorStyle.includes("rgb(42, 42, 42)");
+  m.push({
+    id: "P21",
+    pass: p21Backdrop && p21Washi && p21Font && p21Color,
+    detail: `editor style → backdrop ${p21Backdrop}, washi ${p21Washi}, fonts ${p21Font}, colour ${p21Color}`,
+  });
+
   return m;
 }
 
@@ -495,7 +513,7 @@ async function main(): Promise<void> {
 
   for (const p of feature) console.log(`${p.pass ? "PASS" : "FAIL"}  feature ${p.id} — ${p.detail}`);
   checks.push({
-    name: "idea form P1–P20 (nav · types · styling · form · dark)",
+    name: "idea form P1–P21 (nav · types · styling · form · dark)",
     verdict: feature.length > 0 && feature.every((p) => p.pass) ? "PASS" : "FAIL",
     evidence: feature.filter((p) => !p.pass).map((p) => `${p.id}: ${p.detail}`),
   });

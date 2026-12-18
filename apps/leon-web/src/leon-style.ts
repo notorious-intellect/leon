@@ -5,12 +5,6 @@
 
 import type { CSSProperties } from "react";
 
-interface BackdropJson {
-  type?: string;
-  gradientColors?: { startColor?: string; endColor?: string };
-  direction?: string;
-}
-
 /** idea emits colors as "light dark" pairs (space-separated hex). */
 function pickScheme(pair: string, dark: boolean): string {
   const parts = pair.trim().split(/\s+/);
@@ -29,9 +23,61 @@ function isDarkColor(hex: string): boolean {
 const FONTS: Record<string, string> = {
   system: '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif',
   "system-mono": 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace',
+  "system-serif": 'Georgia, "Times New Roman", serif',
   serif: 'Georgia, "Times New Roman", serif',
+  "system-rounded": 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif',
   rounded: 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif',
 };
+
+/** idea emits image refs as `image("url", "blurhash")` or `washi(image, "url", "hash")`. */
+function imageRef(value: string): string | undefined {
+  const m = /image[,(\s]*"([^"]+)"/.exec(value);
+  return m?.[1];
+}
+
+/** idea backdrop wire forms: gradient strings ("gradient(a b, c d, dir)"),
+ *  gradient JSON, image refs (`image("url", hash)`), {"type":"image"|...}
+ *  objects, solids and "none". */
+function backdropStyle(v: unknown, dark: boolean): CSSProperties {
+  const s: CSSProperties = {};
+  const img = (url: string): CSSProperties => ({
+    backgroundImage: `url("${url}")`, backgroundSize: "cover",
+  });
+  const grad = (start: string | undefined, end: string | undefined, dir?: string): CSSProperties => {
+    const a = start ? pickScheme(start, dark) : "";
+    const b = end ? pickScheme(end, dark) : "";
+    if (!a || !b) return {};
+    const cssDir = dir
+      ? dir.startsWith("to-") ? dir.replace(/^to-/, "to ")
+      : /^\w+-to-\w+$/.test(dir) ? dir.replace(/^(\w+)-to-(\w+)$/, "to $2")
+      : ""
+      : "";
+    return { backgroundImage: `linear-gradient(${cssDir ? cssDir + ", " : ""}${a}, ${b})` };
+  };
+  if (typeof v === "string") {
+    const t = v.trim();
+    if (t === "none" || t === "") return s;
+    const url = imageRef(t);
+    if (url) return img(url);
+    const gm = /gradient\(\s*([^,]+),\s*([^,]+),\s*([^)]+)\)/.exec(t);
+    if (gm) return grad(gm[1], gm[2], gm[3]?.trim());
+    if (t.startsWith("{")) {
+      try { return backdropStyle(JSON.parse(t), dark); } catch { return s; }
+    }
+    return s;
+  }
+  if (v && typeof v === "object") {
+    const o = v as { type?: string; gradientColors?: { startColor?: string; endColor?: string }; direction?: string; solidColor?: string; image?: { imageUrl?: string } | string };
+    if (o.type === "image") {
+      const url = typeof o.image === "string" ? o.image : o.image?.imageUrl;
+      if (url) return img(url);
+    }
+    if (o.type === "solid" && o.solidColor) return { backgroundColor: pickScheme(o.solidColor, dark) };
+    if (o.type === "none" || o.type === undefined && !o.gradientColors) return s;
+    if (o.gradientColors) return grad(o.gradientColors.startColor, o.gradientColors.endColor, o.direction);
+  }
+  return s;
+}
 
 export function leonStyle(styling: Record<string, unknown> | undefined, dark: boolean): CSSProperties {
   if (!styling) return {};
@@ -42,27 +88,31 @@ export function leonStyle(styling: Record<string, unknown> | undefined, dark: bo
     s.backgroundColor = bg;
     if (isDarkColor(bg)) s.color = "#e8e8e8";
   }
+  // idea pageStyleProps "color": text colour as a light/dark pair.
+  if (typeof styling.color === "string") {
+    const fg = pickScheme(styling.color, dark);
+    if (fg) s.color = fg;
+  }
 
   if (typeof styling.fontFamily === "string") {
     const f = FONTS[styling.fontFamily];
     if (f) s.fontFamily = f;
   }
 
-  // backdrop is either an object or a JSON string (both seen on the wire).
-  let bd: BackdropJson | undefined;
-  if (typeof styling.backdrop === "string") {
-    try { bd = JSON.parse(styling.backdrop) as BackdropJson; } catch { bd = undefined; }
-  } else if (typeof styling.backdrop === "object" && styling.backdrop !== null) {
-    bd = styling.backdrop as BackdropJson;
-  }
-  if (bd) {
-    const start = bd.gradientColors?.startColor ? pickScheme(bd.gradientColors.startColor, dark) : "";
-    const end = bd.gradientColors?.endColor ? pickScheme(bd.gradientColors.endColor, dark) : "";
-    if (start && end) {
-      const kind = bd.direction === "linear" ? "linear-gradient" : "radial-gradient";
-      s.backgroundImage = `${kind}(${start}, ${end})`;
-    }
-  }
+  Object.assign(s, backdropStyle(styling.backdrop, dark));
 
   return s;
+}
+
+/** Separator style (`washi(image, "url", "hash")`) → the washi texture URL. */
+export function leonSeparatorImage(styling: Record<string, unknown> | undefined): string | undefined {
+  if (!styling) return undefined;
+  const raw = styling.separatorStyle ?? styling["separator-style"];
+  return typeof raw === "string" ? imageRef(raw) : undefined;
+}
+
+/** CSS custom properties carrying the washi separator into the stylesheet. */
+export function leonSeparatorVars(styling: Record<string, unknown> | undefined): CSSProperties {
+  const url = leonSeparatorImage(styling);
+  return url ? ({ "--leon-sep-image": `url("${url}")` } as CSSProperties) : {};
 }

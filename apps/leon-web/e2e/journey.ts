@@ -204,6 +204,15 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator(".info")).toBeVisible();
   });
 
+  // 17. Document styles: real idea theme graphics (backdrop, washi, fonts).
+  await step("document styles render backdrop, washi, fonts", async () => {
+    const style = (await page.locator("#editor").getAttribute("style")) ?? "";
+    if (!style.includes("the theme CDN")) throw new Error("theme backdrop image missing: " + style);
+    if (!style.includes("--leon-sep-image")) throw new Error("washi separator var missing: " + style);
+    if (!style.includes("SF Pro Rounded")) throw new Error("rounded font stack missing: " + style);
+    if (!style.includes("rgb(42, 42, 42)")) throw new Error("page text colour missing: " + style);
+  });
+
   const renderMs = (await snapshot(page)).renderMs;
   return { steps, renderMs, passed: steps.every((s) => s.ok) };
 }

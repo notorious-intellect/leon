@@ -107,6 +107,7 @@ bun-test sweep; the rest is measured in the browser block.
 | P18 | editing behaviour — every block row is draggable; dropping one on another reorders the doc (my app idea's drag handles) | verify: dragAndDrop block-0 → block-1, block-0 now shows the old block-1 |
 | P19 | desktop shell (Tauri 2) — shell config points at the built dist, the native File menu carries open/save/export, and `cargo check` passes | verify: conf + menu source + `.evidence/cargo-check.ok` marker from `bun run desktop-check` |
 | P20 | tweet embeds — an x.com status renders as a fxtwitter card (author + text); offline it degrades to the plain link | verify: `[data-testid="tweet-card"]` contains @jack + tweet text, else the `a.embed[href*="jack/status/20"]` fallback |
+| P21 | document styles — the styled document renders my app idea's real theme graphics: image backdrop from the theme CDN, washi separator custom property, resolved font stack, page text colour | verify: `#editor` style attribute contains `the theme CDN`, `--leon-sep-image`, `SF Pro Rounded` and `rgb(42, 42, 42)` |
 
 Re-measure on every commit (verify is the single trigger); a feature FAIL
 blocks the verdict exactly like a journey FAIL.

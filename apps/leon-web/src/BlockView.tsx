@@ -133,19 +133,51 @@ function TextView({ block }: { block: TextBlock }) {
   }
 }
 
+/** Serialize a contentEditable editor back to markdown (inverse of
+ *  inlineMarkdown): idea keeps the block formatted while editing, so the
+ *  editor shows rendered marks and commits markdown on blur. */
+function serializeEdited(el: Element): string {
+  const walk = (node: Element): string => {
+    let out = "";
+    node.childNodes.forEach((n) => {
+      if (n.nodeType === 3) { out += n.nodeValue ?? ""; return; }
+      if (n.nodeType !== 1) return;
+      const e = n as Element;
+      const inner = walk(e);
+      switch (e.tagName) {
+        case "STRONG": case "B": out += `**${inner}**`; break;
+        case "EM": case "I": out += `*${inner}*`; break;
+        case "CODE": out += "`" + inner + "`"; break;
+        case "A": out += `[${inner}](${e.getAttribute("href") ?? ""})`; break;
+        case "BR": out += "\n"; break;
+        case "DIV": case "P": out += (out.endsWith("\n") || out === "" ? "" : "\n") + inner + "\n"; break;
+        default: out += inner;
+      }
+    });
+    return out;
+  };
+  return walk(el).replace(/\n+$/, "");
+}
+
 export function BlockView({ block, editing = false, onCommit, onCancel }: Props) {
   switch (block.type) {
-    case "text":
+    case "text": {
+      const editRef = { current: null as HTMLDivElement | null };
+      const cancelled = { current: false };
       return editing && onCommit ? (
-        <textarea
-          className="edit"
+        <div
+          className="edit wedit"
           data-testid="edit-area"
-          defaultValue={block.markdown}
+          contentEditable
+          suppressContentEditableWarning
           autoFocus
-          onBlur={(e) => onCommit(e.target.value)}
+          ref={(el) => { editRef.current = el; }}
+          dangerouslySetInnerHTML={html(inlineMarkdown(block.markdown))}
+          onBlur={(e) => { if (!cancelled.current) onCommit(serializeEdited(e.currentTarget)); }}
           onKeyDown={(e) => {
             if (e.key === "Escape" && onCancel) {
               e.preventDefault();
+              cancelled.current = true;
               onCancel();
             }
           }}
@@ -153,6 +185,7 @@ export function BlockView({ block, editing = false, onCommit, onCancel }: Props)
       ) : (
         <TextView block={block} />
       );
+    }
 
     case "line": {
       const special: Record<string, string> = { strong: "strong", light: "light", pageBreak: "page-break" };

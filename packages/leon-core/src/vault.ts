@@ -34,6 +34,12 @@ export function importPlainTextSearch(json: Record<string, unknown>): Doc {
     tagSearchContent: asString(json.tagSearchContent),
     blockCount: asNumber(json.blockCount),
     blocks: parseMarkdown(asString(json.markdownContent) ?? ""),
+    // idea page styling rides on the wire verbatim; the renderer interprets
+    // it in apps/leon-web/src/leon-style.ts.
+    styling:
+      typeof json.styling === "object" && json.styling !== null
+        ? (json.styling as Record<string, unknown>)
+        : undefined,
   };
 }
 
@@ -58,7 +64,6 @@ export function documentToJSON(doc: Doc): string {
     id: doc.id,
     title: doc.title,
     tags: doc.tags,
-    styling: doc.styling,
     isDailyNote: doc.isDailyNote,
     modified: doc.modified instanceof Date ? doc.modified.getTime() : undefined,
     contentHash: doc.contentHash,
@@ -68,6 +73,8 @@ export function documentToJSON(doc: Doc): string {
     tagSearchContent: doc.tagSearchContent,
     blockCount: doc.blockCount,
     blocks: doc.blocks,
+    // styling serialises last so round-trip key order matches the vault files.
+    styling: doc.styling,
   });
 }
 
@@ -77,7 +84,6 @@ export function documentFromJSON(o: Record<string, unknown>): Doc {
     id: asString(o.id) ?? "",
     title: asString(o.title) ?? "",
     tags: tagsOf(o.tags),
-    styling: o.styling as Record<string, unknown> | undefined,
     isDailyNote: o.isDailyNote === true ? true : o.isDailyNote === false ? false : undefined,
     modified: typeof o.modified === "number" ? new Date(o.modified) : undefined,
     contentHash: asString(o.contentHash),
@@ -87,5 +93,6 @@ export function documentFromJSON(o: Record<string, unknown>): Doc {
     tagSearchContent: asString(o.tagSearchContent),
     blockCount: asNumber(o.blockCount),
     blocks: (Array.isArray(o.blocks) ? o.blocks : []) as Doc["blocks"],
+    styling: o.styling as Record<string, unknown> | undefined,
   };
 }

@@ -31,7 +31,7 @@ import demoJson from "../../../packages/leon-core/tests/fixtures/vault/document_
 import dailyJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-daily-0002.json";
 import plainJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-plain-0003.json";
 import { BlockView } from "./BlockView.tsx";
-import { leonStyle } from "./leon-style.ts";
+import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
 
 declare global {
@@ -589,7 +589,7 @@ export function App() {
           id="editor"
           data-testid="editor"
           className={doc.styling ? "styled" : ""}
-          style={leonStyle(doc.styling, dark)}
+          style={{ ...leonStyle(doc.styling, dark), ...leonSeparatorVars(doc.styling) }}
         >
           <div className="col">
             {blocks.map((b, i) => (
