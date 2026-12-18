@@ -456,7 +456,9 @@ textarea.edit, .wedit {
 
 .style-tab { display: flex; flex-direction: column; gap: 10px; }
 .style-cover {
-  height: 96px; border-radius: 12px; background: #d8d8dc center/cover no-repeat;
+  height: 96px; border-radius: 12px;
+  background: linear-gradient(135deg, #e6e6ec 0%, #c9c9d4 55%, #b7b7c6 100%);
+  background-size: cover; background-position: center;
   display: flex; align-items: flex-end; padding: 8px 10px;
 }
 .style-cover-name {
@@ -660,3 +662,41 @@ kbd {
 }
 .nav-add:hover { color: #111; }
 .nav-group .nav-sep { display: flex; align-items: center; }
+
+/* --- polish pass (2026-12-18 QA sweep) ---------------------------------- */
+.task-row input[type="checkbox"] {
+  appearance: none; width: 15px; height: 15px; flex: none; cursor: pointer;
+  border: 1.5px solid #b9b9b4; border-radius: 4px; background: #fff;
+  margin: 2px 8px 0 2px; position: relative;
+}
+.task-row input[type="checkbox"]:checked { background: #15803d; border-color: #15803d; }
+.task-row input[type="checkbox"]:checked::after {
+  content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.panel .row input, .info-tab .row input {
+  flex: 1; min-width: 0; border: 1px solid #e0e0e4; border-radius: 8px;
+  padding: 6px 9px; font: inherit; font-size: 12.5px; background: #fff; color: inherit;
+}
+.panel .row button, .info-tab .row button {
+  border: 1px solid #e0e0e4; border-radius: 8px; padding: 6px 12px;
+  font: inherit; font-size: 12.5px; background: #fff; cursor: pointer;
+}
+.panel .row button:hover, .info-tab .row button:hover { border-color: #111; }
+.style-cover-name {
+  background: rgba(17, 17, 17, .62); padding: 3px 8px; border-radius: 6px;
+  text-shadow: none; backdrop-filter: blur(2px);
+}
+.style-card { min-height: 72px; }
+.style-card span {
+  background: rgba(0, 0, 0, .55); padding: 2px 7px; border-radius: 6px;
+  text-shadow: none;
+}
+figure.code { position: relative; }
+figure.code figcaption {
+  position: absolute; top: 6px; right: 8px; margin: 0;
+  background: rgba(255, 255, 255, .14); color: #cfcfd8;
+  border-radius: 5px; padding: 1px 7px; font-size: 10.5px;
+}
+.tools { padding-bottom: 12px; }
+.tools span { align-self: center; }

@@ -680,7 +680,7 @@ export function WidgetsRow({ todaySnippet, dueLabels, starredCount, onToday, onS
     <div className="widgets" data-testid="widgets-row">
       <button className="widget" data-testid="widget-today" onClick={onToday}>
         <span className="nav-sep">Today</span>
-        <span className="trunc">{todaySnippet || "No note yet"}</span>
+        <span className="trunc">{todaySnippet || "Empty note — open it"}</span>
       </button>
       <button className="widget" data-testid="widget-due" onClick={onToday}>
         <span className="nav-sep">Due</span>
