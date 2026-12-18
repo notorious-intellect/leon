@@ -217,3 +217,24 @@ Format: date — decision — why — rejected alternative.
 - **P1 doc-count expectation includes the synthesised today-daily-note row**
   (`ensureDailyDoc` pushes one when today's date is absent from the fixture
   vault), so `expectedDocs = 4 + snapshot docs`.
+
+## Feature shell sweep — every panel wired, vault persistence, 98/98 catalog (2026-12-18)
+
+- **App.tsx rewrite wires every panel module**: TabStrip, Insert/Format/Style/Info
+  tabs, Share + Assistant popovers, find & replace, quick open (⌘K), settings,
+  templates, collections view, mini calendar, widget rail, slash menu, plus the
+  vendored theme graphics (`style-assets.ts`) and the deterministic SVG diagram
+  renderer (`mermaid.ts`). Journey grows to 31 steps; catalog reaches 98/98 done.
+- **Vault edits persist**: an effect writes edited/re-imported/stress-edited
+  blocks back into the DOCS doc and bumps `vaultVersion` so vault-wide queries
+  (backlinks, tags, tasks, search) see them. Stress blocks are scratch
+  (`stressPending` guard + one-shot `stressMeasured` timing) so the 1 000-block
+  probe never pollutes the vault doc.
+- **Deep links re-run through `pendingOpenId`**: templates/daily notes push to
+  DOCS and open on the *next* render, because the `allDocs` memo recomputes
+  asynchronously — synchronous `findIndex` after a push saw a stale array.
+- **`apply()` no-ops when the target doc is already open**: vault bumps re-run
+  the deep-link effect, and re-opening looped forever with the persist effect
+  (Maximum update depth). Guard on `docIdRef`.
+- **Deep-link hashes use the doc id, not the row testid** (`#doc-demo-0001`):
+  the `doc-` prefix in testids is a display convention, not part of the id.

@@ -5,9 +5,10 @@
 // highlights, headings, lists, quotes, inline marks) — matching the idea
 // app, which renders its own docs' wire markup.
 
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, memo, useEffect, useState } from "react";
 import { type Block, type TextBlock } from "@leon/core";
 import { inlineMarkdown, renderLeonFragment } from "./leon-md.ts";
+import { mermaidLayout, NODE_H, NODE_W } from "./mermaid.ts";
 
 interface Props {
   block: Block;
@@ -159,7 +160,11 @@ function serializeEdited(el: Element): string {
   return walk(el).replace(/\n+$/, "");
 }
 
-export function BlockView({ block, editing = false, onCommit, onCancel }: Props) {
+/** Blocks are memoised: a 1 000-block stress doc only re-renders the rows
+ *  whose block object or editing flag actually changed. */
+export const BlockView = memo(BlockViewInner);
+
+function BlockViewInner({ block, editing = false, onCommit, onCancel }: Props) {
   switch (block.type) {
     case "text": {
       const editRef = { current: null as HTMLDivElement | null };
@@ -262,13 +267,43 @@ export function BlockView({ block, editing = false, onCommit, onCancel }: Props)
         </div>
       );
 
-    case "diagram":
+    case "diagram": {
+      const m = mermaidLayout(block.mermaid);
+      const pos = new Map(m.nodes.map((n) => [n.id, n]));
       return (
         <figure className="diagram" style={indent(block)}>
           <figcaption>📈 diagram</figcaption>
-          <pre>{block.mermaid}</pre>
+          <svg
+            data-testid="mermaid-svg"
+            viewBox={`0 0 ${m.width} ${m.height}`}
+            width={Math.min(m.width, 700)}
+            height={m.height}
+            role="img"
+            aria-label={`mermaid ${m.dir} graph`}
+          >
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+              </marker>
+            </defs>
+            {m.edges.map((e, i) => {
+              const a = pos.get(e.from);
+              const b = pos.get(e.to);
+              if (!a || !b) return null;
+              const ax = a.x + NODE_W / 2, ay = a.y + NODE_H / 2;
+              const bx = b.x + NODE_W / 2, by = b.y + NODE_H / 2;
+              return <line key={i} x1={ax} y1={ay} x2={bx} y2={by} stroke="currentColor" strokeWidth={1.5} markerEnd="url(#arrow)" opacity={0.7} />;
+            })}
+            {m.nodes.map((n) => (
+              <g key={n.id}>
+                <rect x={n.x} y={n.y} width={NODE_W} height={NODE_H} rx={8} className="mermaid-node" />
+                <text x={n.x + NODE_W / 2} y={n.y + NODE_H / 2 + 4} textAnchor="middle" className="mermaid-label">{n.label}</text>
+              </g>
+            ))}
+          </svg>
         </figure>
       );
+    }
 
     case "diff":
       return (

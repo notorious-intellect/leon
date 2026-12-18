@@ -26,6 +26,7 @@ export function inlineMarkdown(raw: string): string {
     },
   );
   s = esc(s)
+    .replace(/\[\[([^\]]+)\]\]/g, (_m, t: string) => `<a class="wikilink" data-wikilink="${t}">${t}</a>`)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/__([^_]+)__/g, "<strong>$1</strong>")

@@ -330,13 +330,15 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
   await page.setViewportSize({ width: 1280, height: 900 });
   // The Info panel collapses and reopens (user decision: always visible + toggle).
   await page.locator('[data-testid="info-collapse"]').click();
-  const collapsed = await page.evaluate(
-    () => getComputedStyle(document.querySelector('[data-testid="info-panel"]') as HTMLElement).display === "none",
-  );
+  const collapsed = await page.evaluate(() => {
+    const el = document.querySelector('[data-testid="info-panel"]');
+    return el ? getComputedStyle(el).display === "none" : true; // panel unmounted = collapsed
+  });
   await page.locator('[data-testid="info-toggle"]').click();
-  const reopened = await page.evaluate(
-    () => getComputedStyle(document.querySelector('[data-testid="info-panel"]') as HTMLElement).display !== "none",
-  );
+  const reopened = await page.evaluate(() => {
+    const el = document.querySelector('[data-testid="info-panel"]');
+    return el ? getComputedStyle(el).display !== "none" : false;
+  });
   await page.setViewportSize({ width: 1440, height: 900 });
   m.push({
     id: "P16",
