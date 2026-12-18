@@ -9,3 +9,4 @@ benches/report.json
 apps/leon-desktop/src-tauri/target/
 .features/
 apps/leon-web/public/leon-live.json
+.impeccable/config.local.json
