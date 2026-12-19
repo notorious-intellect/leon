@@ -30,7 +30,7 @@
         "P8",
         "P10"
       ],
-      "function": "The primary Craft window — three-region layout (left nav, center canvas, right inspector) hosting every other surface.",
+      "function": "The primary Craft window — three-region layout (left nav, center canvas, right inspector) hosting every other surface. Craft: native first (Swift, not web wrappers) — documents, tasks, calendars, daily notes, whiteboards and collections in one workspace; one account covers Mac, iPad, iPhone, Vision Pro, Windows, Android and web with automatic sync.",
       "design": "Three-pane app grid; panes collapsible; content panes use paper-like cards on a warm neutral field.",
       "appearance": "Full-width macOS window; left sidebar (docs/folders/tags), center document canvas, right info panel; dark title bar with traffic lights.",
       "connections": [
@@ -62,7 +62,7 @@
         "P1",
         "P6"
       ],
-      "function": "Primary navigation: jump to Daily Note, Starred, collections, folders, docs, tasks, reminders, tags.",
+      "function": "Primary navigation: jump to Daily Note, Starred, collections, folders, docs, tasks, reminders, tags. Craft: sidebar navigation — documents, folders, spaces, starred, daily note, tasks, calendar, reminders and tags — plus a four-icon view switcher (Table of Contents / Tasks / Attachments / Find).",
       "design": "Vertical nav tree with collapsible groups; icon + label rows; selected-row highlight.",
       "appearance": "Left pane ~240-300px; uppercase muted group headers, indented rows, hover chevrons; active row tinted.",
       "connections": [
@@ -95,7 +95,7 @@
         "P3",
         "P5"
       ],
-      "function": "The document surface — read and edit blocks (text, code, callouts, tables, etc.).",
+      "function": "The document surface — read and edit blocks (text, code, callouts, tables, etc.). Craft: block-based editor — drag and drop blocks, nest them, link across documents (bidirectional), toggle blocks for collapsible content, code blocks with syntax highlighting.",
       "design": "Centered page column (~700px) on a paper field; WYSIWYG block rendering; block grips on hover.",
       "appearance": "Center pane; title over a rule, meta row, then stacked blocks; subtle hover grips + slash affordances.",
       "connections": [
@@ -127,7 +127,7 @@
       "verify": [
         "P16"
       ],
-      "function": "Document title + metadata (author, dates) and the doc toolbar anchor.",
+      "function": "Document title + metadata (author, dates) and the doc toolbar anchor. Craft: document header with title, cover image and meta; formatting via toolbar, slash menu, markdown and keyboard shortcuts.",
       "design": "Large title over a horizontal rule; muted meta row beneath; toolbar row with actions.",
       "appearance": "Top of the doc canvas; large title, small gray meta (author · created · modified), toolbar beneath.",
       "connections": [
@@ -155,7 +155,7 @@
       "verify": [
         "P16"
       ],
-      "function": "Page Info / Actions inspector — properties, location, backlinks, comments, actions (Present, Move, Star, Backups, Delete).",
+      "function": "Page Info / Actions inspector — properties, location, backlinks, comments, actions (Present, Move, Star, Backups, Delete). Craft: the right inspector panel — Page Info, Actions, properties and location; also hosts the Style, Format and Insert tabs.",
       "design": "Right pane with tabbed Info/Actions sections; collapsible; property rows + review checklist.",
       "appearance": "Right region ~300px; muted section headers, property rows, action buttons; toggled by the info button.",
       "connections": [
@@ -181,7 +181,7 @@
         "publish popover and assistant panel"
       ],
       "verify": [],
-      "function": "Doc-level actions: back chevron, add (+), Share, Assistant, info toggle.",
+      "function": "Doc-level actions: back chevron, add (+), Share, Assistant, info toggle. Craft: doc toolbar — back chevron, add, Share and Assistant; the formatting toolbar covers text style.",
       "design": "Horizontal toolbar above the doc; icon buttons; collaborator avatar stack.",
       "appearance": "Row atop the doc pane; back chevron + plus on the left, Share/Assistant/info on the right.",
       "connections": [
@@ -208,7 +208,7 @@
         "document tabs open, switch and close"
       ],
       "verify": [],
-      "function": "Horizontal tab strip for multiple open document tabs.",
+      "function": "Horizontal tab strip for multiple open document tabs. Craft: tab management — manage tabs and navigate between open documents on macOS and iPad.",
       "design": "Row of tab chips above the canvas; active tab highlighted; per-tab close affordance.",
       "appearance": "Under the title bar; tab pills with doc titles, active pill tinted, × on hover.",
       "connections": [
@@ -232,7 +232,7 @@
         "quick open jumps between documents"
       ],
       "verify": [],
-      "function": "Fuzzy-search overlay to jump to any doc/task by name.",
+      "function": "Fuzzy-search overlay to jump to any doc/task by name. Craft: Quick Open opens any document, folder, space, view or daily note by name.",
       "design": "Centered modal search field over a dimmed backdrop; ranked result list with previews.",
       "appearance": "Overlay panel, centered, rounded; search input + ranked results; Esc dismisses.",
       "connections": [
@@ -257,7 +257,7 @@
         "settings dark override recolors the editor"
       ],
       "verify": [],
-      "function": "App settings — space, appearance, language, tags, templates, published content, stats, advanced.",
+      "function": "App settings — space, appearance, language, tags, templates, published content, stats, advanced. Craft: Settings — account, Spaces, styles, on-device folders, storage usage, version history and subscription/billing.",
       "design": "Left settings-nav + right content pane; grouped preference rows.",
       "appearance": "Full-canvas settings screen; left nav of setting groups, right pane with toggles/inputs.",
       "connections": [
@@ -284,7 +284,7 @@
       "verify": [
         "P1"
       ],
-      "function": "Task list view — tasks across docs with dates and completion state.",
+      "function": "Task list view — tasks across docs with dates and completion state. Craft: tasks across documents — Inbox, Today, Upcoming and All tabs, each with its own sorting, grouping and display options, plus a Logbook of completed tasks.",
       "design": "List/table of task rows; checkbox, title, due date; filters and sort.",
       "appearance": "Full-canvas list; rows with checkboxes + due badges; filter/sort controls.",
       "connections": [
@@ -310,7 +310,7 @@
       "verify": [
         "P12"
       ],
-      "function": "Reminder list — time/date reminders tied to docs or standalone.",
+      "function": "Reminder list — time/date reminders tied to docs or standalone. Craft: reminders for tasks, blocks and standalone follow-ups — create, schedule and manage them.",
       "design": "List of reminder rows with time badges, grouped by date.",
       "appearance": "Full-canvas list; reminder rows with clock icons + time labels.",
       "connections": [
@@ -337,7 +337,7 @@
       "verify": [
         "P11"
       ],
-      "function": "The auto-created daily journal document (one per day).",
+      "function": "The auto-created daily journal document (one per day). Craft: daily notes capture thoughts and plans as automatically organized daily pages.",
       "design": "A normal doc pre-tagged with today's date; autocreated on first use each day.",
       "appearance": "Doc canvas with a dated title; otherwise identical to S-doc-view but auto-generated.",
       "connections": [
@@ -364,7 +364,7 @@
       "verify": [
         "P17"
       ],
-      "function": "Infinite whiteboard canvas for freeform diagrams.",
+      "function": "Infinite whiteboard canvas for freeform diagrams. Craft: whiteboards — infinite canvas for visual thinking, diagramming and freeform collaboration.",
       "design": "Zoomable/pannable canvas; floating shapes and sticky notes; minimal chrome.",
       "appearance": "Full-canvas dotted/grid background; draggable objects; zoom controls.",
       "connections": [
@@ -392,7 +392,7 @@
       "verify": [
         "P1"
       ],
-      "function": "Browse documents grouped into collections and folders.",
+      "function": "Browse documents grouped into collections and folders. Craft: collections — database-style tables and visual gallery cards; Table, Gallery and Kanban views with sorting, filtering and grouping, switchable instantly.",
       "design": "Grid or list of collection cards; expand to reveal contained documents.",
       "appearance": "Full-canvas list/grid; collection rows with doc counts; expand chevrons.",
       "connections": [
@@ -417,7 +417,7 @@
         "calendar day opens the daily note"
       ],
       "verify": [],
-      "function": "Month/week calendar of documents, tasks, and dated events.",
+      "function": "Month/week calendar of documents, tasks, and dated events. Craft: the sidebar Calendar view shows daily notes, scheduled tasks and synced events (Apple Calendar, Google Calendar, Outlook) for any day.",
       "design": "Calendar grid; day cells with event chips; click to open the linked item.",
       "appearance": "Full-canvas calendar; month grid with dated entries; navigation arrows.",
       "connections": [
@@ -442,7 +442,7 @@
         "find & replace rewrites the document"
       ],
       "verify": [],
-      "function": "In-document find & replace panel.",
+      "function": "In-document find & replace panel. Craft: find and replace text within a specific document and its subpages.",
       "design": "Slim find bar overlaying the doc; match highlighting; replace field.",
       "appearance": "Floating bar near the top of the doc canvas; input + match count + arrows.",
       "connections": [
@@ -466,7 +466,7 @@
         "export markdown panel matches serializer"
       ],
       "verify": [],
-      "function": "Export or send the document (Markdown, PDF, etc.).",
+      "function": "Export or send the document (Markdown, PDF, etc.). Craft: export documents and collections to PDF, Word, Markdown, CSV and more; export a folder (Markdown/TextBundle/PDF) or a whole space.",
       "design": "Popover/panel with format options and destination actions.",
       "appearance": "Modal panel over the doc; format buttons (Markdown/PDF/DocX) + share targets.",
       "connections": [
@@ -491,7 +491,7 @@
         "slash menu inserts math block"
       ],
       "verify": [],
-      "function": "Inline insert menu — type / to insert a block (heading, table, code, callout…).",
+      "function": "Inline insert menu — type / to insert a block (heading, table, code, callout…). Craft: the slash menu (/) adds content, formats blocks, inserts media, manages tasks and accesses editor actions without leaving the keyboard.",
       "design": "Popover list anchored to the caret; icon + label rows; keyboard-filterable.",
       "appearance": "Small floating menu at the cursor; block-type rows with icons; filters as you type.",
       "connections": [
@@ -516,7 +516,7 @@
         "templates create a new document"
       ],
       "verify": [],
-      "function": "Template gallery — prebuilt document structures to start from.",
+      "function": "Template gallery — prebuilt document structures to start from. Craft: templates start recurring documents faster, convert existing documents into templates, and keep repeatable workflows consistent.",
       "design": "Grid of template cards with preview and description.",
       "appearance": "Full-canvas grid; template cards with title, preview, and category tags.",
       "connections": [
@@ -541,7 +541,7 @@
         "publish popover and assistant panel"
       ],
       "verify": [],
-      "function": "Publish the document to the web and share links/permissions.",
+      "function": "Publish the document to the web and share links/permissions. Craft: publishing makes documents public with customizable URLs, security and engagement controls; sharing invites collaborators with flexible access controls and real-time collaboration.",
       "design": "Popover with share link, permission controls, and publish toggle.",
       "appearance": "Panel from the toolbar Share button; link field + permission controls + publish switch.",
       "connections": [
@@ -600,7 +600,7 @@
         "P1",
         "P9"
       ],
-      "function": "A document in the sidebar nav; click to open, chevron for quick actions.",
+      "function": "A document in the sidebar nav; click to open, chevron for quick actions. Craft: documents are the building blocks of Craft; manage them across platforms.",
       "design": "Title row with hover chevron/menu; selected row tinted; optional star/folder icon.",
       "appearance": "Single ellipsized title line; hover reveals a ⋯ menu; active row background-tinted.",
       "connections": [
@@ -627,7 +627,7 @@
       "verify": [
         "P1"
       ],
-      "function": "A folder in the sidebar; expands to show contained docs/subfolders.",
+      "function": "A folder in the sidebar; expands to show contained docs/subfolders. Craft: folders and subfolders for hierarchy.",
       "design": "Folder icon + name + expand chevron; indented children.",
       "appearance": "Row with folder glyph; click expands; children indented beneath.",
       "connections": [
@@ -703,7 +703,7 @@
       "verify": [
         "P13"
       ],
-      "function": "A tag label used to filter/group docs; click filters by tag.",
+      "function": "A tag label used to filter/group docs; click filters by tag. Craft: tags categorize and quickly find related documents across spaces.",
       "design": "Small rounded chip with a # tag name; muted fill.",
       "appearance": "Pill-shaped chip, small text, subtle background; hover darkens.",
       "connections": [
@@ -780,7 +780,7 @@
         "P3",
         "P18"
       ],
-      "function": "One content block in the document canvas (text, code, table, etc.).",
+      "function": "One content block in the document canvas (text, code, table, etc.). Craft: blocks and pages — the block-based structure lets you build documents that grow with your ideas.",
       "design": "WYSIWYG block with hover grip + drag handle; block-type affordances.",
       "appearance": "A line/group of content; hover shows a left grip and + affordance.",
       "connections": [
@@ -832,7 +832,7 @@
       "verify": [
         "P5"
       ],
-      "function": "Editable rich-text content: paragraphs, headings, lists, quotes.",
+      "function": "Editable rich-text content: paragraphs, headings, lists, quotes. Craft: text formatting — bold, italic, lists, and markdown shortcuts.",
       "design": "WYSIWYG text with inline formatting; heading sizes; list bullets.",
       "appearance": "Rendered text at the doc's type scale; headings larger/bolder; lists indented.",
       "connections": [
@@ -860,7 +860,7 @@
         "P3",
         "P5"
       ],
-      "function": "Monospaced code with syntax highlighting and a language label.",
+      "function": "Monospaced code with syntax highlighting and a language label. Craft: code blocks with syntax highlighting and formatting options.",
       "design": "Code card with a language tag, mono font, and padded lines.",
       "appearance": "Tinted code panel, monospace text, optional copy button + language chip.",
       "connections": [
@@ -914,7 +914,7 @@
       "verify": [
         "P3"
       ],
-      "function": "Rendered mathematical expression (LaTeX).",
+      "function": "Rendered mathematical expression (LaTeX). Craft: math formulas — LaTeX equations, inline or as standalone formula blocks.",
       "design": "Centered rendered math; source editable on click.",
       "appearance": "Rendered equation in italic serif math glyphs.",
       "connections": [
@@ -939,7 +939,7 @@
         "P3",
         "P5"
       ],
-      "function": "A progress bar / percentage indicator block.",
+      "function": "A progress bar / percentage indicator block. Craft: widgets — progress and status blocks render live state.",
       "design": "Horizontal bar with fill + optional percent label.",
       "appearance": "Rounded track with a colored fill; percent text beside it.",
       "connections": [
@@ -965,7 +965,7 @@
         "P5",
         "P10"
       ],
-      "function": "A small status/label badge (task state, priority).",
+      "function": "A small status/label badge (task state, priority). Craft: status badges (doing/done/blocked) track task state.",
       "design": "Pill badge with icon + label; color-coded by state.",
       "appearance": "Compact colored pill with short text/icon.",
       "connections": [
@@ -991,7 +991,7 @@
       "verify": [
         "P3"
       ],
-      "function": "Auto-generated outline of the doc's headings; click to jump.",
+      "function": "Auto-generated outline of the doc's headings; click to jump. Craft: table of contents block for document structure.",
       "design": "Indented heading list; current-section highlight.",
       "appearance": "Vertical list of headings indented by level; active row marked.",
       "connections": [
@@ -1018,7 +1018,7 @@
       "verify": [
         "P3"
       ],
-      "function": "Collapsible section that expands/collapses its content.",
+      "function": "Collapsible section that expands/collapses its content. Craft: toggles collapse and expand content blocks, keeping documents clean and organized.",
       "design": "Header row with chevron; content revealed beneath on expand.",
       "appearance": "Titled row with a ▸/▾ chevron; indented body when open.",
       "connections": [
@@ -1068,7 +1068,7 @@
       "verify": [
         "P3"
       ],
-      "function": "An embedded diagram (draw.io-style or whiteboard snippet).",
+      "function": "An embedded diagram (draw.io-style or whiteboard snippet). Craft: Mermaid diagrams — flowcharts, sequence diagrams, ER diagrams and other text-based diagrams.",
       "design": "Canvas thumbnail that opens a full editor.",
       "appearance": "Rendered diagram image/card; click to edit; toolbar on hover.",
       "connections": [
@@ -1095,7 +1095,7 @@
       "verify": [
         "P3"
       ],
-      "function": "Grid table with editable cells, headers, and add/remove rows.",
+      "function": "Grid table with editable cells, headers, and add/remove rows. Craft: tables — create and format tables, use formulas, sort data.",
       "design": "Bordered grid; header row; per-row/column controls on hover.",
       "appearance": "Cell grid with light borders; hover row highlights; +/⋯ controls.",
       "connections": [
@@ -1121,7 +1121,7 @@
       "verify": [
         "P20"
       ],
-      "function": "A pasted URL rendered as a rich preview card (OpenGraph).",
+      "function": "A pasted URL rendered as a rich preview card (OpenGraph). Craft: files and links — attach files, create links, and embed rich link previews.",
       "design": "Card with favicon, title, description, and thumbnail.",
       "appearance": "Rounded card with site metadata; click opens the link.",
       "connections": [
@@ -1149,7 +1149,7 @@
       "verify": [
         "P20"
       ],
-      "function": "An embedded social post (tweet) as a card.",
+      "function": "An embedded social post (tweet) as a card. Craft: embeds — Figma, YouTube, tweets and more render as rich previews.",
       "design": "Card with avatar, handle, text, and engagement.",
       "appearance": "Social card with profile glyph, body text, and stats; bordered.",
       "connections": [
@@ -1176,7 +1176,7 @@
       "verify": [
         "P17"
       ],
-      "function": "The infinite drawing surface for whiteboard docs.",
+      "function": "The infinite drawing surface for whiteboard docs. Craft: whiteboard canvas — infinite canvas for visual thinking, diagramming and freeform collaboration.",
       "design": "Pan/zoom canvas with snapping shapes and sticky notes.",
       "appearance": "Dotted/grid backdrop; draggable objects; zoom/pan controls.",
       "connections": [
@@ -1202,7 +1202,7 @@
       "verify": [
         "P3"
       ],
-      "function": "An embedded image with optional caption; resizable.",
+      "function": "An embedded image with optional caption; resizable. Craft: media — add and manage images, videos, audio files and rich media content.",
       "design": "Inline image with resize handles + caption field.",
       "appearance": "Rendered image; hover shows resize corners + caption affordance.",
       "connections": [
@@ -1227,7 +1227,7 @@
       "verify": [
         "P3"
       ],
-      "function": "An attached file (PDF, doc, etc.) shown as a downloadable card.",
+      "function": "An attached file (PDF, doc, etc.) shown as a downloadable card. Craft: attach files to documents.",
       "design": "Card with file-type icon, name, and size; click to open/download.",
       "appearance": "Compact card with a file glyph, filename, and size label.",
       "connections": [
@@ -1254,7 +1254,7 @@
       "verify": [
         "P11"
       ],
-      "function": "A date chip marking a doc/task/event's date.",
+      "function": "A date chip marking a doc/task/event's date. Craft: date badges link to daily notes for quick time references.",
       "design": "Small pill with a date; color-coded.",
       "appearance": "Compact rounded badge with day/month text; tinted.",
       "connections": [
@@ -1281,7 +1281,7 @@
       "verify": [
         "P21"
       ],
-      "function": "A header cover image/banner at the top of a doc.",
+      "function": "A header cover image/banner at the top of a doc. Craft: cover images — add and customize with cropping, positioning and aspect ratio options.",
       "design": "Full-width image band above the title; optional upload/gradient.",
       "appearance": "Wide image strip atop the doc; title overlays or sits below it.",
       "connections": [
@@ -1308,7 +1308,7 @@
       "verify": [
         "P5"
       ],
-      "function": "Color palette control for the doc's accent/text colors.",
+      "function": "Color palette control for the doc's accent/text colors. Craft: backdrops, document and text colors, fonts and washi tape separators, plus the Styles Gallery for preset looks.",
       "design": "Grid of swatches; click applies an accent color.",
       "appearance": "Row/grid of circular color swatches; selected one ringed.",
       "connections": [
@@ -1436,7 +1436,7 @@
         "demo doc loaded (28 blocks)"
       ],
       "verify": [],
-      "function": "Vertical guide line showing nesting/indent level in lists.",
+      "function": "Vertical guide line showing nesting/indent level in lists. Craft: a 5-level indentation limit designed for mobile readability and document structure.",
       "design": "Thin vertical rule at the indent boundary.",
       "appearance": "Faint vertical line at the left of nested list items.",
       "connections": [
@@ -2316,7 +2316,7 @@
       "verify": [
         "P21"
       ],
-      "function": "The doc's background backdrop (paper texture/gradient).",
+      "function": "The doc's background backdrop (paper texture/gradient). Craft: backdrops, document and text colors, fonts and washi tape separators.",
       "design": "Full-canvas background behind the page column.",
       "appearance": "Warm neutral/texture field behind the doc; set per doc/theme.",
       "connections": [
@@ -2345,7 +2345,7 @@
       "verify": [
         "P21"
       ],
-      "function": "Decorative washi-tape / accent flourish on a doc.",
+      "function": "Decorative washi-tape / accent flourish on a doc. Craft: washi tape separators.",
       "design": "Optional decorative element (tape corner, divider).",
       "appearance": "Subtle decorative accent in styled docs.",
       "connections": [
@@ -2372,7 +2372,7 @@
       "verify": [
         "P21"
       ],
-      "function": "Font picker for the doc's typeface.",
+      "function": "Font picker for the doc's typeface. Craft: customizable fonts (system, rounded, serif, mono pairs).",
       "design": "Dropdown/list of font families with previews.",
       "appearance": "Font selector showing family names in their own typeface.",
       "connections": [
@@ -2400,7 +2400,7 @@
       "verify": [
         "P21"
       ],
-      "function": "Control to set the doc's text/accent color.",
+      "function": "Control to set the doc's text/accent color. Craft: document and text colors (light/dark pairs).",
       "design": "Swatch picker for text and accent colors.",
       "appearance": "Color swatches/dropdown applied to selected text or the doc.",
       "connections": [
@@ -2426,7 +2426,7 @@
         "style tab edits styling live"
       ],
       "verify": [],
-      "function": "Choose the doc's page width type (narrow column vs full-bleed).",
+      "function": "Choose the doc's page width type (narrow column vs full-bleed). Craft: page width — narrow reading column vs full-bleed.",
       "design": "Width toggle in the style tab; narrow ≈700px, full = wide margins.",
       "appearance": "Narrow centered column vs wide edge-to-edge layout.",
       "connections": [
@@ -2452,7 +2452,7 @@
         "collection view lists and opens documents"
       ],
       "verify": [],
-      "function": "Asset library for styled cards (covers, dividers, decorations).",
+      "function": "Asset library for styled cards (covers, dividers, decorations). Craft: cards — custom backgrounds, colors, images and preview styles.",
       "design": "Grid of asset thumbnails to insert/apply.",
       "appearance": "Thumbnail grid of decorative assets; click to apply.",
       "connections": [
@@ -2478,7 +2478,7 @@
         "style tab edits styling live"
       ],
       "verify": [],
-      "function": "Attach a cover image/banner to a doc (with blurhash placeholder while loading).",
+      "function": "Attach a cover image/banner to a doc (with blurhash placeholder while loading). Craft: cover images with cropping, positioning and aspect ratio options.",
       "design": "Cover upload control + blurhash progressive image.",
       "appearance": "Full-width image band above the title; blurred placeholder then sharp image.",
       "connections": [
@@ -2503,7 +2503,7 @@
         "style library applies a curated theme"
       ],
       "verify": [],
-      "function": "A theme id giving the doc a style identity (fonts/colors preset).",
+      "function": "A theme id giving the doc a style identity (fonts/colors preset). Craft: app styles extend your document's styling to the app interface for a cohesive experience.",
       "design": "Theme picker applying a preset style set.",
       "appearance": "Theme name + preview swatches; applied styling on the doc.",
       "connections": [
@@ -2558,7 +2558,7 @@
       "verify": [
         "P21"
       ],
-      "function": "Document styling — fonts, colors, page width, cover image, theme.",
+      "function": "Document styling — fonts, colors, page width, cover image, theme. Craft: styling — customizable fonts, colors, backgrounds and cover images; backdrops, block colors, washi tape separators, cards, app styles and default page styles.",
       "design": "Inspector-style panel with style controls (palette, fonts, width, cover).",
       "appearance": "Right/inspector panel; swatches, font pickers, width sliders, cover upload.",
       "connections": [
@@ -2584,7 +2584,7 @@
         "style library applies a curated theme"
       ],
       "verify": [],
-      "function": "Library of saved style presets applied across docs.",
+      "function": "Library of saved style presets applied across docs. Craft: the Styles Gallery — browse preset looks; All Styles / Tailored Style cards.",
       "design": "List/grid of style presets with previews.",
       "appearance": "Preset cards/thumbnails; click applies a style set.",
       "connections": [
@@ -2636,7 +2636,7 @@
       "verify": [
         "P18"
       ],
-      "function": "While dragging a block it dims and the drop edge glows where it lands.",
+      "function": "While dragging a block it dims and the drop edge glows where it lands. Craft: drag and drop content blocks freely.",
       "design": "Transient drag state: source dims, target edge highlights.",
       "appearance": "Dimmed dragged block + glowing insertion line at the drop edge.",
       "connections": [
@@ -2662,7 +2662,7 @@
         "move bar reorders a non-text block"
       ],
       "verify": [],
-      "function": "A floating bar with text style / B / I / list controls while text is selected.",
+      "function": "A floating bar with text style / B / I / list controls while text is selected. Craft: the formatting toolbar covers text style while editing.",
       "design": "Selection-anchored floating toolbar.",
       "appearance": "Floating pill over the selection with B/I/style buttons.",
       "connections": [
@@ -2687,7 +2687,7 @@
         "page block inserts and converts page to card"
       ],
       "verify": [],
-      "function": "Page↔card conversion reachable in the UI via the textStyle model.",
+      "function": "Page↔card conversion reachable in the UI via the textStyle model. Craft: cards transform pages into visually appealing cards.",
       "design": "Convert page/card toggle driving the textStyle field.",
       "appearance": "A page/card switch; doc reflows between page and card.",
       "connections": [
@@ -2712,7 +2712,7 @@
         "collection view lists and opens documents"
       ],
       "verify": [],
-      "function": "File-attachment cards (images, files) shown as draggable cards.",
+      "function": "File-attachment cards (images, files) shown as draggable cards. Craft: cards transform pages into visually appealing visuals with custom backgrounds, colors, images and preview styles.",
       "design": "Card with thumbnail, filename, size; drag to insert into the doc.",
       "appearance": "Compact cards with preview thumbnails; grid or list; hover actions.",
       "connections": [
@@ -2737,7 +2737,7 @@
         "outline jumps to a heading block"
       ],
       "verify": [],
-      "function": "Floating or sidebar outline of the doc's headings for navigation.",
+      "function": "Floating or sidebar outline of the doc's headings for navigation. Craft: the outline / table of contents navigation jumps the editor and carries the focused block.",
       "design": "Compact heading list; current section highlighted.",
       "appearance": "Vertical outline; indented headings; active row marked.",
       "connections": [
@@ -2788,7 +2788,7 @@
         "attachments section lists doc media and links"
       ],
       "verify": [],
-      "function": "Control to switch the sidebar's section/mode (space switcher).",
+      "function": "Control to switch the sidebar's section/mode (space switcher). Craft: the document sidebar's four-icon view switcher (Table of Contents / Tasks / Attachments / Find).",
       "design": "Header control with the current space/name + dropdown.",
       "appearance": "Top-of-sidebar label/dropdown; click switches space or section.",
       "connections": [
@@ -2815,7 +2815,7 @@
         "backslash inserts after the focused block"
       ],
       "verify": [],
-      "function": "Tab or button to insert new content/blocks (the + menu).",
+      "function": "Tab or button to insert new content/blocks (the + menu). Craft: the slash menu inserts block types (page, card, task list, table, whiteboard, image, file, etc.).",
       "design": "A + affordance opening an insert menu of block types.",
       "appearance": "Plus button in the toolbar or a tab; opens the insert palette.",
       "connections": [
@@ -2842,7 +2842,7 @@
         "re-import round-trip preserves block count"
       ],
       "verify": [],
-      "function": "Menu to switch or manage workspaces/spaces.",
+      "function": "Menu to switch or manage workspaces/spaces. Craft: the document header's more/⋯ control — Show Daily Notes / Import / Export As / Export Daily Notes / Stats.",
       "design": "Dropdown listing spaces with icons + active marker.",
       "appearance": "Menu from the sidebar header; space rows; checkmark on active.",
       "connections": [
@@ -2867,7 +2867,7 @@
         "format tab styles the focused block"
       ],
       "verify": [],
-      "function": "Formatting controls (bold/italic/heading/list) for the selection.",
+      "function": "Formatting controls (bold/italic/heading/list) for the selection. Craft: the right-panel Format tab — TITLES / CONTENT / GROUPS, an inline icon grid, DECORATIONS, COLOR swatches and FONT.",
       "design": "Inline formatting toolbar or the Format menu's tab.",
       "appearance": "Row of B/I/U/list/heading controls; appears on selection.",
       "connections": [
