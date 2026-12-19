@@ -653,7 +653,7 @@
         "sidebar tasks open their source doc"
       ],
       "verify": [],
-      "function": "A task in the Tasks view or sidebar; checkbox to complete.",
+      "function": "A task in the Tasks view or sidebar; checkbox to complete. Craft: tasks — checkbox, title, status badge and source-doc link; edit in place, bulk edit, duplicate, complete or cancel.",
       "design": "Checkbox + title + optional due date; strikethrough when done.",
       "appearance": "Row with round checkbox, task title, muted due badge; checked = struck through.",
       "connections": [
@@ -678,7 +678,7 @@
       "verify": [
         "P12"
       ],
-      "function": "A reminder (date/time) in the Reminders view; click opens its doc.",
+      "function": "A reminder (date/time) in the Reminders view; click opens its doc. Craft: reminders for tasks, blocks and standalone follow-ups.",
       "design": "Clock icon + title + time/date label; grouped by day.",
       "appearance": "Row with clock glyph, reminder text, and a muted time badge.",
       "connections": [
@@ -727,7 +727,7 @@
       "verify": [
         "P1"
       ],
-      "function": "A starred document in the Starred group; quick access to favorites.",
+      "function": "A starred document in the Starred group; quick access to favorites. Craft: starred documents get quick access from the sidebar.",
       "design": "Same as a doc row with a filled star icon.",
       "appearance": "Doc row marked with a star glyph; tinted star.",
       "connections": [
@@ -751,7 +751,7 @@
       "verify": [
         "P1"
       ],
-      "function": "A collection (group of docs) in the sidebar; expands to its docs.",
+      "function": "A collection (group of docs) in the sidebar; expands to its docs. Craft: collections organize content as database-style tables and gallery cards.",
       "design": "Collection icon + name + count + expand chevron.",
       "appearance": "Row with collection glyph, name, doc-count badge; expands to children.",
       "connections": [
@@ -888,7 +888,7 @@
         "P5",
         "P10"
       ],
-      "function": "Highlighted note/warning box with icon and tinted background.",
+      "function": "Highlighted note/warning box with icon and tinted background. Craft: callout blocks highlight content with color.",
       "design": "Rounded tinted panel with a leading icon and text.",
       "appearance": "Pastel rounded box (info/warn/success) with an icon + body text.",
       "connections": [
@@ -1385,7 +1385,7 @@
       "verify": [
         "P10"
       ],
-      "function": "Light/dark (and system) appearance theme for the app.",
+      "function": "Light/dark (and system) appearance theme for the app. Craft: app styles extend a document's styling to the app interface, including dark mode.",
       "design": "Theme tokens (bg, fg, accents) swapped by mode.",
       "appearance": "Whole UI re-colors; dark = near-black field, light text.",
       "connections": [
@@ -1516,7 +1516,7 @@
       "verify": [
         "P11"
       ],
-      "function": "A daily note is auto-created for today on first use.",
+      "function": "A daily note is auto-created for today on first use. Craft: daily notes are automatically organized daily pages; Quick Entry captures daily note entries.",
       "design": "Autocreate logic + a Daily Note nav row.",
       "appearance": "Today-dated doc auto-made; Daily Note row in the sidebar.",
       "connections": [
@@ -1541,7 +1541,7 @@
       "verify": [
         "P13"
       ],
-      "function": "Filter docs by tag in the nav.",
+      "function": "Filter docs by tag in the nav. Craft: tags categorize and quickly find related documents across spaces.",
       "design": "Tag chips + filter behavior in the sidebar.",
       "appearance": "Tag chips; clicking filters the doc list.",
       "connections": [
@@ -1618,7 +1618,7 @@
       "verify": [
         "P3"
       ],
-      "function": "Markdown serialize/parse round-trip fidelity.",
+      "function": "Markdown serialize/parse round-trip fidelity. Craft: markdown-style shortcuts format text and create blocks faster while writing.",
       "design": "Round-trip tests preserving markdown structure.",
       "appearance": "Docs survive markdown export→import unchanged.",
       "connections": [
@@ -1645,7 +1645,7 @@
       "verify": [
         "P18"
       ],
-      "function": "Drag & drop to reorder blocks.",
+      "function": "Drag & drop to reorder blocks. Craft: drag and drop content blocks freely.",
       "design": "Grip-drag reordering with a drop indicator.",
       "appearance": "Drag a block via its grip; drop edge shows placement.",
       "connections": [
@@ -1695,7 +1695,7 @@
         "export markdown panel matches serializer"
       ],
       "verify": [],
-      "function": "Export a document to Markdown.",
+      "function": "Export a document to Markdown. Craft: export documents and collections to PDF, Word, Markdown and CSV; export a folder or a whole space.",
       "design": "Export action producing a .md file.",
       "appearance": "Export button; downloads Markdown output.",
       "connections": [
@@ -1720,7 +1720,7 @@
         "slash menu inserts math block"
       ],
       "verify": [],
-      "function": "Slash menu inserts block types.",
+      "function": "Slash menu inserts block types. Craft: the slash menu (/) adds content, formats blocks, inserts media, manages tasks and accesses editor actions.",
       "design": "'/' trigger opening a filterable block palette.",
       "appearance": "Type / → block-type menu; inserts chosen block.",
       "connections": [
@@ -1822,7 +1822,7 @@
         "1 000-block render under 250 ms"
       ],
       "verify": [],
-      "function": "1 000-block document renders under 250 ms.",
+      "function": "1 000-block document renders under 250 ms. Craft: performance is a feature — instant launch, smooth scrolling, responsive editing.",
       "design": "Perf budget + virtualized/block-batched rendering.",
       "appearance": "Large docs open fast; measured render time.",
       "connections": [
@@ -1847,7 +1847,7 @@
       "verify": [
         "P14"
       ],
-      "function": "Markdown vault import (obsidian-style).",
+      "function": "Markdown vault import (obsidian-style). Craft: import an Obsidian vault (notes, attachments and images) directly into Craft.",
       "design": "Vault importer scanning a folder of .md files.",
       "appearance": "Import a folder; markdown files become docs.",
       "connections": [
@@ -1929,7 +1929,7 @@
       "verify": [
         "P12"
       ],
-      "function": "Task dates, deadlines, and repeats.",
+      "function": "Task dates, deadlines, and repeats. Craft: give tasks a schedule, a deadline and a reminder; set up recurring tasks.",
       "design": "Date pickers + repeat rules on tasks.",
       "appearance": "Due-date badges; repeat options on task rows.",
       "connections": [
@@ -1957,7 +1957,7 @@
         "backslash inserts after the focused block"
       ],
       "verify": [],
-      "function": "A keyboard shortcuts reference.",
+      "function": "A keyboard shortcuts reference. Craft: keyboard shortcuts to navigate, edit and organize work faster.",
       "design": "Shortcut cheat-sheet view (Help ▸ Show Keyboard Shortcuts).",
       "appearance": "Two-column shortcut list; opens from Help.",
       "connections": [
@@ -2108,7 +2108,7 @@
         "wikilink navigates and diagram renders svg"
       ],
       "verify": [],
-      "function": "Bidirectional links — show docs that reference the current one.",
+      "function": "Bidirectional links — show docs that reference the current one. Craft: internal links connect documents and blocks; automatic backlinks reveal relationships.",
       "design": "Backlinks section in the info panel; clickable references.",
       "appearance": "List of referencing docs under a Backlinks header in the inspector.",
       "connections": [
@@ -2133,7 +2133,7 @@
         "deep link and back button navigate"
       ],
       "verify": [],
-      "function": "Deeplinks into specific documents/blocks (craft:// URLs).",
+      "function": "Deeplinks into specific documents/blocks (craft:// URLs). Craft: deeplinks open a document, page, or specific block directly in the Craft app.",
       "design": "URL scheme handlers; copy-deeplink actions.",
       "appearance": "Links that open a doc/block; Copy Deeplink in File menu.",
       "connections": [
@@ -2258,7 +2258,7 @@
         "quick open jumps between documents"
       ],
       "verify": [],
-      "function": "Shortcuts / URL schemes / web clipper integration.",
+      "function": "Shortcuts / URL schemes / web clipper integration. Craft: Shortcuts (iOS/Mac) support, URL schemes for automation, and Readwise integration.",
       "design": "System shortcut + URL scheme + clipper hooks.",
       "appearance": "Global shortcuts; craft:// links; clipper capture.",
       "connections": [
