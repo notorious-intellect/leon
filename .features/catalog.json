@@ -1462,7 +1462,7 @@
         "P14",
         "P15"
       ],
-      "function": "Offline source of truth (realm / vault files).",
+      "function": "Offline source of truth (realm / vault files). Craft: the full vault works offline; sync layers on top when connected.",
       "design": "Local realm/vault storage; syncs when online.",
       "appearance": "Local-first data; works without network.",
       "connections": [
@@ -1489,7 +1489,7 @@
       "verify": [
         "P1"
       ],
-      "function": "Craft REST + MCP sync pulling the space into leon.",
+      "function": "Craft REST + MCP sync pulling the space into leon. Craft: REST API (connect.craft.do) + version bus; surfaces sync errors.",
       "design": "Sync layer fetching docs/blocks via REST/MCP.",
       "appearance": "Background sync; space content mirrors Craft.",
       "connections": [
@@ -1591,7 +1591,7 @@
       "verify": [
         "P1"
       ],
-      "function": "Collections hydrated from the Craft space (best-effort).",
+      "function": "Collections hydrated from the Craft space (best-effort). Craft: Table, Gallery and Kanban views with sorting, filtering, grouping and per-status badges.",
       "design": "Hydration logic pulling collections into the local space.",
       "appearance": "Collections list populated from remote space data.",
       "connections": [
@@ -1875,7 +1875,7 @@
       "verify": [
         "P1"
       ],
-      "function": "Craft MCP/REST consumed as a data source.",
+      "function": "Craft MCP/REST consumed as a data source. Craft: exposes the vault over Model Context Protocol (connect.craft.do feature) for external agents.",
       "design": "MCP/REST client exposing Craft data to leon.",
       "appearance": "API surface feeding the space; used by sync.",
       "connections": [
@@ -1902,7 +1902,7 @@
       "verify": [
         "P1"
       ],
-      "function": "Task views: Inbox / Today / Upcoming / All.",
+      "function": "Task views: Inbox / Today / Upcoming / All. Craft: Inbox/Today/Upcoming/All tabs aggregate tasks by date and tag, with a Logbook of completed tasks.",
       "design": "Segmented task views filtering the list.",
       "appearance": "Inbox/Today/Upcoming/All tabs over tasks.",
       "connections": [
@@ -1982,7 +1982,7 @@
         "star, comments, history and trash manage documents"
       ],
       "verify": [],
-      "function": "Version history & restore.",
+      "function": "Version history & restore. Craft: timestamped backups per doc with restore via View Backups.",
       "design": "History timeline + restore action in the info panel.",
       "appearance": "Version list with timestamps; restore a version.",
       "connections": [
@@ -2007,7 +2007,7 @@
         "star, comments, history and trash manage documents"
       ],
       "verify": [],
-      "function": "Comments and @mentions on blocks/docs.",
+      "function": "Comments and @mentions on blocks/docs. Craft: thread comments on any block with mention autocomplete.",
       "design": "Comment thread UI in the info panel; mention autocomplete.",
       "appearance": "Comment bubbles/threads in the inspector; @mention chips.",
       "connections": [
@@ -2032,7 +2032,7 @@
         "publish popover and assistant panel"
       ],
       "verify": [],
-      "function": "Real-time collaboration and shared spaces.",
+      "function": "Real-time collaboration and shared spaces. Craft: shared spaces with guests, live co-editing, comments and @mentions, per-doc version history.",
       "design": "Share dialog + presence avatars; live cursors/edits.",
       "appearance": "Avatar stack in the toolbar; collaborator cursors in the doc.",
       "connections": [
@@ -2058,7 +2058,7 @@
         "publish popover and assistant panel"
       ],
       "verify": [],
-      "function": "One-click web publishing of a doc.",
+      "function": "One-click web publishing of a doc. Craft: one-click publish with password protection, custom domain, PDF/Markdown export, view analytics and branding.",
       "design": "Publish toggle + public URL.",
       "appearance": "Publish switch in the share panel; live web link.",
       "connections": [
@@ -2083,7 +2083,7 @@
         "publish popover and assistant panel"
       ],
       "verify": [],
-      "function": "AI assistant to write, summarize, and translate selected text.",
+      "function": "AI assistant to write, summarize, and translate selected text. Craft: on-device model free; Craft AI (premium) raises limits; bring your own OpenAI/Anthropic key; powers Smart Search, Document Review, custom prompts and the Help Agent; exposes the vault over MCP.",
       "design": "Assistant entry in the toolbar + a prompt panel over the selection.",
       "appearance": "Assistant button in the toolbar; opens a panel/modal with suggestions.",
       "connections": [
@@ -2158,7 +2158,7 @@
         "templates create a new document"
       ],
       "verify": [],
-      "function": "Templates — prebuilt doc structures.",
+      "function": "Templates — prebuilt doc structures. Craft: reusable doc/page structures plus a bindable Daily Note template chosen in Settings > Templates.",
       "design": "Template gallery + apply-to-new-doc.",
       "appearance": "Template cards; create a doc from a template.",
       "connections": [
@@ -2183,7 +2183,7 @@
         "calendar day opens the daily note"
       ],
       "verify": [],
-      "function": "Two-way calendar sync with Apple/Google/Outlook events.",
+      "function": "Two-way calendar sync with Apple/Google/Outlook events. Craft: link Apple Calendar, Google Calendar and Outlook; the Calendar view shows daily notes, tasks and events per day.",
       "design": "Calendar view + sync settings; events as day chips.",
       "appearance": "Month grid with event chips; sync toggles in settings.",
       "connections": [
@@ -2208,7 +2208,7 @@
         "sidebar search filters documents"
       ],
       "verify": [],
-      "function": "Quick search across content.",
+      "function": "Quick search across content. Craft: global Quick Open (fuzzy, across docs and pages) plus Find-in-doc within the open document.",
       "design": "Search field (⌘F / Quick Open) over docs + content.",
       "appearance": "Search input with ranked results.",
       "connections": [
@@ -2233,7 +2233,7 @@
         "calendar day opens the daily note"
       ],
       "verify": [],
-      "function": "Home-screen widgets (mobile).",
+      "function": "Home-screen widgets (mobile). Craft: progress, status and other live blocks render state inside docs; mobile home-screen widgets.",
       "design": "Widget layouts for the mobile home screen.",
       "appearance": "Home-screen widget tiles (tasks, daily note).",
       "connections": [
@@ -2287,7 +2287,7 @@
         "P14",
         "P3"
       ],
-      "function": "Dedicated importers (Notion, Evernote, …).",
+      "function": "Dedicated importers (Notion, Evernote, …). Craft importers: Notion, Evernote, Google Docs, Apple Notes, Obsidian, Bear, Quip, Mem, Word, TextBundle, OneNote, Roam, Anytype.",
       "design": "Importer flows mapping source formats into docs.",
       "appearance": "Importer entry points; converted docs appear in the space.",
       "connections": [
