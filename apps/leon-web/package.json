@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "@leon/core": "workspace:*",
-    "@tauri-apps/api": "^2"
+    "@tauri-apps/api": "^2",
+    "motion": "^15.0.3"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"

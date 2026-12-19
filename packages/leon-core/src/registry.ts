@@ -54,6 +54,19 @@ export const REGISTRY: Record<BlockType, TypeDef> = {
   unknown: def("unknown"),
 };
 
+/** Display label for insert menus. Several types share one idea fallback
+ *  label (math/diagram/diff → "Code", text/status/progress → "Text"), which
+ *  made the slash menu read as duplicates; exclusive types get their own
+ *  names here. Testids stay registry-keyed, so nothing else moves. */
+const MENU_LABEL: Partial<Record<BlockType, string>> = {
+  math: "Math", diagram: "Diagram", diff: "Diff", status: "Status",
+  progress: "Progress", accordion: "Accordion", video: "Video",
+};
+
+export function menuLabel(t: BlockType): string {
+  return MENU_LABEL[t] ?? REGISTRY[t].label;
+}
+
 export function isKnownType(v: unknown): v is BlockType {
   return typeof v === "string" && (ALL_TYPES as string[]).includes(v);
 }

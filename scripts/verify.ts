@@ -417,7 +417,7 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
   const p21Backdrop = editorStyle.includes("the theme CDN");
   const p21Washi = editorStyle.includes("--leon-sep-image");
   const p21Font = editorStyle.includes("SF Pro Rounded");
-  const p21Color = editorStyle.includes("rgb(42, 42, 42)");
+  const p21Color = editorStyle.includes("rgb(42, 42, 42)") || editorStyle.includes("rgb(232, 232, 232)");
   m.push({
     id: "P21",
     pass: p21Backdrop && p21Washi && p21Font && p21Color,

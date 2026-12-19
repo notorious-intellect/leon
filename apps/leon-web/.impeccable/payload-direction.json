@@ -1,0 +1,186 @@
+{
+  "title": "LEON's visual world",
+  "question": "The roll assigned The Composed Page. Keep it, take an alternate, or re-roll — or steer toward something else entirely.",
+  "steer": true,
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code", "toggle": true },
+  "seed": "seed:462aa0fb8427cb22",
+  "scope": "direction",
+  "options": [
+    {
+      "id": "composed-page",
+      "kind": "assigned",
+      "label": "The Composed Page",
+      "thesis": "Your document, set like a printed page — locked measure, pressed type, one criteria ink.",
+      "viewport": "1440x900",
+      "palette": [
+        { "name": "Bone", "value": "#f2ead8", "role": "paper" },
+        { "name": "Iron ink", "value": "#211d18", "role": "text" },
+        { "name": "Rubric", "value": "#a83a2a", "role": "accent" },
+        { "name": "Night stock", "value": "#26221c", "role": "dark" }
+      ],
+      "materials": ["Letterpress impression", "Hairline rules at 1px", "Rag paper grain"],
+      "risk": "Impression can tip into costume if every block is pressed; the criteria must stay rationed or the page goes loud.",
+      "case": "The roll's assignment, and the fix for the review's deepest wound: a single system-sans voice with hierarchy by weight alone. Composed Page gives LEON a typographic voice and a material — the sheet as a printed object — while every feature gate stays structural.",
+      "kept": "Total environmental commitment to paper and ink; the sheet is the product, chrome is the press furniture around it.",
+      "raised": [
+        { "from": "challenger-ikeda-datamatics", "raise": "Dark mode is a true negative: the same sheet printed on night stock, ink inverted — never a grey restatement." },
+        { "from": "challenger-pop-culture-shelf", "raise": "Lists behave like a focused shelf: the active row lifts and reveals its metadata while the rest step back." },
+        { "from": "challenger-labanotation", "raise": "Block fills carry meaning like a score's shading: solid, hatched and dotted say what a block is doing before its label is read." },
+        { "from": "challenger-aww2-zoo", "raise": "Division is one drawn coastline: a single hairline rule separates groups instead of nested cards." }
+      ],
+      "html": ".impeccable/mocks/decision/composed-page.html",
+      "comp": ".impeccable/mocks/decision/composed-page.webp"
+    },
+    {
+      "id": "galley-margin",
+      "kind": "pick",
+      "label": "The Galley Margin",
+      "thesis": "The sheet grows an annotation margin where every match, note and control becomes a written mark.",
+      "kicker": "IMPECCABLE'S PICK",
+      "viewport": "1440x900",
+      "palette": [
+        { "name": "Bone", "value": "#f2ead8", "role": "paper" },
+        { "name": "Iron ink", "value": "#211d18", "role": "text" },
+        { "name": "Rubric", "value": "#a83a2a", "role": "marks" },
+        { "name": "Graphite", "value": "#6b6459", "role": "meta" }
+      ],
+      "materials": ["Proofreader's marks", "Marginalia", "Ruled margin", "Detents at 1px"],
+      "risk": "Honest familiarity: margin annotation echoes the hover-control pattern already in the app — it risks reading as an evolution of what's there, not a new world. That is the pick's own weakness, named.",
+      "case": "My top-ranked grounded direction. It is the strongest mechanism translation: LEON's working life (find, comments, assistant, block controls) already lives to the left of blocks; the margin makes that visible as the sheet's annotation field. Bold divergence that stays quiet.",
+      "kept": "The margin as a first-class field; the sheet is wider than the text so the app's marks have somewhere to live.",
+      "html": ".impeccable/mocks/decision/galley-margin.html",
+      "comp": ".impeccable/mocks/decision/galley-margin.webp"
+    },
+    {
+      "id": "galley-rail",
+      "kind": "challenger",
+      "catalogId": "rw-centre-rail-reference-setting",
+      "label": "The Galley Rail",
+      "thesis": "A ruling engine draws LEON's margin: controls and states become printed marks on a vermilion rail.",
+      "verdict": "wins",
+      "viewport": "1440x900",
+      "palette": [
+        { "name": "Bone", "value": "#efe9dc", "role": "paper" },
+        { "name": "Iron-black", "value": "#1c1914", "role": "ink" },
+        { "name": "Vermilion", "value": "#c2401f", "role": "criteria" },
+        { "name": "Pearl", "value": "#8a8378", "role": "meta" }
+      ],
+      "materials": ["Ruling engine", "Detents at 1px", "No radius anywhere", "Registration crosses"],
+      "risk": "A rail that decorates instead of carrying controls is a costume; the two-column reference topology must translate into LEON's single-column measure or it becomes a different app.",
+      "case": "Wins both axes. Audience identification: the rail is Tim's editorial apparatus made visible — 'where everything is' before he notices the world. Product clarity: printed-mark states (hairline at rest, filled pressed, struck when spent) clarify every working state, and the ruling engine is a real web-leverage move. Fuses with the pencil's criteria ink into one world.",
+      "hero": "https://impeccable.style/worlds/cards/rw-centre-rail-reference-setting-hero.webp",
+      "html": ".impeccable/mocks/decision/galley-rail.html",
+      "comp": ".impeccable/mocks/decision/galley-rail.webp"
+    },
+    {
+      "id": "warm-desk",
+      "kind": "challenger",
+      "catalogId": "digital-design-canon-warm-consumer-app-surface",
+      "label": "The Warm Desk",
+      "thesis": "A warm tinted desk where the one bright color is always something you can press.",
+      "verdict": "competitive",
+      "viewport": "1440x900",
+      "palette": [
+        { "name": "Warm ground", "value": "#f6f1e7", "role": "paper" },
+        { "name": "Card white", "value": "#ffffff", "role": "surface" },
+        { "name": "Ember", "value": "#cf5c28", "role": "action" },
+        { "name": "Ink", "value": "#2b2721", "role": "text" }
+      ],
+      "materials": ["Soft cards", "Large radii", "One saturated action color, action-only"],
+      "risk": "The category's own default — LEON would arrive as everyone's app. Identification is held; distinctiveness is the weak axis.",
+      "case": "Holds audience identification (the warm desk is the home idea users already feel at home in) and teaches LEON a real discipline: the one saturated color appears strictly where something can be done. Loses product clarity on a working editor's apparatus — a card stack never reads as a press sheet.",
+      "hero": "https://impeccable.style/worlds/cards/digital-design-canon-warm-consumer-app-surface-hero.webp",
+      "html": ".impeccable/mocks/decision/warm-desk.html",
+      "comp": ".impeccable/mocks/decision/warm-desk.webp"
+    },
+    {
+      "id": "ikeda-inversion",
+      "kind": "challenger",
+      "catalogId": "ikeda-datamatics",
+      "label": "The Negative Sheet",
+      "thesis": "Pure black-and-white data sublimity, where dark mode is a true inversion, not a grey theme.",
+      "verdict": "declined",
+      "viewport": "1440x900",
+      "palette": [
+        { "name": "Paper", "value": "#ffffff", "role": "paper" },
+        { "name": "Ink", "value": "#111111", "role": "text" },
+        { "name": "Barcode", "value": "#111111", "role": "rule" }
+      ],
+      "materials": ["Monospace metadata", "Hairline bar motifs", "Full-frame inversion"],
+      "risk": "Ascetic to the point of cold; a document editor is not a data terminal.",
+      "case": "Loses both axes against the assigned direction: identification (Tim is a writer, not a data-terminal user) and clarity (the sine lattice does not serve a measure). Donates one discipline — full-frame inversion — which raises The Composed Page's dark mode into a true negative.",
+      "kept": "Total negative commitment: inversion, never a grey restatement."
+    },
+    {
+      "id": "focused-shelf",
+      "kind": "challenger",
+      "catalogId": "pop-culture-shelf-streaming-title-card-wall",
+      "label": "The Focused Shelf",
+      "thesis": "A poster wall where the focused row lifts and reveals while the field steps back.",
+      "verdict": "declined",
+      "viewport": "1440x900",
+      "palette": [
+        { "name": "Ground", "value": "#14161c", "role": "paper" },
+        { "name": "Poster", "value": "#e8b04b", "role": "accent" },
+        { "name": "Focus", "value": "#ffffff", "role": "lift" }
+      ],
+      "materials": ["Focus-expansion tiles", "Row dimming", "Neighbor recede"],
+      "risk": "A catalog wall is a different surface's topology; the editor is the product, not a shelf.",
+      "case": "Loses both axes: identification (the wall is a browsing surface) and clarity (focus-dimming is a list discipline, not a page discipline). Donates the focused-shelf behavior — the active row lifts and reveals its metadata while the rest step back — which raises The Composed Page's lists.",
+      "kept": "The focused row lifts and reveals while the field steps back."
+    },
+    {
+      "id": "score-shading",
+      "kind": "challenger",
+      "catalogId": "notation-diagram-systems-labanotation",
+      "label": "The Scored Block",
+      "thesis": "Shading encodes level, never decoration — fill carries what a block is doing before its label is read.",
+      "verdict": "declined",
+      "viewport": "1440x900",
+      "palette": [
+        { "name": "Score", "value": "#f4f1ea", "role": "paper" },
+        { "name": "Ink", "value": "#1a1a1a", "role": "text" },
+        { "name": "Shading", "value": "#3a6ea5", "role": "level" }
+      ],
+      "materials": ["Solid / hatched / dotted fills", "Bilateral symmetry", "Vertical score"],
+      "risk": "A dance score is an unfamiliar apparatus; bilateral symmetry fights a single-column measure.",
+      "case": "Loses both axes: identification (notation is not a desk) and clarity (vertical score does not serve a document). Donates fill-encodes-state — solid, hatched and dotted fills distinguish status, progress and callout level — which raises The Composed Page's block fills.",
+      "kept": "Shading encodes level; fill carries meaning, never decoration."
+    },
+    {
+      "id": "coastline",
+      "kind": "challenger",
+      "catalogId": "aww2-zoo-gardens-guide-map",
+      "label": "The Coastline",
+      "thesis": "One continuous drawn line does all the dividing, never nested boxes.",
+      "verdict": "declined",
+      "viewport": "1440x900",
+      "palette": [
+        { "name": "Map", "value": "#eef3ec", "role": "paper" },
+        { "name": "Lobe", "value": "#7fae6b", "role": "region" },
+        { "name": "Coast", "value": "#c2401f", "role": "divide" }
+      ],
+      "materials": ["Flat-color lobes", "One coastline divider", "Capsule labels"],
+      "risk": "Playful flat color risks the 'loud' failure mode on a quiet writing desk.",
+      "case": "Loses both axes: identification (a zoo map is not an editorial desk) and clarity (lobes do not serve a measure). Donates one-coastline-division — a single hairline rule separates groups instead of nested cards — which raises The Composed Page and answers the review's nested-card anti-pattern.",
+      "kept": "One coastline does all the dividing."
+    }
+  ],
+  "canonCard": {
+    "id": "canon",
+    "label": "The Category Standard",
+    "thesis": "What a document editor ships by default, executed impeccably.",
+    "viewport": "1440x900",
+    "palette": [
+      { "name": "Chrome grey", "value": "#f7f7f7", "role": "chrome" },
+      { "name": "Canvas", "value": "#ffffff", "role": "paper" },
+      { "name": "Ink", "value": "#111827", "role": "text" },
+      { "name": "Blue", "value": "#2563eb", "role": "accent" }
+    ],
+    "materials": ["Clean grid", "System sans", "8–12px radii", "Centred white canvas"],
+    "risk": "Indistinguishable from the competition by design — the rut every document editor ships.",
+    "html": ".impeccable/mocks/decision/canon.html",
+    "comp": ".impeccable/mocks/decision/canon.webp"
+  }
+}

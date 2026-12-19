@@ -140,10 +140,10 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(acc.locator(".children p")).toContainText("Hidden child");
   });
 
-  // 10. The block-count chip always matches the live block list.
+  // 10. The margin count chip always matches the live block list.
   await step("block count chip matches live blocks", async () => {
     const { blocks } = await snapshot(page);
-    await expect(page.getByTestId("block-count")).toHaveText(blocks.length + " blocks");
+    await expect(page.getByTestId("ann-count")).toHaveText(blocks.length + (blocks.length === 1 ? " block" : " blocks"));
   });
 
   // 11. The live idea space renders: the nav grows a leon group (dev proxy
@@ -154,7 +154,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(leonBtn).toBeVisible();
     await leonBtn.click();
     const { blocks } = await snapshot(page);
-    await expect(page.getByTestId("block-count")).toHaveText(blocks.length + " blocks");
+    await expect(page.getByTestId("ann-count")).toHaveText(blocks.length + (blocks.length === 1 ? " block" : " blocks"));
     await shot("04-leon-doc.png");
   });
 
@@ -196,6 +196,64 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     expect(after).not.toBe(before);
   });
 
+  // 15b. Page blocks: insert from the Insert tab, convert page->card and back
+  // (feature X-pagecard-toggle; also pins the .editing row class from X-edit-tint).
+  await step("page block inserts and converts page to card", async () => {
+    await page.getByTestId("panel-tab-insert").click();
+    await page.getByTestId("insert-page").click();
+    const rows = page.locator('[data-testid^="block-"]');
+    await rows.last().click();
+    await expect(rows.last()).toHaveClass(/editing/);
+    await expect(page.getByTestId("edit-bar")).toContainText("Page type");
+    await page.getByTestId("ebar-card").click();
+    await expect(page.locator(".page.card").last()).toBeVisible();
+    await page.getByTestId("ebar-page").click();
+    await expect(page.getByTestId("ebar-page")).toHaveClass(/on/);
+  });
+
+  // 15c. Non-text blocks raise the move bar; moving reorders and the
+  // focused state follows the block (feature X-edit-bar).
+  await step("move bar reorders a non-text block", async () => {
+    await page.getByTestId("block-19").click();
+    await expect(page.getByTestId("ebar-move-down")).toBeVisible();
+    const before = await page.getByTestId("block-19").textContent();
+    await page.getByTestId("ebar-move-down").click();
+    await expect(page.getByTestId("block-20")).toContainText(before!.slice(0, 8));
+    await expect(page.getByTestId("block-20")).toHaveClass(/editing/);
+  });
+
+  // 15d. Outline section: the first heading row jumps the editor to its block
+  // and carries the focused state (feature X-outline — my app idea's sidebar TOC).
+  // The row is located generically: earlier drag-reorder steps shift which
+  // block index holds the first heading.
+  await step("outline jumps to a heading block", async () => {
+    const row = page.locator(".outline-row").first();
+    await expect(row).toBeVisible();
+    const tid = (await row.getAttribute("data-testid")) ?? "";
+    const idx = tid.replace("outline-", "");
+    await row.click();
+    await expect(page.getByTestId("block-" + idx)).toHaveClass(/editing/);
+    await expect(row).toHaveClass(/on/);
+  });
+
+  // 15e. Attachments section (feature X-sidebar-switcher — my app idea's Attachments
+  // view): the doc's media and links are indexed under MEDIA/LINKS groups, and
+  // a row jumps to its block. Document-agnostic: docs with attachments show
+  // rows, docs without show the empty state.
+  await step("attachments section lists doc media and links", async () => {
+    await expect(page.getByTestId("sec-attachments")).toBeVisible();
+    const rows = page.locator(".att-row");
+    if ((await rows.count()) > 0) {
+      await expect(page.locator(".att-group").first()).toBeVisible();
+      const tid = (await rows.first().getAttribute("data-testid")) ?? "";
+      const idx = tid.replace("att-row-", "");
+      await rows.first().click();
+      await expect(page.getByTestId("block-" + idx)).toHaveClass(/editing/);
+    } else {
+      await expect(page.getByTestId("attachments-empty")).toBeVisible();
+    }
+  });
+
   // 16. Info inspector collapse/restore (P16 value inside a journey).
   await step("info panel collapses and restores", async () => {
     await page.locator('[data-testid="info-collapse"]').click();
@@ -210,7 +268,11 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     if (!style.includes("the theme CDN")) throw new Error("theme backdrop image missing: " + style);
     if (!style.includes("--leon-sep-image")) throw new Error("washi separator var missing: " + style);
     if (!style.includes("SF Pro Rounded")) throw new Error("rounded font stack missing: " + style);
-    if (!style.includes("rgb(42, 42, 42)")) throw new Error("page text colour missing: " + style);
+    // my app idea's styling pairs pin the text colour; the dark default renders the
+    // dark half, light the light half — either is a faithful idea render.
+    if (!style.includes("rgb(42, 42, 42)") && !style.includes("rgb(232, 232, 232)")) {
+      throw new Error("page text colour missing: " + style);
+    }
   });
 
   // 18. Style tab edits the document styling live (backdrop, font, cover, wide).
@@ -232,8 +294,39 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await page.getByTestId("wide-page").uncheck();
   });
 
+  // 18b. The Format tab styles the focused block, then restores the fixture state (feature X-format-tab).
+  await step("format tab styles the focused block", async () => {
+    await page.getByTestId("block-0").click();
+    await page.getByTestId("panel-tab-format").click();
+    await expect(page.getByTestId("format-tab")).toBeVisible();
+    const strong = page.getByTestId("fmt-strong");
+    await strong.click();
+    await expect(strong).toHaveClass("on"); // the block is now "**LEON demo**"
+    await strong.click();
+    await expect(strong).not.toHaveClass("on");
+    await page.getByTestId("textstyle-h2").click();
+    await expect(page.getByTestId("textstyle-h2")).toHaveClass("on");
+    await page.getByTestId("textstyle-h1").click(); // restore the fixture's heading
+    await expect(page.getByTestId("textstyle-h1")).toHaveClass("on");
+  });
+
+  // 18c. "\" opens the palette anywhere; the fresh block lands after the focused one (feature X-insert-tab).
+  await step("backslash inserts after the focused block", async () => {
+    const { blocks } = await snapshot(page);
+    await page.getByTestId("block-1").click();
+    await page.keyboard.press("Backslash");
+    await expect(page.getByTestId("slash-menu")).toBeVisible();
+    await page.getByTestId("slash-math").click();
+    await expect(page.getByTestId("slash-menu")).toHaveCount(0);
+    const after = await snapshot(page);
+    if (after.blocks.length !== blocks.length + 1) throw new Error("backslash insert did not grow the document");
+    if (after.blocks[2]?.type !== "math") throw new Error("math did not land at editing + 1: " + String(after.blocks[2]?.type));
+    await expect(page.getByTestId("block-2")).toContainText("x^2");
+  });
+
   // 19. The style library (idea "All Styles") applies a curated theme.
   await step("style library applies a curated theme", async () => {
+    await page.getByTestId("panel-tab-style").click(); // 18b leaves the panel on Format; set own state
     await page.getByTestId("styles-all").click();
     await expect(page.getByTestId("style-library")).toBeVisible();
     await page.getByTestId("style-Collage").click();
@@ -287,6 +380,25 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await page.getByTestId("settings-btn").click();
     await page.getByTestId("appearance-system").click();
     await page.getByTestId("settings-close").click();
+    // System falls back to the OS scheme; the journey browser runs light, so the
+    // styled document must return to my app idea's light text half.
+    const systemStyle = (await page.locator("#editor").getAttribute("style")) ?? "";
+    if (!systemStyle.includes("rgb(42, 42, 42)")) throw new Error("system reset lost light text: " + systemStyle);
+  });
+
+  // 23b. The measure setting re-sets the sheet's column (Settings ▸ Measure).
+  await step("measure setting re-sets the sheet column", async () => {
+    await page.getByTestId("doc-doc-demo-0001").click();
+    await page.getByTestId("settings-btn").click();
+    const colMax = async (): Promise<string> =>
+      page.locator("#editor > .col").evaluate((el) => getComputedStyle(el).maxWidth);
+    const before = await colMax();
+    await page.getByTestId("measure-input").focus();
+    for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".meas-val")).toHaveText("86 ch");
+    const after = await colMax();
+    if (before === after) throw new Error(`measure had no effect: ${before} -> ${after}`);
+    await page.getByTestId("settings-close").click();
   });
 
   // 24. Templates create a new document from a starter body.
@@ -313,16 +425,13 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await page.locator('[data-testid="assistant-panel"] button').last().click();
   });
 
-  // 26. Widgets + mini calendar open the daily note.
-  await step("calendar day and widgets open the daily note", async () => {
-    await expect(page.getByTestId("widgets-row")).toBeVisible();
-    await page.getByTestId("widget-today").click();
-    await expect(page.locator(".doc-meta .badge.doing")).toHaveText("daily note");
+  // 26. The mini calendar and the date badge open the daily note.
+  await step("calendar day opens the daily note", async () => {
     await page.locator(".cal-day.today").click();
     await expect(page.locator(".doc-meta .badge.doing")).toHaveText("daily note");
     await page.getByTestId("date-badge").click();
     await expect(page.locator(".doc-meta .badge.doing")).toHaveText("daily note");
-    await expect(page.getByTestId("cal-sync")).toBeVisible();
+    await expect(page.getByTestId("ann-count")).toBeVisible();
   });
 
   // 27. Collections: create, switch view modes, open a member.
@@ -332,7 +441,49 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("collection-view")).toBeVisible();
     await page.getByTestId("colmode-gallery").click();
     await expect(page.getByTestId("colmode-gallery")).toHaveClass("on");
-    await page.locator('[data-testid^="colcard-"]').first().click();
+    // idea drive: single click selects a card, double click opens it.
+    await page.locator('[data-testid^="colcard-"]').first().dblclick();
+    await expect(page.getByTestId("collection-view")).toHaveCount(0);
+  });
+
+  // 27b. Collection search filters members by title (feature X-collection-search).
+  // Document-agnostic: quick-open steps may have left any doc as the member.
+  await step("collection search filters members", async () => {
+    await page.getByTestId("col-local-col-1").click();
+    await expect(page.getByTestId("collection-view")).toBeVisible();
+    const rows = page.locator('[data-testid^="colrow-"]');
+    await expect(rows.first()).toBeVisible();
+    const search = page.getByTestId("col-search");
+    const firstTitle = ((await rows.first().textContent()) ?? "").trim();
+    await search.fill(firstTitle.slice(0, 3));
+    await expect(rows.first()).toBeVisible(); // a member still matches its own prefix
+    await search.fill("zzz-no-match");
+    await expect(rows).toHaveCount(0);
+    await expect(page.getByTestId("col-nomatch")).toBeVisible();
+    await search.fill("");
+    await expect(rows.first()).toBeVisible(); // clearing restores the list
+    // leave the view the way step 27 does: a member open, collection view gone
+    await rows.first().click();
+    await expect(page.getByTestId("collection-view")).toHaveCount(0);
+  });
+
+  // 27c. Info ▸ Actions ▸ Move to… reassigns the open document (feature S-info-panel).
+  await step("info move-to reassigns a collection", async () => {
+    await page.getByTestId("collection-new").click(); // col-2 forms around the open doc
+    await page.getByTestId("panel-tab-info").click();
+    await page.getByTestId("seg-actions").click();
+    await page.getByTestId("act-move").click();
+    await expect(page.getByTestId("move-to-local-col-2")).toBeVisible();
+    await page.getByTestId("move-to-local-col-2").click();
+    await expect(page.getByTestId("move-pop")).toHaveCount(0); // picking closes the popover
+    await page.getByTestId("col-local-col-1").click(); // the doc left col-1…
+    await expect(page.getByTestId("collection-view")).toBeVisible();
+    await page.getByTestId("colmode-table").click(); // step 27 left the view in gallery mode
+    await expect(page.locator('[data-testid^="colrow-"]')).toHaveCount(0);
+    await page.getByTestId("col-local-col-2").click(); // …and lives in col-2
+    const members = page.locator('[data-testid^="colrow-"]');
+    await expect(members.first()).toBeVisible();
+    await members.first().click();
     await expect(page.getByTestId("collection-view")).toHaveCount(0);
   });
 
@@ -347,6 +498,8 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
 
   // 29. Wikilinks navigate; mermaid fences render as SVG diagrams.
   await step("wikilink navigates and diagram renders svg", async () => {
+    const impArea = page.getByTestId("import-area");
+    if (!(await impArea.isVisible())) await page.getByTestId("import-toggle").click();
     await page.getByTestId("import-area").fill(
       "# Links\n\nSee [[Leon Handbook 📖]] below.\n\n```mermaid\ngraph TD\n  A[Start] --> B[Done]\n```\n",
     );

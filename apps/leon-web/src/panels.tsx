@@ -1,15 +1,19 @@
 // panels.tsx — the right-hand inspector tabs (Insert · Format · Style · Info),
 // the toolbar popovers (Share/publish, Assistant), the find & replace bar, the
-// quick-open palette, settings, templates, the collections view, the mini
-// calendar and the widget rail. Everything here is presentational: the App
+// quick-open palette, settings, templates, the collections view and the mini
+// calendar. Everything here is presentational: the App
 // owns state and passes stable callbacks.
 //
 // Sources: my app idea capture 2026-12-18 (right panel tab strip, Style tab
 // rows, info panel segments, toolbar pills) + docs.example.com.
 
-import { useMemo, useState } from "react";
-import { ALL_TYPES, REGISTRY, type Block, type Doc, type TextBlock } from "@leon/core";
+import { useMemo, useState, type CSSProperties } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { REGISTRY, menuLabel, type Block, type Doc, type TextBlock } from "@leon/core";
 import { BACKDROPS, CARD_ASSETS, COVERS, DOC_COLORS, STYLES, TEXT_COLORS, WASHIS } from "./style-assets.ts";
+
+// Shared easing — one curve for every overlay so motion reads as one system.
+export const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 // --- tab strip ---------------------------------------------------------------
 
@@ -186,23 +190,35 @@ export function StyleTab({ styling, themeId, patch }: {
 export interface HistoryEntry { at: number; label: string; blocks: Block[] }
 export interface Comment { id: string; author: string; text: string; at: number }
 
-export function InfoTab({ doc, location, backlinks, comments, history, starred,
-  onAddComment, onRestore, onStar, onDelete, onPresent }: {
+export function InfoTab({ doc, location, backlinks, comments, history, starred, author, collections,
+  onAddComment, onRestore, onStar, onDelete, onPresent, onMove }: {
   doc: Doc;
   location: string;
   backlinks: { id: string; title: string }[];
   comments: Comment[];
   history: HistoryEntry[];
   starred: boolean;
+  author: string;
+  collections: { id: string; name: string }[];
   onAddComment: (text: string) => void;
   onRestore: (h: HistoryEntry) => void;
   onStar: () => void;
   onDelete: () => void;
   onPresent: () => void;
+  onMove: (colId: string) => void;
 }) {
   const [segment, setSegment] = useState<"page" | "actions">("page");
   const [comment, setComment] = useState("");
   const [showHistory, setShowHistory] = useState(false);
+  const [review, setReview] = useState<Set<string>>(new Set());
+  const [moveOpen, setMoveOpen] = useState(false);
+  // my app idea's `stamp` is a realm sync token ("stamp-demo-0001"), not a date — V8's
+  // lenient parser turns even that into 1/1/2001. Trust it only when it looks
+  // like a date; the one real date in the model is `modified`.
+  const stampDate = doc.stamp && /^\d/.test(doc.stamp) ? new Date(doc.stamp) : null;
+  const created = stampDate && !isNaN(stampDate.getTime()) && stampDate.getFullYear() > 1900
+    ? stampDate.toLocaleDateString()
+    : doc.modified ? doc.modified.toLocaleDateString() : "—";
   return (
     <div className="info-tab" data-testid="info-tab">
       <div className="row segments">
@@ -213,14 +229,23 @@ export function InfoTab({ doc, location, backlinks, comments, history, starred,
         <>
           <section>
             <span className="info-sep">Properties</span>
+            <span className="info-row" data-testid="info-created">Created · {created}</span>
             <span className="info-row">Updated · {doc.modified ? doc.modified.toLocaleDateString() : "—"}</span>
+            <span className="info-row" data-testid="info-author">Author · {author}</span>
             <span className="info-row">Type · {doc.isDailyNote ? "Daily note" : "Document"}</span>
           </section>
           <section>
             <span className="info-sep">Document review</span>
-            {["Needs review", "Approved", "Style pass", "Fact check"].map((r) => (
-              <button key={r} className="info-btn review" data-testid={"review-" + r.replace(/\s/g, "-")} onClick={() => undefined}>
-                ◻ {r}
+            {([["grammar", "Check grammar and spelling"], ["feedback", "Get feedback on structure"],
+               ["tone", "Check tone of voice"], ["clarity", "Ensure clarity"]] as const).map(([key, label]) => (
+              <button
+                key={key}
+                className="info-btn review"
+                data-testid={"review-" + key}
+                aria-pressed={review.has(key)}
+                onClick={() => setReview((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n; })}
+              >
+                {review.has(key) ? "◼" : "◻"} {label}
               </button>
             ))}
           </section>
@@ -262,7 +287,18 @@ export function InfoTab({ doc, location, backlinks, comments, history, starred,
           <section>
             <span className="info-sep">Actions</span>
             <button className="info-btn" data-testid="act-present" onClick={onPresent}>▶ Present</button>
-            <button className="info-btn" data-testid="act-move" onClick={() => undefined}> Move to…</button>
+            <button className="info-btn" data-testid="act-move" aria-expanded={moveOpen} onClick={() => setMoveOpen((v) => !v)}>⤷ Move to…</button>
+            {moveOpen && (
+              <div className="move-pop" data-testid="move-pop">
+                {collections.length === 0 ? (
+                  <span className="info-row muted">No collections yet — create one in the sidebar.</span>
+                ) : collections.map((c) => (
+                  <button key={c.id} className="info-btn" data-testid={"move-to-" + c.id} onClick={() => { onMove(c.id); setMoveOpen(false); }}>
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+            )}
             <button className="info-btn" data-testid="act-star" onClick={onStar}>{starred ? "★ Unstar" : "☆ Star document"}</button>
             <button className="info-btn" data-testid="act-backups" onClick={() => setShowHistory((v) => !v)}>
               🕘 View backups
@@ -289,57 +325,394 @@ export function InfoTab({ doc, location, backlinks, comments, history, starred,
 
 // --- insert / format tabs -----------------------------------------------------
 
-export function InsertTab({ onInsert }: { onInsert: (t: Block["type"]) => void }) {
+// my app idea's Insert taxonomy (captured 2026-12-19): a searchable, grouped palette.
+// Every item inserts a fresh block, optionally pre-styled — a Card is a page
+// block with textStyle "card", a Task list is a text block with listStyle
+// "task". `key` doubles as the testid suffix, so items that repeat across
+// groups (Table appears in Suggested, Rich blocks, Collections) stay unique.
+export interface InsertItem {
+  key: string;
+  label: string;
+  icon: string;
+  type: Block["type"];
+  init?: Record<string, unknown>;
+  exclusive?: boolean;
+}
+export interface InsertGroup { id: string; label: string; items: InsertItem[] }
+
+const mkItem = (key: string, label: string, type: Block["type"], init?: Record<string, unknown>, icon?: string): InsertItem => ({
+  key, label, type, init,
+  icon: icon ?? REGISTRY[type].icon,
+  exclusive: REGISTRY[type].exclusive,
+});
+
+export const INSERT_GROUPS: InsertGroup[] = [
+  { id: "suggested", label: "Suggested", items: [
+    mkItem("page", "Page", "page"),
+    mkItem("card", "Card", "page", { textStyle: "card" }),
+    mkItem("task-list", "Task list", "text", { listStyle: "task" }, "☑"),
+    mkItem("table", "Table", "table"),
+    mkItem("whiteboard", "Whiteboard", "whiteboard"),
+    mkItem("image", "Image", "image"),
+    mkItem("file", "File", "file"),
+    mkItem("page-break", "Page break", "line", { lineStyle: "pageBreak" }, "␌"),
+  ]},
+  { id: "rich", label: "Rich blocks", items: [
+    mkItem("rich-table", "Table", "table"),
+    mkItem("smart-link", "Smart link", "richUrl"),
+    mkItem("rich-whiteboard", "Whiteboard", "whiteboard"),
+    mkItem("code", "Code block", "code"),
+    mkItem("math", "Formula", "math"),
+    mkItem("mermaid", "Mermaid", "diagram"),
+    mkItem("embed", "Embed", "embed"),
+    mkItem("diff", "Diff", "diff"),
+  ]},
+  { id: "collections", label: "Collections", items: [
+    mkItem("collections-table", "Table", "table"),
+  ]},
+  { id: "nested", label: "Nested content", items: [
+    mkItem("nested-page", "Page", "page"),
+    mkItem("nested-card", "Card", "page", { textStyle: "card" }),
+  ]},
+  { id: "separators", label: "Separators", items: [
+    mkItem("sep-light", "Light", "line", { lineStyle: "light" }, "─"),
+    mkItem("sep-regular", "Regular", "line", { lineStyle: "regular" }, "━"),
+    mkItem("sep-strong", "Strong", "line", { lineStyle: "strong" }, "▬"),
+    mkItem("sep-page-break", "Page break", "line", { lineStyle: "pageBreak" }, "␌"),
+  ]},
+  { id: "media", label: "Media", items: [
+    mkItem("media-image", "Image", "image"),
+    mkItem("media-file", "File", "file"),
+    mkItem("video", "Video", "video"),
+  ]},
+  { id: "lists", label: "Lists", items: [
+    mkItem("list-bullet", "Bulleted list", "text", { listStyle: "bullet" }, "•"),
+    mkItem("list-task", "Task list", "text", { listStyle: "task" }, "☑"),
+    mkItem("list-toggle", "Toggle list", "text", { listStyle: "toggle" }, "▸"),
+    mkItem("list-numbered", "Numbered list", "text", { listStyle: "numbered" }, "1."),
+  ]},
+  { id: "styles", label: "Text styles", items: [
+    mkItem("style-title", "Title", "text", { textStyle: "h1" }, "T"),
+    mkItem("style-subtitle", "Subtitle", "text", { textStyle: "h2" }, "T"),
+    mkItem("style-heading", "Heading", "text", { textStyle: "h3" }, "T"),
+    mkItem("style-strong", "Strong", "text", { markdown: "**Strong**" }, "B"),
+    mkItem("style-body", "Body", "text", undefined, "¶"),
+    mkItem("style-caption", "Caption", "text", { textStyle: "caption" }, "a"),
+  ]},
+  { id: "components", label: "Components", items: [
+    mkItem("toc", "Table of contents", "toc"),
+    mkItem("status", "Status", "status"),
+    mkItem("progress", "Progress", "progress"),
+    mkItem("accordion", "Accordion", "accordion"),
+    mkItem("unknown", "Raw payload", "unknown", undefined, "❓"),
+  ]},
+];
+
+export function InsertTab({ onInsert }: { onInsert: (t: Block["type"], init?: Record<string, unknown>) => void }) {
+  const [q, setQ] = useState("");
+  const needle = q.trim().toLowerCase();
+  const groups: InsertGroup[] = needle
+    ? INSERT_GROUPS
+        .map((g) => ({ ...g, items: g.items.filter((i) => i.label.toLowerCase().includes(needle)) }))
+        .filter((g) => g.items.length > 0)
+    : INSERT_GROUPS;
   return (
     <div className="insert-tab" data-testid="insert-tab">
-      {ALL_TYPES.map((t) => (
-        <button key={t} data-testid={"insert-" + t} onClick={() => onInsert(t)}>
-          {REGISTRY[t].icon} {REGISTRY[t].label}
+      <p className="insert-hint">Drag and drop any item to the document</p>
+      <input
+        className="insert-search"
+        data-testid="insert-search"
+        placeholder="Search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      {groups.map((g) => (
+        <div className="insert-group" key={g.id} data-testid={"insert-group-" + g.id}>
+          <span className="info-sep">{g.label}</span>
+          {g.items.map((i) => (
+            <button key={i.key} data-testid={"insert-" + i.key} onClick={() => onInsert(i.type, i.init)}>
+              <span className="insert-icon" aria-hidden>{i.icon}</span>
+              <span className="trunc">{i.label}</span>
+              {i.exclusive && <span className="insert-excl" title="LEON-exclusive">✦</span>}
+            </button>
+          ))}
+          {g.id === "collections" && !needle && (
+            <span className="insert-note">Gallery and kanban live in the sidebar Collections section.</span>
+          )}
+        </div>
+      ))}
+      {groups.length === 0 && (
+        <span className="insert-note" data-testid="insert-empty">No items match “{q.trim()}”.</span>
+      )}
+    </div>
+  );
+}
+
+// my app idea's Format panel (captured 2026-12-19): TITLES / CONTENT / GROUPS /
+// inline grid / DECORATIONS / COLOR / FONT. Text blocks get the full stack;
+// page blocks get the Groups switch (Page ↔ Card); anything else says so.
+export function FormatTab({ block, onFormat, onPatch }: {
+  block: Block | undefined;
+  onFormat: (patch: Partial<TextBlock>) => void;
+  onPatch?: (patch: Record<string, unknown>) => void;
+}) {
+  if (!block) return <div className="info-tab muted" data-testid="format-tab">Select a text block to format it.</div>;
+  if (block.type !== "text") {
+    return (
+      <div className="info-tab format-tab" data-testid="format-tab">
+        {block.type === "page" ? (
+          <section>
+            <span className="info-sep">Groups</span>
+            <div className="row">
+              <button
+                className={((block as { textStyle?: string }).textStyle ?? "page") === "page" ? "on" : ""}
+                data-testid="fmt-group-page"
+                onClick={() => onPatch?.({ textStyle: "page" })}
+              >
+                Page
+              </button>
+              <button
+                className={(block as { textStyle?: string }).textStyle === "card" ? "on" : ""}
+                data-testid="fmt-group-card"
+                onClick={() => onPatch?.({ textStyle: "card" })}
+              >
+                Card
+              </button>
+            </div>
+          </section>
+        ) : (
+          <span className="info-row muted">{menuLabel(block.type)} has no format controls — select a text block.</span>
+        )}
+      </div>
+    );
+  }
+  const b = block as TextBlock;
+  const wrap = (pre: string, post: string) => {
+    const md = b.markdown ?? "";
+    onFormat({
+      markdown: md.startsWith(pre) && md.endsWith(post) && md.length >= pre.length + post.length
+        ? md.slice(pre.length, md.length - post.length)
+        : pre + md + post,
+    });
+  };
+  const toggleDeco = (d: "callout" | "quote") => {
+    const cur = b.decorations ?? [];
+    onFormat({ decorations: cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d] });
+  };
+  return (
+    <div className="info-tab format-tab" data-testid="format-tab">
+      <section>
+        <span className="info-sep">Titles</span>
+        <div className="row">
+          {([["h1", "Title"], ["h2", "Subtitle"], ["h3", "Heading"]] as const).map(([s, label]) => (
+            <button
+              key={s}
+              className={(b.textStyle === s) ? "on" : ""}
+              data-testid={"textstyle-" + s}
+              onClick={() => onFormat({ textStyle: b.textStyle === s ? undefined : s })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section>
+        <span className="info-sep">Content</span>
+        <div className="row">
+          <button
+            className={/^\*\*.*\*\*$/.test(b.markdown ?? "") ? "on" : ""}
+            data-testid="fmt-strong"
+            onClick={() => wrap("**", "**")}
+          >
+            Strong
+          </button>
+          <button className={b.textStyle === undefined ? "on" : ""} data-testid="textstyle-text" onClick={() => onFormat({ textStyle: undefined })}>
+            Body
+          </button>
+          <button
+            className={b.textStyle === "caption" ? "on" : ""}
+            data-testid="textstyle-caption"
+            onClick={() => onFormat({ textStyle: "caption" })}
+          >
+            Caption
+          </button>
+        </div>
+      </section>
+      <section>
+        <span className="info-sep">Inline</span>
+        <div className="fmt-grid">
+          <button data-testid="fmt-bold" title="Bold" onClick={() => wrap("**", "**")}>B</button>
+          <button data-testid="fmt-italic" title="Italic" onClick={() => wrap("*", "*")}>I</button>
+          <button data-testid="fmt-strike" title="Strikethrough" onClick={() => wrap("~~", "~~")}><s>S</s></button>
+          <button data-testid="fmt-code" title="Code" onClick={() => wrap("`", "`")}><code>`x`</code></button>
+          {([["task", "☑", "Checklist"], ["bullet", "•", "Bulleted list"], ["numbered", "1.", "Numbered list"], ["toggle", "▸", "Toggle list"]] as const).map(([s, glyph, title]) => (
+            <button
+              key={s}
+              title={title}
+              className={b.listStyle === s ? "on" : ""}
+              data-testid={"liststyle-" + s}
+              onClick={() => onFormat({ listStyle: b.listStyle === s ? undefined : s })}
+            >
+              {glyph}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section>
+        <span className="info-sep">Decorations</span>
+        <div className="row">
+          <button
+            className={(b.decorations ?? []).includes("callout") ? "on" : ""}
+            data-testid="fmt-deco-callout"
+            onClick={() => toggleDeco("callout")}
+          >
+            Callout
+          </button>
+          <button
+            className={(b.decorations ?? []).includes("quote") ? "on" : ""}
+            data-testid="fmt-deco-quote"
+            onClick={() => toggleDeco("quote")}
+          >
+            Quote
+          </button>
+        </div>
+      </section>
+      <section>
+        <span className="info-sep">Color</span>
+        <div className="style-row">
+          {TEXT_COLORS.map((c) => (
+            <button
+              key={c}
+              className={"swatch pair" + (b.color === c ? " on" : "")}
+              style={{ background: `linear-gradient(135deg, ${c.split(" ")[0]} 50%, ${c.split(" ")[1]} 50%)` }}
+              data-testid={"fmt-color-" + c.split(" ")[0]}
+              onClick={() => onFormat({ color: b.color === c ? undefined : c })}
+            />
+          ))}
+        </div>
+      </section>
+      <section>
+        <span className="info-sep">Font</span>
+        <div className="style-row fonts">
+          {([["system", "Aa"], ["serif", "Ss"], ["mono", "00"], ["rounded", "Rr"]] as const).map(([f, label]) => (
+            <button
+              key={f}
+              className={"fontbtn" + ((b.font ?? "system") === f ? " on" : "")}
+              data-testid={"fmt-font-" + f}
+              style={{ fontFamily: f === "system" ? undefined : f === "serif" ? "Georgia, serif" : f === "mono" ? "ui-monospace, monospace" : "ui-rounded, sans-serif" }}
+              onClick={() => onFormat({ font: f })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+// --- find & replace -----------------------------------------------------------
+
+// --- floating edit bar (idea form) ----------------------------------------
+// idea parks block actions in a bar at the bottom of the document pane while a
+// block is focused — format buttons for text, and the page/card switch for
+// subpages. LEON keeps the same job over the main pane, on the shared EASE.
+// --- outline navigation (feature: my app idea's sidebar Table of Contents) ---------------
+
+/** Strip inline markdown so outline labels read as plain text. */
+function outlinePlain(s: string): string {
+  return s
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*_`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function OutlineNav({ blocks, editing, onJump }: {
+  blocks: Block[];
+  editing: number | null;
+  onJump: (i: number) => void;
+}) {
+  const rows: { i: number; level: number; label: string; task?: boolean; checked?: boolean }[] = [];
+  blocks.forEach((b, i) => {
+    const ind = b.indentationLevel ?? 0;
+    if (b.type === "text") {
+      const lvl = b.textStyle === "h1" ? 0 : b.textStyle === "h2" ? 1 : b.textStyle === "h3" ? 2 : b.textStyle === "h4" ? 3 : -1;
+      if (lvl >= 0) rows.push({ i, level: lvl + ind, label: outlinePlain(b.markdown) || "Untitled heading" });
+      else if (b.listStyle === "task") rows.push({ i, level: ind + 1, label: outlinePlain(b.markdown) || "Task", task: true, checked: b.checked });
+    } else if (b.type === "page") {
+      rows.push({ i, level: ind, label: b.title || "Untitled page" });
+    }
+  });
+  if (rows.length === 0) return <div className="outline-empty muted">No headings yet</div>;
+  return (
+    <div className="outline-nav" data-testid="outline-nav">
+      {rows.map((r) => (
+        <button
+          key={r.i}
+          className={"outline-row" + (editing === r.i ? " on" : "")}
+          data-testid={"outline-" + r.i}
+          style={{ paddingLeft: 9 + r.level * 14 }}
+          onClick={() => onJump(r.i)}
+        >
+          {r.task ? <span className="outline-tick" aria-hidden>{r.checked ? "☑" : "☐"}</span> : null}
+          <span className="trunc">{r.label}</span>
         </button>
       ))}
     </div>
   );
 }
 
-export function FormatTab({ block, onFormat }: {
-  block: TextBlock | undefined;
+export function EditBar({ block, onFormat, onPageCard, onMove }: {
+  block: Block | undefined;
   onFormat: (patch: Partial<TextBlock>) => void;
+  onPageCard: (card: boolean) => void;
+  onMove: (dir: -1 | 1) => void;
 }) {
-  if (!block) return <div className="info-tab muted" data-testid="format-tab">Select a text block to format it.</div>;
+  if (!block) return null;
+  const isText = block.type === "text";
+  const isPage = block.type === "page";
+  const tb = block as TextBlock;
+  const moveBtns = (
+    <>
+      <span className="bar-sep" />
+      <span className="bar-label">Move</span>
+      <button data-testid="ebar-move-up" onClick={() => onMove(-1)} aria-label="Move block up">↑</button>
+      <button data-testid="ebar-move-down" onClick={() => onMove(1)} aria-label="Move block down">↓</button>
+    </>
+  );
   return (
-    <div className="info-tab format-tab" data-testid="format-tab">
-      <span className="info-sep">Text style</span>
-      <div className="row">
-        {([["", "Aa"], ["h1", "H1"], ["h2", "H2"], ["h3", "H3"]] as const).map(([s, label]) => (
-          <button
-            key={s}
-            className={((block.textStyle ?? "") === s) ? "on" : ""}
-            data-testid={"textstyle-" + (s || "text")}
-            onClick={() => onFormat({ textStyle: s === "" ? undefined : s })}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <span className="info-sep">List style</span>
-      <div className="row">
-        {(["bullet", "numbered", "task"] as const).map((s) => (
-          <button key={s} className={block.listStyle === s ? "on" : ""} data-testid={"liststyle-" + s} onClick={() => onFormat({ listStyle: s })}>
-            {s === "bullet" ? "•" : s === "numbered" ? "1." : "☐"}
-          </button>
-        ))}
-      </div>
-      <span className="info-sep">Inline</span>
-      <div className="row">
-        <button data-testid="fmt-bold" onClick={() => onFormat({ markdown: `**${block.markdown}**` })}>B</button>
-        <button data-testid="fmt-italic" onClick={() => onFormat({ markdown: `*${block.markdown}*` })}>I</button>
-        <button data-testid="fmt-code" onClick={() => onFormat({ markdown: `${block.markdown}` })}>`x`</button>
-      </div>
-    </div>
+    <motion.div className="edit-bar" data-testid="edit-bar"
+      initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6, transition: { duration: 0.1, ease: EASE }}}
+      transition={{ duration: 0.15, ease: EASE }}>
+      {isText ? (
+        <>
+          {( [["", "Aa" ], ["h1", "H1"], ["h2", "H2"], ["h3", "H3"]] as const).map(([s, label]) => (
+            <button key={s} className={(tb.textStyle ?? "") === s ? "on" : ""} data-testid={"ebar-ts-" + (s || "text")}
+              onClick={() => onFormat({ textStyle: s === "" ? undefined : s })}>{label}</button>
+          ))}
+          <span className="bar-sep" />
+          <button data-testid="ebar-bold" onClick={() => onFormat({ markdown: `**${tb.markdown}**` })}>B</button>
+          <button data-testid="ebar-italic" onClick={() => onFormat({ markdown: `*${tb.markdown}*` })}>I</button>
+          <span className="bar-sep" />
+          {(["bullet", "numbered", "task"] as const).map((s) => (
+            <button key={s} className={tb.listStyle === s ? "on" : ""} data-testid={"ebar-list-" + s}
+              onClick={() => onFormat({ listStyle: s })}>{s === "bullet" ? "•" : s === "numbered" ? "1." : "☐"}</button>
+          ))}
+        </>
+      ) : isPage ? (
+        <>
+          <span className="bar-label">Page type</span>
+          <button className={block.textStyle !== "card" ? "on" : ""} data-testid="ebar-page" onClick={() => onPageCard(false)}>Page</button>
+          <button className={block.textStyle === "card" ? "on" : ""} data-testid="ebar-card" onClick={() => onPageCard(true)}>Card</button>
+          {moveBtns}
+        </>
+      ) : (
+        <>{moveBtns}</>
+      )}
+    </motion.div>
   );
 }
-
-// --- find & replace -----------------------------------------------------------
 
 export function FindBar({ onClose, blocks, onReplaceAll }: {
   onClose: () => void;
@@ -357,7 +730,9 @@ export function FindBar({ onClose, blocks, onReplaceAll }: {
     }, 0);
   }, [find, blocks]);
   return (
-    <div className="findbar" data-testid="find-bar">
+    <motion.div className="findbar" data-testid="find-bar"
+      initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.1, ease: EASE }}}
+      transition={{ duration: 0.15, ease: EASE }}>
       <input
         data-testid="find-input"
         autoFocus
@@ -374,6 +749,66 @@ export function FindBar({ onClose, blocks, onReplaceAll }: {
       />
       <button data-testid="replace-all" onClick={() => onReplaceAll(find, repl)}>Replace all</button>
       <button onClick={onClose}>✕</button>
+    </motion.div>
+  );
+}
+
+// AttachmentsNav — the document's media and links index (feature
+// X-sidebar-switcher: my app idea's Attachments view lists the doc's images, files
+// and videos under MEDIA and its smart links under LINKS). Rows jump to their
+// block exactly like outline rows; the grouping is my app idea's, the chrome is
+// LEON's — a persistent section instead of a switcher view.
+export interface AttRow {
+  i: number;
+  kind: "media" | "link";
+  glyph: string;
+  label: string;
+}
+
+/** Every attachment-family block in document order, with a display label. */
+export function attachmentRows(blocks: Block[]): AttRow[] {
+  const rows: AttRow[] = [];
+  blocks.forEach((b, i) => {
+    if (b.type === "image") rows.push({ i, kind: "media", glyph: "◫", label: b.caption || b.altText || "Image" });
+    else if (b.type === "file") rows.push({ i, kind: "media", glyph: "▤", label: b.fileName });
+    else if (b.type === "video") rows.push({ i, kind: "media", glyph: "▶", label: b.url });
+    else if (b.type === "richUrl") rows.push({ i, kind: "link", glyph: "↗", label: b.title || b.url });
+    else if (b.type === "embed") rows.push({ i, kind: "link", glyph: "↗", label: b.title || b.url });
+  });
+  return rows;
+}
+
+export function AttachmentsNav({ blocks, editing, onJump }: {
+  blocks: Block[];
+  editing: number | null;
+  onJump: (i: number) => void;
+}) {
+  const rows = attachmentRows(blocks);
+  if (rows.length === 0)
+    return <p className="muted attachments-empty" data-testid="attachments-empty">No attachments yet.</p>;
+  const media = rows.filter((r) => r.kind === "media");
+  const links = rows.filter((r) => r.kind === "link");
+  const group = (title: string, list: AttRow[]) => (
+    <>
+      <div className="att-group">{title}</div>
+      {list.map((r) => (
+        <button
+          key={r.i}
+          className={"outline-row att-row" + (editing === r.i ? " on" : "")}
+          data-testid={"att-row-" + r.i}
+          title={r.label}
+          onClick={() => onJump(r.i)}
+        >
+          <span className="att-glyph" aria-hidden>{r.glyph}</span>
+          <span className="trunc">{r.label}</span>
+        </button>
+      ))}
+    </>
+  );
+  return (
+    <div className="attachments-nav" data-testid="attachments-nav">
+      {media.length > 0 && group("Media", media)}
+      {links.length > 0 && group("Links", links)}
     </div>
   );
 }
@@ -387,32 +822,45 @@ export function QuickOpen({ open, docs, onOpen, onClose }: {
   onClose: () => void;
 }) {
   const [q, setQ] = useState("");
-  if (!open) return null;
+  const [sel, setSel] = useState(0);
   const hits = docs.filter((d) => d.title.toLowerCase().includes(q.toLowerCase())).slice(0, 8);
+  const go = (i: number) => { if (hits[i]) { onOpen(hits[i].id); setQ(""); setSel(0); onClose(); } };
   return (
-    <div className="modal-scrim" onClick={onClose}>
-      <div className="modal quick-open" data-testid="quick-open" onClick={(e) => e.stopPropagation()}>
+    <AnimatePresence>
+      {open && (
+        <motion.div className="modal-scrim" onClick={onClose}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1, ease: EASE }}}
+          transition={{ duration: 0.15, ease: EASE }}>
+          <motion.div className="modal quick-open" data-testid="quick-open" onClick={(e) => e.stopPropagation()}
+            initial={{ opacity: 0, y: 10, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.985, transition: { duration: 0.12, ease: EASE }}} transition={{ duration: 0.18, ease: EASE }}>
         <input
           data-testid="quick-input"
           autoFocus
           value={q}
           placeholder="Jump to a document…"
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => { setQ(e.target.value); setSel(0); }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && hits[0]) { onOpen(hits[0].id); setQ(""); onClose(); }
+            if (e.key === "Enter") go(sel);
+            if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(s + 1, hits.length - 1)); }
+            if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(s - 1, 0)); }
             if (e.key === "Escape") onClose();
           }}
         />
+        <div className="quick-hint">↑↓ move · ↵ open · esc close</div>
         <div className="quick-list">
-          {hits.map((d) => (
-            <button key={d.id} data-testid={"quick-" + d.id} onClick={() => { onOpen(d.id); setQ(""); onClose(); }}>
+          {hits.map((d, i) => (
+            <button key={d.id} data-testid={"quick-" + d.id} className={i === sel ? "on" : ""}
+              onMouseEnter={() => setSel(i)} onClick={() => go(i)}>
               <span className="trunc">{d.title}</span>
             </button>
           ))}
           {hits.length === 0 && <span className="muted">No matches.</span>}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -427,16 +875,23 @@ const SHORTCUTS: [string, string][] = [
   ["Enter", "Commit a block edit"],
 ];
 
-export function SettingsModal({ open, darkMode, setDarkMode, onClose }: {
+export function SettingsModal({ open, darkMode, setDarkMode, measure, setMeasure, onClose }: {
   open: boolean;
   darkMode: boolean | null;
   setDarkMode: (v: boolean | null) => void;
+  measure: number;
+  setMeasure: (v: number) => void;
   onClose: () => void;
 }) {
-  if (!open) return null;
   return (
-    <div className="modal-scrim" onClick={onClose}>
-      <div className="modal settings" data-testid="settings-modal" onClick={(e) => e.stopPropagation()}>
+    <AnimatePresence>
+      {open && (
+        <motion.div className="modal-scrim" onClick={onClose}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1, ease: EASE }}}
+          transition={{ duration: 0.15, ease: EASE }}>
+          <motion.div className="modal settings" data-testid="settings-modal" onClick={(e) => e.stopPropagation()}
+            initial={{ opacity: 0, y: 10, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.985, transition: { duration: 0.12, ease: EASE }}} transition={{ duration: 0.18, ease: EASE }}>
         <h2>Settings</h2>
         <section>
           <span className="info-sep">Account</span>
@@ -451,6 +906,21 @@ export function SettingsModal({ open, darkMode, setDarkMode, onClose }: {
           </div>
         </section>
         <section>
+          <span className="info-sep">Measure</span>
+          <div className="row meas">
+            <input
+              data-testid="measure-input"
+              type="range"
+              min={66}
+              max={86}
+              step={1}
+              value={measure}
+              onChange={(e) => setMeasure(Number(e.target.value))}
+            />
+            <span className="meas-val">{measure} ch</span>
+          </div>
+        </section>
+        <section>
           <span className="info-sep">On-device folders</span>
           <span className="info-row">📁 /Users/tim/Repos · 2.2 MB</span>
         </section>
@@ -461,8 +931,10 @@ export function SettingsModal({ open, darkMode, setDarkMode, onClose }: {
           ))}
         </section>
         <button data-testid="settings-close" onClick={onClose}>Close</button>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -479,10 +951,15 @@ export function TemplatesModal({ open, onCreate, onClose }: {
   onCreate: (title: string, markdown: string) => void;
   onClose: () => void;
 }) {
-  if (!open) return null;
   return (
-    <div className="modal-scrim" onClick={onClose}>
-      <div className="modal templates" data-testid="templates-modal" onClick={(e) => e.stopPropagation()}>
+    <AnimatePresence>
+      {open && (
+        <motion.div className="modal-scrim" onClick={onClose}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1, ease: EASE }}}
+          transition={{ duration: 0.15, ease: EASE }}>
+          <motion.div className="modal templates" data-testid="templates-modal" onClick={(e) => e.stopPropagation()}
+            initial={{ opacity: 0, y: 10, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.985, transition: { duration: 0.12, ease: EASE }}} transition={{ duration: 0.18, ease: EASE }}>
         <h2>Templates</h2>
         <div className="template-grid">
           {TEMPLATES.map((t) => (
@@ -492,8 +969,10 @@ export function TemplatesModal({ open, onCreate, onClose }: {
           ))}
         </div>
         <button data-testid="templates-close" onClick={onClose}>Close</button>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -502,10 +981,13 @@ export function TemplatesModal({ open, onCreate, onClose }: {
 export function PublishPopover({ open, docTitle, onClose }: { open: boolean; docTitle: string; onClose: () => void }) {
   const [web, setWeb] = useState(true);
   const [password, setPassword] = useState("");
-  if (!open) return null;
   const slug = docTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return (
-    <div className="publish" data-testid="publish-popover">
+    <AnimatePresence>
+      {open && (
+        <motion.div className="publish" data-testid="publish-popover"
+          initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6, transition: { duration: 0.1, ease: EASE }}}
+          transition={{ duration: 0.15, ease: EASE }}>
       <h3>Share</h3>
       <label className="toggle-row">
         <span>Publish to web</span>
@@ -519,8 +1001,10 @@ export function PublishPopover({ open, docTitle, onClose }: { open: boolean; doc
         placeholder="Password (optional)"
         onChange={(e) => setPassword(e.target.value)}
       />
-      <button data-testid="publish-done" onClick={onClose}>Done</button>
-    </div>
+      <button className="done" data-testid="publish-done" onClick={onClose}>Done</button>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -532,7 +1016,6 @@ export function AssistantPanel({ open, blocks, onClose }: { open: boolean; block
     .filter((b) => b.type === "text")
     .map((b) => (b as TextBlock).markdown)
     .join(" "), [blocks]);
-  if (!open) return null;
   const summarize = () => {
     const clean = text.replace(/[*_`#\[\]]/g, "").trim();
     const first = clean.split(/(?<=[.!?])\s+/)[0] ?? clean;
@@ -544,7 +1027,11 @@ export function AssistantPanel({ open, blocks, onClose }: { open: boolean; block
     setOut(dbl === 0 ? "No spacing issues found." : `${dbl} double-space${dbl === 1 ? "" : "s"} found.`);
   };
   return (
-    <div className="assistant" data-testid="assistant-panel">
+    <AnimatePresence>
+      {open && (
+        <motion.div className="assistant" data-testid="assistant-panel"
+          initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6, transition: { duration: 0.1, ease: EASE }}}
+          transition={{ duration: 0.15, ease: EASE }}>
       <h3>Assistant</h3>
       <div className="row">
         <button data-testid="ai-summarize" onClick={summarize}>Summarize</button>
@@ -553,7 +1040,9 @@ export function AssistantPanel({ open, blocks, onClose }: { open: boolean; block
       </div>
       <p className="assistant-out" data-testid="assistant-out">{out || "Pick an action."}</p>
       <button onClick={onClose}>Close</button>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -567,21 +1056,59 @@ export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove }: {
   onRemove: () => void;
 }) {
   const [mode, setMode] = useState<"table" | "gallery" | "kanban">("table");
+  const [q, setQ] = useState("");
   const members = docIds.map((id) => docs.find((d) => d.id === id)).filter((d): d is Doc => Boolean(d));
+  // my app idea's Drive header carries a search control; LEON filters by title
+  // across every view mode (feature X-collection-search).
+  const shown = q.trim()
+    ? members.filter((m) => m.title.toLowerCase().includes(q.trim().toLowerCase()))
+    : members;
+  const [sel, setSel] = useState<string | null>(null);
+  // idea rims every drive card with its document's own colour; LEON derives a
+  // stable per-document accent (idea styling colour when present, else a hash
+  // over the id into the same six-hue family).
+  const RIM = ["#d99427", "#7a9e7e", "#8a7bb8", "#5f8f8a", "#b0705a", "#7d8fa3"];
+  const cardAccent = (m: Doc) => {
+    const c = (m.styling as Record<string, unknown> | undefined)?.color;
+    // idea styling colours can be ink/paper pairs — the rim takes the side that
+    // contrasts with the current surface (dark surfaces read the paper token,
+    // light surfaces the ink token).
+    if (typeof c === "string" && c !== "") {
+      const toks = c.trim().split(/\s+/);
+      if (toks.length > 1) {
+        return document.documentElement.classList.contains("light") ? toks[0]! : toks[1]!;
+      }
+      return toks[0]!;
+    }
+    let h = 0; for (const ch of m.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return RIM[h % RIM.length]!;
+  };
+  const excerpt = (m: Doc) => (m.plainTextContent ?? "").replace(/\s+/g, " ").trim().slice(0, 110);
   return (
     <div className="collection-view" data-testid="collection-view">
       <div className="row">
         <strong>{name}</strong>
+        <input
+          className="search col-search"
+          data-testid="col-search"
+          placeholder="Filter…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          aria-label={"Filter " + name}
+        />
         {(["table", "gallery", "kanban"] as const).map((m) => (
           <button key={m} className={mode === m ? "on" : ""} data-testid={"colmode-" + m} onClick={() => setMode(m)}>{m}</button>
         ))}
         <button data-testid="col-remove" onClick={onRemove}>Remove collection</button>
       </div>
       {members.length === 0 && <p className="muted">Empty collection — add documents from the sidebar.</p>}
+      {members.length > 0 && shown.length === 0 && (
+        <p className="muted" data-testid="col-nomatch">No documents match “{q}”.</p>
+      )}
       {mode === "table" && (
         <table data-testid="col-table">
           <tbody>
-            {members.map((m, i) => (
+            {shown.map((m, i) => (
               <tr key={m.id}>
                 <td>{i + 1}</td>
                 <td><button data-testid={"colrow-" + m.id} onClick={() => onOpenDoc(m.id)}>{m.title}</button></td>
@@ -592,9 +1119,20 @@ export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove }: {
       )}
       {mode === "gallery" && (
         <div className="template-grid">
-          {members.map((m, i) => (
-            <button key={m.id} className="style-card" style={{ backgroundImage: `url("${CARD_ASSETS[i % CARD_ASSETS.length]!}")` }} data-testid={"colcard-" + m.id} onClick={() => onOpenDoc(m.id)}>
-              <span>{m.title}</span>
+          {shown.map((m, i) => (
+            <button
+              key={m.id}
+              className={"style-card" + (sel === m.id ? " sel" : "")}
+              style={{ backgroundImage: `url("${CARD_ASSETS[i % CARD_ASSETS.length]!}")`, "--card-accent": cardAccent(m) } as CSSProperties}
+              data-testid={"colcard-" + m.id}
+              onClick={() => setSel(m.id)}
+              onDoubleClick={() => onOpenDoc(m.id)}
+            >
+              <span className="card-body">
+                <span className="card-title">{m.title}</span>
+                <span className="card-excerpt">{excerpt(m)}</span>
+                <span className="card-meta">{(m.plainTextContent ?? "").trim().split(/\s+/).filter(Boolean).length} words</span>
+              </span>
             </button>
           ))}
         </div>
@@ -604,7 +1142,7 @@ export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove }: {
           {["todo", "doing", "done"].map((s, si) => (
             <div key={s} className="kanban-col">
               <span className="nav-sep">{s}</span>
-              {members.filter((_, i) => i % 3 === si).map((m) => (
+              {shown.filter((_, i) => i % 3 === si).map((m) => (
                 <button key={m.id} className="kanban-card" data-testid={"kanban-" + s + "-" + m.id} onClick={() => onOpenDoc(m.id)}>{m.title}</button>
               ))}
             </div>
@@ -641,7 +1179,6 @@ export function CalendarMini({ days, dues, onPickDay }: {
   const iso = (d: number) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   return (
     <div className="cal-mini" data-testid="calendar-mini">
-      <span className="nav-sep">{first.toLocaleString(undefined, { month: "long" })} {y}</span>
       <div className="cal-grid">
         {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} className="cal-dow">{d}</span>)}
         {cells.map((d, i) => (
@@ -658,38 +1195,6 @@ export function CalendarMini({ days, dues, onPickDay }: {
           )
         ))}
       </div>
-      <div className="cal-sync" data-testid="cal-sync">
-        <span className="cal-chip">☁ Apple</span>
-        <span className="cal-chip">G</span>
-        <span className="cal-chip">⊙ Outlook</span>
-      </div>
-    </div>
-  );
-}
-
-// --- widgets -------------------------------------------------------------------
-
-export function WidgetsRow({ todaySnippet, dueLabels, starredCount, onToday, onStarred }: {
-  todaySnippet: string;
-  dueLabels: string[];
-  starredCount: number;
-  onToday: () => void;
-  onStarred: () => void;
-}) {
-  return (
-    <div className="widgets" data-testid="widgets-row">
-      <button className="widget" data-testid="widget-today" onClick={onToday}>
-        <span className="nav-sep">Today</span>
-        <span className="trunc">{todaySnippet || "Empty note — open it"}</span>
-      </button>
-      <button className="widget" data-testid="widget-due" onClick={onToday}>
-        <span className="nav-sep">Due</span>
-        <span className="trunc">{dueLabels[0] ?? (dueLabels.length === 0 ? "Nothing due" : `${dueLabels.length} tasks`)}</span>
-      </button>
-      <button className="widget" data-testid="widget-starred" onClick={onStarred}>
-        <span className="nav-sep">Starred</span>
-        <span className="trunc">{starredCount} document{starredCount === 1 ? "" : "s"}</span>
-      </button>
     </div>
   );
 }

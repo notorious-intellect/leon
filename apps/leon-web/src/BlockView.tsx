@@ -227,7 +227,7 @@ function BlockViewInner({ block, editing = false, onCommit, onCancel }: Props) {
     }
 
     case "math":
-      return <div className="math" style={indent(block)}>$$ {block.latex} $$</div>;
+      return <div className="math" style={indent(block)}>{block.latex}</div>;
 
     case "richUrl":
       return (

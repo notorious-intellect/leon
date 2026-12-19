@@ -1,11 +1,12 @@
 // App.tsx — LEON editor shell: idea-style sidebar (search, daily note,
-// starred, collections, vault + live idea space grouped by folder, tasks,
-// reminders, tags, widgets, mini calendar), a block canvas with click-to-edit
+// mini calendar, starred, collections, Leon vault, the imported idea space
+// grouped by folder, tasks, reminders and tags — every section collapsible),
+// a galley-margin sheet with click-to-edit
 // WYSIWYG text, "/" slash menu, tabs, find & replace, quick open, settings,
 // templates, publish popover and an assistant panel — plus the four-tab
 // inspector (Insert · Format · Style · Info) that mirrors my app idea's right panel.
 //
-// Feature-first (user directive 2026-12-17): the live idea space is the app's
+// Feature-first (user directive 2026-12-17): the imported idea space is the app's
 // primary content. idea docs arrive via the dev-server REST proxy
 // (/leon-api → connect.example.com, Bearer key from repo-root .env) with a
 // committed-snapshot fallback (public/leon-live.json) so offline verifies and
@@ -17,11 +18,9 @@
 //   window.__leonRenderMs — stress-render wall time (in-browser budget)
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  ALL_TYPES, importLeonDoc, importPlainTextSearch, newId, parseMarkdown, REGISTRY,
-  serializeMarkdown, type Block, type BlockType, type LeonBlockJson, type Doc,
-  type TextBlock,
-} from "@leon/core";
+import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { importLeonDoc, importPlainTextSearch, newId, parseMarkdown, REGISTRY, serializeMarkdown, type Block, type BlockType, type LeonBlockJson, type Doc, type TextBlock } from "@leon/core";
 import demoJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-demo-0001.json";
 import dailyJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-daily-0002.json";
 import plainJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-plain-0003.json";
@@ -29,9 +28,9 @@ import { BlockView } from "./BlockView.tsx";
 import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
 import {
-  AssistantPanel, CalendarMini, CollectionView, FindBar, FormatTab, InfoTab,
-  InsertTab, PublishPopover, QuickOpen, SettingsModal, StyleTab, TabStrip,
-  TemplatesModal, WidgetsRow, type Comment, type HistoryEntry,
+  AssistantPanel, CalendarMini, CollectionView, EditBar, FindBar, FormatTab, InfoTab,
+  InsertTab, OutlineNav, AttachmentsNav, PublishPopover, QuickOpen, SettingsModal, StyleTab, TabStrip,
+  TemplatesModal, EASE, INSERT_GROUPS, type Comment, type HistoryEntry,
 } from "./panels.tsx";
 
 declare global {
@@ -183,7 +182,7 @@ function useLeonSpace(): LeonState {
         if (!alive) return;
         setSt({
           docs: leonDocsFrom(items.map((it, i) => ({ id: it.id, title: it.title, block: blocks[i]! }))),
-          note: "idea · live", folders, folderDocs, tasks, reminders,
+          note: "idea · imported", folders, folderDocs, tasks, reminders,
           daysDates: [], contributors: [], starred: [], collections: [],
         });
         return;
@@ -252,18 +251,104 @@ function freshBlock(t: BlockType): Block {
 
 type PanelTab = "insert" | "format" | "style" | "info";
 
+// --- collapsible sidebar section -----------------------------------------------
+
+function Section({ id, label, count, aside, children }: {
+  id: string;
+  label: string;
+  count?: number;
+  aside?: ReactNode;
+  children: ReactNode;
+}) {
+  const key = "leon.sec." + id;
+  const [open, setOpen] = useState(() => {
+    try { return localStorage.getItem(key) !== "0"; } catch { return true; }
+  });
+  const toggle = () => setOpen((o) => {
+    try { localStorage.setItem(key, o ? "0" : "1"); } catch { /* storage off */ }
+    return !o;
+  });
+  return (
+    <div className={"nav-group sec" + (open ? " open" : " shut")}>
+      <div className="sec-cap">
+        <button className="nav-sep sec-head" data-testid={"sec-" + id} aria-expanded={open} onClick={toggle}>
+          <span className="trunc">{label}</span>
+          {count !== undefined && <span className="sec-count">{count}</span>}
+          <span className="sec-chev" aria-hidden />
+        </button>
+        {aside}
+      </div>
+      <div className="sec-body"><div>{children}</div></div>
+    </div>
+  );
+}
+
+// --- pane splitter ---------------------------------------------------------------
+
+function Splitter({ varName, min, max, get }: {
+  varName: "--side-w" | "--info-w";
+  min: number;
+  max: number;
+  get: () => number;
+}) {
+  const [drag, setDrag] = useState(false);
+  const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDrag(true);
+    const start = get();
+    const sign = varName === "--side-w" ? 1 : -1;
+    const move = (ev: PointerEvent) => {
+      const w = Math.min(max, Math.max(min, start + sign * (ev.clientX - e.clientX)));
+      document.documentElement.style.setProperty(varName, w + "px");
+    };
+    const up = () => {
+      setDrag(false);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+  return (
+    <div
+      className={"splitter" + (drag ? " drag" : "")}
+      data-testid={varName === "--side-w" ? "splitter-side" : "splitter-info"}
+      role="separator"
+      aria-orientation="vertical"
+      title="Drag to resize · double-click to reset"
+      onPointerDown={onDown}
+      onDoubleClick={() => document.documentElement.style.removeProperty(varName)}
+    />
+  );
+}
+
 export function App() {
   const [docIdx, setDocIdx] = useState(0);
   const [blocks, setBlocks] = useState<Block[]>(() => DOCS[0]!.blocks.map((b) => ({ ...b })));
   const [editing, setEditing] = useState<number | null>(null);
   const [slash, setSlash] = useState(false);
+
+  // idea: the slash palette dismisses on any click outside it.
+  useEffect(() => {
+    if (!slash) return;
+    const away = (e: PointerEvent) => {
+      const m = document.querySelector('[data-testid="slash-menu"]');
+      if (m && !m.contains(e.target as Node)) setSlash(false);
+    };
+    window.addEventListener("pointerdown", away);
+    return () => window.removeEventListener("pointerdown", away);
+  }, [slash]);
   const [exportMd, setExportMd] = useState<string | null>(null);
   const [importText, setImportText] = useState("");
+  const [importOpen, setImportOpen] = useState(false);
+  const words = useMemo(() => serializeMarkdown(blocks).split(/\s+/).filter(Boolean).length, [blocks]);
   const [stressMs, setStressMs] = useState<number | null>(null);
   const stressT0 = useRef(0);
   const stressPending = useRef(false);
   const stressMeasured = useRef(false);
   const dragFrom = useRef<number | null>(null);
+  const [dragOver, setDragOver] = useState<{ i: number; edge: "top" | "bottom" } | null>(null);
+  const [draggingIdx, setDraggingIdx] = useState<number | null>(null);
 
   // --- feature shell state ----------------------------------------------------
   const [panelTab, setPanelTab] = useState<PanelTab>("info");
@@ -272,6 +357,7 @@ export function App() {
   const [tabOrder, setTabOrder] = useState<string[]>([]);
   const [collectionSel, setCollectionSel] = useState<string | null>(null);
   const [localCollections, setLocalCollections] = useState<LeonCollection[]>([]);
+  const [collectionMoves, setCollectionMoves] = useState<Record<string, string>>({});
   const [vaultVersion, setVaultVersion] = useState(0);
   const [search, setSearch] = useState("");
   const [findOpen, setFindOpen] = useState(false);
@@ -280,7 +366,7 @@ export function App() {
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
-  const [darkOverride, setDarkOverride] = useState<boolean | null>(null);
+  const [darkOverride, setDarkOverride] = useState<boolean | null>(true);
   const [present, setPresent] = useState(false);
   const [trashIds, setTrashIds] = useState<string[]>([]);
   const [localStars, setLocalStars] = useState<string[]>([]);
@@ -300,6 +386,11 @@ export function App() {
       bumpVault();
     }
   }, [blocks]);
+
+  // Pane splitters: read the live pane width at drag start, then drive the
+  // grid via --side-w / --info-w on :root (double-click a splitter resets).
+  const sideW = () => document.querySelector<HTMLElement>(".sidebar")?.getBoundingClientRect().width ?? 244;
+  const infoW = () => document.querySelector<HTMLElement>(".info")?.getBoundingClientRect().width ?? 260;
 
   // Tauri desktop shell: the native File menu drives open/save through two
   // events; both are inert in a plain browser (no __TAURI_INTERNALS__).
@@ -327,6 +418,25 @@ export function App() {
   const leon = useLeonSpace();
   const systemDark = useDarkMode();
   const dark = darkOverride ?? systemDark;
+  // --- The Composed Page: measure dial + Ember Night theme class --------------
+  // Measure is a user setting (66–86 ch), persisted to localStorage; the sheet's
+  // column reads it as a bare number token (--measure). The theme class flips the
+  // token layer: :root is Ember Night (dark-first), .light is warm cream paper.
+  const [measure, setMeasureState] = useState<number>(() => {
+    const stored = Number(localStorage.getItem("leon.measure"));
+    return stored >= 66 && stored <= 86 ? stored : 66;
+  });
+  const setMeasure = (n: number): void => {
+    const clamped = Math.min(86, Math.max(66, Math.round(n)));
+    localStorage.setItem("leon.measure", String(clamped));
+    setMeasureState(clamped);
+  };
+  useEffect(() => {
+    document.documentElement.style.setProperty("--measure", String(measure));
+  }, [measure]);
+  useEffect(() => {
+    document.documentElement.classList.toggle("light", !dark);
+  }, [dark]);
   // subscribe the allDocs memo to runtime vault mutations
   useEffect(() => {
     const fn = () => setVaultVersion((v) => v + 1);
@@ -388,6 +498,7 @@ export function App() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setQuickOpen(true); return; }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "f") { e.preventDefault(); setFindOpen(true); return; }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "t") { e.preventDefault(); openDailyNote(); return; }
+      if (e.key === "\\") { e.preventDefault(); setSlash(true); return; } // idea: \ opens the insert menu anywhere
       if (inField) return;
       if (e.key === "/") { e.preventDefault(); setSlash(true); }
       else if (e.key === "Escape") {
@@ -493,9 +604,21 @@ export function App() {
     [blocks, commitEdit, cancelEdit],
   );
 
-  const insertFresh = (t: BlockType) => {
-    setBlocks((bs) => [...bs, freshBlock(t)]);
+  // idea form: a fresh block lands AFTER the focused block, so \ and /
+  // insert where the caret is; with nothing focused (or when asked) it appends
+  // at the end — which is what the journeys pin.
+  const insertFresh = (t: BlockType, init?: Record<string, unknown>, append = false) => {
+    const b = { ...freshBlock(t), ...(init ?? {}) } as Block;
+    setBlocks((bs) => {
+      if (!append && editing !== null && editing < bs.length) {
+        const out = bs.slice();
+        out.splice(editing + 1, 0, b);
+        return out;
+      }
+      return [...bs, b];
+    });
     setSlash(false);
+    if (!append && editing !== null) setEditing(editing + 1);
   };
 
   const runStress = () => {
@@ -565,6 +688,16 @@ export function App() {
     ? [...leon.collections, ...localCollections].find((c) => c.id === collectionSel)
     : undefined;
 
+  // "Move to…" (my app idea's Info action): membership lives in an overlay, so my app idea's
+  // imported collections stay read-only; a document belongs to its latest target.
+  const moveDocToCollection = (colId: string) => {
+    setCollectionMoves((m) => ({ ...m, [doc.id]: colId }));
+  };
+  const effectiveDocIds = (c: LeonCollection) => [
+    ...(c.documentIds ?? []).filter((id) => !collectionMoves[id] || collectionMoves[id] === c.id),
+    ...allDocs.filter((d) => collectionMoves[d.id] === c.id && !(c.documentIds ?? []).includes(d.id)).map((d) => d.id),
+  ];
+
   const restoreHistory = (h: HistoryEntry) => {
     setBlocks(h.blocks.map((b) => ({ ...b })));
     setEditing(null);
@@ -590,6 +723,11 @@ export function App() {
     setBlocks((bs) => bs.map((b, j) => (j === editing && b.type === "text" ? { ...b, ...patch } : b)));
   };
 
+  // Page-block patch path (the page/card switch) — formatBlock is text-only.
+  const patchBlockAt = (i: number, patch: Record<string, unknown>) => {
+    setBlocks((bs) => bs.map((b, j) => (j === i ? ({ ...b, ...patch } as Block) : b)));
+  };
+
   const createFromTemplate = (title: string, markdown: string) => {
     const d: Doc = {
       id: "tpl-" + newId(), title, tags: ["template"],
@@ -602,9 +740,13 @@ export function App() {
 
   return (
     <div className={"app" + (infoOpen ? "" : " info-off") + (present ? " present" : "")}>
+      <Splitter varName="--side-w" min={200} max={420} get={sideW} />
       <aside className="sidebar">
         <header>
-          <h1>LEON</h1>
+          <div className="brandrow">
+            <h1>LEON</h1>
+            <span className="vault">Notorious Intellect</span>
+          </div>
           <input
             className="search"
             data-testid="search-input"
@@ -614,8 +756,33 @@ export function App() {
           />
         </header>
         <nav>
-          <div className="nav-group">
-            <span className="nav-sep">Daily note</span>
+          <Section id="outline" label="Outline">
+            <OutlineNav
+              blocks={blocks}
+              editing={editing}
+              onJump={(i) => {
+                setEditing(i);
+                document
+                  .querySelector('[data-testid="block-' + i + '"]')
+                  ?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }}
+            />
+          </Section>
+
+          <Section id="attachments" label="Attachments">
+            <AttachmentsNav
+              blocks={blocks}
+              editing={editing}
+              onJump={(i) => {
+                setEditing(i);
+                document
+                  .querySelector('[data-testid="block-' + i + '"]')
+                  ?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }}
+            />
+          </Section>
+
+          <Section id="daily" label="Daily note">
             <button
               data-testid="daily-note"
               className={doc.isDailyNote && doc.title === TODAY ? "on" : ""}
@@ -624,25 +791,18 @@ export function App() {
               <span className="tick">🗓</span>
               <span className="trunc">Today · {TODAY}</span>
             </button>
-          </div>
+          </Section>
 
-          <WidgetsRow
-            todaySnippet={todaySnippet}
-            dueLabels={dueLabels}
-            starredCount={starredIds.length}
-            onToday={openDailyNote}
-            onStarred={() => setPanelTab("info")}
-          />
-
-          <CalendarMini
-            days={(leon.daysDates ?? []) as string[]}
-            dues={leon.reminders.filter((r) => r.due).map((r) => ({ day: (r.due ?? "").slice(0, 10), label: r.title ?? r.text ?? "" }))}
-            onPickDay={openDailyFor}
-          />
+          <Section id="calendar" label={new Date().toLocaleString(undefined, { month: "long" }) + " " + new Date().getFullYear()}>
+            <CalendarMini
+              days={(leon.daysDates ?? []) as string[]}
+              dues={leon.reminders.filter((r) => r.due).map((r) => ({ day: (r.due ?? "").slice(0, 10), label: r.title ?? r.text ?? "" }))}
+              onPickDay={openDailyFor}
+            />
+          </Section>
 
           {starredIds.length > 0 && (
-            <div className="nav-group" data-testid="starred-group">
-              <span className="nav-sep">Starred</span>
+            <Section id="starred" label="Starred" count={starredIds.length}>
               {starredIds.map((id) => {
                 const d = allDocs.find((x) => x.id === id);
                 const i = allDocs.findIndex((x) => x.id === id);
@@ -658,38 +818,35 @@ export function App() {
                   </button>
                 );
               })}
-            </div>
+            </Section>
           )}
 
-          <div className="nav-group" data-testid="collections-group">
-            <span className="nav-sep">
-              Collections
-              <button
-                className="nav-add"
-                data-testid="collection-new"
-                title="New collection from this document"
-                onClick={() => setLocalCollections((cs) => [
-                  ...cs,
-                  { id: "local-col-" + (cs.length + 1), name: "Collection " + (cs.length + 1), documentIds: [doc.id] },
-                ])}
-              >
-                ＋
-              </button>
-            </span>
+          <Section id="collections" label="Collections" aside={
+            <button
+              className="nav-add"
+              data-testid="collection-new"
+              title="New collection from this document"
+              onClick={() => setLocalCollections((cs) => [
+                ...cs,
+                { id: "local-col-" + (cs.length + 1), name: "Collection " + (cs.length + 1), documentIds: [doc.id] },
+              ])}
+            >
+              ＋
+            </button>
+          }>
             {[...leon.collections, ...localCollections].map((c) => (
-                <button
-                  key={c.id}
-                  data-testid={"col-" + c.id}
-                  className={collectionSel === c.id ? "on" : ""}
-                  onClick={() => { setCollectionSel(c.id); setEditing(null); }}
-                >
-                  <span className="trunc">{c.name}</span>
-                </button>
-              ))}
-            </div>
+              <button
+                key={c.id}
+                data-testid={"col-" + c.id}
+                className={collectionSel === c.id ? "on" : ""}
+                onClick={() => { setCollectionSel(c.id); setEditing(null); }}
+              >
+                <span className="trunc">{c.name}</span>
+              </button>
+            ))}
+          </Section>
 
-          <div className="nav-group">
-            <span className="nav-sep">Leon vault</span>
+          <Section id="vault" label="Leon vault">
             {DOCS.map((d, i) => (
               shown(d) ? (
                 <button
@@ -702,11 +859,10 @@ export function App() {
                 </button>
               ) : null
             ))}
-          </div>
+          </Section>
 
           {leon.docs.length > 0 && (
-            <div className="nav-group">
-              <span className="nav-sep">{leon.note}</span>
+            <Section id="leon" label={leon.note}>
               {leonGroups.map((g) => (
                 <details className="folder" open key={g.name}>
                   <summary>{g.name}</summary>
@@ -730,12 +886,11 @@ export function App() {
                   </div>
                 </details>
               ))}
-            </div>
+            </Section>
           )}
 
           {leon.tasks.length > 0 && (
-            <div className="nav-group">
-              <span className="nav-sep">Tasks · {leon.tasks.length}</span>
+            <Section id="tasks" label="Tasks" count={leon.tasks.length}>
               {leon.tasks.map((t) => {
                 const done = t.taskInfo?.state === "done";
                 return (
@@ -752,12 +907,11 @@ export function App() {
                   </button>
                 );
               })}
-            </div>
+            </Section>
           )}
 
           {leon.reminders.length > 0 && (
-            <div className="nav-group">
-              <span className="nav-sep">Reminders · {leon.reminders.length}</span>
+            <Section id="reminders" label="Reminders" count={leon.reminders.length}>
               {leon.reminders.map((r) => (
                 <button
                   key={r.id}
@@ -771,12 +925,11 @@ export function App() {
                   {r.due ? <span className="task-src">{r.due.slice(0, 10)}</span> : null}
                 </button>
               ))}
-            </div>
+            </Section>
           )}
 
           {tagAgg.length > 0 && (
-            <div className="nav-group">
-              <span className="nav-sep">Tags · {tagAgg.length}</span>
+            <Section id="tags" label="Tags" count={tagAgg.length}>
               {tagAgg.map(([name, ids]) => (
                 <button
                   key={name}
@@ -788,12 +941,15 @@ export function App() {
                   <span className="task-src">{ids.length}</span>
                 </button>
               ))}
-            </div>
+            </Section>
           )}
         </nav>
         <div className="tools">
           <button data-testid="export-md" onClick={() => setExportMd(serializeMarkdown(blocks))}>
             Export markdown
+          </button>
+          <button data-testid="import-toggle" aria-pressed={importOpen} onClick={() => setImportOpen((v) => !v)}>
+            Import
           </button>
           <button data-testid="templates-btn" onClick={() => setTemplatesOpen(true)}>
             Templates
@@ -804,7 +960,6 @@ export function App() {
           <button data-testid="stress-btn" onClick={runStress}>
             Load 1 000-block doc
           </button>
-          <span data-testid="block-count">{blocks.length} blocks</span>
           {stressMs !== null && <span data-testid="render-ms">render {stressMs.toFixed(0)} ms</span>}
         </div>
       </aside>
@@ -837,7 +992,7 @@ export function App() {
             className="round"
             data-testid="add-block"
             title="New block"
-            onClick={() => insertFresh("text")}
+            onClick={() => insertFresh("text", undefined, true)}
           >
             ＋
           </button>
@@ -887,15 +1042,17 @@ export function App() {
           {doc.modified ? <span className="muted">{doc.modified.toLocaleDateString()}</span> : null}
         </div>
 
-        {findOpen && (
-          <FindBar onClose={() => setFindOpen(false)} blocks={blocks} onReplaceAll={replaceAll} />
-        )}
+        <AnimatePresence>
+          {findOpen && (
+            <FindBar onClose={() => setFindOpen(false)} blocks={blocks} onReplaceAll={replaceAll} />
+          )}
+        </AnimatePresence>
 
         {collection ? (
           <main id="editor" data-testid="editor" className="collection-main">
             <CollectionView
               name={collection.name}
-              docIds={collection.documentIds ?? []}
+              docIds={effectiveDocIds(collection)}
               docs={allDocs}
               onOpenDoc={(id) => openDocById(id)}
               onRemove={() => setCollectionSel(null)}
@@ -908,6 +1065,10 @@ export function App() {
             className={(doc.styling ? "styled" : "") + (styling.pageWidthType === "full" ? " wide" : "")}
             style={{ ...leonStyle(styling, dark), ...leonSeparatorVars(styling) }}
           >
+            <div className="mg" data-testid="galley-margin">
+              <span className="ann" data-testid="ann-count">{blocks.length} {blocks.length === 1 ? "block" : "blocks"}</span>
+              <span className="ann">{words} words</span>
+            </div>
             <div className="col">
               {typeof styling.coverImage === "string" && styling.coverImage !== "" && (
                 <img className="doc-cover" data-testid="doc-cover" src={styling.coverImage} alt="cover" />
@@ -916,22 +1077,43 @@ export function App() {
                 <div
                   key={b.id}
                   data-testid={"block-" + i}
+                  className={(editing === i ? " editing" : "") + (draggingIdx === i ? " dragging" : "") + (dragOver !== null && dragOver.i === i ? (dragOver.edge === "top" ? " drop-top" : " drop-bottom") : "")}
                   draggable
-                  onDragStart={() => { dragFrom.current = i; }}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => {
+                  onDragStart={() => { dragFrom.current = i; setDraggingIdx(i); }}
+                  onDragEnd={() => { setDraggingIdx(null); setDragOver(null); dragFrom.current = null; }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                    const edge = e.clientY < r.top + r.height / 2 ? "top" : "bottom";
+                    setDragOver((d) => (d !== null && d.i === i && d.edge === edge) ? d : { i, edge });
+                  }}
+                  onDragLeave={() => setDragOver((d) => (d !== null && d.i === i ? null : d))}
+                  onDrop={(e) => {
                     const from = dragFrom.current;
-                    dragFrom.current = null;
+                    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                    const rel = e.clientY - r.top;
+                    // Three zones: top 40% inserts before, bottom 40% inserts
+                    // after, the middle band takes the target's slot (the
+                    // deterministic drop point synthetic drags aim at).
+                    const edge = rel < r.height * 0.4 ? "top" : rel > r.height * 0.6 ? "bottom" : "on";
+                    setDraggingIdx(null); setDragOver(null); dragFrom.current = null;
                     if (from === null || from === i) return;
                     setEditing(null);
                     setBlocks((bs) => {
                       const next = bs.slice();
                       const moved = next.splice(from, 1)[0] as Block;
-                      next.splice(i, 0, moved);
+                      let at: number;
+                      if (edge === "on") {
+                        at = i; // post-removal index: the dragged block takes the target's slot
+                      } else {
+                        const orig = edge === "bottom" ? i + 1 : i;
+                        at = orig - (from < orig ? 1 : 0);
+                      }
+                      next.splice(at, 0, moved);
                       return next;
                     });
                   }}
-                  onClick={b.type === "text" ? (e) => {
+                  onClick={(e) => {
                     const link = (e.target as HTMLElement).closest<HTMLElement>("[data-wikilink]");
                     if (link) {
                       const t = link.dataset.wikilink ?? "";
@@ -940,8 +1122,9 @@ export function App() {
                       return;
                     }
                     setEditing(i);
-                  } : undefined}
+                  }}
                 >
+                  <span className="blk-badge" aria-hidden>{REGISTRY[b.type].icon}</span>
                   <BlockView
                     block={b}
                     editing={editing === i}
@@ -954,60 +1137,106 @@ export function App() {
           </main>
         )}
 
-        {present && (
-          <button className="present-exit" data-testid="present-exit" onClick={() => setPresent(false)}>
-            Exit presentation (Esc)
-          </button>
-        )}
+        <AnimatePresence>
+          {editing !== null && blocks[editing] !== undefined && (
+            <EditBar
+              block={blocks[editing]}
+              onFormat={formatBlock}
+              onPageCard={(card) => { patchBlockAt(editing, { textStyle: card ? "card" : "page" }); }}
+              onMove={(dir) => {
+                const j = editing + dir;
+                if (j < 0 || j >= blocks.length) return;
+                setBlocks((bs) => {
+                  const next = bs.slice();
+                  const moved = next.splice(editing, 1)[0] as Block;
+                  next.splice(j, 0, moved);
+                  return next;
+                });
+                setEditing(j);
+              }}
+            />
+          )}
+        </AnimatePresence>
 
-        {slash && (
-          <div className="slash" data-testid="slash-menu" role="menu">
-            {ALL_TYPES.map((t) => (
-              <button key={t} data-testid={"slash-" + t} role="menuitem" onClick={() => insertFresh(t)}>
-                {REGISTRY[t].icon} {REGISTRY[t].label}
-                {REGISTRY[t].exclusive ? " ✦" : ""}
-              </button>
+        <AnimatePresence>
+          {present && (
+            <motion.button className="present-exit" data-testid="present-exit" onClick={() => setPresent(false)}
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1, ease: EASE }}}
+              transition={{ duration: 0.15, ease: EASE }}>
+              Exit presentation (Esc)
+            </motion.button>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {slash && (
+            <motion.div className="slash" data-testid="slash-menu" role="menu"
+              initial={{ opacity: 0, y: -8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98, transition: { duration: 0.1, ease: EASE }}} transition={{ duration: 0.16, ease: EASE }}>
+            {INSERT_GROUPS.map((g) => (
+              <div className="insert-group slash-group" key={g.id}>
+                <span className="insert-group-label">{g.label}</span>
+                {g.items.map((i) => (
+                  <button key={i.key} data-testid={"slash-" + i.key} role="menuitem" onClick={() => insertFresh(i.type, i.init)}>
+                    <span className="insert-icon" aria-hidden>{i.icon}</span>
+                    <span className="trunc">{i.label}</span>
+                    {i.exclusive && <span className="insert-excl" title="LEON-exclusive">✦</span>}
+                  </button>
+                ))}
+              </div>
             ))}
             <button data-testid="slash-close" onClick={() => setSlash(false)}>✕ close</button>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {exportMd !== null && (
-          <section className="panel">
-            <h2>Exported markdown</h2>
-            <textarea data-testid="export-area" readOnly value={exportMd} />
-            <div className="row">
-              <button onClick={() => setImportText(exportMd)}>Send to re-import ↓</button>
-              <button onClick={() => setExportMd(null)}>Close</button>
-            </div>
-          </section>
-        )}
+        <AnimatePresence>
+          {exportMd !== null && (
+            <motion.section className="panel io-panel" data-testid="io-export"
+              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8, transition: { duration: 0.1, ease: EASE }}}
+              transition={{ duration: 0.16, ease: EASE }}>
+              <h2>Exported markdown</h2>
+              <textarea data-testid="export-area" readOnly value={exportMd} />
+              <div className="row">
+                <button onClick={() => { setImportText(exportMd); setImportOpen(true); }}>Send to re-import ↓</button>
+                <button onClick={() => setExportMd(null)}>Close</button>
+              </div>
+            </motion.section>
+          )}
+        </AnimatePresence>
 
-        <section className="panel">
-          <h2>Re-import markdown</h2>
-          <textarea
-            data-testid="import-area"
-            value={importText}
-            placeholder="Paste idea/LEON markdown here…"
-            onChange={(e) => setImportText(e.target.value)}
-          />
-          <div className="row">
-            <button
-              data-testid="reimport-btn"
-              onClick={() => {
-                setBlocks(parseMarkdown(importText));
-                setEditing(null);
-                setStressMs(null);
-                stressPending.current = false;
-              }}
-            >
-              Re-import
-            </button>
-            <button onClick={() => setImportText("")}>Clear</button>
-          </div>
-        </section>
+        <AnimatePresence>
+          {importOpen && (
+            <motion.section className="panel io-panel" data-testid="io-import"
+              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8, transition: { duration: 0.1, ease: EASE }}}
+              transition={{ duration: 0.16, ease: EASE }}>
+              <h2>Re-import markdown</h2>
+              <textarea
+                data-testid="import-area"
+                value={importText}
+                placeholder="Paste idea/LEON markdown here…"
+                onChange={(e) => setImportText(e.target.value)}
+              />
+              <div className="row">
+                <button
+                  data-testid="reimport-btn"
+                  onClick={() => {
+                    setBlocks(parseMarkdown(importText));
+                    setEditing(null);
+                    setStressMs(null);
+                    stressPending.current = false;
+                  }}
+                >
+                  Re-import
+                </button>
+                <button onClick={() => setImportText("")}>Clear</button>
+              </div>
+            </motion.section>
+          )}
+        </AnimatePresence>
       </div>
 
+      {infoOpen && <Splitter varName="--info-w" min={220} max={420} get={infoW} />}
       {infoOpen && (
         <aside className="info" data-testid="info-panel">
           <div className="info-head">
@@ -1033,8 +1262,23 @@ export function App() {
               ✕
             </button>
           </div>
-          {panelTab === "insert" && <InsertTab onInsert={insertFresh} />}
-          {panelTab === "format" && <FormatTab block={editing !== null ? blocks[editing] as TextBlock | undefined : undefined} onFormat={formatBlock} />}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={panelTab}
+              className="panel-tab-body"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4, transition: { duration: 0.1, ease: EASE }}}
+              transition={{ duration: 0.16, ease: EASE }}
+            >
+          {panelTab === "insert" && <InsertTab onInsert={(t, init) => insertFresh(t, init)} />}
+          {panelTab === "format" && (
+            <FormatTab
+              block={editing !== null ? blocks[editing] : undefined}
+              onFormat={formatBlock}
+              onPatch={(p) => { if (editing !== null) patchBlockAt(editing, p); }}
+            />
+          )}
           {panelTab === "style" && (
             <StyleTab
               styling={styling}
@@ -1044,12 +1288,16 @@ export function App() {
           )}
           {panelTab === "info" && (
             <InfoTab
+              key={doc.id} // a different document gets a fresh segment, comment draft and popover state
               doc={doc}
               location={docLocation}
               backlinks={backlinks}
               comments={comments[doc.id] ?? []}
               history={history[doc.id] ?? []}
               starred={localStars.includes(doc.id) || leon.starred.includes(doc.id)}
+              author={leon.contributors[0]?.name ?? "Tim"}
+              collections={[...leon.collections, ...localCollections].map((c) => ({ id: c.id, name: c.name }))}
+              onMove={moveDocToCollection}
               onAddComment={(text) => setComments((c) => ({
                 ...c, [doc.id]: [...(c[doc.id] ?? []), { id: newId(), author: "Tim", text, at: Date.now() }],
               }))}
@@ -1059,6 +1307,8 @@ export function App() {
               onPresent={() => setPresent(true)}
             />
           )}
+            </motion.div>
+          </AnimatePresence>
           <div className="info-foot">
             <button
               className="info-btn"
@@ -1072,7 +1322,14 @@ export function App() {
       )}
 
       <QuickOpen open={quickOpen} docs={allDocs.map((d) => ({ id: d.id, title: d.title }))} onOpen={(id) => openDocById(id)} onClose={() => setQuickOpen(false)} />
-      <SettingsModal open={settingsOpen} darkMode={darkOverride} setDarkMode={setDarkOverride} onClose={() => setSettingsOpen(false)} />
+      <SettingsModal
+        open={settingsOpen}
+        darkMode={darkOverride}
+        setDarkMode={setDarkOverride}
+        measure={measure}
+        setMeasure={setMeasure}
+        onClose={() => setSettingsOpen(false)}
+      />
       <TemplatesModal open={templatesOpen} onCreate={createFromTemplate} onClose={() => setTemplatesOpen(false)} />
       <PublishPopover open={publishOpen} docTitle={doc.title} onClose={() => setPublishOpen(false)} />
       <AssistantPanel open={assistantOpen} blocks={blocks} onClose={() => setAssistantOpen(false)} />

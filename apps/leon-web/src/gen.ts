@@ -28,8 +28,8 @@ function makeBlock(i: number): Block {
     case "code": return { id, type: "code", language: pick(["ts", "py", "rs"] as const), rawCode: sentence(), ...indent };
     case "table": return { id, type: "table", markdown: "| a | b |\n| --- | --- |\n| 1 | 2 |", ...indent };
     case "math": return { id, type: "math", latex: pick(["x^2", "\\int f", "a+b"] as const), ...indent };
-    case "richUrl": return { id, type: "richUrl", url: "https://example.com/" + i, title: sentence(), ...indent };
-    case "image": return { id, type: "image", url: "https://x.example/" + i + ".png", altText: sentence(), ...indent };
+    case "richUrl": return { id, type: "richUrl", url: "/theme/backdrop/winter-light-backdrop.jpeg", title: sentence(), ...indent };
+    case "image": return { id, type: "image", url: "/theme/backdrop/winter-light-backdrop.jpeg", altText: sentence(), ...indent };
     case "file": return { id, type: "file", fileName: "f" + i + ".pdf", ...indent };
     case "video": return { id, type: "video", url: "https://x.example/v" + i + ".mp4", ...indent };
     case "diagram": return { id, type: "diagram", mermaid: "graph TD;\n  A --> B", ...indent };
