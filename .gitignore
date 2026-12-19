@@ -7,6 +7,10 @@ bun.lock.bak
 .env
 benches/report.json
 apps/leon-desktop/src-tauri/target/
-.features/
+.features/screens/
+.features/sweep/
+.features/CHECKLIST.md
+.features/MAP.md
+.features/ITEMS.md
 apps/leon-web/public/leon-live.json
 .impeccable/config.local.json

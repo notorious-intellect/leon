@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="ui-sans-serif,system-ui,sans-serif">
+<rect x="0" y="0" width="760" height="480" fill="#faf9f7" stroke="#cfc9c0"/>
+<rect x="0" y="0" width="760" height="44" fill="#ece8e2" stroke="#c2bbb1" rx="3"/>
+<text x="7" y="15" font-size="11" fill="#6f6860">collection header + search</text>
+<rect x="0" y="44" width="250" height="200" fill="#ece8e2" stroke="#c2bbb1" rx="3"/>
+<text x="7" y="59" font-size="11" fill="#6f6860">collection card</text>
+<rect x="255" y="44" width="250" height="200" fill="#ece8e2" stroke="#c2bbb1" rx="3"/>
+<text x="262" y="59" font-size="11" fill="#6f6860">collection card</text>
+<rect x="510" y="44" width="250" height="200" fill="#ece8e2" stroke="#c2bbb1" rx="3"/>
+<text x="517" y="59" font-size="11" fill="#6f6860">collection card</text>
+<rect x="0" y="250" width="760" height="230" fill="#ece8e2" stroke="#c2bbb1" rx="3"/>
+<text x="7" y="265" font-size="11" fill="#6f6860">doc grid</text>
+</svg>

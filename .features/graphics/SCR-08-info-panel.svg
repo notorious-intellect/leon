@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="ui-sans-serif,system-ui,sans-serif">
+<rect x="0" y="0" width="760" height="480" fill="#faf9f7" stroke="#cfc9c0"/>
+<rect x="460" y="0" width="300" height="40" fill="#ece8e2" stroke="#c2bbb1" rx="3"/>
+<text x="467" y="15" font-size="11" fill="#6f6860">Info / Actions tabs</text>
+<rect x="460" y="40" width="300" height="120" fill="#ece8e2" stroke="#c2bbb1" rx="3"/>
+<text x="467" y="55" font-size="11" fill="#6f6860">Properties</text>
+<rect x="460" y="160" width="300" height="90" fill="#ece8e2" stroke="#c2bbb1" rx="3"/>
+<text x="467" y="175" font-size="11" fill="#6f6860">Location / backlinks</text>
+<rect x="460" y="250" width="300" height="80" fill="#ece8e2" stroke="#c2bbb1" rx="3"/>
+<text x="467" y="265" font-size="11" fill="#6f6860">Comments</text>
+<rect x="460" y="330" width="300" height="150" fill="#ece8e2" stroke="#c2bbb1" rx="3"/>
+<text x="467" y="345" font-size="11" fill="#6f6860">Actions</text>
+</svg>

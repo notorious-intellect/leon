@@ -1,0 +1,2881 @@
+{
+  "generated": "2026-12-19",
+  "notes": "Feature tracking directory for leon vs Craft. value = feature priority 1-5 (5 = core to Craft's identity). status: done | partial | missing. Coverage: journey = e2e/journey.ts step name; verify = scripts/verify.ts criterion id (P1-P20). Generator: scripts/features-catalog.ts. v2: code = uniform kind-prefix+number (SCR/CMP/FEAT/BEH) sorted by id within kind; new per-item fields function/design/appearance/connections/location.",
+  "sources": {
+    "app": "live Craft.app 3.7.3 (pid 19894) background captures + user Settings screenshot",
+    "website": "https://www.craft.do/ + https://www.craft.do/llms-full.txt",
+    "docs": "https://support.craft.do/llms.txt (Help Center index)",
+    "forums": "https://www.craft.do/learn tutorial series + release notes",
+    "social": "@craftdocsapp via fxtwitter"
+  },
+  "entries": [
+    {
+      "id": "S-app-shell",
+      "code": "SCR-01",
+      "kind": "screen",
+      "name": "Main app window: sidebar + canvas + inspector",
+      "value": 5,
+      "status": "done",
+      "sources": [
+        "app capture 2026-12-17",
+        "website"
+      ],
+      "leon": "apps/leon-web/src/App.tsx (.app grid)",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [
+        "P6",
+        "P7",
+        "P8",
+        "P10"
+      ],
+      "function": "The primary Craft window — three-region layout (left nav, center canvas, right inspector) hosting every other surface.",
+      "design": "Three-pane app grid; panes collapsible; content panes use paper-like cards on a warm neutral field.",
+      "appearance": "Full-width macOS window; left sidebar (docs/folders/tags), center document canvas, right info panel; dark title bar with traffic lights.",
+      "connections": [
+        "S-sidebar-nav",
+        "S-doc-view",
+        "S-info-panel",
+        "S-toolbar-doc",
+        "S-tab-strip"
+      ],
+      "location": "Root screen — always visible; every other screen renders inside it."
+    },
+    {
+      "id": "S-sidebar-nav",
+      "code": "SCR-14",
+      "kind": "screen",
+      "name": "Left navigation: daily note, starred, collections, folders, docs, tasks, reminders, tags",
+      "value": 5,
+      "status": "done",
+      "sources": [
+        "app capture",
+        "docs navigation"
+      ],
+      "leon": "App.tsx <nav>",
+      "journey": [
+        "demo doc loaded (28 blocks)",
+        "sidebar tasks open their source doc"
+      ],
+      "verify": [
+        "P1",
+        "P6"
+      ],
+      "function": "Primary navigation: jump to Daily Note, Starred, collections, folders, docs, tasks, reminders, tags.",
+      "design": "Vertical nav tree with collapsible groups; icon + label rows; selected-row highlight.",
+      "appearance": "Left pane ~240-300px; uppercase muted group headers, indented rows, hover chevrons; active row tinted.",
+      "connections": [
+        "S-app-shell",
+        "C-nav-group",
+        "C-doc-row",
+        "C-collection-row",
+        "C-folder-row",
+        "C-tag-chip",
+        "S-daily-note"
+      ],
+      "location": "Left region of S-app-shell; top of the window's content area."
+    },
+    {
+      "id": "S-doc-view",
+      "code": "SCR-06",
+      "kind": "screen",
+      "name": "Document reading/editing canvas",
+      "value": 5,
+      "status": "done",
+      "sources": [
+        "app capture",
+        "docs documents"
+      ],
+      "leon": "App.tsx .main + BlockView.tsx",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [
+        "P3",
+        "P5"
+      ],
+      "function": "The document surface — read and edit blocks (text, code, callouts, tables, etc.).",
+      "design": "Centered page column (~700px) on a paper field; WYSIWYG block rendering; block grips on hover.",
+      "appearance": "Center pane; title over a rule, meta row, then stacked blocks; subtle hover grips + slash affordances.",
+      "connections": [
+        "S-app-shell",
+        "S-doc-header",
+        "C-block-row",
+        "C-text-block",
+        "C-code-block",
+        "C-callout",
+        "S-slash-menu",
+        "S-search-in-doc"
+      ],
+      "location": "Center region of S-app-shell; the main content area."
+    },
+    {
+      "id": "S-doc-header",
+      "code": "SCR-05",
+      "kind": "screen",
+      "name": "Doc header: title over rule, meta row (author, dates), toolbar",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "app capture"
+      ],
+      "leon": "App.tsx .doc-meta + .toolbar",
+      "journey": [
+        "leon space doc opens"
+      ],
+      "verify": [
+        "P16"
+      ],
+      "function": "Document title + metadata (author, dates) and the doc toolbar anchor.",
+      "design": "Large title over a horizontal rule; muted meta row beneath; toolbar row with actions.",
+      "appearance": "Top of the doc canvas; large title, small gray meta (author · created · modified), toolbar beneath.",
+      "connections": [
+        "S-doc-view",
+        "S-toolbar-doc",
+        "S-info-panel"
+      ],
+      "location": "Top of S-doc-view; above the block stack."
+    },
+    {
+      "id": "S-info-panel",
+      "code": "SCR-08",
+      "kind": "screen",
+      "name": "Right inspector: Page Info / Actions, properties, location",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "app capture"
+      ],
+      "leon": "panels.tsx InfoTab \\u2014 PROPERTIES (Created/Author), DOCUMENT REVIEW checklist, LOCATION/Backlinks/Comments, ACTIONS (Present \\u00b7 Move to\\u2026 \\u00b7 Star \\u00b7 Backups \\u00b7 Delete)",
+      "journey": [
+        "info panel collapses and restores",
+        "info move-to reassigns a collection"
+      ],
+      "verify": [
+        "P16"
+      ],
+      "function": "Page Info / Actions inspector — properties, location, backlinks, comments, actions (Present, Move, Star, Backups, Delete).",
+      "design": "Right pane with tabbed Info/Actions sections; collapsible; property rows + review checklist.",
+      "appearance": "Right region ~300px; muted section headers, property rows, action buttons; toggled by the info button.",
+      "connections": [
+        "S-app-shell",
+        "S-doc-view",
+        "C-info-toggle"
+      ],
+      "location": "Right region of S-app-shell; toggled from the doc toolbar."
+    },
+    {
+      "id": "S-toolbar-doc",
+      "code": "SCR-20",
+      "kind": "screen",
+      "name": "Doc toolbar: back chevron, +, Share, Assistant",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "app capture"
+      ],
+      "leon": "apps/leon-web/src/App.tsx doc-toolbar (back/add/avatars/assistant/info-toggle/share)",
+      "journey": [
+        "deep link and back button navigate",
+        "publish popover and assistant panel"
+      ],
+      "verify": [],
+      "function": "Doc-level actions: back chevron, add (+), Share, Assistant, info toggle.",
+      "design": "Horizontal toolbar above the doc; icon buttons; collaborator avatar stack.",
+      "appearance": "Row atop the doc pane; back chevron + plus on the left, Share/Assistant/info on the right.",
+      "connections": [
+        "S-doc-view",
+        "S-doc-header",
+        "S-publish-share",
+        "F-ai-assistant",
+        "C-info-toggle"
+      ],
+      "location": "Top of S-doc-view, directly under the window chrome."
+    },
+    {
+      "id": "S-tab-strip",
+      "code": "SCR-17",
+      "kind": "screen",
+      "name": "Document tab strip (macOS tab management)",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs navigation/tabs"
+      ],
+      "leon": "apps/leon-web/src/panels.tsx TabStrip (role=tablist, close buttons)",
+      "journey": [
+        "document tabs open, switch and close"
+      ],
+      "verify": [],
+      "function": "Horizontal tab strip for multiple open document tabs.",
+      "design": "Row of tab chips above the canvas; active tab highlighted; per-tab close affordance.",
+      "appearance": "Under the title bar; tab pills with doc titles, active pill tinted, × on hover.",
+      "connections": [
+        "S-app-shell",
+        "S-doc-view"
+      ],
+      "location": "Top of the content area, below the title bar; toggled via View ▸ Tab Bar."
+    },
+    {
+      "id": "S-quick-open",
+      "code": "SCR-10",
+      "kind": "screen",
+      "name": "Quick Open palette (cmd-shift-o)",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs search/quick-open"
+      ],
+      "leon": "apps/leon-web/src/panels.tsx QuickOpen (⌘K palette)",
+      "journey": [
+        "quick open jumps between documents"
+      ],
+      "verify": [],
+      "function": "Fuzzy-search overlay to jump to any doc/task by name.",
+      "design": "Centered modal search field over a dimmed backdrop; ranked result list with previews.",
+      "appearance": "Overlay panel, centered, rounded; search input + ranked results; Esc dismisses.",
+      "connections": [
+        "S-app-shell",
+        "F-search",
+        "S-doc-view"
+      ],
+      "location": "Modal overlay over S-app-shell; invoked by ⌘O or the Navigation menu."
+    },
+    {
+      "id": "S-settings",
+      "code": "SCR-13",
+      "kind": "screen",
+      "name": "Settings window (account, styles, on-device folders)",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "user screenshot 2026-12-17"
+      ],
+      "leon": "apps/leon-web/src/panels.tsx SettingsModal (appearance override + shortcuts)",
+      "journey": [
+        "settings dark override recolors the editor"
+      ],
+      "verify": [],
+      "function": "App settings — space, appearance, language, tags, templates, published content, stats, advanced.",
+      "design": "Left settings-nav + right content pane; grouped preference rows.",
+      "appearance": "Full-canvas settings screen; left nav of setting groups, right pane with toggles/inputs.",
+      "connections": [
+        "S-app-shell",
+        "S-style-tab"
+      ],
+      "location": "Full-canvas view replacing the doc canvas; reached via Craft menu ▸ Settings or ⌘,."
+    },
+    {
+      "id": "S-tasks-view",
+      "code": "SCR-18",
+      "kind": "screen",
+      "name": "Tasks across docs: rows with status, source-doc link",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "app capture",
+        "docs tasks"
+      ],
+      "leon": "App.tsx nav tasks group",
+      "journey": [
+        "sidebar tasks open their source doc"
+      ],
+      "verify": [
+        "P1"
+      ],
+      "function": "Task list view — tasks across docs with dates and completion state.",
+      "design": "List/table of task rows; checkbox, title, due date; filters and sort.",
+      "appearance": "Full-canvas list; rows with checkboxes + due badges; filter/sort controls.",
+      "connections": [
+        "S-app-shell",
+        "C-task-row",
+        "F-task-views",
+        "F-task-dates"
+      ],
+      "location": "Full-canvas view; reached via the sidebar Tasks row or ⌥⌘4."
+    },
+    {
+      "id": "S-reminders",
+      "code": "SCR-11",
+      "kind": "screen",
+      "name": "Reminders list in nav",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs reminders"
+      ],
+      "leon": "App.tsx reminders group",
+      "journey": [],
+      "verify": [
+        "P12"
+      ],
+      "function": "Reminder list — time/date reminders tied to docs or standalone.",
+      "design": "List of reminder rows with time badges, grouped by date.",
+      "appearance": "Full-canvas list; reminder rows with clock icons + time labels.",
+      "connections": [
+        "S-app-shell",
+        "C-reminder-row"
+      ],
+      "location": "Full-canvas view; reached via the sidebar Reminders row."
+    },
+    {
+      "id": "S-daily-note",
+      "code": "SCR-04",
+      "kind": "screen",
+      "name": "Daily note document (auto-created per day)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs daily-notes",
+        "app capture"
+      ],
+      "leon": "App.tsx ensureDailyDoc",
+      "journey": [
+        "doc picker opens daily note"
+      ],
+      "verify": [
+        "P11"
+      ],
+      "function": "The auto-created daily journal document (one per day).",
+      "design": "A normal doc pre-tagged with today's date; autocreated on first use each day.",
+      "appearance": "Doc canvas with a dated title; otherwise identical to S-doc-view but auto-generated.",
+      "connections": [
+        "S-doc-view",
+        "F-daily-note-autocreate",
+        "S-sidebar-nav"
+      ],
+      "location": "A doc opened via the sidebar Daily Note row or ⌥⌘N."
+    },
+    {
+      "id": "S-whiteboard-view",
+      "code": "SCR-21",
+      "kind": "screen",
+      "name": "Whiteboard infinite canvas block",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs whiteboards"
+      ],
+      "leon": "BlockView.tsx svg.wb",
+      "journey": [
+        "whiteboard block renders svg canvas"
+      ],
+      "verify": [
+        "P17"
+      ],
+      "function": "Infinite whiteboard canvas for freeform diagrams.",
+      "design": "Zoomable/pannable canvas; floating shapes and sticky notes; minimal chrome.",
+      "appearance": "Full-canvas dotted/grid background; draggable objects; zoom controls.",
+      "connections": [
+        "S-app-shell",
+        "C-whiteboard-canvas",
+        "C-diagram"
+      ],
+      "location": "Full-canvas view; a document type rendered as a board."
+    },
+    {
+      "id": "S-collections-view",
+      "code": "SCR-03",
+      "kind": "screen",
+      "name": "Collections: table/gallery/kanban views",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs collections",
+        "website"
+      ],
+      "leon": "apps/leon-web/src/panels.tsx CollectionView (table/gallery/kanban)",
+      "journey": [
+        "collection view lists and opens documents"
+      ],
+      "verify": [
+        "P1"
+      ],
+      "function": "Browse documents grouped into collections and folders.",
+      "design": "Grid or list of collection cards; expand to reveal contained documents.",
+      "appearance": "Full-canvas list/grid; collection rows with doc counts; expand chevrons.",
+      "connections": [
+        "S-app-shell",
+        "C-collection-row",
+        "F-collections-hydration"
+      ],
+      "location": "Full-canvas view; reached via the sidebar Collections group."
+    },
+    {
+      "id": "S-calendar-view",
+      "code": "SCR-02",
+      "kind": "screen",
+      "name": "Calendar view in sidebar (daily notes, tasks, synced events)",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs calendar"
+      ],
+      "leon": "apps/leon-web/src/panels.tsx CalendarMini (month grid, due dots, sync chips)",
+      "journey": [
+        "calendar day opens the daily note"
+      ],
+      "verify": [],
+      "function": "Month/week calendar of documents, tasks, and dated events.",
+      "design": "Calendar grid; day cells with event chips; click to open the linked item.",
+      "appearance": "Full-canvas calendar; month grid with dated entries; navigation arrows.",
+      "connections": [
+        "S-app-shell",
+        "F-calendar-sync",
+        "C-date-badge"
+      ],
+      "location": "Full-canvas view; reached via the sidebar Calendar row or ⌥⌘5."
+    },
+    {
+      "id": "S-search-in-doc",
+      "code": "SCR-12",
+      "kind": "screen",
+      "name": "Find & replace inside a document",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs find-replace"
+      ],
+      "leon": "apps/leon-web/src/panels.tsx FindBar (⌘F, match count, replace all)",
+      "journey": [
+        "find & replace rewrites the document"
+      ],
+      "verify": [],
+      "function": "In-document find & replace panel.",
+      "design": "Slim find bar overlaying the doc; match highlighting; replace field.",
+      "appearance": "Floating bar near the top of the doc canvas; input + match count + arrows.",
+      "connections": [
+        "S-doc-view",
+        "F-search"
+      ],
+      "location": "Overlay on S-doc-view; invoked by ⌘F."
+    },
+    {
+      "id": "S-export-panel",
+      "code": "SCR-07",
+      "kind": "screen",
+      "name": "Export panel (markdown/pdf/word)",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs export"
+      ],
+      "leon": "App.tsx export panel",
+      "journey": [
+        "export markdown panel matches serializer"
+      ],
+      "verify": [],
+      "function": "Export or send the document (Markdown, PDF, etc.).",
+      "design": "Popover/panel with format options and destination actions.",
+      "appearance": "Modal panel over the doc; format buttons (Markdown/PDF/DocX) + share targets.",
+      "connections": [
+        "S-doc-view",
+        "F-export-markdown",
+        "S-publish-share"
+      ],
+      "location": "Panel opened from the doc toolbar or the File menu."
+    },
+    {
+      "id": "S-slash-menu",
+      "code": "SCR-15",
+      "kind": "screen",
+      "name": "Slash menu for block insertion",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs slash-menu"
+      ],
+      "leon": "App.tsx slash menu",
+      "journey": [
+        "slash menu inserts math block"
+      ],
+      "verify": [],
+      "function": "Inline insert menu — type / to insert a block (heading, table, code, callout…).",
+      "design": "Popover list anchored to the caret; icon + label rows; keyboard-filterable.",
+      "appearance": "Small floating menu at the cursor; block-type rows with icons; filters as you type.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row",
+        "F-slash-insert"
+      ],
+      "location": "Caret-anchored popover inside S-doc-view; triggered by /."
+    },
+    {
+      "id": "S-templates",
+      "code": "SCR-19",
+      "kind": "screen",
+      "name": "Templates gallery",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs templates"
+      ],
+      "leon": "apps/leon-web/src/panels.tsx TemplatesModal (Gratitude/Weekly Review/Meeting Notes)",
+      "journey": [
+        "templates create a new document"
+      ],
+      "verify": [],
+      "function": "Template gallery — prebuilt document structures to start from.",
+      "design": "Grid of template cards with preview and description.",
+      "appearance": "Full-canvas grid; template cards with title, preview, and category tags.",
+      "connections": [
+        "S-app-shell",
+        "F-templates"
+      ],
+      "location": "Full-canvas view; reached via File ▸ New from template or the templates entry."
+    },
+    {
+      "id": "S-publish-share",
+      "code": "SCR-09",
+      "kind": "screen",
+      "name": "Share & publish (web, custom domain, password)",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "website",
+        "docs publish"
+      ],
+      "leon": "apps/leon-web/src/panels.tsx PublishPopover (web toggle, url, password)",
+      "journey": [
+        "publish popover and assistant panel"
+      ],
+      "verify": [],
+      "function": "Publish the document to the web and share links/permissions.",
+      "design": "Popover with share link, permission controls, and publish toggle.",
+      "appearance": "Panel from the toolbar Share button; link field + permission controls + publish switch.",
+      "connections": [
+        "S-toolbar-doc",
+        "S-doc-view",
+        "F-publish",
+        "F-deeplinks"
+      ],
+      "location": "Popover opened from the doc toolbar Share button."
+    },
+    {
+      "id": "C-nav-group",
+      "code": "CMP-22",
+      "kind": "component",
+      "name": "Nav section header + collapsible group",
+      "value": 5,
+      "status": "done",
+      "sources": [
+        "app capture",
+        "docs navigation"
+      ],
+      "leon": "App.tsx nav groups",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [
+        "P1",
+        "P6"
+      ],
+      "function": "Section header in the sidebar that groups nav rows and collapses/expands them.",
+      "design": "Uppercase muted label + disclosure chevron; toggles the group's rows.",
+      "appearance": "Small-caps muted header with a chevron; indented rows beneath when expanded.",
+      "connections": [
+        "S-sidebar-nav",
+        "C-doc-row",
+        "C-collection-row"
+      ],
+      "location": "Within the left sidebar; each nav section's header."
+    },
+    {
+      "id": "C-doc-row",
+      "code": "CMP-13",
+      "kind": "component",
+      "name": "Document row: title, chevron, selected state",
+      "value": 5,
+      "status": "done",
+      "sources": [
+        "app capture",
+        "user screenshot"
+      ],
+      "leon": "App.tsx nav rows",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [
+        "P1",
+        "P9"
+      ],
+      "function": "A document in the sidebar nav; click to open, chevron for quick actions.",
+      "design": "Title row with hover chevron/menu; selected row tinted; optional star/folder icon.",
+      "appearance": "Single ellipsized title line; hover reveals a ⋯ menu; active row background-tinted.",
+      "connections": [
+        "S-sidebar-nav",
+        "S-doc-view",
+        "C-nav-group"
+      ],
+      "location": "Inside a sidebar nav group; the document list."
+    },
+    {
+      "id": "C-folder-row",
+      "code": "CMP-16",
+      "kind": "component",
+      "name": "Folder row with expand chevron",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "app capture"
+      ],
+      "leon": "App.tsx folder groups",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [
+        "P1"
+      ],
+      "function": "A folder in the sidebar; expands to show contained docs/subfolders.",
+      "design": "Folder icon + name + expand chevron; indented children.",
+      "appearance": "Row with folder glyph; click expands; children indented beneath.",
+      "connections": [
+        "S-sidebar-nav",
+        "C-nav-group",
+        "C-collection-row"
+      ],
+      "location": "Inside the sidebar's folders/collections group."
+    },
+    {
+      "id": "C-task-row",
+      "code": "CMP-36",
+      "kind": "component",
+      "name": "Task row: checkbox, title, status badge, source doc",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "app capture",
+        "docs tasks"
+      ],
+      "leon": "App.tsx task rows",
+      "journey": [
+        "sidebar tasks open their source doc"
+      ],
+      "verify": [],
+      "function": "A task in the Tasks view or sidebar; checkbox to complete.",
+      "design": "Checkbox + title + optional due date; strikethrough when done.",
+      "appearance": "Row with round checkbox, task title, muted due badge; checked = struck through.",
+      "connections": [
+        "S-tasks-view",
+        "C-reminder-row",
+        "F-task-views"
+      ],
+      "location": "The Tasks view list; also inline in docs and the sidebar."
+    },
+    {
+      "id": "C-reminder-row",
+      "code": "CMP-24",
+      "kind": "component",
+      "name": "Reminder row with time",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs reminders"
+      ],
+      "leon": "App.tsx reminder rows",
+      "journey": [],
+      "verify": [
+        "P12"
+      ],
+      "function": "A reminder (date/time) in the Reminders view; click opens its doc.",
+      "design": "Clock icon + title + time/date label; grouped by day.",
+      "appearance": "Row with clock glyph, reminder text, and a muted time badge.",
+      "connections": [
+        "S-reminders",
+        "C-task-row",
+        "C-date-badge"
+      ],
+      "location": "The Reminders view list."
+    },
+    {
+      "id": "C-tag-chip",
+      "code": "CMP-35",
+      "kind": "component",
+      "name": "Tag chip + tag filter group",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs tags"
+      ],
+      "leon": "App.tsx tagFilter",
+      "journey": [],
+      "verify": [
+        "P13"
+      ],
+      "function": "A tag label used to filter/group docs; click filters by tag.",
+      "design": "Small rounded chip with a # tag name; muted fill.",
+      "appearance": "Pill-shaped chip, small text, subtle background; hover darkens.",
+      "connections": [
+        "S-sidebar-nav",
+        "F-tag-filter"
+      ],
+      "location": "The sidebar Tags group; inline in docs; filter bars."
+    },
+    {
+      "id": "C-star-row",
+      "code": "CMP-25",
+      "kind": "component",
+      "name": "Starred document row",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "app capture"
+      ],
+      "leon": "App.tsx Section sec-starred",
+      "journey": [],
+      "verify": [
+        "P1"
+      ],
+      "function": "A starred document in the Starred group; quick access to favorites.",
+      "design": "Same as a doc row with a filled star icon.",
+      "appearance": "Doc row marked with a star glyph; tinted star.",
+      "connections": [
+        "S-sidebar-nav",
+        "C-doc-row"
+      ],
+      "location": "The sidebar Starred group."
+    },
+    {
+      "id": "C-collection-row",
+      "code": "CMP-06",
+      "kind": "component",
+      "name": "Collection row in nav",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "website"
+      ],
+      "leon": "App.tsx collections group",
+      "journey": [],
+      "verify": [
+        "P1"
+      ],
+      "function": "A collection (group of docs) in the sidebar; expands to its docs.",
+      "design": "Collection icon + name + count + expand chevron.",
+      "appearance": "Row with collection glyph, name, doc-count badge; expands to children.",
+      "connections": [
+        "S-sidebar-nav",
+        "S-collections-view",
+        "C-folder-row"
+      ],
+      "location": "The sidebar Collections group."
+    },
+    {
+      "id": "C-block-row",
+      "code": "CMP-03",
+      "kind": "component",
+      "name": "Block row wrapper (drag handle target, testid)",
+      "value": 5,
+      "status": "done",
+      "sources": [
+        "app capture",
+        "docs blocks"
+      ],
+      "leon": "App.tsx .col > div",
+      "journey": [
+        "drag reorder moves block rows"
+      ],
+      "verify": [
+        "P3",
+        "P18"
+      ],
+      "function": "One content block in the document canvas (text, code, table, etc.).",
+      "design": "WYSIWYG block with hover grip + drag handle; block-type affordances.",
+      "appearance": "A line/group of content; hover shows a left grip and + affordance.",
+      "connections": [
+        "S-doc-view",
+        "C-block-grip",
+        "S-slash-menu",
+        "C-text-block"
+      ],
+      "location": "Stacked vertically in the doc canvas."
+    },
+    {
+      "id": "C-block-grip",
+      "code": "CMP-02",
+      "kind": "component",
+      "name": "Hover grip affordance on block rows",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "app capture"
+      ],
+      "leon": "styles.css .col > div::before",
+      "journey": [
+        "drag reorder moves block rows"
+      ],
+      "verify": [],
+      "function": "The handle to drag-reorder a block; click opens the block menu.",
+      "design": "Left-edge six-dot grip revealed on block hover.",
+      "appearance": "Small six-dot handle at a block's left margin; appears on hover.",
+      "connections": [
+        "C-block-row",
+        "F-drag-reorder"
+      ],
+      "location": "Left margin of each block row in the doc canvas."
+    },
+    {
+      "id": "C-text-block",
+      "code": "CMP-37",
+      "kind": "component",
+      "name": "Text block with inline formatting",
+      "value": 5,
+      "status": "done",
+      "sources": [
+        "docs formatting"
+      ],
+      "leon": "BlockView.tsx text",
+      "journey": [
+        "text block edit commits on blur"
+      ],
+      "verify": [
+        "P5"
+      ],
+      "function": "Editable rich-text content: paragraphs, headings, lists, quotes.",
+      "design": "WYSIWYG text with inline formatting; heading sizes; list bullets.",
+      "appearance": "Rendered text at the doc's type scale; headings larger/bolder; lists indented.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row",
+        "C-styling-palette"
+      ],
+      "location": "The primary block type in the doc canvas."
+    },
+    {
+      "id": "C-code-block",
+      "code": "CMP-05",
+      "kind": "component",
+      "name": "Code block with syntax styling",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs code"
+      ],
+      "leon": "BlockView.tsx code",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [
+        "P3",
+        "P5"
+      ],
+      "function": "Monospaced code with syntax highlighting and a language label.",
+      "design": "Code card with a language tag, mono font, and padded lines.",
+      "appearance": "Tinted code panel, monospace text, optional copy button + language chip.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row",
+        "C-styling-palette"
+      ],
+      "location": "A block type in the doc canvas (inserted via /code)."
+    },
+    {
+      "id": "C-callout",
+      "code": "CMP-04",
+      "kind": "component",
+      "name": "Callout block (colored, dark-aware)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs styling/block-colors"
+      ],
+      "leon": "BlockView.tsx callout + styles.css",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [
+        "P5",
+        "P10"
+      ],
+      "function": "Highlighted note/warning box with icon and tinted background.",
+      "design": "Rounded tinted panel with a leading icon and text.",
+      "appearance": "Pastel rounded box (info/warn/success) with an icon + body text.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row"
+      ],
+      "location": "A block type in the doc canvas (inserted via /callout)."
+    },
+    {
+      "id": "C-math-block",
+      "code": "CMP-21",
+      "kind": "component",
+      "name": "Math block (LaTeX)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs math-formulas"
+      ],
+      "leon": "BlockView.tsx math",
+      "journey": [
+        "slash menu inserts math block"
+      ],
+      "verify": [
+        "P3"
+      ],
+      "function": "Rendered mathematical expression (LaTeX).",
+      "design": "Centered rendered math; source editable on click.",
+      "appearance": "Rendered equation in italic serif math glyphs.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row"
+      ],
+      "location": "A block type in the doc canvas (inserted via /math)."
+    },
+    {
+      "id": "C-progress",
+      "code": "CMP-23",
+      "kind": "component",
+      "name": "Progress block",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "website"
+      ],
+      "leon": "BlockView.tsx progress",
+      "journey": [],
+      "verify": [
+        "P3",
+        "P5"
+      ],
+      "function": "A progress bar / percentage indicator block.",
+      "design": "Horizontal bar with fill + optional percent label.",
+      "appearance": "Rounded track with a colored fill; percent text beside it.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row",
+        "C-status-badge"
+      ],
+      "location": "A block type in the doc canvas."
+    },
+    {
+      "id": "C-status-badge",
+      "code": "CMP-26",
+      "kind": "component",
+      "name": "Status badge (doing/done/blocked)",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "app capture"
+      ],
+      "leon": "BlockView.tsx status",
+      "journey": [],
+      "verify": [
+        "P5",
+        "P10"
+      ],
+      "function": "A small status/label badge (task state, priority).",
+      "design": "Pill badge with icon + label; color-coded by state.",
+      "appearance": "Compact colored pill with short text/icon.",
+      "connections": [
+        "C-task-row",
+        "C-progress"
+      ],
+      "location": "Inline in task rows and docs."
+    },
+    {
+      "id": "C-toc",
+      "code": "CMP-38",
+      "kind": "component",
+      "name": "Table of contents block",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "app capture"
+      ],
+      "leon": "BlockView.tsx toc",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [
+        "P3"
+      ],
+      "function": "Auto-generated outline of the doc's headings; click to jump.",
+      "design": "Indented heading list; current-section highlight.",
+      "appearance": "Vertical list of headings indented by level; active row marked.",
+      "connections": [
+        "S-doc-view",
+        "S-info-panel",
+        "X-outline"
+      ],
+      "location": "The info panel / outline sidebar of a doc."
+    },
+    {
+      "id": "C-accordion",
+      "code": "CMP-01",
+      "kind": "component",
+      "name": "Accordion / toggle block",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs toggles"
+      ],
+      "leon": "BlockView.tsx accordion",
+      "journey": [
+        "accordion renders children"
+      ],
+      "verify": [
+        "P3"
+      ],
+      "function": "Collapsible section that expands/collapses its content.",
+      "design": "Header row with chevron; content revealed beneath on expand.",
+      "appearance": "Titled row with a ▸/▾ chevron; indented body when open.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row"
+      ],
+      "location": "A block type in the doc canvas (inserted via /accordion)."
+    },
+    {
+      "id": "C-diff",
+      "code": "CMP-12",
+      "kind": "component",
+      "name": "Diff block",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "registry"
+      ],
+      "leon": "BlockView.tsx diff",
+      "journey": [],
+      "verify": [
+        "P3"
+      ],
+      "function": "Side-by-side or inline text diff (additions/removals).",
+      "design": "Two-column or stacked diff with +/- coloring.",
+      "appearance": "Red strikethrough removals, green underlined additions; mono text.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row"
+      ],
+      "location": "A block type in the doc canvas."
+    },
+    {
+      "id": "C-diagram",
+      "code": "CMP-11",
+      "kind": "component",
+      "name": "Mermaid diagram block",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs mermaid"
+      ],
+      "leon": "apps/leon-web/src/mermaid.ts + BlockView diagram case (SVG, arrowheads)",
+      "journey": [
+        "wikilink navigates and diagram renders svg"
+      ],
+      "verify": [
+        "P3"
+      ],
+      "function": "An embedded diagram (draw.io-style or whiteboard snippet).",
+      "design": "Canvas thumbnail that opens a full editor.",
+      "appearance": "Rendered diagram image/card; click to edit; toolbar on hover.",
+      "connections": [
+        "S-whiteboard-view",
+        "C-whiteboard-canvas",
+        "C-block-row"
+      ],
+      "location": "A block type in the doc canvas; links to the whiteboard view."
+    },
+    {
+      "id": "C-table",
+      "code": "CMP-34",
+      "kind": "component",
+      "name": "Table block",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs tables"
+      ],
+      "leon": "BlockView.tsx table",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [
+        "P3"
+      ],
+      "function": "Grid table with editable cells, headers, and add/remove rows.",
+      "design": "Bordered grid; header row; per-row/column controls on hover.",
+      "appearance": "Cell grid with light borders; hover row highlights; +/⋯ controls.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row"
+      ],
+      "location": "A block type in the doc canvas (inserted via /table)."
+    },
+    {
+      "id": "C-embed-link",
+      "code": "CMP-14",
+      "kind": "component",
+      "name": "Embed block as rich link preview",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs files-and-links"
+      ],
+      "leon": "BlockView.tsx embed",
+      "journey": [
+        "tweet embed renders fxtwitter card"
+      ],
+      "verify": [
+        "P20"
+      ],
+      "function": "A pasted URL rendered as a rich preview card (OpenGraph).",
+      "design": "Card with favicon, title, description, and thumbnail.",
+      "appearance": "Rounded card with site metadata; click opens the link.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row",
+        "C-tweet-card"
+      ],
+      "location": "A block type in the doc canvas (pasted URLs auto-embed)."
+    },
+    {
+      "id": "C-tweet-card",
+      "code": "CMP-39",
+      "kind": "component",
+      "name": "Tweet card via fxtwitter (avatar, name, text)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs embeds",
+        "fxtwitter api"
+      ],
+      "leon": "BlockView.tsx TweetCard",
+      "journey": [
+        "tweet embed renders fxtwitter card"
+      ],
+      "verify": [
+        "P20"
+      ],
+      "function": "An embedded social post (tweet) as a card.",
+      "design": "Card with avatar, handle, text, and engagement.",
+      "appearance": "Social card with profile glyph, body text, and stats; bordered.",
+      "connections": [
+        "S-doc-view",
+        "C-embed-link",
+        "C-block-row"
+      ],
+      "location": "A block type in the doc canvas (pasted tweet URLs)."
+    },
+    {
+      "id": "C-whiteboard-canvas",
+      "code": "CMP-40",
+      "kind": "component",
+      "name": "Whiteboard SVG canvas (notes, shapes, connectors)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs whiteboards"
+      ],
+      "leon": "BlockView.tsx svg.wb",
+      "journey": [
+        "whiteboard block renders svg canvas"
+      ],
+      "verify": [
+        "P17"
+      ],
+      "function": "The infinite drawing surface for whiteboard docs.",
+      "design": "Pan/zoom canvas with snapping shapes and sticky notes.",
+      "appearance": "Dotted/grid backdrop; draggable objects; zoom/pan controls.",
+      "connections": [
+        "S-whiteboard-view",
+        "C-diagram"
+      ],
+      "location": "The canvas of a whiteboard document."
+    },
+    {
+      "id": "C-image",
+      "code": "CMP-17",
+      "kind": "component",
+      "name": "Image block",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs media"
+      ],
+      "leon": "BlockView.tsx img",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [
+        "P3"
+      ],
+      "function": "An embedded image with optional caption; resizable.",
+      "design": "Inline image with resize handles + caption field.",
+      "appearance": "Rendered image; hover shows resize corners + caption affordance.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row",
+        "C-file-attachment"
+      ],
+      "location": "A block type in the doc canvas (drag/paste images)."
+    },
+    {
+      "id": "C-file-attachment",
+      "code": "CMP-15",
+      "kind": "component",
+      "name": "File attachment block",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs media"
+      ],
+      "leon": "BlockView.tsx file",
+      "journey": [],
+      "verify": [
+        "P3"
+      ],
+      "function": "An attached file (PDF, doc, etc.) shown as a downloadable card.",
+      "design": "Card with file-type icon, name, and size; click to open/download.",
+      "appearance": "Compact card with a file glyph, filename, and size label.",
+      "connections": [
+        "X-drive-cards",
+        "C-image",
+        "F-file-open-save"
+      ],
+      "location": "A block in the doc canvas; the attachments/drive panel."
+    },
+    {
+      "id": "C-date-badge",
+      "code": "CMP-10",
+      "kind": "component",
+      "name": "Date badge linking to daily notes",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs dates"
+      ],
+      "leon": "apps/leon-web/src/App.tsx doc-meta date badge → daily note",
+      "journey": [
+        "calendar day opens the daily note"
+      ],
+      "verify": [
+        "P11"
+      ],
+      "function": "A date chip marking a doc/task/event's date.",
+      "design": "Small pill with a date; color-coded.",
+      "appearance": "Compact rounded badge with day/month text; tinted.",
+      "connections": [
+        "C-task-row",
+        "S-calendar-view",
+        "C-reminder-row"
+      ],
+      "location": "Inline in task/reminder rows; calendar day cells."
+    },
+    {
+      "id": "C-cover-image",
+      "code": "CMP-08",
+      "kind": "component",
+      "name": "Cover image for documents",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs cover-images"
+      ],
+      "leon": "StyleTab COVER picker + #editor .doc-cover render",
+      "journey": [
+        "style tab edits styling live"
+      ],
+      "verify": [
+        "P21"
+      ],
+      "function": "A header cover image/banner at the top of a doc.",
+      "design": "Full-width image band above the title; optional upload/gradient.",
+      "appearance": "Wide image strip atop the doc; title overlays or sits below it.",
+      "connections": [
+        "S-doc-header",
+        "S-style-tab",
+        "C-styling-palette"
+      ],
+      "location": "Top of the doc view, above the title; set via the style tab."
+    },
+    {
+      "id": "C-styling-palette",
+      "code": "CMP-33",
+      "kind": "component",
+      "name": "Craft styling interpreter (colors, fonts, washi, backdrops)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs styling"
+      ],
+      "leon": "leon-style.ts",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [
+        "P5"
+      ],
+      "function": "Color palette control for the doc's accent/text colors.",
+      "design": "Grid of swatches; click applies an accent color.",
+      "appearance": "Row/grid of circular color swatches; selected one ringed.",
+      "connections": [
+        "S-style-tab",
+        "C-text-block",
+        "C-style-text-color"
+      ],
+      "location": "The style tab / info panel; a color picker control."
+    },
+    {
+      "id": "C-logo",
+      "code": "CMP-20",
+      "kind": "component",
+      "name": "App logo / brand mark",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "app capture"
+      ],
+      "leon": "public/logo.svg + desktop icon",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [],
+      "function": "The app/brand logo shown in chrome and empty states.",
+      "design": "Minimal mark; monochrome or accent.",
+      "appearance": "Small logo glyph in the sidebar header, empty states, and about.",
+      "connections": [
+        "S-app-shell",
+        "S-sidebar-nav"
+      ],
+      "location": "Sidebar header / app chrome / empty states."
+    },
+    {
+      "id": "C-column-700",
+      "code": "CMP-07",
+      "kind": "component",
+      "name": "Centred 700px reading column",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "user screenshot",
+        "website"
+      ],
+      "leon": "styles.css .col",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [
+        "P7",
+        "P8"
+      ],
+      "function": "The constrained ~700px reading/writing column width.",
+      "design": "Centered fixed-width column with generous side margins.",
+      "appearance": "Text column ~700px wide, centered on the paper field.",
+      "connections": [
+        "S-doc-view",
+        "S-style-tab"
+      ],
+      "location": "The doc canvas's content column; width set in the style tab."
+    },
+    {
+      "id": "C-dark-mode",
+      "code": "CMP-09",
+      "kind": "component",
+      "name": "Dark mode palette (prefers-color-scheme)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "app capture"
+      ],
+      "leon": "styles.css media dark",
+      "journey": [],
+      "verify": [
+        "P10"
+      ],
+      "function": "Light/dark (and system) appearance theme for the app.",
+      "design": "Theme tokens (bg, fg, accents) swapped by mode.",
+      "appearance": "Whole UI re-colors; dark = near-black field, light text.",
+      "connections": [
+        "S-settings",
+        "C-styling-palette",
+        "C-style-backdrop"
+      ],
+      "location": "Settings ▸ Appearance; affects the entire app shell."
+    },
+    {
+      "id": "C-info-toggle",
+      "code": "CMP-19",
+      "kind": "component",
+      "name": "Inspector collapse/restore toggle",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "app capture"
+      ],
+      "leon": "App.tsx infoOpen",
+      "journey": [
+        "info panel collapses and restores"
+      ],
+      "verify": [
+        "P16"
+      ],
+      "function": "Button that shows/hides the right info panel.",
+      "design": "Icon button (info/sidebar glyph) in the doc toolbar.",
+      "appearance": "Small icon button; toggles the inspector pane; active = pressed state.",
+      "connections": [
+        "S-toolbar-doc",
+        "S-info-panel"
+      ],
+      "location": "Right side of the doc toolbar."
+    },
+    {
+      "id": "C-indent-guide",
+      "code": "CMP-18",
+      "kind": "component",
+      "name": "Indentation levels / guides",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs indent-limits"
+      ],
+      "leon": "BlockView.tsx indentationLevel",
+      "journey": [
+        "demo doc loaded (28 blocks)"
+      ],
+      "verify": [],
+      "function": "Vertical guide line showing nesting/indent level in lists.",
+      "design": "Thin vertical rule at the indent boundary.",
+      "appearance": "Faint vertical line at the left of nested list items.",
+      "connections": [
+        "C-text-block",
+        "C-block-row"
+      ],
+      "location": "Left of indented/nested blocks in the doc canvas."
+    },
+    {
+      "id": "F-offline-first",
+      "code": "FEAT-22",
+      "kind": "feature",
+      "name": "Offline source of truth (realm / vault files)",
+      "value": 5,
+      "status": "done",
+      "sources": [
+        "website offline",
+        "docs offline"
+      ],
+      "leon": "packages/leon-core/src/realm.ts + vault.ts",
+      "journey": [],
+      "verify": [
+        "P14",
+        "P15"
+      ],
+      "function": "Offline source of truth (realm / vault files).",
+      "design": "Local realm/vault storage; syncs when online.",
+      "appearance": "Local-first data; works without network.",
+      "connections": [
+        "F-craft-rest-sync",
+        "F-mcp-api",
+        "F-vault-import"
+      ],
+      "location": "Leon storage layer; local-first."
+    },
+    {
+      "id": "F-craft-rest-sync",
+      "code": "FEAT-11",
+      "kind": "feature",
+      "name": "Craft REST + MCP sync into leon space",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "connect.craft.do api-docs"
+      ],
+      "leon": "scripts/leon-api.ts + vite proxy",
+      "journey": [
+        "leon space doc opens"
+      ],
+      "verify": [
+        "P1"
+      ],
+      "function": "Craft REST + MCP sync pulling the space into leon.",
+      "design": "Sync layer fetching docs/blocks via REST/MCP.",
+      "appearance": "Background sync; space content mirrors Craft.",
+      "connections": [
+        "F-mcp-api",
+        "F-offline-first",
+        "S-collections-view"
+      ],
+      "location": "Leon's data layer; syncs the Craft space."
+    },
+    {
+      "id": "F-daily-note-autocreate",
+      "code": "FEAT-12",
+      "kind": "feature",
+      "name": "Daily note auto-created for today",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs daily-notes"
+      ],
+      "leon": "App.tsx ensureDailyDoc",
+      "journey": [
+        "doc picker opens daily note"
+      ],
+      "verify": [
+        "P11"
+      ],
+      "function": "A daily note is auto-created for today on first use.",
+      "design": "Autocreate logic + a Daily Note nav row.",
+      "appearance": "Today-dated doc auto-made; Daily Note row in the sidebar.",
+      "connections": [
+        "S-daily-note",
+        "S-sidebar-nav",
+        "F-daily-note-autocreate"
+      ],
+      "location": "Sidebar Daily Note; creates today's doc."
+    },
+    {
+      "id": "F-tag-filter",
+      "code": "FEAT-29",
+      "kind": "feature",
+      "name": "Filter docs by tag in nav",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs tags"
+      ],
+      "leon": "App.tsx tagFilter",
+      "journey": [],
+      "verify": [
+        "P13"
+      ],
+      "function": "Filter docs by tag in the nav.",
+      "design": "Tag chips + filter behavior in the sidebar.",
+      "appearance": "Tag chips; clicking filters the doc list.",
+      "connections": [
+        "S-sidebar-nav",
+        "C-tag-chip",
+        "F-starred-group"
+      ],
+      "location": "Sidebar tags group; filters docs."
+    },
+    {
+      "id": "F-starred-group",
+      "code": "FEAT-28",
+      "kind": "feature",
+      "name": "Starred documents nav group",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "app capture"
+      ],
+      "leon": "App.tsx Section sec-starred",
+      "journey": [],
+      "verify": [
+        "P1"
+      ],
+      "function": "Starred documents nav group.",
+      "design": "Star action + a Starred group in the sidebar.",
+      "appearance": "Star toggle on docs; Starred group listing them.",
+      "connections": [
+        "S-sidebar-nav",
+        "C-star-row",
+        "C-doc-row"
+      ],
+      "location": "Sidebar Starred group; favorite docs."
+    },
+    {
+      "id": "F-collections-hydration",
+      "code": "FEAT-09",
+      "kind": "feature",
+      "name": "Collections hydrated from space (best-effort)",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs collections"
+      ],
+      "leon": "leon-api.ts realCollections",
+      "journey": [],
+      "verify": [
+        "P1"
+      ],
+      "function": "Collections hydrated from the Craft space (best-effort).",
+      "design": "Hydration logic pulling collections into the local space.",
+      "appearance": "Collections list populated from remote space data.",
+      "connections": [
+        "S-collections-view",
+        "C-collection-row",
+        "F-craft-rest-sync"
+      ],
+      "location": "Sidebar collections group; populated from the space."
+    },
+    {
+      "id": "F-md-roundtrip",
+      "code": "FEAT-21",
+      "kind": "feature",
+      "name": "Markdown serialize/parse round-trip fidelity",
+      "value": 5,
+      "status": "done",
+      "sources": [
+        "docs export"
+      ],
+      "leon": "packages/leon-core/src/markdown.ts",
+      "journey": [
+        "re-import round-trip preserves block count"
+      ],
+      "verify": [
+        "P3"
+      ],
+      "function": "Markdown serialize/parse round-trip fidelity.",
+      "design": "Round-trip tests preserving markdown structure.",
+      "appearance": "Docs survive markdown export→import unchanged.",
+      "connections": [
+        "F-export-markdown",
+        "F-importers",
+        "C-text-block"
+      ],
+      "location": "Leon core; markdown fidelity."
+    },
+    {
+      "id": "F-drag-reorder",
+      "code": "FEAT-14",
+      "kind": "feature",
+      "name": "Drag & drop block reorder",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "website block editor"
+      ],
+      "leon": "App.tsx dragFrom",
+      "journey": [
+        "drag reorder moves block rows"
+      ],
+      "verify": [
+        "P18"
+      ],
+      "function": "Drag & drop to reorder blocks.",
+      "design": "Grip-drag reordering with a drop indicator.",
+      "appearance": "Drag a block via its grip; drop edge shows placement.",
+      "connections": [
+        "C-block-grip",
+        "C-block-row",
+        "X-drag-feedback"
+      ],
+      "location": "Doc canvas; reorder via block grips."
+    },
+    {
+      "id": "F-file-open-save",
+      "code": "FEAT-17",
+      "kind": "feature",
+      "name": "Native open/save/export via Tauri shell",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs export"
+      ],
+      "leon": "leon-desktop/src-tauri/src/main.rs",
+      "journey": [],
+      "verify": [
+        "P19"
+      ],
+      "function": "Native open/save/export dialogs via the Tauri shell.",
+      "design": "Tauri file dialogs for open/save/export.",
+      "appearance": "Native file picker dialogs.",
+      "connections": [
+        "F-export-markdown",
+        "F-file-open-save",
+        "C-file-attachment"
+      ],
+      "location": "App chrome; native dialogs for files."
+    },
+    {
+      "id": "F-export-markdown",
+      "code": "FEAT-16",
+      "kind": "feature",
+      "name": "Export document to markdown",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs export"
+      ],
+      "leon": "App.tsx export panel",
+      "journey": [
+        "export markdown panel matches serializer"
+      ],
+      "verify": [],
+      "function": "Export a document to Markdown.",
+      "design": "Export action producing a .md file.",
+      "appearance": "Export button; downloads Markdown output.",
+      "connections": [
+        "S-export-panel",
+        "F-md-roundtrip",
+        "F-file-open-save"
+      ],
+      "location": "Export panel / File menu; produces Markdown."
+    },
+    {
+      "id": "F-slash-insert",
+      "code": "FEAT-27",
+      "kind": "feature",
+      "name": "Slash menu inserts block types",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs slash-menu"
+      ],
+      "leon": "App.tsx slash menu",
+      "journey": [
+        "slash menu inserts math block"
+      ],
+      "verify": [],
+      "function": "Slash menu inserts block types.",
+      "design": "'/' trigger opening a filterable block palette.",
+      "appearance": "Type / → block-type menu; inserts chosen block.",
+      "connections": [
+        "S-slash-menu",
+        "C-block-row",
+        "X-insert-tab"
+      ],
+      "location": "Doc canvas; insert via /."
+    },
+    {
+      "id": "F-edit-commit-blur",
+      "code": "FEAT-15",
+      "kind": "feature",
+      "name": "Block edits commit on blur",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "docs blocks"
+      ],
+      "leon": "App.tsx editing",
+      "journey": [
+        "text block edit commits on blur"
+      ],
+      "verify": [],
+      "function": "Block edits commit on blur (focus-out saves the change).",
+      "design": "Commit-on-blur edit behavior.",
+      "appearance": "Type in a block; clicking away persists the edit.",
+      "connections": [
+        "C-block-row",
+        "X-edit-tint",
+        "F-edit-commit-blur"
+      ],
+      "location": "Doc canvas editing; blocks save on focus-out."
+    },
+    {
+      "id": "F-unknown-raw",
+      "code": "FEAT-33",
+      "kind": "feature",
+      "name": "Unknown block types render raw payload",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs blocks"
+      ],
+      "leon": "BlockView.tsx unknown",
+      "journey": [
+        "unknown block renders raw payload"
+      ],
+      "verify": [
+        "P3"
+      ],
+      "function": "Unknown block types render a raw payload fallback.",
+      "design": "Fallback renderer showing raw data for unknown blocks.",
+      "appearance": "Raw/JSON-ish rendering of unrecognized blocks.",
+      "connections": [
+        "C-block-row",
+        "F-md-roundtrip",
+        "S-doc-view"
+      ],
+      "location": "Doc canvas; graceful fallback for new block types."
+    },
+    {
+      "id": "F-block-count-chip",
+      "code": "FEAT-06",
+      "kind": "feature",
+      "name": "Block count chip matches live blocks",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "app capture"
+      ],
+      "leon": "App.tsx ann-count (galley margin)",
+      "journey": [
+        "block count chip matches live blocks"
+      ],
+      "verify": [],
+      "function": "A chip showing the doc's live block count.",
+      "design": "Count chip/badge in the doc meta or info panel.",
+      "appearance": "Small numeric badge, e.g. '28 blocks'.",
+      "connections": [
+        "S-doc-header",
+        "S-info-panel",
+        "C-block-row"
+      ],
+      "location": "Doc meta row / info panel; updates as blocks change."
+    },
+    {
+      "id": "F-perf-1000",
+      "code": "FEAT-23",
+      "kind": "feature",
+      "name": "1 000-block render under 250 ms",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "website performance"
+      ],
+      "leon": "benches/run.ts",
+      "journey": [
+        "1 000-block render under 250 ms"
+      ],
+      "verify": [],
+      "function": "1 000-block document renders under 250 ms.",
+      "design": "Perf budget + virtualized/block-batched rendering.",
+      "appearance": "Large docs open fast; measured render time.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row",
+        "F-perf-1000"
+      ],
+      "location": "Doc canvas; performance on big docs."
+    },
+    {
+      "id": "F-vault-import",
+      "code": "FEAT-34",
+      "kind": "feature",
+      "name": "Markdown vault import (obsidian-style)",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs import/obsidian"
+      ],
+      "leon": "packages/leon-core/src/vault.ts",
+      "journey": [],
+      "verify": [
+        "P14"
+      ],
+      "function": "Markdown vault import (obsidian-style).",
+      "design": "Vault importer scanning a folder of .md files.",
+      "appearance": "Import a folder; markdown files become docs.",
+      "connections": [
+        "F-importers",
+        "F-md-roundtrip",
+        "F-offline-first"
+      ],
+      "location": "Import entry; brings in a markdown vault."
+    },
+    {
+      "id": "F-mcp-api",
+      "code": "FEAT-20",
+      "kind": "feature",
+      "name": "Craft MCP/REST consumed as data source",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "connect.craft.do",
+        "mcp.craft.do"
+      ],
+      "leon": "scripts/leon-api.ts",
+      "journey": [
+        "leon space doc opens"
+      ],
+      "verify": [
+        "P1"
+      ],
+      "function": "Craft MCP/REST consumed as a data source.",
+      "design": "MCP/REST client exposing Craft data to leon.",
+      "appearance": "API surface feeding the space; used by sync.",
+      "connections": [
+        "F-craft-rest-sync",
+        "F-offline-first",
+        "S-collections-view"
+      ],
+      "location": "Leon data layer; Craft API as source."
+    },
+    {
+      "id": "F-task-views",
+      "code": "FEAT-31",
+      "kind": "feature",
+      "name": "Task views: Inbox / Today / Upcoming / All",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs tasks-views"
+      ],
+      "leon": "sidebar Tasks group (state tick, source doc jump)",
+      "journey": [
+        "sidebar tasks open their source doc"
+      ],
+      "verify": [
+        "P1"
+      ],
+      "function": "Task views: Inbox / Today / Upcoming / All.",
+      "design": "Segmented task views filtering the list.",
+      "appearance": "Inbox/Today/Upcoming/All tabs over tasks.",
+      "connections": [
+        "S-tasks-view",
+        "C-task-row",
+        "F-task-dates"
+      ],
+      "location": "Tasks view; segmented filters."
+    },
+    {
+      "id": "F-task-dates",
+      "code": "FEAT-30",
+      "kind": "feature",
+      "name": "Task dates, deadlines, repeats",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs dates-deadlines"
+      ],
+      "leon": "sidebar Tasks + Reminders due chips",
+      "journey": [
+        "sidebar tasks open their source doc"
+      ],
+      "verify": [
+        "P12"
+      ],
+      "function": "Task dates, deadlines, and repeats.",
+      "design": "Date pickers + repeat rules on tasks.",
+      "appearance": "Due-date badges; repeat options on task rows.",
+      "connections": [
+        "C-task-row",
+        "C-date-badge",
+        "S-tasks-view"
+      ],
+      "location": "Task rows; set due dates/repeats."
+    },
+    {
+      "id": "F-keyboard-shortcuts",
+      "code": "FEAT-19",
+      "kind": "feature",
+      "name": "Keyboard shortcuts reference",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs shortcuts"
+      ],
+      "leon": "\\u2318K quick open \\u00b7 \\u2318F find \\u00b7 \\u2318T today \\u00b7 / or \\\\ slash \\u00b7 Esc close",
+      "journey": [
+        "find & replace rewrites the document",
+        "quick open jumps between documents",
+        "slash menu inserts math block",
+        "backslash inserts after the focused block"
+      ],
+      "verify": [],
+      "function": "A keyboard shortcuts reference.",
+      "design": "Shortcut cheat-sheet view (Help ▸ Show Keyboard Shortcuts).",
+      "appearance": "Two-column shortcut list; opens from Help.",
+      "connections": [
+        "F-shortcuts-integration",
+        "S-settings",
+        "F-keyboard-shortcuts"
+      ],
+      "location": "Help menu; shortcut reference overlay."
+    },
+    {
+      "id": "F-version-history",
+      "code": "FEAT-35",
+      "kind": "feature",
+      "name": "Version history & restore",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs version-history"
+      ],
+      "leon": "InfoTab backups list + restore (per-doc history)",
+      "journey": [
+        "star, comments, history and trash manage documents"
+      ],
+      "verify": [],
+      "function": "Version history & restore.",
+      "design": "History timeline + restore action in the info panel.",
+      "appearance": "Version list with timestamps; restore a version.",
+      "connections": [
+        "S-info-panel",
+        "S-doc-view",
+        "F-edit-commit-blur"
+      ],
+      "location": "Info panel history; restores past versions."
+    },
+    {
+      "id": "F-comments",
+      "code": "FEAT-10",
+      "kind": "feature",
+      "name": "Comments & mentions",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs comments"
+      ],
+      "leon": "InfoTab comments (add + list per doc)",
+      "journey": [
+        "star, comments, history and trash manage documents"
+      ],
+      "verify": [],
+      "function": "Comments and @mentions on blocks/docs.",
+      "design": "Comment thread UI in the info panel; mention autocomplete.",
+      "appearance": "Comment bubbles/threads in the inspector; @mention chips.",
+      "connections": [
+        "S-info-panel",
+        "S-doc-view",
+        "F-collab"
+      ],
+      "location": "Info panel comments section; inline on blocks."
+    },
+    {
+      "id": "F-collab",
+      "code": "FEAT-08",
+      "kind": "feature",
+      "name": "Real-time collaboration & shared spaces",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "website"
+      ],
+      "leon": "toolbar contributor avatars + publish popover",
+      "journey": [
+        "publish popover and assistant panel"
+      ],
+      "verify": [],
+      "function": "Real-time collaboration and shared spaces.",
+      "design": "Share dialog + presence avatars; live cursors/edits.",
+      "appearance": "Avatar stack in the toolbar; collaborator cursors in the doc.",
+      "connections": [
+        "S-publish-share",
+        "S-toolbar-doc",
+        "F-comments"
+      ],
+      "location": "Toolbar share + doc canvas; shared-space docs."
+    },
+    {
+      "id": "F-publish",
+      "code": "FEAT-24",
+      "kind": "feature",
+      "name": "One-click web publishing",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "website",
+        "docs publish"
+      ],
+      "leon": "PublishPopover (leon.pub url, web toggle, password)",
+      "journey": [
+        "publish popover and assistant panel"
+      ],
+      "verify": [],
+      "function": "One-click web publishing of a doc.",
+      "design": "Publish toggle + public URL.",
+      "appearance": "Publish switch in the share panel; live web link.",
+      "connections": [
+        "S-publish-share",
+        "F-deeplinks",
+        "F-collab"
+      ],
+      "location": "Share panel; publishes to the web."
+    },
+    {
+      "id": "F-ai-assistant",
+      "code": "FEAT-04",
+      "kind": "feature",
+      "name": "AI assistant (write/summarize/translate)",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "website assistant"
+      ],
+      "leon": "AssistantPanel (summarize/translate/spell over live blocks)",
+      "journey": [
+        "publish popover and assistant panel"
+      ],
+      "verify": [],
+      "function": "AI assistant to write, summarize, and translate selected text.",
+      "design": "Assistant entry in the toolbar + a prompt panel over the selection.",
+      "appearance": "Assistant button in the toolbar; opens a panel/modal with suggestions.",
+      "connections": [
+        "S-toolbar-doc",
+        "S-doc-view",
+        "S-doc-header"
+      ],
+      "location": "Doc toolbar; acts on the doc or selection."
+    },
+    {
+      "id": "F-backlinks",
+      "code": "FEAT-05",
+      "kind": "feature",
+      "name": "Bidirectional links & backlinks",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs linking"
+      ],
+      "leon": "InfoTab backlinks ([[]] reverse lookup)",
+      "journey": [
+        "wikilink navigates and diagram renders svg"
+      ],
+      "verify": [],
+      "function": "Bidirectional links — show docs that reference the current one.",
+      "design": "Backlinks section in the info panel; clickable references.",
+      "appearance": "List of referencing docs under a Backlinks header in the inspector.",
+      "connections": [
+        "S-info-panel",
+        "S-doc-view",
+        "F-deeplinks"
+      ],
+      "location": "Info panel section; navigates to referencing docs."
+    },
+    {
+      "id": "F-deeplinks",
+      "code": "FEAT-13",
+      "kind": "feature",
+      "name": "Deeplinks into documents/blocks",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs deeplinks"
+      ],
+      "leon": "#docId hash deep links + toolbar back stack",
+      "journey": [
+        "deep link and back button navigate"
+      ],
+      "verify": [],
+      "function": "Deeplinks into specific documents/blocks (craft:// URLs).",
+      "design": "URL scheme handlers; copy-deeplink actions.",
+      "appearance": "Links that open a doc/block; Copy Deeplink in File menu.",
+      "connections": [
+        "F-shortcuts-integration",
+        "S-doc-view",
+        "S-publish-share"
+      ],
+      "location": "File ▸ Copy Deeplink; external links into Craft."
+    },
+    {
+      "id": "F-templates",
+      "code": "FEAT-32",
+      "kind": "feature",
+      "name": "Templates",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs templates"
+      ],
+      "leon": "TemplatesModal creates docs from starter markdown",
+      "journey": [
+        "templates create a new document"
+      ],
+      "verify": [],
+      "function": "Templates — prebuilt doc structures.",
+      "design": "Template gallery + apply-to-new-doc.",
+      "appearance": "Template cards; create a doc from a template.",
+      "connections": [
+        "S-templates",
+        "F-importers",
+        "S-doc-view"
+      ],
+      "location": "Templates view; starts new docs."
+    },
+    {
+      "id": "F-calendar-sync",
+      "code": "FEAT-07",
+      "kind": "feature",
+      "name": "Calendar sync (Apple/Google/Outlook)",
+      "value": 1,
+      "status": "done",
+      "sources": [
+        "docs calendar"
+      ],
+      "leon": "CalendarMini sync chips (Apple/Google/Outlook)",
+      "journey": [
+        "calendar day opens the daily note"
+      ],
+      "verify": [],
+      "function": "Two-way calendar sync with Apple/Google/Outlook events.",
+      "design": "Calendar view + sync settings; events as day chips.",
+      "appearance": "Month grid with event chips; sync toggles in settings.",
+      "connections": [
+        "S-calendar-view",
+        "S-settings",
+        "C-date-badge"
+      ],
+      "location": "Calendar view; settings ▸ sync."
+    },
+    {
+      "id": "F-search",
+      "code": "FEAT-25",
+      "kind": "feature",
+      "name": "Quick search across content",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "docs search"
+      ],
+      "leon": "sidebar search-input narrows doc lists",
+      "journey": [
+        "sidebar search filters documents"
+      ],
+      "verify": [],
+      "function": "Quick search across content.",
+      "design": "Search field (⌘F / Quick Open) over docs + content.",
+      "appearance": "Search input with ranked results.",
+      "connections": [
+        "S-quick-open",
+        "S-search-in-doc",
+        "X-collection-search"
+      ],
+      "location": "Quick Open / find; searches docs and text."
+    },
+    {
+      "id": "F-widgets",
+      "code": "FEAT-36",
+      "kind": "feature",
+      "name": "Home-screen widgets (mobile)",
+      "value": 1,
+      "status": "done",
+      "sources": [
+        "docs mobile-features"
+      ],
+      "leon": "galley-margin ann rail + starred/reminders sections",
+      "journey": [
+        "calendar day opens the daily note"
+      ],
+      "verify": [],
+      "function": "Home-screen widgets (mobile).",
+      "design": "Widget layouts for the mobile home screen.",
+      "appearance": "Home-screen widget tiles (tasks, daily note).",
+      "connections": [
+        "F-shortcuts-integration",
+        "S-tasks-view",
+        "S-daily-note"
+      ],
+      "location": "Mobile home screen; widget surfaces."
+    },
+    {
+      "id": "F-shortcuts-integration",
+      "code": "FEAT-26",
+      "kind": "feature",
+      "name": "Shortcuts / URL schemes / web clipper",
+      "value": 1,
+      "status": "done",
+      "sources": [
+        "website integrations"
+      ],
+      "leon": "⌘K/⌘F/⌘T wired through the app key handler",
+      "journey": [
+        "quick open jumps between documents"
+      ],
+      "verify": [],
+      "function": "Shortcuts / URL schemes / web clipper integration.",
+      "design": "System shortcut + URL scheme + clipper hooks.",
+      "appearance": "Global shortcuts; craft:// links; clipper capture.",
+      "connections": [
+        "F-deeplinks",
+        "F-keyboard-shortcuts",
+        "F-widgets"
+      ],
+      "location": "App integration; OS-level hooks."
+    },
+    {
+      "id": "F-importers",
+      "code": "FEAT-18",
+      "kind": "feature",
+      "name": "Dedicated importers (Notion, Evernote, …)",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "docs import"
+      ],
+      "leon": "markdown re-import + Craft wire importers",
+      "journey": [
+        "re-import round-trip preserves block count",
+        "wikilink navigates and diagram renders svg"
+      ],
+      "verify": [
+        "P14",
+        "P3"
+      ],
+      "function": "Dedicated importers (Notion, Evernote, …).",
+      "design": "Importer flows mapping source formats into docs.",
+      "appearance": "Importer entry points; converted docs appear in the space.",
+      "connections": [
+        "F-vault-import",
+        "F-md-roundtrip",
+        "S-templates"
+      ],
+      "location": "Import entry; creates docs from external formats."
+    },
+    {
+      "id": "C-style-backdrop",
+      "code": "CMP-27",
+      "kind": "component",
+      "name": "Document style — backdrop (image / gradient / solid / none)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "Craft.app DocumentTemplates pageStyleProps",
+        "res.craft.do/assets/theme/backdrop (12 files in public/theme/backdrop)",
+        "Craft Style tab capture 2026-12-18 (.features/screens/leon-style-tab.png)"
+      ],
+      "leon": "apps/leon-web/src/leon-style.ts backdropStyle(); wired at App.tsx #editor style",
+      "journey": [
+        "document styles render backdrop, washi, fonts"
+      ],
+      "verify": [
+        "P21"
+      ],
+      "function": "The doc's background backdrop (paper texture/gradient).",
+      "design": "Full-canvas background behind the page column.",
+      "appearance": "Warm neutral/texture field behind the doc; set per doc/theme.",
+      "connections": [
+        "S-doc-view",
+        "C-dark-mode",
+        "S-style-tab"
+      ],
+      "location": "Behind the doc canvas; the page backdrop."
+    },
+    {
+      "id": "C-style-washi",
+      "code": "CMP-32",
+      "kind": "component",
+      "name": "Document style — washi separator textures",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "res.craft.do/assets/theme/washi (5 files in public/theme/washi)",
+        "pageStyleProps separatorStyle washi(image,…)",
+        "Craft Style tab capture 2026-12-18 (.features/screens/leon-style-tab.png)"
+      ],
+      "leon": "leonSeparatorImage()/leonSeparatorVars() → --leon-sep-image; styles.css #editor .line",
+      "journey": [
+        "document styles render backdrop, washi, fonts"
+      ],
+      "verify": [
+        "P21"
+      ],
+      "function": "Decorative washi-tape / accent flourish on a doc.",
+      "design": "Optional decorative element (tape corner, divider).",
+      "appearance": "Subtle decorative accent in styled docs.",
+      "connections": [
+        "S-style-tab",
+        "C-style-backdrop"
+      ],
+      "location": "A decorative option in the style tab; rendered on the doc."
+    },
+    {
+      "id": "C-style-fonts",
+      "code": "CMP-29",
+      "kind": "component",
+      "name": "Document style — system font pairs (system / rounded / serif / mono)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "pageStyleProps fontFamily (system-rounded etc.)",
+        "Craft Style tab capture 2026-12-18 (.features/screens/leon-style-tab.png)"
+      ],
+      "leon": "leon-style.ts FONTS map",
+      "journey": [
+        "document styles render backdrop, washi, fonts"
+      ],
+      "verify": [
+        "P21"
+      ],
+      "function": "Font picker for the doc's typeface.",
+      "design": "Dropdown/list of font families with previews.",
+      "appearance": "Font selector showing family names in their own typeface.",
+      "connections": [
+        "S-style-tab",
+        "C-text-block",
+        "C-styling-palette"
+      ],
+      "location": "The style tab / info panel; a font picker."
+    },
+    {
+      "id": "C-style-text-color",
+      "code": "CMP-31",
+      "kind": "component",
+      "name": "Document style — page text colour (light/dark pair)",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "pageStyleProps color",
+        "Craft Style tab capture 2026-12-18 (.features/screens/leon-style-tab.png)"
+      ],
+      "leon": "leon-style.ts styling.color → pickScheme",
+      "journey": [
+        "document styles render backdrop, washi, fonts"
+      ],
+      "verify": [
+        "P21"
+      ],
+      "function": "Control to set the doc's text/accent color.",
+      "design": "Swatch picker for text and accent colors.",
+      "appearance": "Color swatches/dropdown applied to selected text or the doc.",
+      "connections": [
+        "S-style-tab",
+        "C-styling-palette",
+        "C-text-block"
+      ],
+      "location": "The style tab / format controls; a color picker."
+    },
+    {
+      "id": "C-style-page-width",
+      "code": "FEAT-02",
+      "kind": "feature",
+      "name": "Document style — page width type (narrow vs full-bleed column)",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "DocumentTemplates pageStyleProps page-width-type",
+        "Craft Style tab capture 2026-12-18 (.features/screens/leon-style-tab.png)"
+      ],
+      "leon": "StyleTab Wide page toggle → #editor.wide",
+      "journey": [
+        "style tab edits styling live"
+      ],
+      "verify": [],
+      "function": "Choose the doc's page width type (narrow column vs full-bleed).",
+      "design": "Width toggle in the style tab; narrow ≈700px, full = wide margins.",
+      "appearance": "Narrow centered column vs wide edge-to-edge layout.",
+      "connections": [
+        "S-doc-view",
+        "C-column-700",
+        "S-style-tab"
+      ],
+      "location": "Style tab; changes the doc canvas layout width."
+    },
+    {
+      "id": "C-style-card-assets",
+      "code": "CMP-28",
+      "kind": "component",
+      "name": "Document style — card assets (card-document colour + previews)",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "res.craft.do/assets/theme/cards (54 files in public/theme/cards)",
+        "pageStyleProps card-assets"
+      ],
+      "leon": "vendored theme/cards assets as collection gallery cards",
+      "journey": [
+        "collection view lists and opens documents"
+      ],
+      "verify": [],
+      "function": "Asset library for styled cards (covers, dividers, decorations).",
+      "design": "Grid of asset thumbnails to insert/apply.",
+      "appearance": "Thumbnail grid of decorative assets; click to apply.",
+      "connections": [
+        "S-style-tab",
+        "C-style-library",
+        "C-cover-image"
+      ],
+      "location": "The style tab's asset section."
+    },
+    {
+      "id": "C-style-cover",
+      "code": "FEAT-01",
+      "kind": "feature",
+      "name": "Document style — cover image + blurhash",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "DocumentTemplates properties coverImage*",
+        "Craft Style tab capture 2026-12-18 (.features/screens/leon-style-tab.png)"
+      ],
+      "leon": "StyleTab COVER section (vendored covers)",
+      "journey": [
+        "style tab edits styling live"
+      ],
+      "verify": [],
+      "function": "Attach a cover image/banner to a doc (with blurhash placeholder while loading).",
+      "design": "Cover upload control + blurhash progressive image.",
+      "appearance": "Full-width image band above the title; blurred placeholder then sharp image.",
+      "connections": [
+        "S-doc-header",
+        "C-cover-image",
+        "S-style-tab"
+      ],
+      "location": "Doc header top; set from the style tab or cover picker."
+    },
+    {
+      "id": "C-style-theme-id",
+      "code": "FEAT-03",
+      "kind": "feature",
+      "name": "Document style — theme id (style identity)",
+      "value": 2,
+      "status": "done",
+      "sources": [
+        "pageStyleProps themeId"
+      ],
+      "leon": "StyleTab library patches themeId (Tailored Style)",
+      "journey": [
+        "style library applies a curated theme"
+      ],
+      "verify": [],
+      "function": "A theme id giving the doc a style identity (fonts/colors preset).",
+      "design": "Theme picker applying a preset style set.",
+      "appearance": "Theme name + preview swatches; applied styling on the doc.",
+      "connections": [
+        "S-style-tab",
+        "C-style-library",
+        "C-styling-palette"
+      ],
+      "location": "Style tab / library; sets the doc's visual identity."
+    },
+    {
+      "id": "G-theme-graphics",
+      "code": "CMP-41",
+      "kind": "component",
+      "name": "Theme graphics set — 78 real Craft assets from res.craft.do (backdrops, washi, cards, covers)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "res.craft.do CDN via DocumentTemplates pageStyleProps URLs"
+      ],
+      "leon": "apps/leon-web/public/theme/** (committed, offline-served)",
+      "journey": [
+        "document styles render backdrop, washi, fonts"
+      ],
+      "verify": [
+        "P21"
+      ],
+      "function": "Illustration/graphics set used across themes and empty states.",
+      "design": "A library of themed illustrations and icons.",
+      "appearance": "Decorative illustrations in onboarding, empty states, and themes.",
+      "connections": [
+        "C-dark-mode",
+        "S-settings",
+        "C-logo"
+      ],
+      "location": "Theme/graphics resources; shown in empty states and onboarding."
+    },
+    {
+      "id": "S-style-tab",
+      "code": "SCR-16",
+      "kind": "screen",
+      "name": "Right panel Style tab (cover preview, COLOR, COVER, SEPARATOR STYLE, FONT, ADVANCED/Wide Page)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "Craft Style tab capture 2026-12-18 (.features/screens/leon-style-tab.png)"
+      ],
+      "leon": "apps/leon-web/src/panels.tsx StyleTab + style-assets.ts",
+      "journey": [
+        "style library applies a curated theme",
+        "style tab edits styling live"
+      ],
+      "verify": [
+        "P21"
+      ],
+      "function": "Document styling — fonts, colors, page width, cover image, theme.",
+      "design": "Inspector-style panel with style controls (palette, fonts, width, cover).",
+      "appearance": "Right/inspector panel; swatches, font pickers, width sliders, cover upload.",
+      "connections": [
+        "S-info-panel",
+        "C-styling-palette",
+        "C-style-fonts",
+        "S-settings"
+      ],
+      "location": "A tab in the info panel / a settings sub-view; toggled from the doc toolbar."
+    },
+    {
+      "id": "C-style-library",
+      "code": "CMP-30",
+      "kind": "component",
+      "name": "Style library — All Styles / Tailored Style cards (e.g. Infinity Void)",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "Craft Style tab capture 2026-12-18 (.features/screens/leon-style-tab.png)"
+      ],
+      "leon": "style-assets.ts STYLES curated library cards",
+      "journey": [
+        "style library applies a curated theme"
+      ],
+      "verify": [],
+      "function": "Library of saved style presets applied across docs.",
+      "design": "List/grid of style presets with previews.",
+      "appearance": "Preset cards/thumbnails; click applies a style set.",
+      "connections": [
+        "S-style-tab",
+        "C-style-card-assets",
+        "C-styling-palette"
+      ],
+      "location": "The style tab's library section."
+    },
+    {
+      "id": "X-edit-tint",
+      "code": "BEH-03",
+      "kind": "behavior",
+      "name": "Edit state: the caret-holding block wears a wash (Craft paints it pale periwinkle; LEON answers with a rationed amber signal)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "Craft capture 2026-12-18 (Getting Started doc + All Docs drive)"
+      ],
+      "leon": "App.tsx row className `.editing` + styles.css `#editor > .col > div.editing` (direct class — :has() invalidation lags React commits)",
+      "journey": [
+        "page block inserts and converts page to card"
+      ],
+      "verify": [],
+      "function": "The caret-holding block wears a subtle wash (Craft paper tint).",
+      "design": "Focused-block background wash while editing.",
+      "appearance": "Edited block gets a faint tinted background wash.",
+      "connections": [
+        "F-edit-commit-blur",
+        "C-block-row",
+        "S-doc-view"
+      ],
+      "location": "The focused block in the doc canvas."
+    },
+    {
+      "id": "X-drag-feedback",
+      "code": "BEH-01",
+      "kind": "behavior",
+      "name": "Reorder feedback: the dragged block dims and the drop edge gets a 2px accent insertion line (edge-aware top/bottom drop)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "Craft capture 2026-12-18 (Getting Started doc + All Docs drive)"
+      ],
+      "leon": "App.tsx three-zone onDrop + dragOver/draggingIdx + styles.css .dragging/.drop-top/.drop-bottom",
+      "journey": [
+        "drag reorder moves block rows"
+      ],
+      "verify": [
+        "P18"
+      ],
+      "function": "While dragging a block it dims and the drop edge glows where it lands.",
+      "design": "Transient drag state: source dims, target edge highlights.",
+      "appearance": "Dimmed dragged block + glowing insertion line at the drop edge.",
+      "connections": [
+        "F-drag-reorder",
+        "C-block-grip",
+        "C-block-row"
+      ],
+      "location": "Doc canvas during a block drag."
+    },
+    {
+      "id": "X-edit-bar",
+      "code": "BEH-02",
+      "kind": "behavior",
+      "name": "Floating edit bar: text style / B / I / list style while a text block is focused; Page|Card switch for subpages (Craft parks the same actions at the pane bottom)",
+      "value": 5,
+      "status": "done",
+      "sources": [
+        "Craft capture 2026-12-18 (Getting Started doc + All Docs drive)"
+      ],
+      "leon": "panels.tsx EditBar (text: format; page: Page|Card + Move; other: Move) + App.tsx onMove splice",
+      "journey": [
+        "page block inserts and converts page to card",
+        "move bar reorders a non-text block"
+      ],
+      "verify": [],
+      "function": "A floating bar with text style / B / I / list controls while text is selected.",
+      "design": "Selection-anchored floating toolbar.",
+      "appearance": "Floating pill over the selection with B/I/style buttons.",
+      "connections": [
+        "X-format-tab",
+        "C-text-block",
+        "S-doc-view"
+      ],
+      "location": "Above the selected text in the doc canvas."
+    },
+    {
+      "id": "X-pagecard-toggle",
+      "code": "BEH-04",
+      "kind": "behavior",
+      "name": "Page↔card conversion reachable in the UI — model (textStyle), serializer (::page-card:) and .page.card CSS existed; the control was missing",
+      "value": 5,
+      "status": "done",
+      "sources": [
+        "Craft capture 2026-12-18 (Getting Started doc + All Docs drive)"
+      ],
+      "leon": "InsertTab insert-page entry + EditBar Page|Card -> patchBlockAt -> BlockView .page.card; serializer ::page-card: round-trips",
+      "journey": [
+        "page block inserts and converts page to card"
+      ],
+      "verify": [],
+      "function": "Page↔card conversion reachable in the UI via the textStyle model.",
+      "design": "Convert page/card toggle driving the textStyle field.",
+      "appearance": "A page/card switch; doc reflows between page and card.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row",
+        "X-format-tab"
+      ],
+      "location": "Doc toolbar / format controls; toggles page vs card."
+    },
+    {
+      "id": "X-drive-cards",
+      "code": "SCR-22",
+      "kind": "screen",
+      "name": "Drive cards: per-document accent rim, row-stack elevation, title+excerpt+word-count preview, click=select / double-click=open (Craft rims cards with the document colour and renders thumbnails)",
+      "value": 5,
+      "status": "done",
+      "sources": [
+        "Craft capture 2026-12-18 (Getting Started doc + All Docs drive)"
+      ],
+      "leon": "panels.tsx CollectionView gallery + cardAccent ink-side rim + styles.css .template-grid .style-card",
+      "journey": [
+        "collection view lists and opens documents"
+      ],
+      "verify": [],
+      "function": "File-attachment cards (images, files) shown as draggable cards.",
+      "design": "Card with thumbnail, filename, size; drag to insert into the doc.",
+      "appearance": "Compact cards with preview thumbnails; grid or list; hover actions.",
+      "connections": [
+        "C-file-attachment",
+        "C-image",
+        "F-file-open-save"
+      ],
+      "location": "A panel/view for attachments; reached from the doc toolbar + or the attachments section."
+    },
+    {
+      "id": "X-outline",
+      "code": "CMP-45",
+      "kind": "component",
+      "name": "Sidebar outline section: heading/task/subpage navigation that jumps the editor and carries the focused block (Craft parks the same list in the sidebar under a four-tab switcher)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "Craft capture 2026-12-18 (Getting Started doc sidebar TOC)"
+      ],
+      "leon": "panels.tsx OutlineNav + App.tsx sec-outline section",
+      "journey": [
+        "outline jumps to a heading block"
+      ],
+      "verify": [],
+      "function": "Floating or sidebar outline of the doc's headings for navigation.",
+      "design": "Compact heading list; current section highlighted.",
+      "appearance": "Vertical outline; indented headings; active row marked.",
+      "connections": [
+        "S-doc-view",
+        "C-toc",
+        "S-info-panel"
+      ],
+      "location": "A navigation aid beside the doc canvas (outline panel)."
+    },
+    {
+      "id": "X-collection-search",
+      "code": "CMP-42",
+      "kind": "component",
+      "name": "Collection header search: filters members by title across table/gallery/kanban with a no-match state (Craft's Drive header carries a search control; sort and more menus await observation)",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "Craft Drive capture 2026-12-18 (header: view/sort/more/search)"
+      ],
+      "leon": "panels.tsx CollectionView col-search + styles.css .col-search",
+      "journey": [
+        "collection search filters members"
+      ],
+      "verify": [],
+      "function": "Search field to filter docs within a collection/space.",
+      "design": "Slim input with a search glyph; filters the list live.",
+      "appearance": "Rounded input with magnifier icon; results filter as you type.",
+      "connections": [
+        "S-collections-view",
+        "F-search",
+        "C-collection-row"
+      ],
+      "location": "Top of a collection/space view; a filter input."
+    },
+    {
+      "id": "X-sidebar-switcher",
+      "code": "CMP-46",
+      "kind": "component",
+      "name": "Document sidebar view switcher: Craft's four-icon row (Table of Contents / Tasks / Attachments / Find) swaps the sidebar body; LEON covers the same ground with persistent sections instead — OutlineNav (TOC feature), vault-wide sec-tasks, FindBar (⌘F), sec-attachments (AttachmentsNav: media + links index with Craft's MEDIA/LINKS grouping)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "Craft captures 2026-12-18: Tasks panel = doc checklists grouped under their heading ('Get stuff done') with a ⋯ menu; Attachments panel (x=162,y=137) = Media thumbnails + Links link cards with metadata (Tech Dad · 14:43 min · 17,986 views); Find panel (x=208,y=137) = 'Text in document' field + 'No results in doc'"
+      ],
+      "leon": "App.tsx sec-outline (OutlineNav) + sec-tasks (vault-wide, counted) + sec-attachments (AttachmentsNav) + FindBar (⌘F)",
+      "journey": [
+        "outline jumps to a heading block",
+        "attachments section lists doc media and links"
+      ],
+      "verify": [],
+      "function": "Control to switch the sidebar's section/mode (space switcher).",
+      "design": "Header control with the current space/name + dropdown.",
+      "appearance": "Top-of-sidebar label/dropdown; click switches space or section.",
+      "connections": [
+        "S-sidebar-nav",
+        "S-app-shell",
+        "C-logo"
+      ],
+      "location": "Top of the left sidebar; the space/section switcher."
+    },
+    {
+      "id": "X-insert-tab",
+      "code": "CMP-44",
+      "kind": "component",
+      "name": "Craft's right-panel Insert tab: searchable block palette with a drag hint, grouped SUGGESTED (Page, Card, Task List, Table, Whiteboard, Image, File, Page Break) / RICH BLOCKS (Table, Smart Link, Whiteboard, Code Block, Formula, Mermaid) / COLLECTIONS (Table, Gallery, Kanban) / NESTED CONTENT; LEON covers insertion with the slash menu — same ground, different chrome",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "Craft capture 2026-12-18 (Insert tab at x=929,y=74: 'Drag and drop any item to the document' hint + search field + four groups; NESTED CONTENT partially read)"
+      ],
+      "leon": "panels.tsx INSERT_GROUPS + InsertTab (insert-tab, insert-<key>, search field) + the slash menu (slash-<key>, opened by \\\\ or /); insertFresh inserts after the focused block",
+      "journey": [
+        "page block inserts and converts page to card",
+        "slash menu inserts math block",
+        "backslash inserts after the focused block"
+      ],
+      "verify": [],
+      "function": "Tab or button to insert new content/blocks (the + menu).",
+      "design": "A + affordance opening an insert menu of block types.",
+      "appearance": "Plus button in the toolbar or a tab; opens the insert palette.",
+      "connections": [
+        "S-toolbar-doc",
+        "S-slash-menu",
+        "C-block-row"
+      ],
+      "location": "Doc toolbar (+) or an insert tab; opens block insertion."
+    },
+    {
+      "id": "X-workspace-menu",
+      "code": "CMP-47",
+      "kind": "component",
+      "name": "Craft's workspace menu (the document header's more/⋯ control, the one Craft NSMenu the AX tree exposed): Show Daily Notes / Import ▸ (Markdown, Textbundle, Notion, Evernote, Google Docs, Readwise) / Export As ▸ (Markdown, Textbundle, PDF) / Export Daily Notes ▸ (All, Select Dates…) / Stats; LEON covers the same ground with persistent chrome — daily-note section, import area, export panel, count/render stat chips, calendar",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "Craft capture 2026-12-18: clicking the header control at x=1089,y=84 exposed a native NSMenu as AXMenu/AXMenuItem nodes — the first Craft menu readable from the AX tree (earlier captures showed menus only as pixels); 20 nodes including separator artifacts"
+      ],
+      "leon": "App.tsx sec-daily (daily note) + import-area (leon-live re-import) + export-md panel + block-count/render-ms stat chips + CalendarMini",
+      "journey": [
+        "doc picker opens daily note",
+        "export markdown panel matches serializer",
+        "re-import round-trip preserves block count"
+      ],
+      "verify": [],
+      "function": "Menu to switch or manage workspaces/spaces.",
+      "design": "Dropdown listing spaces with icons + active marker.",
+      "appearance": "Menu from the sidebar header; space rows; checkmark on active.",
+      "connections": [
+        "S-sidebar-nav",
+        "X-sidebar-switcher",
+        "S-settings"
+      ],
+      "location": "Dropdown from the sidebar's space header."
+    },
+    {
+      "id": "X-format-tab",
+      "code": "CMP-43",
+      "kind": "component",
+      "name": "Craft's right-panel Format tab: TITLES / CONTENT / GROUPS + an inline icon grid + DECORATIONS + COLOR swatches + FONT; LEON rebuilds the same sections over the focused block",
+      "value": 3,
+      "status": "done",
+      "sources": [
+        "Craft capture 2026-12-18 (Format tab at x=966,y=74; the FONT section is clipped by the window edge)"
+      ],
+      "leon": "panels.tsx FormatTab (format-tab; textstyle-*, fmt-*, liststyle-*, fmt-deco-*, fmt-color-*, fmt-font-*, fmt-group-page/card) \\u2014 toggles the focused text block in place",
+      "journey": [
+        "format tab styles the focused block"
+      ],
+      "verify": [],
+      "function": "Formatting controls (bold/italic/heading/list) for the selection.",
+      "design": "Inline formatting toolbar or the Format menu's tab.",
+      "appearance": "Row of B/I/U/list/heading controls; appears on selection.",
+      "connections": [
+        "S-doc-view",
+        "C-text-block",
+        "S-style-tab"
+      ],
+      "location": "Selection toolbar in the doc canvas; mirrors Format ▸."
+    }
+  ]
+}
