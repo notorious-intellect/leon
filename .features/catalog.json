@@ -1095,7 +1095,7 @@
       "verify": [
         "P3"
       ],
-      "function": "Grid table with editable cells, headers, and add/remove rows. Craft: tables — create and format tables, use formulas, sort data.",
+      "function": "Grid table with editable cells, headers, and add/remove rows. Craft: tables — create and format tables, use formulas, sort data. LEON imports the wire's markdown grid (rowIds / clearCellFills / tableFormatting are Craft-side view state); an all-empty grid (Kitchen Sink, captured 2026-12-20) renders as a real table — separator rows are detected per-cell (dashes/colons only), so blank rows are content, not separators.",
       "design": "Bordered grid; header row; per-row/column controls on hover.",
       "appearance": "Cell grid with light borders; hover row highlights; +/⋯ controls.",
       "connections": [
@@ -2876,6 +2876,31 @@
         "S-style-tab"
       ],
       "location": "Selection toolbar in the doc canvas; mirrors Format ▸."
+    },
+    {
+      "id": "C-collection-block",
+      "code": "CMP-48",
+      "kind": "component",
+      "name": "Collection block (in document)",
+      "value": 4,
+      "status": "done",
+      "sources": [
+        "app"
+      ],
+      "leon": "packages/leon-core/src/craft.ts + apps/leon-web/src/BlockView.tsx",
+      "journey": [],
+      "verify": [
+        "P3"
+      ],
+      "function": "Craft's collection wire block rendered in a document: records with a title plus flat properties become a table grid — Title column first, then one column per property key found across items; the block's markdown title renders above the grid as a collection name. Craft: collections appear inside documents as database-style tables (snapshot 2026-12-20: Getting Started 👋 and Kitchen Sink each embed one); the wire items are collectionItem objects carrying id, title and properties.",
+      "design": "First-class block type — registry label 'Collection', glyph 🗃️, Craft-native (not leon-specific); round-trips via the ::collection:{json}:: markdown directive and the collection/collectionItem wire shapes, so craft import and craft export stay idempotent.",
+      "appearance": "Grid table with the same chrome as table blocks; the collection name renders above it as an uppercase meta-styled label; an empty collection shows an italic 'No items' row spanning the grid.",
+      "connections": [
+        "C-collection-row",
+        "S-collections-view",
+        "C-block-row"
+      ],
+      "location": "In-document block slot — wherever a Craft doc embeds a collection (e.g. the Getting Started 👋 and Kitchen Sink docs); insertable from the insert menu's Collections group."
     }
   ]
 }
