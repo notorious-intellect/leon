@@ -31,7 +31,7 @@
         "P10"
       ],
       "function": "The primary Craft window — three-region layout (left nav, center canvas, right inspector) hosting every other surface. Craft: native first (Swift, not web wrappers) — documents, tasks, calendars, daily notes, whiteboards and collections in one workspace; one account covers Mac, iPad, iPhone, Vision Pro, Windows, Android and web with automatic sync.",
-      "design": "Three-pane app grid; panes collapsible; content panes use paper-like cards on a warm neutral field.",
+      "design": "Three-pane app grid; panes collapsible; content panes use paper-like cards on a warm neutral field. (entry pass 2026-12-20: the three regions are hard-wired in one grid — the nav collapses to zero width, the inspector toggles per document, and the canvas keeps a fixed reading column; every other surface (docs, tasks, calendar, collections, whiteboard, settings) replaces only the center region, so the window chrome is the one constant.)",
       "appearance": "Full-width macOS window; left sidebar (docs/folders/tags), center document canvas, right info panel; dark title bar with traffic lights.",
       "connections": [
         "S-sidebar-nav",
@@ -63,7 +63,7 @@
         "P6"
       ],
       "function": "Primary navigation: jump to Daily Note, Starred, collections, folders, docs, tasks, reminders, tags. Craft: sidebar navigation — documents, folders, spaces, starred, daily note, tasks, calendar, reminders and tags — plus a four-icon view switcher (Table of Contents / Tasks / Attachments / Find).",
-      "design": "Vertical nav tree with collapsible groups; icon + label rows; selected-row highlight.",
+      "design": "Vertical nav tree with collapsible groups; icon + label rows; selected-row highlight. (entry pass 2026-12-20: navigation is a tree, not a list — collapsible groups (Collections, Folders) nest rows while flat groups (Starred, Tasks, Reminders, Tags) carry live counts; the four-icon view switcher (Table of Contents / Tasks / Attachments / Find) scopes the tree itself, so one sidebar can show outline, tasks, attachments or find modes.)",
       "appearance": "Left pane ~240-300px; uppercase muted group headers, indented rows, hover chevrons; active row tinted.",
       "connections": [
         "S-app-shell",
@@ -96,7 +96,7 @@
         "P5"
       ],
       "function": "The document surface — read and edit blocks (text, code, callouts, tables, etc.). Craft: block-based editor — drag and drop blocks, nest them, link across documents (bidirectional), toggle blocks for collapsible content, code blocks with syntax highlighting.",
-      "design": "Centered page column (~700px) on a paper field; WYSIWYG block rendering; block grips on hover.",
+      "design": "Centered page column (~700px) on a paper field; WYSIWYG block rendering; block grips on hover. (entry pass 2026-12-20: the canvas is block-based, not text-based — every paragraph, code block, callout, table and diagram is an addressable block with drag handles, nesting and cross-document links; reading and editing share one surface (no mode split), and collapsible toggle blocks keep long documents navigable.)",
       "appearance": "Center pane; title over a rule, meta row, then stacked blocks; subtle hover grips + slash affordances.",
       "connections": [
         "S-app-shell",
@@ -129,7 +129,7 @@
         "P16"
       ],
       "function": "Document title + metadata (author, dates) and the doc toolbar anchor. Craft: document header with title, cover image and meta; formatting via toolbar, slash menu, markdown and keyboard shortcuts.",
-      "design": "Large title over a horizontal rule; muted meta row beneath; toolbar row with actions.",
+      "design": "Large title over a horizontal rule; muted meta row beneath; toolbar row with actions. (entry pass 2026-12-20: the header is the document's identity strip — title, cover image, folder tag and meta row sit above the block stack, and the toolbar row (back chevron, +, Share with lock icon and collaborator dot, Assistant) anchors every document-level action; formatting itself is delegated to the toolbar/slash menu/shortcuts rather than living in the header.)",
       "appearance": "Top of the doc canvas; large title, small gray meta (author · created · modified), toolbar beneath. The header row shows a back chevron, a circular + button, the document title with its folder tag (e.g. Unsorted) beneath, and the Share control.",
       "connections": [
         "S-doc-view",
@@ -158,8 +158,8 @@
         "P16"
       ],
       "function": "Page Info / Actions inspector — properties, location, backlinks, comments, actions (Present, Move, Star, Backups, Delete). Craft: the right inspector panel — Page Info, Actions, properties and location; also hosts the Style, Format and Insert tabs. (captured 2026-12-20: the Info tab splits into Page Info / Actions segments; Page Info shows PROPERTIES (Created, Updated, Author — e.g. 'Tim @NotoriousIntellect') and a DOCUMENT REVIEW checklist (Check Grammar and Spelling, Get Feedback on Structure, Check Tone of Voice, Ensure Clarity — each with an unchecked circle), while Actions lists Present, Move to…, Star Document, View Backups, Delete (red); a LOCATION section shows the doc's folder path (e.g. Repos / Unsorted).)",
-      "design": "Right pane with tabbed Info/Actions sections; collapsible; property rows + review checklist.",
-      "appearance": "Right region ~300px; muted section headers, property rows, action buttons; toggled by the info button.",
+      "design": "Right pane with tabbed Info/Actions sections; collapsible; property rows + review checklist. (captured 2026-12-20: the Info tab is segmented into Page Info / Actions — Page Info stacks PROPERTIES rows (Created, Updated, Author) over a DOCUMENT REVIEW checklist (Check Grammar and Spelling, Get Feedback on Structure, Check Tone of Voice, Ensure Clarity — each an unchecked circle), while Actions is a vertical list (Present, Move to…, Star Document, View Backups, Delete in red) closed by a LOCATION section showing the folder path.)",
+      "appearance": "Right region ~300px; muted section headers, property rows, action buttons; toggled by the info button. (captured 2026-12-20: segment control at the top of the pane, muted uppercase section headers, label-left/value-right property rows, red destructive action last.)",
       "connections": [
         "S-app-shell",
         "S-doc-view",
@@ -185,8 +185,8 @@
       ],
       "verify": [],
       "function": "Doc-level actions: back chevron, add (+), Share, Assistant, info toggle. Craft: doc toolbar — back chevron, add, Share and Assistant; the formatting toolbar covers text style. (captured 2026-12-20: the Share button wears a lock icon and a blue unread/collaborator dot; the Assistant pill floats bottom-right with a colored-ring logo.)",
-      "design": "Horizontal toolbar above the doc; icon buttons; collaborator avatar stack.",
-      "appearance": "Row atop the doc pane; back chevron + plus on the left, Share/Assistant/info on the right.",
+      "design": "Horizontal toolbar above the doc; icon buttons; collaborator avatar stack. (entry pass 2026-12-20: the toolbar is deliberately sparse — back chevron and + on the left, Share and Assistant on the right — because formatting lives in the block-level Format tab and slash menu; Share doubles as the publish entry point (its lock icon signals the doc's visibility state) and Assistant is a floating pill rather than a toolbar button.)",
+      "appearance": "Row atop the doc pane; back chevron + plus on the left, Share/Assistant/info on the right. (captured 2026-12-20: Share wears a lock icon plus a blue unread/collaborator dot; the Assistant pill floats bottom-right of the canvas with a colored-ring logo rather than sitting in this row.)",
       "connections": [
         "S-doc-view",
         "S-doc-header",
@@ -213,7 +213,7 @@
       ],
       "verify": [],
       "function": "Horizontal tab strip for multiple open document tabs. Craft: tab management — manage tabs and navigate between open documents on macOS and iPad.",
-      "design": "Row of tab chips above the canvas; active tab highlighted; per-tab close affordance.",
+      "design": "Row of tab chips above the canvas; active tab highlighted; per-tab close affordance. (entry pass 2026-12-20: the tab strip is macOS-native tab management, not in-app tabs — pills sit in the window chrome flanked by system-level controls (sidebar toggle with dropdown, Home, notifications-mute bell, right-panel toggle with chevron); the active pill is a black pill with ✕, and the strip itself is toggleable via View ▸ Tab Bar.)",
       "appearance": "Under the title bar; tab pills with doc titles, active pill tinted, × on hover. The strip is flanked by chrome: a sidebar-toggle icon with dropdown chevron (plus a blue notification dot), a Home icon, the tab pills (the active tab is a black pill with an ✕ close button), a bell-with-slash notifications-mute icon and a right-panel toggle with chevron.",
       "connections": [
         "S-app-shell",
@@ -238,7 +238,7 @@
       ],
       "verify": [],
       "function": "Fuzzy-search overlay to jump to any doc/task by name. Craft: Quick Open opens any document, folder, space, view or daily note by name. (captured 2026-12-20: with an empty query the palette lists recent documents under a DOCUMENTS heading, each with its space name as subtitle and date-group headers like 'Yesterday, Thu, Dec 17'; typing a query adds a 'PAGES (from <space>)' section alongside the document matches.)",
-      "design": "Centered modal search field over a dimmed backdrop; ranked result list with previews.",
+      "design": "Centered modal search field over a dimmed backdrop; ranked result list with previews. (captured 2026-12-20: the palette is query-first — the empty state lists recent documents grouped under DOCUMENTS with date headers ('Yesterday, Thu, Dec 17') and space subtitles, while typing adds a 'PAGES (from <space>)' section alongside document matches; results are ranked fuzzy matches over docs, folders, spaces, views and daily notes.)",
       "appearance": "Overlay panel, centered, rounded; search input + ranked results; Esc dismisses. Empty state shows recent documents; results are grouped by kind (DOCUMENTS / PAGES (from <space>)) with date headers.",
       "connections": [
         "S-app-shell",
@@ -265,7 +265,7 @@
       "verify": [],
       "function": "App settings — space, appearance, language, tags, templates, published content, stats, advanced. Craft: Settings — account, Spaces, styles, on-device folders, storage usage, version history and subscription/billing. (captured 2026-12-20: the settings sidebar splits into Space Settings — Templates, Published Content, Stats, On-device Folders, Tags, Space Settings — and General Settings — Appearance & Sound, Language & Spelling, Advanced — under the space avatar + Free badge, space-name dropdown and a Craft Plus promo card. Templates: a Daily Note Template row ('None' + pencil) and a New Template button over an empty state ('Your custom templates will be saved here…' + Learn more). Published Content: a View Analytics row + publish empty state. Stats: Storage Limit 38 MB / 1 GB, Documents 11, Blocks 544, Pages 33, Words 6,302, Characters 37,918, Reading Time 39m 23s. On-device Folders: folder rows (e.g. Repos · 2.2 MB) + an add button. Tags: a Use Tags toggle, an Ignore List (Hex Color Value, Numbers) and Add Custom Rule. Space Settings: avatar + camera button and a Space Name field + pencil. Appearance & Sound: a System/Light/Dark theme picker, Interface Accent Color (rainbow wheel + swatch row), Enable Sound / Enable Haptics, Apply Document Style to the App, Reduce Animations. Language & Spelling: Language → English, Spelling → Disabled. Advanced: Completed Tasks in Docs (Strikethrough), Date Links (Badge), Customize Left Sidebar, Start Week On (Sunday), Default Start of Day Time (9:00 AM), Quick Entry keyboard shortcut (^ Space), plus an Editing section.) (re-check 2026-12-20: the space settings nav shows no account/subscription or version-history tab — those may live in a separate account window or the space-avatar menu; unconfirmed.)",
       "design": "Left settings-nav + right content pane; grouped preference rows. (captured 2026-12-20: the settings nav splits into Space Settings — Templates, Published Content, Stats, On-device Folders, Tags, Space Settings — and General Settings — Appearance & Sound, Language & Spelling, Advanced — headed by the space avatar + Free badge, a space-name dropdown and a Craft Plus promo card.)",
-      "appearance": "Full-canvas settings screen; left nav of setting groups, right pane with toggles/inputs.",
+      "appearance": "Full-canvas settings screen; left nav of setting groups, right pane with toggles/inputs. (captured 2026-12-20: a full-canvas two-column layout — left settings nav grouped under Space Settings / General Settings headings beneath the space avatar + Free badge and a Craft Plus promo card, right content pane of grouped preference rows (toggles, dropdowns, steppers, a rainbow accent wheel + swatch row, a 'Storage Limit 38 MB / 1 GB' meter and stat rows); panes include empty states ('Your custom templates will be saved here…' + Learn more).)",
       "connections": [
         "S-app-shell",
         "S-style-tab"
@@ -292,7 +292,7 @@
         "P1"
       ],
       "function": "Task list view — tasks across docs with dates and completion state. Craft: tasks across documents — Inbox, Today, Upcoming and All tabs, each with its own sorting, grouping and display options, plus a Logbook of completed tasks. (captured 2026-12-20: the Tasks view has a header + Tasks title, a filter segmented control (Inbox | Today | Upcoming | All), a view-mode toggle, a ⋯ menu and a search field; task rows are grouped under their source document (each group header carries a ⋯ menu) and show a reference tag with the source doc's glyph + name.)",
-      "design": "List/table of task rows; checkbox, title, due date; filters and sort.",
+      "design": "List/table of task rows; checkbox, title, due date; filters and sort. (captured 2026-12-20: the Tasks view aggregates tasks across documents — a header + Tasks title above a filter segmented control (Inbox | Today | Upcoming | All) with per-view sorting/grouping/display options and a Logbook of completed tasks; rows are grouped under their source document, each group header carrying a ⋯ menu and rows showing a reference tag with the source doc's glyph + name.)",
       "appearance": "Full-canvas list; rows with checkboxes + due badges; filter/sort controls. (captured 2026-12-20: a header + Tasks title above a filter segmented control — Inbox | Today | Upcoming | All — with due-date badges on rows and source-doc links.)",
       "connections": [
         "S-app-shell",
@@ -318,8 +318,8 @@
         "P12"
       ],
       "function": "Reminder list — time/date reminders tied to docs or standalone. Craft: reminders for tasks, blocks and standalone follow-ups — create, schedule and manage them.",
-      "design": "List of reminder rows with time badges, grouped by date.",
-      "appearance": "Full-canvas list; reminder rows with clock icons + time labels.",
+      "design": "List of reminder rows with time badges, grouped by date. (entry pass 2026-12-20: reminders are a first-class list parallel to Tasks — rows carry clock icons and time labels, are grouped by date, and can be tied to a task, a block or a standalone follow-up; creation and scheduling happen inline rather than in a modal.)",
+      "appearance": "Full-canvas list; reminder rows with clock icons + time labels. (entry pass 2026-12-20: a full-canvas list of reminder rows — clock glyph + time/date label per row under date-group headers; no per-row chrome beyond the time badge.)",
       "connections": [
         "S-app-shell",
         "C-reminder-row"
@@ -346,7 +346,7 @@
         "P11"
       ],
       "function": "The auto-created daily journal document (one per day). Craft: daily notes capture thoughts and plans as automatically organized daily pages.",
-      "design": "A normal doc pre-tagged with today's date; autocreated on first use each day.",
+      "design": "A normal doc pre-tagged with today's date; autocreated on first use each day. (entry pass 2026-12-20: the daily note is an ordinary document pre-tagged with today's date and autocreated on first use each day — no special editor; the dated title ('Today,' in blue + a < date, year > stepper) is the only daily-note-specific chrome, and auto-generation is what makes it 'per day'.)",
       "appearance": "Doc canvas with a dated title; otherwise identical to S-doc-view but auto-generated. The daily-note document is titled 'Today, Fri, Dec 18' with 'Today,' rendered in blue, a date stepper (< Dec 18, 2026 >) in the header, and an empty body with a caret; a floating pill with a circular right-arrow and ⋯ sits at the bottom center.",
       "connections": [
         "S-doc-view",
@@ -408,7 +408,7 @@
         "P1"
       ],
       "function": "Browse documents grouped into collections and folders. Craft: collections — database-style tables and visual gallery cards; Table, Gallery and Kanban views with sorting, filtering and grouping, switchable instantly.",
-      "design": "Grid or list of collection cards; expand to reveal contained documents.",
+      "design": "Grid or list of collection cards; expand to reveal contained documents. (entry pass 2026-12-20: collections are database-style, not folders — Table, Gallery and Kanban views over the same items with sorting, filtering and grouping, switchable instantly; the view switch is the primary interaction, and cards/rows expand to the contained documents.)",
       "appearance": "Full-canvas list/grid; collection rows with doc counts; expand chevrons. Collection cards render as a grid of cards each carrying a 'Title' placeholder; the selected card is outlined blue.",
       "connections": [
         "S-app-shell",
@@ -434,7 +434,7 @@
       ],
       "verify": [],
       "function": "Month/week calendar of documents, tasks, and dated events. Craft: the sidebar Calendar view shows daily notes, scheduled tasks and synced events (Apple Calendar, Google Calendar, Outlook) for any day. (captured 2026-12-20: the Calendar tab shows a filter group of checkboxes — Daily Notes / Tasks / Events — a 'Show Previous Days' button, and day cards for upcoming days: today's card (e.g. 'Dec 18 Today Friday') is highlighted and carries 'Add Task' and 'Create Daily Note' buttons; future day cards are dimmed.)",
-      "design": "Calendar grid; day cells with event chips; click to open the linked item.",
+      "design": "Calendar grid; day cells with event chips; click to open the linked item. (captured 2026-12-20: the Calendar is a filterable day-card view, not a month grid — a checkbox filter group (Daily Notes / Tasks / Events), a 'Show Previous Days' button, and day cards carrying inline Add Task / Create Daily Note actions; today's card is highlighted while future days are dimmed; events sync from Apple/Google/Outlook calendars.)",
       "appearance": "Full-canvas calendar; month grid with dated entries; navigation arrows. Day cards carry inline Add Task / Create Daily Note actions; the today card is highlighted, future days dimmed.",
       "connections": [
         "S-app-shell",
@@ -459,8 +459,8 @@
       ],
       "verify": [],
       "function": "In-document find & replace panel. Craft: find and replace text within a specific document and its subpages.",
-      "design": "Slim find bar overlaying the doc; match highlighting; replace field.",
-      "appearance": "Floating bar near the top of the doc canvas; input + match count + arrows.",
+      "design": "Slim find bar overlaying the doc; match highlighting; replace field. (entry pass 2026-12-20: find & replace is document-scoped — it searches the open document and its subpages (not the whole space), with a replace field and match navigation; Quick Open (SCR-10) is the space-wide counterpart.)",
+      "appearance": "Floating bar near the top of the doc canvas; input + match count + arrows. (entry pass 2026-12-20: a slim floating bar near the top of the canvas — input field, live match count, up/down arrows stepping through matches, and a replace row; an overlay, not a modal.)",
       "connections": [
         "S-doc-view",
         "F-search"
@@ -483,8 +483,8 @@
       ],
       "verify": [],
       "function": "Export or send the document (Markdown, PDF, etc.). Craft: export documents and collections to PDF, Word, Markdown, CSV and more; export a folder (Markdown/TextBundle/PDF) or a whole space. (the Export panel was not re-captured in the 2026-12-20 sweep — export traversal deferred by priority; the format/scope inventory above is from docs.)",
-      "design": "Popover/panel with format options and destination actions.",
-      "appearance": "Modal panel over the doc; format buttons (Markdown/PDF/DocX) + share targets.",
+      "design": "Popover/panel with format options and destination actions. (entry pass 2026-12-20: export is format × scope — documents export to PDF/Word/Markdown/CSV, folders to Markdown/TextBundle/PDF, and a whole space likewise; the panel pairs format buttons with destination actions (save, share targets). Not re-captured live (export traversal deferred); inventory is docs-derived.)",
+      "appearance": "Modal panel over the doc; format buttons (Markdown/PDF/DocX) + share targets. (entry pass 2026-12-20: a modal panel over the doc — format buttons (Markdown/PDF/DocX) and share/save targets; no live capture to confirm the exact layout.)",
       "connections": [
         "S-doc-view",
         "F-export-markdown",
@@ -508,8 +508,8 @@
       ],
       "verify": [],
       "function": "Inline insert menu — type / to insert a block (heading, table, code, callout…). Craft: the slash menu (/) adds content, formats blocks, inserts media, manages tasks and accesses editor actions without leaving the keyboard.",
-      "design": "Popover list anchored to the caret; icon + label rows; keyboard-filterable.",
-      "appearance": "Small floating menu at the cursor; block-type rows with icons; filters as you type.",
+      "design": "Popover list anchored to the caret; icon + label rows; keyboard-filterable. (entry pass 2026-12-20: the slash menu is the keyboard-first insert path — it adds content, formats blocks, inserts media, manages tasks and reaches editor actions without leaving the keyboard; rows are icon + label, filtered live as you type after the '/'.)",
+      "appearance": "Small floating menu at the cursor; block-type rows with icons; filters as you type. (entry pass 2026-12-20: a small caret-anchored floating menu — block-type rows with leading icons, keyboard filtering; dismisses on pick or Esc.)",
       "connections": [
         "S-doc-view",
         "C-block-row",
@@ -533,8 +533,8 @@
       ],
       "verify": [],
       "function": "Template gallery — prebuilt document structures to start from. Craft: templates start recurring documents faster, convert existing documents into templates, and keep repeatable workflows consistent.",
-      "design": "Grid of template cards with preview and description.",
-      "appearance": "Full-canvas grid; template cards with title, preview, and category tags.",
+      "design": "Grid of template cards with preview and description. (entry pass 2026-12-20: templates start recurring documents faster, convert existing documents into templates, and keep repeatable workflows consistent — the gallery is the entry point for both consuming and creating templates.)",
+      "appearance": "Full-canvas grid; template cards with title, preview, and category tags. (entry pass 2026-12-20: a full-canvas grid of template cards — title, preview and category tags per card; opened via File ▸ New from template.)",
       "connections": [
         "S-app-shell",
         "F-templates"
@@ -558,8 +558,8 @@
       ],
       "verify": [],
       "function": "Publish the document to the web and share links/permissions. Craft: publishing makes documents public with customizable URLs, security and engagement controls; sharing invites collaborators with flexible access controls and real-time collaboration.",
-      "design": "Popover with share link, permission controls, and publish toggle.",
-      "appearance": "Panel from the toolbar Share button; link field + permission controls + publish switch.",
+      "design": "Popover with share link, permission controls, and publish toggle. (entry pass 2026-12-20: share and publish are one surface — publishing makes documents public with customizable URLs, security (password) and engagement controls, while sharing invites collaborators with flexible access controls and real-time collaboration; the toolbar's lock icon reflects the doc's visibility state.)",
+      "appearance": "Panel from the toolbar Share button; link field + permission controls + publish switch. (entry pass 2026-12-20: a popover from the toolbar Share button — link field, permission controls and publish switch; the Share button itself wears a lock icon + blue collaborator dot (SCR-20 capture).)",
       "connections": [
         "S-toolbar-doc",
         "S-doc-view",
