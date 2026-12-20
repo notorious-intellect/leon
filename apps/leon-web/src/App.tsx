@@ -231,6 +231,7 @@ function freshBlock(t: BlockType): Block {
     case "line": return { id, type: "line", lineStyle: "regular" };
     case "code": return { id, type: "code", language: "ts", rawCode: "// code" };
     case "table": return { id, type: "table", markdown: "| a | b |\n| --- | --- |\n| 1 | 2 |" };
+    case "collection": return { id, type: "collection", title: "Collection", items: [{ id: kid, title: "New item", properties: {} }] };
     case "math": return { id, type: "math", latex: "x^2" };
     case "richUrl": return { id, type: "richUrl", url: "https://example.com", title: "Link" };
     case "image": return { id, type: "image", url: "https://example.com/i.png", altText: "image" };

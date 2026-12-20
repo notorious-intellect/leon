@@ -214,6 +214,7 @@ describe("markdown serializer", () => {
       { id: "10", type: "progress", value: 0 },
       { id: "11", type: "embed", url: "https://e.com", title: "E" },
       { id: "12", type: "diff", code: "+x\n-y", language: "diff" },
+      { id: "13", type: "collection", title: "C", items: [{ id: "i1", title: "x", properties: { k: "v" } }] },
     ] as Block[];
     expect(stripIds(roundTrip(blocks))).toEqual(stripIds(blocks));
   });

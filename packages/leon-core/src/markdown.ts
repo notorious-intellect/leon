@@ -12,7 +12,8 @@
 // Serializer is the exact inverse (fixed point: parse(serialize(x)) === x).
 
 import {
-  type Block, type BlockStatus, type Decoration, type EmbedBlock, type FileBlock,
+  type Block, type BlockStatus, type CollectionBlock, type CollectionItem,
+  type Decoration, type EmbedBlock, type FileBlock,
   type FontFamily, type ImageBlock, type LineStyle, type RichUrlBlock,
   type StatusBlock, type TextBlock, type TextStyle, type TocBlock,
   type WbElement, type WhiteboardBlock,
@@ -43,6 +44,7 @@ const RICHURL_DIRECTIVE = /^::richurl:(.+)::$/;
 const IMAGE_DIRECTIVE = /^::image:(.+)::$/;
 const EMBED_DIRECTIVE = /^::embed:(.+)::$/;
 const WHITEBOARD_DIRECTIVE = /^::whiteboard:(.+)::$/;
+const COLLECTION_DIRECTIVE = /^::collection:(.+)::$/;
 const FILE_DIRECTIVE = /^::file:(.+)::$/;
 const VIDEO_DIRECTIVE = /^::video:(.+)::$/;
 const CAPTION_DIRECTIVE = /^::caption:(.*)::$/;
@@ -262,6 +264,23 @@ function parseLines(lines: string[], offset: number): Block[] {
       out.push({ id: newId(), type: "whiteboard", ...ind, elements: els });
       continue;
     }
+    const mCol = COLLECTION_DIRECTIVE.exec(t);
+    if (mCol) {
+      flush();
+      let colTitle = "";
+      let items: CollectionItem[] = [];
+      try {
+        const o = JSON.parse(mCol[1] as string) as { title?: string; items?: CollectionItem[] };
+        colTitle = typeof o.title === "string" ? o.title : "";
+        items = Array.isArray(o.items) ? o.items : [];
+      } catch {
+        items = [];
+      }
+      const b: CollectionBlock = { id: newId(), type: "collection", ...ind, items };
+      if (colTitle !== "") b.title = colTitle;
+      out.push(b);
+      continue;
+    }
     const mFile = FILE_DIRECTIVE.exec(t);
     if (mFile) {
       flush(); style = null;
@@ -479,6 +498,8 @@ function serializeBlock(b: Block): string {
         ? done(["$$", ...b.latex.split("\n"), "$$"])
         : done(["$$" + b.latex + "$$"]);
     case "table": return done(b.markdown.split("\n"));
+    case "collection":
+      return done(["::collection:" + JSON.stringify({ title: b.title ?? "", items: b.items }) + "::"]);
     case "richUrl": return done(["::richurl:" + pipeJoin([b.url, b.title, b.description, b.image]) + "::"]);
     case "image":
       if (b.caption !== undefined) return done(["::image:" + pipeJoin([b.url, b.altText, b.caption]) + "::"]);

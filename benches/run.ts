@@ -24,7 +24,7 @@ const rnd = (): number => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0)
 const pick = <T,>(a: readonly T[]): T => a[Math.floor(rnd() * a.length)] as T;
 
 const WORDS = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa", "leaf", "node", "leon", "block", "doc"];
-const FLAT_TYPES: BlockType[] = ["text", "line", "code", "table", "math", "richUrl", "image", "file", "video", "diagram", "diff", "embed", "whiteboard", "toc", "status", "progress", "unknown"];
+const FLAT_TYPES: BlockType[] = ["text", "line", "code", "table", "collection", "math", "richUrl", "image", "file", "video", "diagram", "diff", "embed", "whiteboard", "toc", "status", "progress", "unknown"];
 
 function sentence(): string {
   const n = 3 + Math.floor(rnd() * 8);
@@ -40,6 +40,7 @@ function makeBlock(i: number): Block {
     case "line": return { ...base, type: "line", lineStyle: pick(["regular", "strong", "light"] as const), ...indent };
     case "code": return { ...base, type: "code", language: pick(["ts", "py", "rs", ""] as const), rawCode: sentence() + "\n" + sentence(), ...indent };
     case "table": return { ...base, type: "table", markdown: "| a | b |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |", ...indent };
+    case "collection": return { ...base, type: "collection", title: sentence(), items: [{ id: "ci" + i, title: sentence(), properties: { status: "todo" } }], ...indent };
     case "math": return { ...base, type: "math", latex: pick(["x^2", "\\int_0^1 f", "a + b = c"] as const), ...indent };
     case "richUrl": return { ...base, type: "richUrl", url: "https://example.com/" + i, title: sentence(), ...indent };
     case "image": return { ...base, type: "image", url: "https://x/" + i + ".png", altText: sentence(), ...indent };

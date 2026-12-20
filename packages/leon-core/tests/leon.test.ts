@@ -111,6 +111,19 @@ describe("leon compatibility exporter", () => {
     const again = toLeonBlocks(importLeonBlocks(back));
     expect(JSON.stringify(again)).toBe(JSON.stringify(back));
   });
+
+  test("collection blocks import and re-export idempotently", () => {
+    const wire: LeonBlockJson = {
+      id: "col-1", type: "collection", markdown: "Collection",
+      items: [{ id: "it-1", type: "collectionItem", title: "Item", properties: { status: "todo" }, markdown: "", content: [] }],
+    };
+    const blocks = importLeonBlocks(wire);
+    expect(blocks[0]).toMatchObject({
+      type: "collection", title: "Collection",
+      items: [{ title: "Item", properties: { status: "todo" } }],
+    });
+    expect(JSON.stringify(toLeonBlocks(blocks))).toBe(JSON.stringify([wire]));
+  });
 });
 
 describe("PlainTextSearch importer", () => {

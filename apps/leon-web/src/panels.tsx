@@ -368,6 +368,7 @@ export const INSERT_GROUPS: InsertGroup[] = [
     mkItem("diff", "Diff", "diff"),
   ]},
   { id: "collections", label: "Collections", items: [
+    mkItem("collection", "Collection", "collection"),
     mkItem("collections-table", "Table", "table"),
   ]},
   { id: "nested", label: "Nested content", items: [

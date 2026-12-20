@@ -7,7 +7,8 @@
 //   their closest idea shape per REGISTRY leonFallback).
 
 import {
-  type Block, type BlockStatus, type LeonBlockJson, type Decoration, type Doc,
+  type Block, type BlockStatus, type CollectionBlock, type CollectionItem,
+  type LeonBlockJson, type Decoration, type Doc,
   type EmbedBlock, type FileBlock, type FontFamily, type ImageBlock,
   type LineBlock, type LineStyle, type ListStyle, type RichUrlBlock,
   type StatusBlock, type TextBlock, type TextStyle, type TocBlock,
@@ -87,6 +88,22 @@ function importLeonBlock(c: LeonBlockJson): Block {
     }
     case "table":
       return mk({ id, type: "table", markdown: asString(c.markdown) ?? "" });
+    case "collection": {
+      const items: CollectionItem[] = (Array.isArray(c.items) ? c.items : []).map((e) => {
+        const o = (e ?? {}) as Record<string, unknown>;
+        const props: Record<string, string> = {};
+        if (typeof o.properties === "object" && o.properties !== null) {
+          for (const [k, v] of Object.entries(o.properties as Record<string, unknown>)) {
+            props[k] = typeof v === "string" ? v : v === undefined || v === null ? "" : String(v);
+          }
+        }
+        return { id: asString(o.id) ?? newId(), title: asString(o.title) ?? "", properties: props };
+      });
+      const b: CollectionBlock = { id, type: "collection", items };
+      const ti = asString(c.markdown);
+      if (ti) b.title = ti;
+      return mk(b);
+    }
     case "page": {
       const title = asString(c.markdown) ?? asString(c.title) ?? "";
       const content = Array.isArray(c.content) ? c.content.map(importLeonBlock) : [];
@@ -216,6 +233,18 @@ function exportBlock(b: Block): LeonBlockJson | LeonBlockJson[] {
       return { id: b.id, type: "code", language: b.language, rawCode: b.rawCode };
     case "table":
       return { id: b.id, type: "table", markdown: b.markdown };
+    case "collection": {
+      const o: Record<string, unknown> = {
+        id: b.id,
+        type: "collection",
+        markdown: b.title ?? "Collection",
+        items: b.items.map((it) => ({
+          id: it.id, type: "collectionItem", title: it.title,
+          properties: it.properties, markdown: "", content: [],
+        })),
+      };
+      return o as LeonBlockJson;
+    }
     case "math":
       return { id: b.id, type: "code", language: "latex", rawCode: b.latex };
     case "diagram":

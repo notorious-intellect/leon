@@ -42,6 +42,19 @@ export interface TableBlock extends BaseBlock {
   markdown: string;
 }
 
+/** One record in a collection: a title plus flat property values. */
+export interface CollectionItem {
+  id: string;
+  title: string;
+  properties: Record<string, string>;
+}
+
+export interface CollectionBlock extends BaseBlock {
+  type: "collection";
+  title?: string;
+  items: CollectionItem[];
+}
+
 export interface MathBlock extends BaseBlock {
   type: "math";
   latex: string;
@@ -153,6 +166,7 @@ export type Block =
   | LineBlock
   | CodeBlock
   | TableBlock
+  | CollectionBlock
   | MathBlock
   | RichUrlBlock
   | ImageBlock
@@ -225,6 +239,7 @@ export const LEON_FALLBACK_LABEL: Record<BlockType, string> = {
   line: "Divider",
   code: "Code",
   table: "Table",
+  collection: "Collection",
   math: "Code",
   richUrl: "Link",
   image: "Image",

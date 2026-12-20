@@ -209,7 +209,13 @@ function BlockViewInner({ block, editing = false, onCommit, onCancel }: Props) {
     case "table": {
       const rows = block.markdown.split("\n").filter((l) => l.trim().includes("|"));
       const cells = (l: string) => l.split("|").map((c) => c.trim()).slice(1, -1);
-      const body = rows.filter((l) => !/^[\s|:\-]+$/.test(l));
+      // A separator row is every-cell dashes/colons (| --- | :--: |); an
+      // all-empty row (|  |  |) is real content — idea renders empty grids.
+      const isSep = (l: string) => {
+        const cs = cells(l);
+        return cs.length > 0 && cs.every((c) => /^:?-+:?$/.test(c));
+      };
+      const body = rows.filter((l) => !isSep(l));
       if (body.length === 0) return <p className="unknown" style={indent(block)}>empty table</p>;
       const [head, ...rest] = body;
       return (
@@ -223,6 +229,33 @@ function BlockViewInner({ block, editing = false, onCommit, onCancel }: Props) {
             ))}
           </tbody>
         </table>
+      );
+    }
+
+    case "collection": {
+      const propKeys = Array.from(new Set(block.items.flatMap((it) => Object.keys(it.properties))));
+      const head = ["Title", ...propKeys];
+      return (
+        <div className="collection" style={indent(block)}>
+          {block.title ? <div className="collection-name">{block.title}</div> : null}
+          <table className="table">
+            <thead>
+              <tr>{head.map((h, i) => <th key={i}>{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {block.items.length === 0 ? (
+                <tr><td className="collection-empty" colSpan={head.length}>No items</td></tr>
+              ) : (
+                block.items.map((it) => (
+                  <tr key={it.id}>
+                    <td>{it.title}</td>
+                    {propKeys.map((k) => <td key={k}>{it.properties[k] ?? ""}</td>)}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       );
     }
 

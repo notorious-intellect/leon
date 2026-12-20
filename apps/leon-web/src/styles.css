@@ -243,6 +243,12 @@ table.table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
 table.table th, table.table td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
 table.table th { background: var(--lift); }
 
+.collection-name {
+  font-family: var(--app); font-size: 11px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--meta); margin: 10px 0 2px;
+}
+.collection-empty { color: var(--meta); font-style: italic; }
+
 .math {
   font-family: "STIX Two Math", "Cambria Math", Georgia, serif;
   font-size: 16px; background: var(--callout); border: 1px solid var(--line);
