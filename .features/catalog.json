@@ -600,7 +600,7 @@
         "P1",
         "P9"
       ],
-      "function": "A document in the sidebar nav; click to open, chevron for quick actions. Craft: documents are the building blocks of Craft; manage them across platforms.",
+      "function": "A document in the sidebar nav; click to open, chevron for quick actions. Craft: documents are the building blocks of Craft; manage them across platforms. Sidebar-row menu (captured 2026-12-19): right-click a document row = Open in New Tab / Open in New Window / Star / Copy / Copy Link / Copy As ▸ / Duplicate / Move to… ▸ / Export As ▸ / Delete.",
       "design": "Title row with hover chevron/menu; selected row tinted; optional star/folder icon.",
       "appearance": "Single ellipsized title line; hover reveals a ⋯ menu; active row background-tinted.",
       "connections": [
@@ -751,7 +751,7 @@
       "verify": [
         "P1"
       ],
-      "function": "A collection (group of docs) in the sidebar; expands to its docs. Craft: collections organize content as database-style tables and gallery cards.",
+      "function": "A collection (group of docs) in the sidebar; expands to its docs. Craft: collections organize content as database-style tables and gallery cards. Collection block (captured 2026-12-19): a card's right-click = Move out item (Beta) / Edit Properties ▸ (Items, Add Field) / Duplicate Item / Delete Item; the view-tab '+' opens Add Table View / Add Gallery View / Add Kanban View; Add Field opens a Field Name + Type modal.",
       "design": "Collection icon + name + count + expand chevron.",
       "appearance": "Row with collection glyph, name, doc-count badge; expands to children.",
       "connections": [
@@ -780,7 +780,7 @@
         "P3",
         "P18"
       ],
-      "function": "One content block in the document canvas (text, code, table, etc.). Craft: blocks and pages — the block-based structure lets you build documents that grow with your ideas.",
+      "function": "One content block in the document canvas (text, code, table, etc.). Craft: blocks and pages — the block-based structure lets you build documents that grow with your ideas. Block menu (captured 2026-12-19): right-click a block = Open Assistant / Add Comment / Add Reaction / Remind me ▸ / Cut / Copy / Copy Link to Block / Copy As ▸ / Paste / Duplicate / Format ▸ / Insert ▸ / Sort ▸ / Move To ▸ / Send To ▸ / Delete; Mermaid and Code-Block blocks add an Edit entry that opens the block's code-editor pane; file-attachment blocks omit Add Comment / Add Reaction / Remind me.",
       "design": "WYSIWYG block with hover grip + drag handle; block-type affordances.",
       "appearance": "A line/group of content; hover shows a left grip and + affordance.",
       "connections": [
@@ -860,7 +860,7 @@
         "P3",
         "P5"
       ],
-      "function": "Monospaced code with syntax highlighting and a language label. Craft: code blocks with syntax highlighting and formatting options.",
+      "function": "Monospaced code with syntax highlighting and a language label. Craft: code blocks with syntax highlighting and formatting options. Craft: a code-style block's context menu carries Edit, which opens a dedicated code-editor pane with the full app sidebar (captured 2026-12-19).",
       "design": "Code card with a language tag, mono font, and padded lines.",
       "appearance": "Tinted code panel, monospace text, optional copy button + language chip.",
       "connections": [
