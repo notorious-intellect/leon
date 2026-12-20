@@ -12,5 +12,6 @@ apps/leon-desktop/src-tauri/target/
 .features/CHECKLIST.md
 .features/MAP.md
 .features/ITEMS.md
+.features/review-notes.md
 apps/leon-web/public/leon-live.json
 .impeccable/config.local.json

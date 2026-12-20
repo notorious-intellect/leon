@@ -4,18 +4,27 @@
  *
  * Reads .features/catalog.json (the hand-maintained Craft→leon inventory),
  * cross-references it against the real test journeys (apps/leon-web/e2e/
- * journey.ts step names) and the verify criteria (.evidence/features.json),
- * and writes:
- *   .features/CHECKLIST.md — per-kind checklist of every screen/component/feature
- *   .features/MAP.md       — value-ranked map: value → leon location → coverage
- *   .features/ITEMS.md     — per-item docs (catalog v2): name, function, design,
- *                          appearance, connections, relative location
+ * journey.ts step names), the verify criteria (.evidence/features.json) and the
+ * per-entry review verdicts (review.{function,design,appearance,connections,
+ * location,item}), and writes:
+ *   .features/CHECKLIST.md    — per-kind checklist; every item carries its five
+ *                             review verdicts as nested subtasks + gap notes
+ *   .features/MAP.md          — value-ranked map: value → leon location → coverage
+ *   .features/ITEMS.md        — per-item docs: name, five-field entry with
+ *                             verdict glyphs, connections, relative location
+ *   .features/review-notes.md — review digest: census, broken connections, gaps
  *
  * Machine rules (exit 1 on violation):
  *   R1  every entry with status "done" has ≥1 coverage (journey step or verify id)
  *   R2  every journey name in the catalog exists verbatim in journey.ts
  *   R3  every verify id exists in .evidence/features.json (when present)
  *   R4  value ≥ 4 entries flagged in the map when journey-uncovered (verify-only)
+ *   R5  every entry carries a complete review object: six booleans
+ *       (function/design/appearance/connections/location/item); notes keys ⊆ the five fields
+ *   R6  review.item = AND(function, design, appearance, location) and status is
+ *       derived: missing ⇔ no own field true; done ⇔ item ∧ connections; else partial
+ *   R7  review.connections ⇔ every connected entry is non-missing;
+ *       every connections[] id resolves to a catalog entry
  *
  * Usage: bun run features-catalog   (from repo root)
  */
@@ -42,14 +51,32 @@ if (existsSync(join(ROOT, ".evidence/features.json"))) {
   } catch { /* stale evidence is fine; R3 only checks present ids */ }
 }
 
+interface Review {
+  function: boolean; design: boolean; appearance: boolean;
+  connections: boolean; location: boolean; item: boolean;
+  notes?: Record<string, string>;
+}
 interface Entry {
   id: string; code?: string; kind: string; name: string; value: number; status: string;
   sources: string[]; leon: string | null; journey: string[]; verify: string[];
-  function?: string; design?: string; appearance?: string; connections?: string[]; location?: string;
+  function?: string; design?: string; appearance?: string; connections: string[]; location?: string;
+  review?: Review;
 }
-const entries = (catalog.entries as Entry[]).map((e) => ({ ...e, journey: e.journey ?? [], verify: e.verify ?? [] }));
+const OWN = ["function", "design", "appearance", "location"] as const;
+const FIVE = ["function", "design", "appearance", "connections", "location"] as const;
+const ALL6 = [...FIVE, "item"] as const;
+const entries = (catalog.entries as Entry[]).map((e) => ({
+  ...e, journey: e.journey ?? [], verify: e.verify ?? [], connections: e.connections ?? [],
+}));
+const byId = new Map(entries.map((e) => [e.id, e]));
 const errors: string[] = [];
 const journeyGaps: Entry[] = [];
+
+const derivedStatus = (e: Entry): string => {
+  const r = e.review!;
+  if (!OWN.some((f) => r[f])) return "missing";
+  return r.item && r.connections ? "done" : "partial";
+};
 
 for (const e of entries) {
   for (const j of e.journey ?? []) if (!journeyNames.has(j)) errors.push(`R2 ${e.id}: journey step not found: "${j}"`);
@@ -57,6 +84,20 @@ for (const e of entries) {
   const cov = (e.journey?.length ?? 0) + (e.verify?.length ?? 0);
   if (e.status === "done" && cov === 0) errors.push(`R1 ${e.id}: done but no journey/verify coverage`);
   if ((e.journey?.length ?? 0) === 0 && e.value >= 4 && e.status !== "missing") journeyGaps.push(e);
+
+  const r = e.review;
+  if (!r) { errors.push(`R5 ${e.id}: no review object`); continue; }
+  for (const f of ALL6) if (typeof r[f] !== "boolean") errors.push(`R5 ${e.id}: review.${f} missing or not a boolean`);
+  for (const k of Object.keys(r.notes ?? {})) {
+    if (!(FIVE as readonly string[]).includes(k)) errors.push(`R5 ${e.id}: review.notes key "${k}" outside the five fields`);
+  }
+  if (r.item !== OWN.every((f) => r[f])) errors.push(`R6 ${e.id}: review.item ≠ AND(function, design, appearance, location)`);
+  const ds = derivedStatus(e);
+  if (e.status !== ds) errors.push(`R6 ${e.id}: status "${e.status}" ≠ derived "${ds}"`);
+  const unresolved = e.connections.filter((c) => !byId.has(c));
+  if (unresolved.length) errors.push(`R7 ${e.id}: unresolved connections: ${unresolved.join(", ")}`);
+  const cd = e.connections.every((c) => byId.get(c)!.status !== "missing");
+  if (r.connections !== cd) errors.push(`R7 ${e.id}: review.connections ${r.connections} ≠ derived ${cd} (neighbour missing)`);
 }
 
 const chip = (e: Entry) =>
@@ -67,12 +108,21 @@ const codeOf = (e: Entry) => e.code ?? e.id;
 const kinds: Array<[string, string]> = [["screen", "Screens"], ["component", "Screen components"], ["feature", "Features"], ["behavior", "Behaviors"]];
 let cl = `# Feature checklist — Craft → leon\n\n Generated ${catalog.generated} · ${entries.length} entries · sources: ${Object.values(catalog.sources).join(" | ")}\n\n`;
 cl += `Rules: done ⇒ ≥1 coverage; journey steps parsed live from apps/leon-web/e2e/journey.ts.\n`;
+cl += `Review: each item carries five verdict subtasks (function / design / appearance / connections / location) judged against live leon; an unmet field may carry a gap note (R5–R7).\n`;
 for (const [kind, title] of kinds) {
   const rows = entries.filter((e) => e.kind === kind).sort((a, b) => b.value - a.value);
   cl += `\n## ${title} (${rows.length})\n\n`;
   for (const e of rows) {
     const box = e.status === "done" ? "x" : e.status === "partial" ? "~" : " ";
     cl += `- [${box}] **${codeOf(e)}** \`${e.id}\` ${e.name} — value ${e.value} · ${e.status} · leon: \`${e.leon ?? "—"}\` · coverage: ${chip(e)}\n`;
+    const r = e.review;
+    if (r) {
+      for (const f of FIVE) {
+        const ok = r[f];
+        const note = ok ? undefined : r.notes?.[f];
+        cl += `  - [${ok ? "x" : " "}] ${f}${note ? ` — ${note}` : ""}\n`;
+      }
+    }
   }
 }
 
@@ -90,36 +140,74 @@ map += `\n## Gaps\n\n### Missing (${missing.length})\n\n`;
 for (const e of missing) map += `- **${codeOf(e)}** ${e.name} (value ${e.value}) — sources: ${e.sources.join(", ")}\n`;
 map += `\n### Partial (${partial.length})\n\n`;
 for (const e of partial) map += `- **${codeOf(e)}** ${e.name} (value ${e.value}) — leon: \`${e.leon ?? "—"}\`\n`;
+const broken = entries.filter((e) => e.review && !e.review.connections).sort((a, b) => b.value - a.value);
+map += `\n### Broken connections (R7) — ${broken.length}\n\n`;
+for (const e of broken) {
+  const missN = e.connections.filter((c) => byId.get(c)!.status === "missing");
+  map += `- **${codeOf(e)}** ${e.name} (value ${e.value}) — connects to missing: ${missN.join(", ") || "—"}\n`;
+}
 if (journeyGaps.length) {
   map += `\n### Verify-only coverage for value≥4 (R4 informational)\n\n`;
-  for (const e of journeyGaps) map += `- **${codeOf(e)}** ${e.name} — covered by ${chip(e)} only\n`;
+  for (const e of journeyGaps) map += `- **${e.code ?? e.id}** ${e.name} — covered by ${chip(e)} only\n`;
 }
 
-// ---- ITEMS.md (catalog v2 per-item docs) ---------------------------------
+// ---- ITEMS.md (catalog v2 per-item docs, verdict-aware) -------------------
 const itemKinds: Array<[string, string]> = [["screen", "Screens"], ["component", "Components"], ["feature", "Features"], ["behavior", "Behaviors"]];
-let items = `# Feature item docs — Craft → leon\n\n Generated ${catalog.generated} · ${entries.length} items · each documented with function, design, appearance, connections, and relative location.\n`;
+let items = `# Feature item docs — Craft → leon\n\n Generated ${catalog.generated} · ${entries.length} items · each documented with function, design, appearance, connections, and relative location — plus the per-field leon review verdict (✓/✗) and gap notes.\n`;
 for (const [kind, title] of itemKinds) {
   const rows = entries.filter((e) => e.kind === kind).sort((a, b) => codeOf(a).localeCompare(codeOf(b)));
   if (!rows.length) continue;
   items += `\n## ${title} (${rows.length})\n`;
   for (const e of rows) {
     items += `\n### ${codeOf(e)} · \`${e.id}\` — ${e.name}\n\n`;
-    items += `- **Function:** ${e.function ?? "—"}\n`;
-    items += `- **Design:** ${e.design ?? "—"}\n`;
-    items += `- **Appearance:** ${e.appearance ?? "—"}\n`;
-    items += `- **Connections:** ${e.connections?.length ? e.connections.join(", ") : "—"}\n`;
-    items += `- **Location:** ${e.location ?? "—"}\n`;
+    const r = e.review;
+    const v = (f: (typeof FIVE)[number]) => (r ? (r[f] ? "✓" : "✗") : "?");
+    const gap = (f: (typeof FIVE)[number]) => {
+      const nt = r?.notes?.[f];
+      return !r?.[f] && nt ? ` · gap: ${nt}` : "";
+    };
+    const missN = e.connections.filter((c) => byId.get(c)?.status === "missing");
+    items += `- **Function:** ${v("function")} ${e.function ?? "—"}${gap("function")}\n`;
+    items += `- **Design:** ${v("design")} ${e.design ?? "—"}${gap("design")}\n`;
+    items += `- **Appearance:** ${v("appearance")} ${e.appearance ?? "—"}${gap("appearance")}\n`;
+    items += `- **Connections:** ${v("connections")} ${e.connections.join(", ") || "—"}${missN.length ? ` · unmet: points at missing ${missN.join(", ")}` : ""}${gap("connections")}\n`;
+    items += `- **Location:** ${v("location")} ${e.location ?? "—"}${gap("location")}\n`;
+    if (r) {
+      const met = FIVE.filter((f) => r[f]).length;
+      const unmet = FIVE.filter((f) => !r[f]);
+      items += `- **Item:** ${r.item ? "✓" : "✗"} — ${met}/5 subtasks met${unmet.length ? ` (unmet: ${unmet.join(", ")})` : ""}\n`;
+    }
   }
+}
+
+// ---- review-notes.md (review digest) --------------------------------------
+const cnt = (s: string) => entries.filter((e) => e.status === s).length;
+let rn = `# Feature review notes — Craft → leon\n\n Generated ${catalog.generated} · ${entries.length} entries · census: ${cnt("done")} done · ${cnt("partial")} partial · ${cnt("missing")} missing\n\n`;
+rn += `Method: each entry field carries a verdict (review.{function,design,appearance,connections,location}) judged against live leon — component reads and UI probes, not status reuse. review.item = AND(function, design, appearance, location); review.connections ⇔ every connected entry non-missing; status derives from the verdicts (R6/R7). Gap notes attach to unmet fields only.\n`;
+rn += `\n## Census by kind\n\n| kind | done | partial | missing |\n|---|---|---|---|\n`;
+for (const [kind, title] of kinds) {
+  const rows = entries.filter((e) => e.kind === kind);
+  rn += `| ${title} | ${rows.filter((e) => e.status === "done").length} | ${rows.filter((e) => e.status === "partial").length} | ${rows.filter((e) => e.status === "missing").length} |\n`;
+}
+rn += `\n## Broken connections (${broken.length})\n\n`;
+for (const e of broken) {
+  const missN = e.connections.filter((c) => byId.get(c)!.status === "missing");
+  rn += `- **${codeOf(e)}** ${e.name} — points at missing: ${missN.join(", ") || "—"}\n`;
+}
+const noted = entries.filter((e) => e.review?.notes && Object.keys(e.review.notes).length > 0);
+rn += `\n## Gap notes (${noted.length} entries)\n\n`;
+for (const e of noted) {
+  rn += `- **${codeOf(e)}** ${e.name}\n`;
+  for (const [f, n] of Object.entries(e.review!.notes!)) rn += `  - ${f}: ${n}\n`;
 }
 
 writeFileSync(join(ROOT, ".features/CHECKLIST.md"), cl);
 writeFileSync(join(ROOT, ".features/MAP.md"), map);
 writeFileSync(join(ROOT, ".features/ITEMS.md"), items);
+writeFileSync(join(ROOT, ".features/review-notes.md"), rn);
 
-const done = entries.filter((e) => e.status === "done").length;
-const part = entries.filter((e) => e.status === "partial").length;
-console.log(`features-catalog: ${entries.length} entries — done ${done}, partial ${part}, missing ${entries.length - done - part}`);
-console.log(`journeys parsed: ${journeyNames.size} · verify ids seen: ${verifyIds.size}`);
+console.log(`features-catalog: ${entries.length} entries — done ${cnt("done")}, partial ${cnt("partial")}, missing ${cnt("missing")}`);
+console.log(`journeys parsed: ${journeyNames.size} · verify ids seen: ${verifyIds.size} · broken connections: ${broken.length} · gap notes: ${noted.length}`);
 for (const err of errors) console.log(err);
 if (errors.length) process.exit(1);
 console.log("PARITY-CATALOG-OK");

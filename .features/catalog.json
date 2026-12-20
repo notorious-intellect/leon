@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-19",
-  "notes": "Feature tracking directory for leon vs Craft. value = feature priority 1-5 (5 = core to Craft's identity). status: done | partial | missing. Coverage: journey = e2e/journey.ts step name; verify = scripts/verify.ts criterion id (P1-P20). Generator: scripts/features-catalog.ts. v2: code = uniform kind-prefix+number (SCR/CMP/FEAT/BEH) sorted by id within kind; new per-item fields function/design/appearance/connections/location.",
+  "notes": "Feature tracking directory for leon vs Craft. value = feature priority 1-5 (5 = core to Craft's identity). status: done | partial | missing. Coverage: journey = e2e/journey.ts step name; verify = scripts/verify.ts criterion id (P1-P20). Generator: scripts/features-catalog.ts. v2: code = uniform kind-prefix+number (SCR/CMP/FEAT/BEH) sorted by id within kind; new per-item fields function/design/appearance/connections/location. v3 (review wave 2026-12-20): per-entry review.{function,design,appearance,connections,location} verdicts judged against live leon; review.item = AND(the four own fields); review.connections ⇔ every connected entry non-missing; review.notes attach to unmet fields only; status is derived — done ⇔ item∧connections, missing ⇔ no own field true, else partial. scripts/features-catalog.ts renders the verdicts as nested subtasks (rules R5–R7) and digests them into review-notes.md.",
   "sources": {
     "app": "live Craft.app 3.7.3 (pid 19894) background captures + user Settings screenshot",
     "website": "https://www.craft.do/ + https://www.craft.do/llms-full.txt",
@@ -40,7 +40,15 @@
         "S-toolbar-doc",
         "S-tab-strip"
       ],
-      "location": "Root screen — always visible; every other screen renders inside it."
+      "location": "Root screen — always visible; every other screen renders inside it.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "S-sidebar-nav",
@@ -74,7 +82,15 @@
         "C-tag-chip",
         "S-daily-note"
       ],
-      "location": "Left region of S-app-shell; top of the window's content area."
+      "location": "Left region of S-app-shell; top of the window's content area.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "S-doc-view",
@@ -108,7 +124,15 @@
         "S-slash-menu",
         "S-search-in-doc"
       ],
-      "location": "Center region of S-app-shell; the main content area."
+      "location": "Center region of S-app-shell; the main content area.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "S-doc-header",
@@ -136,7 +160,15 @@
         "S-toolbar-doc",
         "S-info-panel"
       ],
-      "location": "Top of S-doc-view; above the block stack."
+      "location": "Top of S-doc-view; above the block stack.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "S-info-panel",
@@ -165,7 +197,15 @@
         "S-doc-view",
         "C-info-toggle"
       ],
-      "location": "Right region of S-app-shell; toggled from the doc toolbar."
+      "location": "Right region of S-app-shell; toggled from the doc toolbar.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "S-toolbar-doc",
@@ -173,7 +213,7 @@
       "kind": "screen",
       "name": "Doc toolbar: back chevron, +, Share, Assistant",
       "value": 3,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "app capture",
         "sweep 36-blocks-inserted.png (2026-12-20)"
@@ -194,7 +234,18 @@
         "F-ai-assistant",
         "C-info-toggle"
       ],
-      "location": "Top of S-doc-view, directly under the window chrome."
+      "location": "Top of S-doc-view, directly under the window chrome.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": false,
+        "location": true,
+        "notes": {
+          "appearance": "no lock + presence dot; assistant = toolbar ✦, not a floating pill"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "S-tab-strip",
@@ -202,7 +253,7 @@
       "kind": "screen",
       "name": "Document tab strip (macOS tab management)",
       "value": 2,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "docs navigation/tabs",
         "sweep 16-craft-menu.png (2026-12-20)"
@@ -219,7 +270,18 @@
         "S-app-shell",
         "S-doc-view"
       ],
-      "location": "Top of the content area, below the title bar; toggled via View ▸ Tab Bar."
+      "location": "Top of the content area, below the title bar; toggled via View ▸ Tab Bar.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": false,
+        "location": true,
+        "notes": {
+          "appearance": "close ✕ always visible (not hover-revealed); no sidebar-toggle/notification/Home flanking chrome; no View ▸ Tab Bar"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "S-quick-open",
@@ -227,7 +289,7 @@
       "kind": "screen",
       "name": "Quick Open palette (cmd-shift-o)",
       "value": 3,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "docs search/quick-open",
         "sweep 07-quick-open.png, 08-quick-open-search.png (2026-12-20)"
@@ -245,7 +307,18 @@
         "F-search",
         "S-doc-view"
       ],
-      "location": "Modal overlay over S-app-shell; invoked by ⌘O or the Navigation menu."
+      "location": "Modal overlay over S-app-shell; invoked by ⌘O or the Navigation menu.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": true,
+        "location": true,
+        "notes": {
+          "design": "Quick Open = docs only (substring, top 8) — no folders/spaces/views/daily notes, not fuzzy"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "S-settings",
@@ -253,7 +326,7 @@
       "kind": "screen",
       "name": "Settings window (space + general tabs: Templates, Published Content, Stats, On-device Folders, Tags, Space Settings, Appearance & Sound, Language & Spelling, Advanced)",
       "value": 3,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "user screenshot 2026-12-17",
         "sweep 17-settings-ondevice-folders.png … 25-settings-advanced.png (nine settings tabs, 2026-12-20)"
@@ -270,7 +343,20 @@
         "S-app-shell",
         "S-style-tab"
       ],
-      "location": "Full-canvas view replacing the doc canvas; reached via Craft menu ▸ Settings or ⌘,."
+      "location": "Full-canvas view replacing the doc canvas; reached via Craft menu ▸ Settings or ⌘,.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "notes": {
+          "design": "5 settings panes — no settings nav / 9 panes",
+          "appearance": "modal overlay, not a 2-column full-canvas view",
+          "location": "modal, not a full-canvas Settings view"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "S-tasks-view",
@@ -278,7 +364,7 @@
       "kind": "screen",
       "name": "Tasks across docs: rows with status, source-doc link",
       "value": 4,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "app capture",
         "docs tasks",
@@ -300,7 +386,20 @@
         "F-task-views",
         "F-task-dates"
       ],
-      "location": "Full-canvas view; reached via the sidebar Tasks row or ⌥⌘4."
+      "location": "Full-canvas view; reached via the sidebar Tasks row or ⌥⌘4.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "notes": {
+          "design": "flat tasks section — no segments / Logbook",
+          "appearance": "sidebar section, not a full-canvas Tasks view",
+          "location": "sidebar section, not a full-canvas Tasks view"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "S-reminders",
@@ -308,7 +407,7 @@
       "kind": "screen",
       "name": "Reminders list in nav",
       "value": 3,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "docs reminders"
       ],
@@ -324,7 +423,20 @@
         "S-app-shell",
         "C-reminder-row"
       ],
-      "location": "Full-canvas view; reached via the sidebar Reminders row."
+      "location": "Full-canvas view; reached via the sidebar Reminders row.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "notes": {
+          "design": "flat sidebar rows — no date-grouped sections",
+          "appearance": "sidebar rows, not a full-canvas list",
+          "location": "sidebar section, not a full-canvas Reminders list"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "S-daily-note",
@@ -332,7 +444,7 @@
       "kind": "screen",
       "name": "Daily note document (auto-created per day)",
       "value": 4,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "docs daily-notes",
         "app capture",
@@ -353,7 +465,18 @@
         "F-daily-note-autocreate",
         "S-sidebar-nav"
       ],
-      "location": "A doc opened via the sidebar Daily Note row or ⌥⌘N."
+      "location": "A doc opened via the sidebar Daily Note row or ⌥⌘N.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": false,
+        "location": true,
+        "notes": {
+          "appearance": "sidebar button 'Today · {TODAY}' — no blue 'Today,' heading / date stepper"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "S-whiteboard-view",
@@ -361,7 +484,7 @@
       "kind": "screen",
       "name": "Whiteboard infinite canvas block",
       "value": 4,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "docs whiteboards",
         "sweep 54-whiteboard-context-menu.png (2026-12-20)",
@@ -386,7 +509,19 @@
         "C-diagram",
         "X-whiteboard-editor"
       ],
-      "location": "Full-canvas view; a document type rendered as a board."
+      "location": "Full-canvas view; a document type rendered as a board.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": true,
+        "notes": {
+          "design": "static svg preview — no zoom/pan/editing",
+          "appearance": "no dot grid / drag / zoom / 'Tap to start' placeholder"
+        },
+        "connections": false,
+        "item": false
+      }
     },
     {
       "id": "S-collections-view",
@@ -394,7 +529,7 @@
       "kind": "screen",
       "name": "Collections: table/gallery/kanban views",
       "value": 3,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "docs collections",
         "website",
@@ -415,7 +550,18 @@
         "C-collection-row",
         "F-collections-hydration"
       ],
-      "location": "Full-canvas view; reached via the sidebar Collections group."
+      "location": "Full-canvas view; reached via the sidebar Collections group.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": true,
+        "location": true,
+        "notes": {
+          "design": "no sort/filter/group controls; kanban groups by i%3 placeholder"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "S-calendar-view",
@@ -423,7 +569,7 @@
       "kind": "screen",
       "name": "Calendar view in sidebar (daily notes, tasks, synced events)",
       "value": 2,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "docs calendar",
         "sweep 11-calendar-view.png (2026-12-20)"
@@ -441,7 +587,20 @@
         "F-calendar-sync",
         "C-date-badge"
       ],
-      "location": "Full-canvas view; reached via the sidebar Calendar row or ⌥⌘5."
+      "location": "Full-canvas view; reached via the sidebar Calendar row or ⌥⌘5.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "notes": {
+          "design": "no day-card list / 'Show Previous Days' filter",
+          "appearance": "CalendarMini month grid, not filterable day cards",
+          "location": "sidebar widget, not a full-canvas Calendar view"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "S-search-in-doc",
@@ -449,7 +608,7 @@
       "kind": "screen",
       "name": "Find & replace inside a document",
       "value": 3,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "docs find-replace"
       ],
@@ -465,7 +624,19 @@
         "S-doc-view",
         "F-search"
       ],
-      "location": "Overlay on S-doc-view; invoked by ⌘F."
+      "location": "Overlay on S-doc-view; invoked by ⌘F.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": true,
+        "notes": {
+          "design": "no subpage search; no next/prev match arrows",
+          "appearance": "match count + 'Replace all' only — not the 6-control bar"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "S-export-panel",
@@ -473,7 +644,7 @@
       "kind": "screen",
       "name": "Export panel (markdown/pdf/word)",
       "value": 3,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "docs export"
       ],
@@ -490,7 +661,19 @@
         "F-export-markdown",
         "S-publish-share"
       ],
-      "location": "Panel opened from the doc toolbar or the File menu."
+      "location": "Panel opened from the doc toolbar or the File menu.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": true,
+        "notes": {
+          "design": "markdown-only export — no PDF/Word/CSV, no doc/folder/space scope",
+          "appearance": "readonly textarea panel, not a format icon grid"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "S-slash-menu",
@@ -515,7 +698,15 @@
         "C-block-row",
         "F-slash-insert"
       ],
-      "location": "Caret-anchored popover inside S-doc-view; triggered by /."
+      "location": "Caret-anchored popover inside S-doc-view; triggered by /.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "S-templates",
@@ -523,7 +714,7 @@
       "kind": "screen",
       "name": "Templates gallery",
       "value": 2,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "docs templates"
       ],
@@ -539,7 +730,20 @@
         "S-app-shell",
         "F-templates"
       ],
-      "location": "Full-canvas view; reached via File ▸ New from template or the templates entry."
+      "location": "Full-canvas view; reached via File ▸ New from template or the templates entry.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "notes": {
+          "design": "no category tags (3 starter templates)",
+          "appearance": "modal, not a full-canvas gallery",
+          "location": "modal, not a full-canvas Templates gallery"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "S-publish-share",
@@ -547,7 +751,7 @@
       "kind": "screen",
       "name": "Share & publish (web, custom domain, password)",
       "value": 2,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "website",
         "docs publish"
@@ -566,7 +770,18 @@
         "F-publish",
         "F-deeplinks"
       ],
-      "location": "Popover opened from the doc toolbar Share button."
+      "location": "Popover opened from the doc toolbar Share button.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": true,
+        "location": true,
+        "notes": {
+          "design": "no permission controls in the share popover"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "C-nav-group",
@@ -595,7 +810,15 @@
         "C-doc-row",
         "C-collection-row"
       ],
-      "location": "Within the left sidebar; each nav section's header."
+      "location": "Within the left sidebar; each nav section's header.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-doc-row",
@@ -603,7 +826,7 @@
       "kind": "component",
       "name": "Document row: title, chevron, selected state",
       "value": 5,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "app capture",
         "user screenshot",
@@ -625,7 +848,19 @@
         "S-doc-view",
         "C-nav-group"
       ],
-      "location": "Inside a sidebar nav group; the document list."
+      "location": "Inside a sidebar nav group; the document list.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": true,
+        "notes": {
+          "design": "no hover/right-click row menu (zero onContextMenu)",
+          "appearance": "icon + title only — no hover chrome"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "C-folder-row",
@@ -652,7 +887,15 @@
         "C-nav-group",
         "C-collection-row"
       ],
-      "location": "Inside the sidebar's folders/collections group."
+      "location": "Inside the sidebar's folders/collections group.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-task-row",
@@ -678,7 +921,15 @@
         "C-reminder-row",
         "F-task-views"
       ],
-      "location": "The Tasks view list; also inline in docs and the sidebar."
+      "location": "The Tasks view list; also inline in docs and the sidebar.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-reminder-row",
@@ -703,7 +954,15 @@
         "C-task-row",
         "C-date-badge"
       ],
-      "location": "The Reminders view list."
+      "location": "The Reminders view list.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-tag-chip",
@@ -727,7 +986,15 @@
         "S-sidebar-nav",
         "F-tag-filter"
       ],
-      "location": "The sidebar Tags group; inline in docs; filter bars."
+      "location": "The sidebar Tags group; inline in docs; filter bars.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-star-row",
@@ -752,7 +1019,15 @@
         "S-sidebar-nav",
         "C-doc-row"
       ],
-      "location": "The sidebar Starred group."
+      "location": "The sidebar Starred group.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-collection-row",
@@ -760,7 +1035,7 @@
       "kind": "component",
       "name": "Collection row in nav",
       "value": 3,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "website",
         "sweep 39-add-field-modal.png, 37-collection-item-menu.png, 38-collection-submenu.png, 53-collection-add-view-menu.png (2026-12-20)"
@@ -778,7 +1053,18 @@
         "S-collections-view",
         "C-folder-row"
       ],
-      "location": "The sidebar Collections group."
+      "location": "The sidebar Collections group.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": true,
+        "location": true,
+        "notes": {
+          "design": "no item context menu; no add-view + (zero onContextMenu)"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "C-block-row",
@@ -786,7 +1072,7 @@
       "kind": "component",
       "name": "Block row wrapper (drag handle target, testid)",
       "value": 5,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "app capture",
         "docs blocks",
@@ -809,7 +1095,18 @@
         "S-slash-menu",
         "C-text-block"
       ],
-      "location": "Stacked vertically in the doc canvas."
+      "location": "Stacked vertically in the doc canvas.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": true,
+        "location": true,
+        "notes": {
+          "design": "no right-click block menu (zero onContextMenu handlers)"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "C-block-grip",
@@ -833,7 +1130,15 @@
         "C-block-row",
         "F-drag-reorder"
       ],
-      "location": "Left margin of each block row in the doc canvas."
+      "location": "Left margin of each block row in the doc canvas.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-text-block",
@@ -860,7 +1165,15 @@
         "C-block-row",
         "C-styling-palette"
       ],
-      "location": "The primary block type in the doc canvas."
+      "location": "The primary block type in the doc canvas.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-code-block",
@@ -889,7 +1202,15 @@
         "C-block-row",
         "C-styling-palette"
       ],
-      "location": "A block type in the doc canvas (inserted via /code)."
+      "location": "A block type in the doc canvas (inserted via /code).",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-callout",
@@ -916,7 +1237,15 @@
         "S-doc-view",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas (inserted via /callout)."
+      "location": "A block type in the doc canvas (inserted via /callout).",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-math-block",
@@ -942,7 +1271,15 @@
         "S-doc-view",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas (inserted via /math)."
+      "location": "A block type in the doc canvas (inserted via /math).",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-progress",
@@ -968,7 +1305,15 @@
         "C-block-row",
         "C-status-badge"
       ],
-      "location": "A block type in the doc canvas."
+      "location": "A block type in the doc canvas.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-status-badge",
@@ -993,7 +1338,15 @@
         "C-task-row",
         "C-progress"
       ],
-      "location": "Inline in task rows and docs."
+      "location": "Inline in task rows and docs.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-toc",
@@ -1020,7 +1373,15 @@
         "S-info-panel",
         "X-outline"
       ],
-      "location": "The info panel / outline sidebar of a doc."
+      "location": "The info panel / outline sidebar of a doc.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-accordion",
@@ -1046,7 +1407,15 @@
         "S-doc-view",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas (inserted via /accordion)."
+      "location": "A block type in the doc canvas (inserted via /accordion).",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-diff",
@@ -1070,7 +1439,15 @@
         "S-doc-view",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas."
+      "location": "A block type in the doc canvas.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-diagram",
@@ -1098,7 +1475,15 @@
         "C-whiteboard-canvas",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas; links to the whiteboard view."
+      "location": "A block type in the doc canvas; links to the whiteboard view.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-table",
@@ -1124,7 +1509,15 @@
         "S-doc-view",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas (inserted via /table)."
+      "location": "A block type in the doc canvas (inserted via /table).",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-embed-link",
@@ -1151,7 +1544,15 @@
         "C-block-row",
         "C-tweet-card"
       ],
-      "location": "A block type in the doc canvas (pasted URLs auto-embed)."
+      "location": "A block type in the doc canvas (pasted URLs auto-embed).",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-tweet-card",
@@ -1179,7 +1580,15 @@
         "C-embed-link",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas (pasted tweet URLs)."
+      "location": "A block type in the doc canvas (pasted tweet URLs).",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-whiteboard-canvas",
@@ -1187,7 +1596,7 @@
       "kind": "component",
       "name": "Whiteboard SVG canvas (notes, shapes, connectors)",
       "value": 4,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "docs whiteboards",
         "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)",
@@ -1216,7 +1625,19 @@
         "X-whiteboard-editor",
         "X-whiteboard-toolbar"
       ],
-      "location": "The canvas of a whiteboard document."
+      "location": "The canvas of a whiteboard document.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": true,
+        "notes": {
+          "design": "static svg — no pan/zoom/editing",
+          "appearance": "no 'Tap to start' placeholder (zero hits)"
+        },
+        "connections": false,
+        "item": false
+      }
     },
     {
       "id": "C-image",
@@ -1243,7 +1664,15 @@
         "C-block-row",
         "C-file-attachment"
       ],
-      "location": "A block type in the doc canvas (drag/paste images)."
+      "location": "A block type in the doc canvas (drag/paste images).",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-file-attachment",
@@ -1268,7 +1697,15 @@
         "C-image",
         "F-file-open-save"
       ],
-      "location": "A block in the doc canvas; the attachments/drive panel."
+      "location": "A block in the doc canvas; the attachments/drive panel.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-date-badge",
@@ -1295,7 +1732,15 @@
         "S-calendar-view",
         "C-reminder-row"
       ],
-      "location": "Inline in task/reminder rows; calendar day cells."
+      "location": "Inline in task/reminder rows; calendar day cells.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-cover-image",
@@ -1322,7 +1767,15 @@
         "S-style-tab",
         "C-styling-palette"
       ],
-      "location": "Top of the doc view, above the title; set via the style tab."
+      "location": "Top of the doc view, above the title; set via the style tab.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-styling-palette",
@@ -1349,7 +1802,15 @@
         "C-text-block",
         "C-style-text-color"
       ],
-      "location": "The style tab / info panel; a color picker control."
+      "location": "The style tab / info panel; a color picker control.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-logo",
@@ -1357,7 +1818,7 @@
       "kind": "component",
       "name": "App logo / brand mark",
       "value": 2,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "app capture"
       ],
@@ -1373,7 +1834,20 @@
         "S-app-shell",
         "S-sidebar-nav"
       ],
-      "location": "Sidebar header / app chrome / empty states."
+      "location": "Sidebar header / app chrome / empty states.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "notes": {
+          "design": "logo not rendered in the app (zero logo usage in App/panels/styles)",
+          "appearance": "not shown in sidebar header / empty states",
+          "location": "no sidebar-header logo slot"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "C-column-700",
@@ -1401,7 +1875,15 @@
         "S-doc-view",
         "S-style-tab"
       ],
-      "location": "The doc canvas's content column; width set in the style tab."
+      "location": "The doc canvas's content column; width set in the style tab.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-dark-mode",
@@ -1426,7 +1908,15 @@
         "C-styling-palette",
         "C-style-backdrop"
       ],
-      "location": "Settings ▸ Appearance; affects the entire app shell."
+      "location": "Settings ▸ Appearance; affects the entire app shell.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-info-toggle",
@@ -1452,7 +1942,15 @@
         "S-toolbar-doc",
         "S-info-panel"
       ],
-      "location": "Right side of the doc toolbar."
+      "location": "Right side of the doc toolbar.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-indent-guide",
@@ -1476,7 +1974,15 @@
         "C-text-block",
         "C-block-row"
       ],
-      "location": "Left of indented/nested blocks in the doc canvas."
+      "location": "Left of indented/nested blocks in the doc canvas.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-offline-first",
@@ -1503,7 +2009,15 @@
         "F-mcp-api",
         "F-vault-import"
       ],
-      "location": "Leon storage layer; local-first."
+      "location": "Leon storage layer; local-first.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-craft-rest-sync",
@@ -1530,7 +2044,15 @@
         "F-offline-first",
         "S-collections-view"
       ],
-      "location": "Leon's data layer; syncs the Craft space."
+      "location": "Leon's data layer; syncs the Craft space.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-daily-note-autocreate",
@@ -1557,7 +2079,15 @@
         "S-sidebar-nav",
         "F-daily-note-autocreate"
       ],
-      "location": "Sidebar Daily Note; creates today's doc."
+      "location": "Sidebar Daily Note; creates today's doc.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-tag-filter",
@@ -1582,7 +2112,15 @@
         "C-tag-chip",
         "F-starred-group"
       ],
-      "location": "Sidebar tags group; filters docs."
+      "location": "Sidebar tags group; filters docs.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-starred-group",
@@ -1607,7 +2145,15 @@
         "C-star-row",
         "C-doc-row"
       ],
-      "location": "Sidebar Starred group; favorite docs."
+      "location": "Sidebar Starred group; favorite docs.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-collections-hydration",
@@ -1632,7 +2178,15 @@
         "C-collection-row",
         "F-craft-rest-sync"
       ],
-      "location": "Sidebar collections group; populated from the space."
+      "location": "Sidebar collections group; populated from the space.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-md-roundtrip",
@@ -1659,7 +2213,15 @@
         "F-importers",
         "C-text-block"
       ],
-      "location": "Leon core; markdown fidelity."
+      "location": "Leon core; markdown fidelity.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-drag-reorder",
@@ -1686,7 +2248,15 @@
         "C-block-row",
         "X-drag-feedback"
       ],
-      "location": "Doc canvas; reorder via block grips."
+      "location": "Doc canvas; reorder via block grips.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-file-open-save",
@@ -1712,7 +2282,15 @@
         "F-file-open-save",
         "C-file-attachment"
       ],
-      "location": "App chrome; native dialogs for files."
+      "location": "App chrome; native dialogs for files.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-export-markdown",
@@ -1737,7 +2315,15 @@
         "F-md-roundtrip",
         "F-file-open-save"
       ],
-      "location": "Export panel / File menu; produces Markdown."
+      "location": "Export panel / File menu; produces Markdown.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-slash-insert",
@@ -1762,7 +2348,15 @@
         "C-block-row",
         "X-insert-tab"
       ],
-      "location": "Doc canvas; insert via /."
+      "location": "Doc canvas; insert via /.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-edit-commit-blur",
@@ -1787,7 +2381,15 @@
         "X-edit-tint",
         "F-edit-commit-blur"
       ],
-      "location": "Doc canvas editing; blocks save on focus-out."
+      "location": "Doc canvas editing; blocks save on focus-out.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-unknown-raw",
@@ -1814,7 +2416,15 @@
         "F-md-roundtrip",
         "S-doc-view"
       ],
-      "location": "Doc canvas; graceful fallback for new block types."
+      "location": "Doc canvas; graceful fallback for new block types.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-block-count-chip",
@@ -1839,7 +2449,15 @@
         "S-info-panel",
         "C-block-row"
       ],
-      "location": "Doc meta row / info panel; updates as blocks change."
+      "location": "Doc meta row / info panel; updates as blocks change.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-perf-1000",
@@ -1864,7 +2482,15 @@
         "C-block-row",
         "F-perf-1000"
       ],
-      "location": "Doc canvas; performance on big docs."
+      "location": "Doc canvas; performance on big docs.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-vault-import",
@@ -1889,7 +2515,15 @@
         "F-md-roundtrip",
         "F-offline-first"
       ],
-      "location": "Import entry; brings in a markdown vault."
+      "location": "Import entry; brings in a markdown vault.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-mcp-api",
@@ -1917,7 +2551,15 @@
         "F-offline-first",
         "S-collections-view"
       ],
-      "location": "Leon data layer; Craft API as source."
+      "location": "Leon data layer; Craft API as source.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-task-views",
@@ -1944,7 +2586,15 @@
         "C-task-row",
         "F-task-dates"
       ],
-      "location": "Tasks view; segmented filters."
+      "location": "Tasks view; segmented filters.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-task-dates",
@@ -1971,7 +2621,15 @@
         "C-date-badge",
         "S-tasks-view"
       ],
-      "location": "Task rows; set due dates/repeats."
+      "location": "Task rows; set due dates/repeats.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-keyboard-shortcuts",
@@ -2000,7 +2658,15 @@
         "S-settings",
         "F-keyboard-shortcuts"
       ],
-      "location": "Help menu; shortcut reference overlay."
+      "location": "Help menu; shortcut reference overlay.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-version-history",
@@ -2025,7 +2691,15 @@
         "S-doc-view",
         "F-edit-commit-blur"
       ],
-      "location": "Info panel history; restores past versions."
+      "location": "Info panel history; restores past versions.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-comments",
@@ -2050,7 +2724,15 @@
         "S-doc-view",
         "F-collab"
       ],
-      "location": "Info panel comments section; inline on blocks."
+      "location": "Info panel comments section; inline on blocks.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-collab",
@@ -2058,7 +2740,7 @@
       "kind": "feature",
       "name": "Real-time collaboration & shared spaces",
       "value": 2,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "website"
       ],
@@ -2075,7 +2757,18 @@
         "S-toolbar-doc",
         "F-comments"
       ],
-      "location": "Toolbar share + doc canvas; shared-space docs."
+      "location": "Toolbar share + doc canvas; shared-space docs.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": true,
+        "location": true,
+        "notes": {
+          "design": "presence avatars only — no live co-editing cursors (single-user)"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "F-publish",
@@ -2101,7 +2794,15 @@
         "F-deeplinks",
         "F-collab"
       ],
-      "location": "Share panel; publishes to the web."
+      "location": "Share panel; publishes to the web.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-ai-assistant",
@@ -2126,7 +2827,15 @@
         "S-doc-view",
         "S-doc-header"
       ],
-      "location": "Doc toolbar; acts on the doc or selection."
+      "location": "Doc toolbar; acts on the doc or selection.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-backlinks",
@@ -2151,7 +2860,15 @@
         "S-doc-view",
         "F-deeplinks"
       ],
-      "location": "Info panel section; navigates to referencing docs."
+      "location": "Info panel section; navigates to referencing docs.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-deeplinks",
@@ -2176,7 +2893,15 @@
         "S-doc-view",
         "S-publish-share"
       ],
-      "location": "File ▸ Copy Deeplink; external links into Craft."
+      "location": "File ▸ Copy Deeplink; external links into Craft.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-templates",
@@ -2202,7 +2927,15 @@
         "F-importers",
         "S-doc-view"
       ],
-      "location": "Templates view; starts new docs."
+      "location": "Templates view; starts new docs.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-calendar-sync",
@@ -2227,7 +2960,15 @@
         "S-settings",
         "C-date-badge"
       ],
-      "location": "Calendar view; settings ▸ sync."
+      "location": "Calendar view; settings ▸ sync.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-search",
@@ -2235,7 +2976,7 @@
       "kind": "feature",
       "name": "Quick search across content",
       "value": 3,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "docs search"
       ],
@@ -2252,7 +2993,18 @@
         "S-search-in-doc",
         "X-collection-search"
       ],
-      "location": "Quick Open / find; searches docs and text."
+      "location": "Quick Open / find; searches docs and text.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": true,
+        "location": true,
+        "notes": {
+          "design": "Quick Open = docs only (substring) — no fuzzy across folders/spaces/views/daily notes"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "F-widgets",
@@ -2277,7 +3029,15 @@
         "S-tasks-view",
         "S-daily-note"
       ],
-      "location": "Mobile home screen; widget surfaces."
+      "location": "Mobile home screen; widget surfaces.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-shortcuts-integration",
@@ -2302,7 +3062,15 @@
         "F-keyboard-shortcuts",
         "F-widgets"
       ],
-      "location": "App integration; OS-level hooks."
+      "location": "App integration; OS-level hooks.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "F-importers",
@@ -2331,7 +3099,15 @@
         "F-md-roundtrip",
         "S-templates"
       ],
-      "location": "Import entry; creates docs from external formats."
+      "location": "Import entry; creates docs from external formats.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-style-backdrop",
@@ -2360,7 +3136,15 @@
         "C-dark-mode",
         "S-style-tab"
       ],
-      "location": "Behind the doc canvas; the page backdrop."
+      "location": "Behind the doc canvas; the page backdrop.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-style-washi",
@@ -2388,7 +3172,15 @@
         "S-style-tab",
         "C-style-backdrop"
       ],
-      "location": "A decorative option in the style tab; rendered on the doc."
+      "location": "A decorative option in the style tab; rendered on the doc.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-style-fonts",
@@ -2416,7 +3208,15 @@
         "C-text-block",
         "C-styling-palette"
       ],
-      "location": "The style tab / info panel; a font picker."
+      "location": "The style tab / info panel; a font picker.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-style-text-color",
@@ -2444,7 +3244,15 @@
         "C-styling-palette",
         "C-text-block"
       ],
-      "location": "The style tab / format controls; a color picker."
+      "location": "The style tab / format controls; a color picker.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-style-page-width",
@@ -2470,7 +3278,15 @@
         "C-column-700",
         "S-style-tab"
       ],
-      "location": "Style tab; changes the doc canvas layout width."
+      "location": "Style tab; changes the doc canvas layout width.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-style-card-assets",
@@ -2497,7 +3313,15 @@
         "C-style-library",
         "C-cover-image"
       ],
-      "location": "The style tab's asset section."
+      "location": "The style tab's asset section.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-style-cover",
@@ -2523,7 +3347,15 @@
         "C-cover-image",
         "S-style-tab"
       ],
-      "location": "Doc header top; set from the style tab or cover picker."
+      "location": "Doc header top; set from the style tab or cover picker.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-style-theme-id",
@@ -2548,7 +3380,15 @@
         "C-style-library",
         "C-styling-palette"
       ],
-      "location": "Style tab / library; sets the doc's visual identity."
+      "location": "Style tab / library; sets the doc's visual identity.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "G-theme-graphics",
@@ -2575,7 +3415,15 @@
         "S-settings",
         "C-logo"
       ],
-      "location": "Theme/graphics resources; shown in empty states and onboarding."
+      "location": "Theme/graphics resources; shown in empty states and onboarding.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "S-style-tab",
@@ -2605,7 +3453,15 @@
         "C-style-fonts",
         "S-settings"
       ],
-      "location": "A tab in the info panel / a settings sub-view; toggled from the doc toolbar."
+      "location": "A tab in the info panel / a settings sub-view; toggled from the doc toolbar.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-style-library",
@@ -2630,7 +3486,15 @@
         "C-style-card-assets",
         "C-styling-palette"
       ],
-      "location": "The style tab's library section."
+      "location": "The style tab's library section.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "X-edit-tint",
@@ -2655,7 +3519,15 @@
         "C-block-row",
         "S-doc-view"
       ],
-      "location": "The focused block in the doc canvas."
+      "location": "The focused block in the doc canvas.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "X-drag-feedback",
@@ -2682,7 +3554,15 @@
         "C-block-grip",
         "C-block-row"
       ],
-      "location": "Doc canvas during a block drag."
+      "location": "Doc canvas during a block drag.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "X-edit-bar",
@@ -2709,7 +3589,15 @@
         "C-text-block",
         "S-doc-view"
       ],
-      "location": "Above the selected text in the doc canvas."
+      "location": "Above the selected text in the doc canvas.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "X-pagecard-toggle",
@@ -2734,7 +3622,15 @@
         "C-block-row",
         "X-format-tab"
       ],
-      "location": "Doc toolbar / format controls; toggles page vs card."
+      "location": "Doc toolbar / format controls; toggles page vs card.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "X-drive-cards",
@@ -2742,7 +3638,7 @@
       "kind": "screen",
       "name": "Drive cards: per-document accent rim, row-stack elevation, title+excerpt+word-count preview, click=select / double-click=open (Craft rims cards with the document colour and renders thumbnails)",
       "value": 5,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "Craft capture 2026-12-18 (Getting Started doc + All Docs drive)",
         "sweep 13-all-docs.png, 14-starred.png, 15-shared-with-me.png, 16-craft-menu.png (2026-12-20)"
@@ -2760,7 +3656,19 @@
         "C-image",
         "F-file-open-save"
       ],
-      "location": "A panel/view for attachments; reached from the doc toolbar + or the attachments section."
+      "location": "A panel/view for attachments; reached from the doc toolbar + or the attachments section.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": true,
+        "notes": {
+          "design": "no masonry / row-stack elevation / drag-to-insert",
+          "appearance": "no hover actions; accent rim present but not masonry"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "X-outline",
@@ -2785,7 +3693,15 @@
         "C-toc",
         "S-info-panel"
       ],
-      "location": "A navigation aid beside the doc canvas (outline panel)."
+      "location": "A navigation aid beside the doc canvas (outline panel).",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "X-collection-search",
@@ -2810,7 +3726,15 @@
         "F-search",
         "C-collection-row"
       ],
-      "location": "Top of a collection/space view; a filter input."
+      "location": "Top of a collection/space view; a filter input.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "X-sidebar-switcher",
@@ -2818,7 +3742,7 @@
       "kind": "component",
       "name": "Document sidebar view switcher: Craft's four-icon row (Table of Contents / Tasks / Attachments / Find) swaps the sidebar body; LEON covers the same ground with persistent sections instead — OutlineNav (TOC feature), vault-wide sec-tasks, FindBar (⌘F), sec-attachments (AttachmentsNav: media + links index with Craft's MEDIA/LINKS grouping)",
       "value": 4,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "Craft captures 2026-12-18: Tasks panel = doc checklists grouped under their heading ('Get stuff done') with a ⋯ menu; Attachments panel (x=162,y=137) = Media thumbnails + Links link cards with metadata (Tech Dad · 14:43 min · 17,986 views); Find panel (x=208,y=137) = 'Text in document' field + 'No results in doc'",
         "sweep 33-new-document.png (2026-12-20)"
@@ -2837,7 +3761,20 @@
         "S-app-shell",
         "C-logo"
       ],
-      "location": "Top of the left sidebar; the space/section switcher."
+      "location": "Top of the left sidebar; the space/section switcher.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "notes": {
+          "design": "no 4-icon segmented switcher (persistent sections instead)",
+          "appearance": "no filled-pill active icon",
+          "location": "no switcher at top of sidebar"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "X-insert-tab",
@@ -2867,7 +3804,15 @@
         "S-slash-menu",
         "C-block-row"
       ],
-      "location": "Doc toolbar (+) or an insert tab; opens block insertion."
+      "location": "Doc toolbar (+) or an insert tab; opens block insertion.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "X-workspace-menu",
@@ -2875,7 +3820,7 @@
       "kind": "component",
       "name": "Craft's workspace menu (the document header's more/⋯ control, the one Craft NSMenu the AX tree exposed): Show Daily Notes / Import ▸ (Markdown, Textbundle, Notion, Evernote, Google Docs, Readwise) / Export As ▸ (Markdown, Textbundle, PDF) / Export Daily Notes ▸ (All, Select Dates…) / Stats; LEON covers the same ground with persistent chrome — daily-note section, import area, export panel, count/render stat chips, calendar",
       "value": 3,
-      "status": "done",
+      "status": "partial",
       "sources": [
         "Craft capture 2026-12-18: clicking the header control at x=1089,y=84 exposed a native NSMenu as AXMenu/AXMenuItem nodes — the first Craft menu readable from the AX tree (earlier captures showed menus only as pixels); 20 nodes including separator artifacts"
       ],
@@ -2894,7 +3839,20 @@
         "X-sidebar-switcher",
         "S-settings"
       ],
-      "location": "Dropdown from the sidebar's space header."
+      "location": "Dropdown from the sidebar's space header.",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "notes": {
+          "design": "no NSMenu dropdown (persistent chrome instead)",
+          "appearance": "no dropdown menu",
+          "location": "no space-header dropdown"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "X-format-tab",
@@ -2920,7 +3878,15 @@
         "C-text-block",
         "S-style-tab"
       ],
-      "location": "Selection toolbar in the doc canvas; mirrors Format ▸."
+      "location": "Selection toolbar in the doc canvas; mirrors Format ▸.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "C-collection-block",
@@ -2945,7 +3911,15 @@
         "S-collections-view",
         "C-block-row"
       ],
-      "location": "In-document block slot — wherever a Craft doc embeds a collection (e.g. the Getting Started 👋 and Kitchen Sink docs); insertable from the insert menu's Collections group."
+      "location": "In-document block slot — wherever a Craft doc embeds a collection (e.g. the Getting Started 👋 and Kitchen Sink docs); insertable from the insert menu's Collections group.",
+      "review": {
+        "function": true,
+        "design": true,
+        "appearance": true,
+        "location": true,
+        "connections": true,
+        "item": true
+      }
     },
     {
       "id": "X-menu-bar",
@@ -2971,7 +3945,20 @@
         "S-doc-header",
         "F-daily-note-autocreate"
       ],
-      "location": "macOS menu bar, top of the screen; Craft's menus sit between the app menu and Help."
+      "location": "macOS menu bar, top of the screen; Craft's menus sit between the app menu and Help.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "location": true,
+        "notes": {
+          "function": "menu bar doesn't carry the command surface (Tauri default menu; commands via toolbar/shortcuts)",
+          "design": "not Craft's 7 menus",
+          "appearance": "no Help search field / Window checkmarks"
+        },
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "X-block-toolbar",
@@ -2979,7 +3966,7 @@
       "kind": "component",
       "name": "Floating block toolbar (block-level pill: per-block-type action icons + ⋯ menu)",
       "value": 3,
-      "status": "partial",
+      "status": "missing",
       "sources": [
         "sweep 36-blocks-inserted.png, 54-whiteboard-context-menu.png, 55-file-card-context-menu.png (2026-12-20)",
         "app capture 2026-12-20 (computer_use: selected Mermaid block toolbar — </> · brush · magic · comment · ⋯)",
@@ -2997,7 +3984,15 @@
         "X-edit-tint",
         "S-whiteboard-view"
       ],
-      "location": "Overlay on the document canvas, anchored near the focused block."
+      "location": "Overlay on the document canvas, anchored near the focused block.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "X-whiteboard-toolbar",
@@ -3025,7 +4020,15 @@
         "C-whiteboard-canvas",
         "X-block-toolbar"
       ],
-      "location": "Toolbar inside the full-screen whiteboard editing canvas."
+      "location": "Toolbar inside the full-screen whiteboard editing canvas.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "connections": false,
+        "item": false
+      }
     },
     {
       "id": "X-whiteboard-arrange",
@@ -3051,7 +4054,15 @@
         "C-whiteboard-canvas",
         "X-whiteboard-toolbar"
       ],
-      "location": "Right-click context menu and keyboard shortcuts inside the whiteboard canvas."
+      "location": "Right-click context menu and keyboard shortcuts inside the whiteboard canvas.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "connections": false,
+        "item": false
+      }
     },
     {
       "id": "F-legacy-whiteboard-migration",
@@ -3073,7 +4084,15 @@
         "S-whiteboard-view",
         "C-whiteboard-canvas"
       ],
-      "location": "Whiteboard block preview in the document; migration dialog on open."
+      "location": "Whiteboard block preview in the document; migration dialog on open.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "connections": true,
+        "item": false
+      }
     },
     {
       "id": "X-notifications",
@@ -3095,7 +4114,15 @@
         "S-app-shell",
         "X-whiteboard-toolbar"
       ],
-      "location": "Right zone of the document tab strip, beside the space avatar and panel toggles."
+      "location": "Right zone of the document tab strip, beside the space avatar and panel toggles.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "connections": false,
+        "item": false
+      }
     },
     {
       "id": "X-whiteboard-editor",
@@ -3125,7 +4152,15 @@
         "X-whiteboard-props",
         "X-whiteboard-menu"
       ],
-      "location": "A separate window opened from a whiteboard block; takes focus until closed (⌘W), which returns to the document."
+      "location": "A separate window opened from a whiteboard block; takes focus until closed (⌘W), which returns to the document.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "connections": false,
+        "item": false
+      }
     },
     {
       "id": "X-whiteboard-props",
@@ -3149,7 +4184,15 @@
         "X-whiteboard-arrange",
         "X-whiteboard-toolbar"
       ],
-      "location": "Left edge (shape style panel) and right edge (⌥/ inspector) of the LeonWhiteboard editor window."
+      "location": "Left edge (shape style panel) and right edge (⌥/ inspector) of the LeonWhiteboard editor window.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "connections": false,
+        "item": false
+      }
     },
     {
       "id": "X-whiteboard-menu",
@@ -3174,7 +4217,15 @@
         "X-whiteboard-editor",
         "C-whiteboard-canvas"
       ],
-      "location": "Top-left of the LeonWhiteboard editor window, beneath the traffic lights."
+      "location": "Top-left of the LeonWhiteboard editor window, beneath the traffic lights.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "connections": false,
+        "item": false
+      }
     },
     {
       "id": "X-whiteboard-generate",
@@ -3198,7 +4249,15 @@
         "C-diagram",
         "X-whiteboard-editor"
       ],
-      "location": "The More tools dropdown and the canvas hint text inside the LeonWhiteboard editor window."
+      "location": "The More tools dropdown and the canvas hint text inside the LeonWhiteboard editor window.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "connections": false,
+        "item": false
+      }
     },
     {
       "id": "F-onboarding",
@@ -3222,7 +4281,15 @@
         "S-templates",
         "G-theme-graphics"
       ],
-      "location": "Document tab strip (persistent first tab); Templates gallery modal; empty states across panels."
+      "location": "Document tab strip (persistent first tab); Templates gallery modal; empty states across panels.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "connections": true,
+        "item": false
+      }
     }
   ]
 }
