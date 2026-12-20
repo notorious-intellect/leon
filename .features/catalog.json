@@ -263,8 +263,8 @@
         "settings dark override recolors the editor"
       ],
       "verify": [],
-      "function": "App settings — space, appearance, language, tags, templates, published content, stats, advanced. Craft: Settings — account, Spaces, styles, on-device folders, storage usage, version history and subscription/billing. (captured 2026-12-20: the settings sidebar splits into Space Settings — Templates, Published Content, Stats, On-device Folders, Tags, Space Settings — and General Settings — Appearance & Sound, Language & Spelling, Advanced — under the space avatar + Free badge, space-name dropdown and a Craft Plus promo card. Templates: a Daily Note Template row ('None' + pencil) and a New Template button over an empty state ('Your custom templates will be saved here…' + Learn more). Published Content: a View Analytics row + publish empty state. Stats: Storage Limit 38 MB / 1 GB, Documents 11, Blocks 544, Pages 33, Words 6,302, Characters 37,918, Reading Time 39m 23s. On-device Folders: folder rows (e.g. Repos · 2.2 MB) + an add button. Tags: a Use Tags toggle, an Ignore List (Hex Color Value, Numbers) and Add Custom Rule. Space Settings: avatar + camera button and a Space Name field + pencil. Appearance & Sound: a System/Light/Dark theme picker, Interface Accent Color (rainbow wheel + swatch row), Enable Sound / Enable Haptics, Apply Document Style to the App, Reduce Animations. Language & Spelling: Language → English, Spelling → Disabled. Advanced: Completed Tasks in Docs (Strikethrough), Date Links (Badge), Customize Left Sidebar, Start Week On (Sunday), Default Start of Day Time (9:00 AM), Quick Entry keyboard shortcut (^ Space), plus an Editing section.)",
-      "design": "Left settings-nav + right content pane; grouped preference rows.",
+      "function": "App settings — space, appearance, language, tags, templates, published content, stats, advanced. Craft: Settings — account, Spaces, styles, on-device folders, storage usage, version history and subscription/billing. (captured 2026-12-20: the settings sidebar splits into Space Settings — Templates, Published Content, Stats, On-device Folders, Tags, Space Settings — and General Settings — Appearance & Sound, Language & Spelling, Advanced — under the space avatar + Free badge, space-name dropdown and a Craft Plus promo card. Templates: a Daily Note Template row ('None' + pencil) and a New Template button over an empty state ('Your custom templates will be saved here…' + Learn more). Published Content: a View Analytics row + publish empty state. Stats: Storage Limit 38 MB / 1 GB, Documents 11, Blocks 544, Pages 33, Words 6,302, Characters 37,918, Reading Time 39m 23s. On-device Folders: folder rows (e.g. Repos · 2.2 MB) + an add button. Tags: a Use Tags toggle, an Ignore List (Hex Color Value, Numbers) and Add Custom Rule. Space Settings: avatar + camera button and a Space Name field + pencil. Appearance & Sound: a System/Light/Dark theme picker, Interface Accent Color (rainbow wheel + swatch row), Enable Sound / Enable Haptics, Apply Document Style to the App, Reduce Animations. Language & Spelling: Language → English, Spelling → Disabled. Advanced: Completed Tasks in Docs (Strikethrough), Date Links (Badge), Customize Left Sidebar, Start Week On (Sunday), Default Start of Day Time (9:00 AM), Quick Entry keyboard shortcut (^ Space), plus an Editing section.) (re-check 2026-12-20: the space settings nav shows no account/subscription or version-history tab — those may live in a separate account window or the space-avatar menu; unconfirmed.)",
+      "design": "Left settings-nav + right content pane; grouped preference rows. (captured 2026-12-20: the settings nav splits into Space Settings — Templates, Published Content, Stats, On-device Folders, Tags, Space Settings — and General Settings — Appearance & Sound, Language & Spelling, Advanced — headed by the space avatar + Free badge, a space-name dropdown and a Craft Plus promo card.)",
       "appearance": "Full-canvas settings screen; left nav of setting groups, right pane with toggles/inputs.",
       "connections": [
         "S-app-shell",
@@ -293,7 +293,7 @@
       ],
       "function": "Task list view — tasks across docs with dates and completion state. Craft: tasks across documents — Inbox, Today, Upcoming and All tabs, each with its own sorting, grouping and display options, plus a Logbook of completed tasks. (captured 2026-12-20: the Tasks view has a header + Tasks title, a filter segmented control (Inbox | Today | Upcoming | All), a view-mode toggle, a ⋯ menu and a search field; task rows are grouped under their source document (each group header carries a ⋯ menu) and show a reference tag with the source doc's glyph + name.)",
       "design": "List/table of task rows; checkbox, title, due date; filters and sort.",
-      "appearance": "Full-canvas list; rows with checkboxes + due badges; filter/sort controls.",
+      "appearance": "Full-canvas list; rows with checkboxes + due badges; filter/sort controls. (captured 2026-12-20: a header + Tasks title above a filter segmented control — Inbox | Today | Upcoming | All — with due-date badges on rows and source-doc links.)",
       "connections": [
         "S-app-shell",
         "C-task-row",
@@ -478,7 +478,7 @@
         "export markdown panel matches serializer"
       ],
       "verify": [],
-      "function": "Export or send the document (Markdown, PDF, etc.). Craft: export documents and collections to PDF, Word, Markdown, CSV and more; export a folder (Markdown/TextBundle/PDF) or a whole space.",
+      "function": "Export or send the document (Markdown, PDF, etc.). Craft: export documents and collections to PDF, Word, Markdown, CSV and more; export a folder (Markdown/TextBundle/PDF) or a whole space. (the Export panel was not re-captured in the 2026-12-20 sweep — export traversal deferred by priority; the format/scope inventory above is from docs.)",
       "design": "Popover/panel with format options and destination actions.",
       "appearance": "Modal panel over the doc; format buttons (Markdown/PDF/DocX) + share targets.",
       "connections": [
@@ -742,8 +742,8 @@
         "P1"
       ],
       "function": "A starred document in the Starred group; quick access to favorites. Craft: starred documents get quick access from the sidebar. (captured 2026-12-20: the Starred view carries an explanatory banner — 'Star documents, pages, collection views, and folders you want to easily find later. Only you can see your starred items.' — and falls back to a 'This Folder is Empty' placeholder when nothing is starred.)",
-      "design": "Same as a doc row with a filled star icon.",
-      "appearance": "Doc row marked with a star glyph; tinted star.",
+      "design": "Same as a doc row with a filled star icon. A starred-view banner sits above the rows; the empty state replaces the list with a 'This Folder is Empty' placeholder.",
+      "appearance": "Doc row marked with a star glyph; tinted star. (captured 2026-12-20: explanatory banner above the list — 'Star documents, pages, collection views, and folders you want to easily find later. Only you can see your starred items.'; empty state = 'This Folder is Empty' placeholder.)",
       "connections": [
         "S-sidebar-nav",
         "C-doc-row"
@@ -1691,8 +1691,8 @@
         "P19"
       ],
       "function": "Native open/save/export dialogs via the Tauri shell. (captured 2026-12-20: the file picker is the native NSOpenPanel — Recents/Shared/Favorites/Locations/Tags sidebar, iCloud cloud badges on synced files, a preview pane with metadata ('PDF document – 195 KB', Created date) and Cancel/Open buttons.)",
-      "design": "Tauri file dialogs for open/save/export.",
-      "appearance": "Native file picker dialogs.",
+      "design": "Tauri file dialogs for open/save/export. Dialogs are native NSOpenPanel/NSSavePanel — sidebar + preview pane, no custom chrome.",
+      "appearance": "Native file picker dialogs. (captured 2026-12-20: the file picker is the native NSOpenPanel — Recents/Shared/Favorites/Locations/Tags sidebar, iCloud cloud badges on synced files, a preview pane with metadata ('PDF document – 195 KB', Created date).)",
       "connections": [
         "F-export-markdown",
         "F-file-open-save",
@@ -1979,8 +1979,8 @@
       ],
       "verify": [],
       "function": "A keyboard shortcuts reference. Craft: keyboard shortcuts to navigate, edit and organize work faster. (captured 2026-12-20: Help ▸ Show Keyboard Shortcuts ⌘⇧, plus Show Markdown Shortcuts; the menu bar badges the command set — File: New Tab ⌘T, New Window ⇧⌘N, New Document ⌘N, New Task ⌘J, Copy Deeplink ⌥⌘L, Close Window ⌘W, Print ⌘P; Edit: Search ⌘F, Use Selection to Search ⌘E, Duplicate ⌘D, Add or View Comments ⇧⌘M, Group ⌘G; Format: Title ^1 … Caption ^6, Page ⇧⌘P, Card ⇧⌘L, Copy/Paste Format ⌥⌘C/⌥⌘V; View: Focus Mode ⌘., Toggle Left Sidebar ⌘\\, Enter Full Screen ⌘F, Actual Size ⌘0; Navigation: Back ⌘◀, Forward ⌘▶, Out ⌘[, Quick Open ⌘O, All Docs ⌥⌘1, Starred ⌥⌘2, Shared with Me ⌥⌘3, Tasks ⌥⌘4, Calendar ⌥⌘5, Daily Note ⌥⌘N; Quick Entry: ^ Space.)",
-      "design": "Shortcut cheat-sheet view (Help ▸ Show Keyboard Shortcuts).",
-      "appearance": "Two-column shortcut list; opens from Help.",
+      "design": "Shortcut cheat-sheet view (Help ▸ Show Keyboard Shortcuts). The menu bar doubles as a shortcut reference — key badges render inline next to every command.",
+      "appearance": "Two-column shortcut list; opens from Help. (captured 2026-12-20: the cheat sheet opens from Help ▸ Show Keyboard Shortcuts, with Show Markdown Shortcuts alongside; File/Edit/Format/View/Navigation menus each show their key equivalents inline.)",
       "connections": [
         "F-shortcuts-integration",
         "S-settings",
@@ -2181,8 +2181,8 @@
       ],
       "verify": [],
       "function": "Templates — prebuilt doc structures. Craft: reusable doc/page structures plus a bindable Daily Note template chosen in Settings > Templates. (captured 2026-12-20: Settings ▸ Templates shows a Daily Note Template row ('None' + a pencil edit button), a New Template button, and an empty state — 'Your custom templates will be saved here…' with a Learn more link.)",
-      "design": "Template gallery + apply-to-new-doc.",
-      "appearance": "Template cards; create a doc from a template.",
+      "design": "Template gallery + apply-to-new-doc. Templates are configured as rows (template name + edit affordance) in Settings, not a card gallery.",
+      "appearance": "Template cards; create a doc from a template. (captured 2026-12-20: Settings ▸ Templates shows a Daily Note Template row — template value ('None') + a pencil edit button.)",
       "connections": [
         "S-templates",
         "F-importers",
@@ -2476,8 +2476,8 @@
       ],
       "verify": [],
       "function": "Asset library for styled cards (covers, dividers, decorations). Craft: cards — custom backgrounds, colors, images and preview styles. (captured 2026-12-20: the Configure Card modal shows a live card preview ('Card Title' + placeholder media) flanked by ← / → style-cycling arrows and five pagination dots (active dot white), a full-width cyan 'Apply Style' button with a checkmark, a PREVIEWS 2×3 grid of style thumbnails (image+text — selected with a blue outline, rocket+emoji, two-column image/text, yellow polaroid, overlapping photos, none) and a CUSTOM BACKGROUND section with a 'Custom' label + a + button.)",
-      "design": "Grid of asset thumbnails to insert/apply.",
-      "appearance": "Thumbnail grid of decorative assets; click to apply.",
+      "design": "Grid of asset thumbnails to insert/apply. A live preview pane accompanies the asset grid so changes are visible before applying.",
+      "appearance": "Thumbnail grid of decorative assets; click to apply. (captured 2026-12-20: the Configure Card modal shows a live card preview ('Card Title' + placeholder media) beside the asset options.)",
       "connections": [
         "S-style-tab",
         "C-style-library",
@@ -2583,8 +2583,8 @@
         "P21"
       ],
       "function": "Document styling — fonts, colors, page width, cover image, theme. Craft: styling — customizable fonts, colors, backgrounds and cover images; backdrops, block colors, washi tape separators, cards, app styles and default page styles. (captured 2026-12-20: the Style tab leads with a live 'Original' preview card, then All Styles / Tailored Style buttons, COLOR (Backdrop +, Document Color, Text Color), COVER (Cover Image +), SEPARATOR STYLE (Line selected among three), FONT (Aa System selected among type specimens) and ADVANCED (Wide Page toggle).)",
-      "design": "Inspector-style panel with style controls (palette, fonts, width, cover).",
-      "appearance": "Right/inspector panel; swatches, font pickers, width sliders, cover upload.",
+      "design": "Inspector-style panel with style controls (palette, fonts, width, cover). Preview-first ordering: a live preview card heads the tab; controls follow below.",
+      "appearance": "Right/inspector panel; swatches, font pickers, width sliders, cover upload. (captured 2026-12-20: the Style tab leads with a live 'Original' preview card, then All Styles / Tailored Style buttons, then COLOR groups (Backdrop +, Document Color, Text Color), COVER and SEPARATOR STYLE below.)",
       "connections": [
         "S-info-panel",
         "C-styling-palette",
@@ -2688,8 +2688,8 @@
       ],
       "verify": [],
       "function": "A floating bar with text style / B / I / list controls while text is selected. Craft: the formatting toolbar covers text style while editing. (captured 2026-12-20: Craft also floats a block-level mini-toolbar near the canvas bottom while a block is selected — icon buttons for table / frame (whiteboard) / copy / link / add-comment and a ⋯ menu, or translate / comment / ⋯ on whiteboard and file cards; the selected block wears a blue outline with drag handles.)",
-      "design": "Selection-anchored floating toolbar.",
-      "appearance": "Floating pill over the selection with B/I/style buttons.",
+      "design": "Selection-anchored floating toolbar. (captured 2026-12-20: a second, block-scoped mini-toolbar floats near the canvas bottom while a block — not just text — is selected: table / frame (whiteboard) / copy / link / comment / ⋯ icon buttons.)",
+      "appearance": "Floating pill over the selection with B/I/style buttons. The block-level pill sits at the canvas bottom, visually distinct from the selection-anchored text bar.",
       "connections": [
         "X-format-tab",
         "C-text-block",
@@ -2739,8 +2739,8 @@
       ],
       "verify": [],
       "function": "File-attachment cards (images, files) shown as draggable cards. Craft: cards transform pages into visually appealing visuals with custom backgrounds, colors, images and preview styles. (captured 2026-12-20: the All Docs view is a masonry grid of document cards (dark/light/accent variants) under the active 'All Docs' tab pill; a floating bar over the grid offers view-mode icons (card, column, list), sort, ⋯ and a search+chevron control, with a + button beside the view title and its date subtitle. The Starred and Shared with Me views reuse the same frame: a subheader with back button, title, view-mode segmented control, sort, ⋯ and search, an info banner on Starred ('Star documents, pages, collection views, and folders you want to easily find later. Only you can see your starred items.'), and 'This Folder is Empty' placeholders.)",
-      "design": "Card with thumbnail, filename, size; drag to insert into the doc.",
-      "appearance": "Compact cards with preview thumbnails; grid or list; hover actions.",
+      "design": "Card with thumbnail, filename, size; drag to insert into the doc. Masonry layout with per-document accent rims and row-stack elevation.",
+      "appearance": "Compact cards with preview thumbnails; grid or list; hover actions. (captured 2026-12-20: the All Docs view is a masonry grid of document cards with dark/light/accent rim variants.)",
       "connections": [
         "C-file-attachment",
         "C-image",
@@ -2816,8 +2816,8 @@
       ],
       "verify": [],
       "function": "Control to switch the sidebar's section/mode (space switcher). Craft: the document sidebar's four-icon view switcher (Table of Contents / Tasks / Attachments / Find). (captured 2026-12-20: the four-icon row below the doc header = list/outline (active, filled pill), check-in-circle, paperclip and bookmark/flag icons; beneath it the Table of Contents section reads 'Table of Contents — Use titles, pages or cards to create a table of contents.', and a small two-dot pill sits at the sidebar's bottom-left.)",
-      "design": "Header control with the current space/name + dropdown.",
-      "appearance": "Top-of-sidebar label/dropdown; click switches space or section.",
+      "design": "Header control with the current space/name + dropdown. (captured 2026-12-20: the switcher is a four-icon segmented row below the doc header — list/outline (active, filled pill), check-in-circle, paperclip, bookmark — plus a two-dot page pill.)",
+      "appearance": "Top-of-sidebar label/dropdown; click switches space or section. Active icon wears a filled pill; the row sits under the document header, above the Table of Contents panel.",
       "connections": [
         "S-sidebar-nav",
         "S-app-shell",
@@ -2846,8 +2846,8 @@
       ],
       "verify": [],
       "function": "Tab or button to insert new content/blocks (the + menu). Craft: the slash menu inserts block types (page, card, task list, table, whiteboard, image, file, etc.). (captured 2026-12-20 across three docs: the SUGGESTED group is dynamic — it varies per document — while RICH BLOCKS (Table, Smart Link, Whiteboard, Code Block, Formula, Mermaid) and COLLECTIONS (Table, Gallery, Kanban) stay constant; NESTED CONTENT holds two cut-off tiles; the Search field carries a keyboard-shortcut badge and the drag hint reads 'Drag and drop any item to the document.') (captured 2026-12-20 live: a fourth SUGGESTED ordering observed in situ — Page, Code Block, Smart Link, Page Break / Image, Whiteboard, Table, Task List — further confirming the group is personalised rather than fixed.)",
-      "design": "A + affordance opening an insert menu of block types.",
-      "appearance": "Plus button in the toolbar or a tab; opens the insert palette.",
+      "design": "A + affordance opening an insert menu of block types. Grouped palette with a search field and drag-to-insert affordance.",
+      "appearance": "Plus button in the toolbar or a tab; opens the insert palette. (captured 2026-12-20: the panel stacks SUGGESTED (dynamic per document), RICH BLOCKS (Table, Smart Link, Whiteboard, Code Block, Formula, Mermaid), COLLECTIONS (Table, Gallery, Kanban) and NESTED CONTENT groups under a search field and a 'Drag and drop any item to the document' hint.)",
       "connections": [
         "S-toolbar-doc",
         "S-slash-menu",
@@ -2950,12 +2950,12 @@
       "design": "Seven Craft menus (File, Edit, Format, View, Navigation, Window, Help) beside the app menu; shortcut badges right-aligned; ▸ submenu arrows; separators group related commands; checkmarks mark the active tab/window.",
       "appearance": "Native macOS menu bar at the top of the screen; menus drop down as native panels; the Help menu opens with a search field; the Window menu checkmarks the focused document tab (e.g. ✓NOTORIOUS INTELLECT).",
       "connections": [
-        "FEAT-19 keyboard shortcuts reference (same command set)",
-        "SCR-10 Quick Open (⌘O)",
-        "SCR-14 left navigation views (⌥⌘1–⌥⌘5)",
-        "SCR-17 tab strip (Window tab commands)",
-        "SCR-05 doc formatting (Format ^1–^6, ⇧⌘P/⇧⌘L)",
-        "FEAT-12 daily note (⌥⌘N, New Task ⌘J)"
+        "F-keyboard-shortcuts (keyboard shortcuts reference (same command set))",
+        "S-quick-open (Quick Open (⌘O))",
+        "S-sidebar-nav (left navigation views (⌥⌘1–⌥⌘5))",
+        "S-tab-strip (tab strip (Window tab commands))",
+        "S-doc-header (doc formatting (Format ^1–^6, ⇧⌘P/⇧⌘L))",
+        "F-daily-note-autocreate (daily note (⌥⌘N, New Task ⌘J))"
       ],
       "location": "macOS menu bar, top of the screen; Craft's menus sit between the app menu and Help."
     },
@@ -2977,10 +2977,10 @@
       "design": "Rounded dark pill floating over the document canvas near the selected block; a row of icon buttons; ⋯ opens the block context menu; the selected block wears a blue outline with drag handles.",
       "appearance": "Small floating toolbar with ~6 icon buttons near the bottom of the focused block; observed over a whiteboard block (blue outline, 'Tap to start whiteboard', six-dot drag handle, ⋯) and a file card (PDF thumbnail, name, type, size).",
       "connections": [
-        "CMP-03 block row menu (⋯ target)",
-        "BEH-02 floating edit bar (selection-level sibling)",
-        "BEH-03 edit-state wash on the focused block",
-        "SCR-21 whiteboard block"
+        "C-block-row (block row menu (⋯ target))",
+        "X-edit-bar (floating edit bar (selection-level sibling))",
+        "X-edit-tint (edit-state wash on the focused block)",
+        "S-whiteboard-view (whiteboard block)"
       ],
       "location": "Overlay on the document canvas, anchored near the focused block."
     },
@@ -3050,6 +3050,28 @@
         "C-whiteboard-canvas (target of the migration)"
       ],
       "location": "Whiteboard block preview in the document; migration dialog on open."
+    },
+    {
+      "id": "X-notifications",
+      "code": "CMP-52",
+      "kind": "component",
+      "name": "Notification centre (header bell with mute slash)",
+      "value": 2,
+      "status": "missing",
+      "sources": [
+        "app captures 2026-12-20 (bell-with-slash icon in the tab-strip right zone of every sweep capture)"
+      ],
+      "leon": "No notification UI in leon — the header carries tabs and panel toggles only.",
+      "journey": [],
+      "verify": [],
+      "function": "Notification centre reached from the bell icon in the header/tab-strip right zone. The icon renders with a diagonal slash in every captured frame — Craft's muted state — implying a toggleable mute; the panel itself was not opened during the 2026-12-20 sweep, so its contents (mentions, comments, reminder digests) are unverified.",
+      "design": "A header-zone bell affordance opening a notification panel; the slash overlay communicates mute state at a glance.",
+      "appearance": "Small bell glyph with a diagonal slash (muted), positioned beside the space avatar and the right-panel toggle.",
+      "connections": [
+        "S-app-shell (header zone)",
+        "X-whiteboard-toolbar (comment/mention notifications originate from collab activity)"
+      ],
+      "location": "Right zone of the document tab strip, beside the space avatar and panel toggles."
     }
   ]
 }
