@@ -2832,7 +2832,8 @@
       "status": "done",
       "sources": [
         "Craft capture 2026-12-18 (Insert tab at x=929,y=74: 'Drag and drop any item to the document' hint + search field + four groups; NESTED CONTENT partially read)",
-        "sweep 01-doc-find-panel.png, 33-new-document.png, 36-blocks-inserted.png (2026-12-20)"
+        "sweep 01-doc-find-panel.png, 33-new-document.png, 36-blocks-inserted.png (2026-12-20)",
+        "sweep 41-format-submenu.png … 49-remind-me-submenu.png (duplicate Insert-panel frames — the submenu never opened in the sweep, 2026-12-20)"
       ],
       "leon": "panels.tsx INSERT_GROUPS + InsertTab (insert-tab, insert-<key>, search field) + the slash menu (slash-<key>, opened by \\\\ or /); insertFresh inserts after the focused block",
       "journey": [
