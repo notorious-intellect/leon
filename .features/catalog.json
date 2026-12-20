@@ -883,7 +883,7 @@
       ],
       "function": "Monospaced code with syntax highlighting and a language label. Craft: code blocks with syntax highlighting and formatting options. Craft: a code-style block's context menu carries Edit, which opens a dedicated code-editor pane with the full app sidebar (captured 2026-12-19).",
       "design": "Code card with a language tag, mono font, and padded lines. (captured 2026-12-20: a code-style block's context menu carries Edit, which opens a dedicated code-editor pane with the full app sidebar — code editing leaves the inline canvas for a purpose-built pane rather than expanding in place.)",
-      "appearance": "Tinted code panel, monospace text, optional copy button + language chip.",
+      "appearance": "Tinted code panel, monospace text, optional copy button + language chip. (captured 2026-12-20: a tinted code panel with monospace text; language chip + copy button on hover; Edit opens a dedicated pane — the inline block stays WYSIWYG.)",
       "connections": [
         "S-doc-view",
         "C-block-row",
@@ -1119,7 +1119,7 @@
       ],
       "function": "Grid table with editable cells, headers, and add/remove rows. Craft: tables — create and format tables, use formulas, sort data. LEON imports the wire's markdown grid (rowIds / clearCellFills / tableFormatting are Craft-side view state); an all-empty grid (Kitchen Sink, captured 2026-12-20) renders as a real table — separator rows are detected per-cell (dashes/colons only), so blank rows are content, not separators.",
       "design": "Bordered grid; header row; per-row/column controls on hover. (captured 2026-12-20: LEON imports the wire's markdown grid (rowIds / clearCellFills / tableFormatting are Craft-side view state); an all-empty grid renders as a real table — separator rows are detected per-cell (dashes/colons only), so blank rows are content, not separators.)",
-      "appearance": "Cell grid with light borders; hover row highlights; +/⋯ controls.",
+      "appearance": "Cell grid with light borders; hover row highlights; +/⋯ controls. (entry pass 2026-12-20: cell grid with light borders; hover row highlight; +/⋯ controls per row/column; formula cells show computed values with the formula behind them.)",
       "connections": [
         "S-doc-view",
         "C-block-row"
@@ -1496,8 +1496,8 @@
         "P15"
       ],
       "function": "Offline source of truth (realm / vault files). Craft: the full vault works offline; sync layers on top when connected.",
-      "design": "Local realm/vault storage; syncs when online.",
-      "appearance": "Local-first data; works without network.",
+      "design": "Local realm/vault storage; syncs when online. (entry pass 2026-12-20: the vault is a local realm — every doc/block lives on disk and the UI never waits on the network; sync is an additive layer (REST + version bus) reconciling when connected, so launch, editing and search are always local-speed.)",
+      "appearance": "Local-first data; works without network. (entry pass 2026-12-20: no visible sync chrome — the space opens instantly offline; sync errors surface in the status area when they occur.)",
       "connections": [
         "F-craft-rest-sync",
         "F-mcp-api",
@@ -1523,8 +1523,8 @@
         "P1"
       ],
       "function": "Craft REST + MCP sync pulling the space into leon. Craft: REST API (connect.craft.do) + version bus; surfaces sync errors.",
-      "design": "Sync layer fetching docs/blocks via REST/MCP.",
-      "appearance": "Background sync; space content mirrors Craft.",
+      "design": "Sync layer fetching docs/blocks via REST/MCP. (entry pass 2026-12-20: sync pulls docs/blocks via REST + MCP (connect.craft.do feature) into the leon space as a mirror — the local vault stays the UI's source of truth and the remote is an upstream feed.)",
+      "appearance": "Background sync; space content mirrors Craft. (entry pass 2026-12-20: background sync with no blocking UI; space content mirrors Craft; sync errors surface as status.)",
       "connections": [
         "F-mcp-api",
         "F-offline-first",
@@ -1550,8 +1550,8 @@
         "P11"
       ],
       "function": "A daily note is auto-created for today on first use. Craft: daily notes are automatically organized daily pages; Quick Entry captures daily note entries.",
-      "design": "Autocreate logic + a Daily Note nav row.",
-      "appearance": "Today-dated doc auto-made; Daily Note row in the sidebar.",
+      "design": "Autocreate logic + a Daily Note nav row. (entry pass 2026-12-20: autocreate is lazy — the daily note materializes on first use that day (opening the Daily Note row or Quick Entry), not on a timer; the row is always present in the sidebar nav.)",
+      "appearance": "Today-dated doc auto-made; Daily Note row in the sidebar. (entry pass 2026-12-20: a today-dated doc appears automatically (blue 'Today,' + date stepper, SCR-04); the Daily Note row sits in the sidebar.)",
       "connections": [
         "S-daily-note",
         "S-sidebar-nav",
@@ -1575,8 +1575,8 @@
         "P13"
       ],
       "function": "Filter docs by tag in the nav. Craft: tags categorize and quickly find related documents across spaces.",
-      "design": "Tag chips + filter behavior in the sidebar.",
-      "appearance": "Tag chips; clicking filters the doc list.",
+      "design": "Tag chips + filter behavior in the sidebar. (entry pass 2026-12-20: tag filtering lives in the nav — tag chips filter the doc list by tag across spaces; tagging is opt-in per space (Settings: Use Tags toggle + Add Custom Rule).",
+      "appearance": "Tag chips; clicking filters the doc list. (entry pass 2026-12-20: '#' tag chips (CMP-35); clicking filters the doc list; the active chip is marked.)",
       "connections": [
         "S-sidebar-nav",
         "C-tag-chip",
@@ -1600,8 +1600,8 @@
         "P1"
       ],
       "function": "Starred documents nav group.",
-      "design": "Star action + a Starred group in the sidebar.",
-      "appearance": "Star toggle on docs; Starred group listing them.",
+      "design": "Star action + a Starred group in the sidebar. (entry pass 2026-12-20: starring is a per-doc flag — the Star action (row menu) adds the doc to a flat Starred nav group with a live count; unstar removes it.)",
+      "appearance": "Star toggle on docs; Starred group listing them. (entry pass 2026-12-20: a star toggle on doc rows; a Starred group in the sidebar listing starred docs.)",
       "connections": [
         "S-sidebar-nav",
         "C-star-row",
@@ -1625,8 +1625,8 @@
         "P1"
       ],
       "function": "Collections hydrated from the Craft space (best-effort). Craft: Table, Gallery and Kanban views with sorting, filtering, grouping and per-status badges.",
-      "design": "Hydration logic pulling collections into the local space.",
-      "appearance": "Collections list populated from remote space data.",
+      "design": "Hydration logic pulling collections into the local space. (entry pass 2026-12-20: collections hydrate best-effort from the remote space — views/fields/items pull into the local space so table/gallery/kanban render offline; failures degrade gracefully rather than blocking the doc.)",
+      "appearance": "Collections list populated from remote space data. (entry pass 2026-12-20: the collections list populates from remote data; loaded collections render as normal rows/views.)",
       "connections": [
         "S-collections-view",
         "C-collection-row",
@@ -1652,8 +1652,8 @@
         "P3"
       ],
       "function": "Markdown serialize/parse round-trip fidelity. Craft: markdown-style shortcuts format text and create blocks faster while writing.",
-      "design": "Round-trip tests preserving markdown structure.",
-      "appearance": "Docs survive markdown export→import unchanged.",
+      "design": "Round-trip tests preserving markdown structure. (entry pass 2026-12-20: fidelity is test-enforced — stripIds(roundTrip(blocks)) and toLeonBlocks idempotency pin the markdown serialize/parse cycle so exported docs re-import unchanged.)",
+      "appearance": "Docs survive markdown export→import unchanged. (entry pass 2026-12-20: no direct UI — docs survive markdown export→import unchanged; the round-trip suite is the visible artifact.)",
       "connections": [
         "F-export-markdown",
         "F-importers",
@@ -1679,8 +1679,8 @@
         "P18"
       ],
       "function": "Drag & drop to reorder blocks. Craft: drag and drop content blocks freely.",
-      "design": "Grip-drag reordering with a drop indicator.",
-      "appearance": "Drag a block via its grip; drop edge shows placement.",
+      "design": "Grip-drag reordering with a drop indicator. (entry pass 2026-12-20: reordering is grip-drag — the block row's six-dot grip is the drag target; a drop-indicator edge shows placement; drop commits the move with BEH-01's dim/glow feedback.)",
+      "appearance": "Drag a block via its grip; drop edge shows placement. (entry pass 2026-12-20: drag a block by its grip; a glowing insertion line marks the drop edge; the dragged block dims mid-drag.)",
       "connections": [
         "C-block-grip",
         "C-block-row",
@@ -1730,8 +1730,8 @@
       ],
       "verify": [],
       "function": "Export a document to Markdown. Craft: export documents and collections to PDF, Word, Markdown and CSV; export a folder or a whole space.",
-      "design": "Export action producing a .md file.",
-      "appearance": "Export button; downloads Markdown output.",
+      "design": "Export action producing a .md file. (entry pass 2026-12-20: markdown export is the doc-level path — a button producing a .md file; the broader matrix (PDF/Word/CSV, folder/space scope) lives in the export panel (SCR-07).",
+      "appearance": "Export button; downloads Markdown output. (entry pass 2026-12-20: an export button (doc toolbar / workspace menu ▸ Export As ▸ Markdown); downloads the .md output.)",
       "connections": [
         "S-export-panel",
         "F-md-roundtrip",
@@ -1755,8 +1755,8 @@
       ],
       "verify": [],
       "function": "Slash menu inserts block types. Craft: the slash menu (/) adds content, formats blocks, inserts media, manages tasks and accesses editor actions.",
-      "design": "'/' trigger opening a filterable block palette.",
-      "appearance": "Type / → block-type menu; inserts chosen block.",
+      "design": "'/' trigger opening a filterable block palette. (entry pass 2026-12-20: the '/' trigger opens a filterable block palette at the caret — typing after '/' filters live; picking inserts the block and keeps focus in the editor (keyboard-first insert path, SCR-15).",
+      "appearance": "Type / → block-type menu; inserts chosen block. (entry pass 2026-12-20: type / → a caret-anchored menu of block types with icons; the chosen block inserts in place.)",
       "connections": [
         "S-slash-menu",
         "C-block-row",
@@ -1780,8 +1780,8 @@
       ],
       "verify": [],
       "function": "Block edits commit on blur (focus-out saves the change).",
-      "design": "Commit-on-blur edit behavior.",
-      "appearance": "Type in a block; clicking away persists the edit.",
+      "design": "Commit-on-blur edit behavior. (entry pass 2026-12-20: commit-on-blur is the save model — edits persist when the block loses focus (no explicit save); the edit-state wash (BEH-03) marks the block while focused.)",
+      "appearance": "Type in a block; clicking away persists the edit. (entry pass 2026-12-20: type in a block; click away and the edit persists — no save chrome.)",
       "connections": [
         "C-block-row",
         "X-edit-tint",
@@ -1807,8 +1807,8 @@
         "P3"
       ],
       "function": "Unknown block types render a raw payload fallback.",
-      "design": "Fallback renderer showing raw data for unknown blocks.",
-      "appearance": "Raw/JSON-ish rendering of unrecognized blocks.",
+      "design": "Fallback renderer showing raw data for unknown blocks. (entry pass 2026-12-20: the fallback renders the raw payload — unknown block types show their raw data (id/type/raw) instead of failing, so a newer Craft wire never blanks a doc; P3 counts these (0 unknown-fallback on the current space).",
+      "appearance": "Raw/JSON-ish rendering of unrecognized blocks. (entry pass 2026-12-20: unrecognized blocks render as a raw/JSON-ish card instead of disappearing.)",
       "connections": [
         "C-block-row",
         "F-md-roundtrip",
@@ -1832,8 +1832,8 @@
       ],
       "verify": [],
       "function": "A chip showing the doc's live block count.",
-      "design": "Count chip/badge in the doc meta or info panel.",
-      "appearance": "Small numeric badge, e.g. '28 blocks'.",
+      "design": "Count chip/badge in the doc meta or info panel. (entry pass 2026-12-20: the count chip reads the doc's live block count — a meta/info chip updating as blocks are added/removed.)",
+      "appearance": "Small numeric badge, e.g. '28 blocks'. (entry pass 2026-12-20: a small numeric badge (e.g. '28 blocks') in the doc meta / info panel.)",
       "connections": [
         "S-doc-header",
         "S-info-panel",
@@ -1857,8 +1857,8 @@
       ],
       "verify": [],
       "function": "1 000-block document renders under 250 ms. Craft: performance is a feature — instant launch, smooth scrolling, responsive editing.",
-      "design": "Perf budget + virtualized/block-batched rendering.",
-      "appearance": "Large docs open fast; measured render time.",
+      "design": "Perf budget + virtualized/block-batched rendering. (entry pass 2026-12-20: the budget is measured, not claimed — benches/run.ts sets browserRender.budgetMs = 250 and scripts/verify.ts fills actualMs via playwright (1 000-block stress doc via gen.ts stressBlocks); rendering is block-batched/memoized to stay inside it.)",
+      "appearance": "Large docs open fast; measured render time. (entry pass 2026-12-20: large docs open fast; the measured render time appears in verify evidence.)",
       "connections": [
         "S-doc-view",
         "C-block-row",
@@ -1882,8 +1882,8 @@
         "P14"
       ],
       "function": "Markdown vault import (obsidian-style). Craft: import an Obsidian vault (notes, attachments and images) directly into Craft.",
-      "design": "Vault importer scanning a folder of .md files.",
-      "appearance": "Import a folder; markdown files become docs.",
+      "design": "Vault importer scanning a folder of .md files. (entry pass 2026-12-20: the vault importer scans a folder of .md files (obsidian-style: notes + attachments + images) and converts each into a doc in the space, preserving relative links where possible.)",
+      "appearance": "Import a folder; markdown files become docs. (entry pass 2026-12-20: an import entry point (workspace menu ▸ Import ▸ Markdown/Textbundle/…); converted docs appear in the space.)",
       "connections": [
         "F-importers",
         "F-md-roundtrip",
@@ -1910,8 +1910,8 @@
         "P1"
       ],
       "function": "Craft MCP/REST consumed as a data source. Craft: exposes the vault over Model Context Protocol (connect.craft.do feature) for external agents.",
-      "design": "MCP/REST client exposing Craft data to leon.",
-      "appearance": "API surface feeding the space; used by sync.",
+      "design": "MCP/REST client exposing Craft data to leon. (entry pass 2026-12-20: the MCP/REST client exposes the Craft vault to external agents (connect.craft.do feature) and feeds leon's sync — one data source serving in-app sync and outside consumers.)",
+      "appearance": "API surface feeding the space; used by sync. (entry pass 2026-12-20: an API surface (connect.craft.do) feeding the space; used by sync; no in-app chrome of its own.)",
       "connections": [
         "F-craft-rest-sync",
         "F-offline-first",
@@ -1937,8 +1937,8 @@
         "P1"
       ],
       "function": "Task views: Inbox / Today / Upcoming / All. Craft: Inbox/Today/Upcoming/All tabs aggregate tasks by date and tag, with a Logbook of completed tasks.",
-      "design": "Segmented task views filtering the list.",
-      "appearance": "Inbox/Today/Upcoming/All tabs over tasks.",
+      "design": "Segmented task views filtering the list. (entry pass 2026-12-20: task views are filter segments over one task store — Inbox/Today/Upcoming/All tabs aggregate by date and tag with per-view sorting/grouping/display options; the Logbook is the completed-task surface (SCR-18).",
+      "appearance": "Inbox/Today/Upcoming/All tabs over tasks. (entry pass 2026-12-20: a segmented control (Inbox | Today | Upcoming | All) above the task list; rows group under source documents.)",
       "connections": [
         "S-tasks-view",
         "C-task-row",
@@ -1964,8 +1964,8 @@
         "P12"
       ],
       "function": "Task dates, deadlines, and repeats. Craft: give tasks a schedule, a deadline and a reminder; set up recurring tasks.",
-      "design": "Date pickers + repeat rules on tasks.",
-      "appearance": "Due-date badges; repeat options on task rows.",
+      "design": "Date pickers + repeat rules on tasks. (entry pass 2026-12-20: scheduling is per-task — a schedule, deadline and reminder attach to any task, with repeat rules for recurring tasks; date badges (CMP-10) link task dates to daily notes.)",
+      "appearance": "Due-date badges; repeat options on task rows. (entry pass 2026-12-20: due-date badges on task rows; date/repeat options in the task's menu/inspector.)",
       "connections": [
         "C-task-row",
         "C-date-badge",
@@ -2018,8 +2018,8 @@
       ],
       "verify": [],
       "function": "Version history & restore. Craft: timestamped backups per doc with restore via View Backups.",
-      "design": "History timeline + restore action in the info panel.",
-      "appearance": "Version list with timestamps; restore a version.",
+      "design": "History timeline + restore action in the info panel. (entry pass 2026-12-20: backups are timestamped per doc — View Backups (info panel Actions) opens the version list; restore swaps the doc's content for a chosen version.)",
+      "appearance": "Version list with timestamps; restore a version. (entry pass 2026-12-20: a version list with timestamps in the info panel; a restore action per version.)",
       "connections": [
         "S-info-panel",
         "S-doc-view",
@@ -2043,8 +2043,8 @@
       ],
       "verify": [],
       "function": "Comments and @mentions on blocks/docs. Craft: thread comments on any block with mention autocomplete.",
-      "design": "Comment thread UI in the info panel; mention autocomplete.",
-      "appearance": "Comment bubbles/threads in the inspector; @mention chips.",
+      "design": "Comment thread UI in the info panel; mention autocomplete. (entry pass 2026-12-20: comments thread on any block (Add Comment in the block menu) with @mention autocomplete; threads live in the inspector and mentions notify via the notification centre (CMP-52).",
+      "appearance": "Comment bubbles/threads in the inspector; @mention chips. (entry pass 2026-12-20: comment bubbles/threads in the inspector; @mention chips inside comment text.)",
       "connections": [
         "S-info-panel",
         "S-doc-view",
@@ -2068,8 +2068,8 @@
       ],
       "verify": [],
       "function": "Real-time collaboration and shared spaces. Craft: shared spaces with guests, live co-editing, comments and @mentions, per-doc version history.",
-      "design": "Share dialog + presence avatars; live cursors/edits.",
-      "appearance": "Avatar stack in the toolbar; collaborator cursors in the doc.",
+      "design": "Share dialog + presence avatars; live cursors/edits. (entry pass 2026-12-20: collaboration is share-driven — shared spaces invite guests, co-editing is live (cursors/edits), comments/mentions work across collaborators, and per-doc version history tracks changes; Share (SCR-09) is the entry point.)",
+      "appearance": "Avatar stack in the toolbar; collaborator cursors in the doc. (entry pass 2026-12-20: an avatar stack in the toolbar; collaborator cursors in the doc; a blue collaborator dot on the Share button.)",
       "connections": [
         "S-publish-share",
         "S-toolbar-doc",
@@ -2094,8 +2094,8 @@
       ],
       "verify": [],
       "function": "One-click web publishing of a doc. Craft: one-click publish with password protection, custom domain, PDF/Markdown export, view analytics and branding.",
-      "design": "Publish toggle + public URL.",
-      "appearance": "Publish switch in the share panel; live web link.",
+      "design": "Publish toggle + public URL. (entry pass 2026-12-20: publishing is one switch — it makes the doc public with customizable URLs, password security, engagement controls and view analytics/branding; the published URL is the doc's public identity.)",
+      "appearance": "Publish switch in the share panel; live web link. (entry pass 2026-12-20: a publish switch in the share panel (SCR-09); a live web link once published.)",
       "connections": [
         "S-publish-share",
         "F-deeplinks",
@@ -2119,8 +2119,8 @@
       ],
       "verify": [],
       "function": "AI assistant to write, summarize, and translate selected text. Craft: on-device model free; Craft AI (premium) raises limits; bring your own OpenAI/Anthropic key; powers Smart Search, Document Review, custom prompts and the Help Agent; exposes the vault over MCP.",
-      "design": "Assistant entry in the toolbar + a prompt panel over the selection.",
-      "appearance": "Assistant button in the toolbar; opens a panel/modal with suggestions.",
+      "design": "Assistant entry in the toolbar + a prompt panel over the selection. (entry pass 2026-12-20: the assistant is selection-scoped — toolbar and block-menu (Open Assistant) entries open a prompt panel over the selection for write/summarize/translate; on-device model free, Craft AI premium raises limits, BYO OpenAI/Anthropic keys; it also powers Smart Search, Document Review and custom prompts.)",
+      "appearance": "Assistant button in the toolbar; opens a panel/modal with suggestions. (entry pass 2026-12-20: an Assistant pill floating bottom-right of the canvas (colored-ring logo, SCR-20 capture); opens a panel/modal with suggestions over the selection.)",
       "connections": [
         "S-toolbar-doc",
         "S-doc-view",
@@ -2144,8 +2144,8 @@
       ],
       "verify": [],
       "function": "Bidirectional links — show docs that reference the current one. Craft: internal links connect documents and blocks; automatic backlinks reveal relationships.",
-      "design": "Backlinks section in the info panel; clickable references.",
-      "appearance": "List of referencing docs under a Backlinks header in the inspector.",
+      "design": "Backlinks section in the info panel; clickable references. (entry pass 2026-12-20: backlinks are automatic — internal links connect documents/blocks and a Backlinks section reveals every doc referencing the current one; references are clickable and jump to the source.)",
+      "appearance": "List of referencing docs under a Backlinks header in the inspector. (entry pass 2026-12-20: a Backlinks list in the info panel — referencing docs as clickable rows.)",
       "connections": [
         "S-info-panel",
         "S-doc-view",
@@ -2169,8 +2169,8 @@
       ],
       "verify": [],
       "function": "Deeplinks into specific documents/blocks (craft:// URLs). Craft: deeplinks open a document, page, or specific block directly in the Craft app.",
-      "design": "URL scheme handlers; copy-deeplink actions.",
-      "appearance": "Links that open a doc/block; Copy Deeplink in File menu.",
+      "design": "URL scheme handlers; copy-deeplink actions. (entry pass 2026-12-20: craft:// URLs address a document, page or specific block directly — Copy Deeplink actions (block menu ▸ Copy Link to Block; File menu) generate them; opening one focuses the target.)",
+      "appearance": "Links that open a doc/block; Copy Deeplink in File menu. (entry pass 2026-12-20: links that open a doc/block; Copy Deeplink in the File menu and block menu.)",
       "connections": [
         "F-shortcuts-integration",
         "S-doc-view",
@@ -2220,8 +2220,8 @@
       ],
       "verify": [],
       "function": "Two-way calendar sync with Apple/Google/Outlook events. Craft: link Apple Calendar, Google Calendar and Outlook; the Calendar view shows daily notes, tasks and events per day.",
-      "design": "Calendar view + sync settings; events as day chips.",
-      "appearance": "Month grid with event chips; sync toggles in settings.",
+      "design": "Calendar view + sync settings; events as day chips. (entry pass 2026-12-20: sync is two-way with Apple/Google/Outlook — events appear as day cards in the Calendar view alongside daily notes and tasks (SCR-02); sync toggles live in settings.)",
+      "appearance": "Month grid with event chips; sync toggles in settings. (captured 2026-12-20: not a month grid — the Calendar view is filterable day cards (SCR-02): checkbox filters (Daily Notes/Tasks/Events), 'Show Previous Days', inline Add Task / Create Daily Note actions; today highlighted, future days dimmed.)",
       "connections": [
         "S-calendar-view",
         "S-settings",
@@ -2245,8 +2245,8 @@
       ],
       "verify": [],
       "function": "Quick search across content. Craft: global Quick Open (fuzzy, across docs and pages) plus Find-in-doc within the open document.",
-      "design": "Search field (⌘F / Quick Open) over docs + content.",
-      "appearance": "Search input with ranked results.",
+      "design": "Search field (⌘F / Quick Open) over docs + content. (entry pass 2026-12-20: search is two-tier — global Quick Open (⌘⇧O, fuzzy across docs/folders/spaces/views/daily notes, SCR-10) and Find-in-doc (⌘F, open document + subpages, SCR-12); Quick Search blends content hits into the palette.)",
+      "appearance": "Search input with ranked results. (entry pass 2026-12-20: a search input with ranked results (Quick Open) or a floating find bar with match count (Find).)",
       "connections": [
         "S-quick-open",
         "S-search-in-doc",
@@ -2270,8 +2270,8 @@
       ],
       "verify": [],
       "function": "Home-screen widgets (mobile). Craft: progress, status and other live blocks render state inside docs; mobile home-screen widgets.",
-      "design": "Widget layouts for the mobile home screen.",
-      "appearance": "Home-screen widget tiles (tasks, daily note).",
+      "design": "Widget layouts for the mobile home screen. (entry pass 2026-12-20: mobile home-screen widgets render live block state (progress, status, tasks, daily note) outside the app — same block models, widget layouts on the home screen.)",
+      "appearance": "Home-screen widget tiles (tasks, daily note). (entry pass 2026-12-20: home-screen widget tiles (tasks, daily note); mobile-only surface.)",
       "connections": [
         "F-shortcuts-integration",
         "S-tasks-view",
@@ -2295,8 +2295,8 @@
       ],
       "verify": [],
       "function": "Shortcuts / URL schemes / web clipper integration. Craft: Shortcuts (iOS/Mac) support, URL schemes for automation, and Readwise integration.",
-      "design": "System shortcut + URL scheme + clipper hooks.",
-      "appearance": "Global shortcuts; craft:// links; clipper capture.",
+      "design": "System shortcut + URL scheme + clipper hooks. (entry pass 2026-12-20: automation hooks are system-level — Shortcuts (iOS/Mac) actions, craft:// URL schemes, and a Readwise integration for highlights; capture flows feed the vault.)",
+      "appearance": "Global shortcuts; craft:// links; clipper capture. (entry pass 2026-12-20: global shortcuts; craft:// links; clipper capture surfaces outside the app.)",
       "connections": [
         "F-deeplinks",
         "F-keyboard-shortcuts",
@@ -2324,8 +2324,8 @@
         "P3"
       ],
       "function": "Dedicated importers (Notion, Evernote, …). Craft importers: Notion, Evernote, Google Docs, Apple Notes, Obsidian, Bear, Quip, Mem, Word, TextBundle, OneNote, Roam, Anytype.",
-      "design": "Importer flows mapping source formats into docs.",
-      "appearance": "Importer entry points; converted docs appear in the space.",
+      "design": "Importer flows mapping source formats into docs. (entry pass 2026-12-20: importers map source formats into docs — Notion, Evernote, Google Docs, Apple Notes, Obsidian, Bear, Quip, Mem, Word, TextBundle, OneNote, Roam, Anytype; each converter targets the block model (workspace menu ▸ Import ▸).",
+      "appearance": "Importer entry points; converted docs appear in the space. (entry pass 2026-12-20: importer entry points in the workspace menu; converted docs appear in the space.)",
       "connections": [
         "F-vault-import",
         "F-md-roundtrip",
@@ -2463,8 +2463,8 @@
       ],
       "verify": [],
       "function": "Choose the doc's page width type (narrow column vs full-bleed). Craft: page width — narrow reading column vs full-bleed.",
-      "design": "Width toggle in the style tab; narrow ≈700px, full = wide margins.",
-      "appearance": "Narrow centered column vs wide edge-to-edge layout.",
+      "design": "Width toggle in the style tab; narrow ≈700px, full = wide margins. (entry pass 2026-12-20: width type is a per-doc style choice — narrow ≈700px reading column (CMP-07) vs full-bleed wide layout; toggled in the Style tab; it changes the canvas constraint, not the content.)",
+      "appearance": "Narrow centered column vs wide edge-to-edge layout. (entry pass 2026-12-20: a width toggle in the Style tab; narrow = centered column, full = edge-to-edge.)",
       "connections": [
         "S-doc-view",
         "C-column-700",
@@ -2516,8 +2516,8 @@
       ],
       "verify": [],
       "function": "Attach a cover image/banner to a doc (with blurhash placeholder while loading). Craft: cover images with cropping, positioning and aspect ratio options.",
-      "design": "Cover upload control + blurhash progressive image.",
-      "appearance": "Full-width image band above the title; blurred placeholder then sharp image.",
+      "design": "Cover upload control + blurhash progressive image. (entry pass 2026-12-20: covers are progressive — a blurhash placeholder renders while the full image loads, then swaps sharp; crop/position/aspect-ratio controls customize the banner.)",
+      "appearance": "Full-width image band above the title; blurred placeholder then sharp image. (entry pass 2026-12-20: a full-width image band above the title — blurred placeholder then sharp image; title overlays or sits below.)",
       "connections": [
         "S-doc-header",
         "C-cover-image",
@@ -2541,8 +2541,8 @@
       ],
       "verify": [],
       "function": "A theme id giving the doc a style identity (fonts/colors preset). Craft: app styles extend your document's styling to the app interface for a cohesive experience.",
-      "design": "Theme picker applying a preset style set.",
-      "appearance": "Theme name + preview swatches; applied styling on the doc.",
+      "design": "Theme picker applying a preset style set. (entry pass 2026-12-20: a theme id binds a preset style set (fonts/colors/backdrop/washi) to the doc as its style identity; app styles extend the doc's styling to the interface for cohesion.)",
+      "appearance": "Theme name + preview swatches; applied styling on the doc. (entry pass 2026-12-20: a theme name + preview swatches in the Style tab; applying restyles the doc (and optionally the app).)",
       "connections": [
         "S-style-tab",
         "C-style-library",
@@ -2648,8 +2648,8 @@
       ],
       "verify": [],
       "function": "The caret-holding block wears a subtle wash (Craft paper tint).",
-      "design": "Focused-block background wash while editing.",
-      "appearance": "Edited block gets a faint tinted background wash.",
+      "design": "Focused-block background wash while editing. (entry pass 2026-12-20: the wash is the focus signal — the caret-holding block paints a pale Craft-paper tint while editing, marking 'where you are' without a cursor outline; it clears on blur (commit-on-blur, FEAT-15).",
+      "appearance": "Edited block gets a faint tinted background wash. (entry pass 2026-12-20: a faint tinted background wash on the edited block; no border or outline.)",
       "connections": [
         "F-edit-commit-blur",
         "C-block-row",
@@ -2675,8 +2675,8 @@
         "P18"
       ],
       "function": "While dragging a block it dims and the drop edge glows where it lands. Craft: drag and drop content blocks freely.",
-      "design": "Transient drag state: source dims, target edge highlights.",
-      "appearance": "Dimmed dragged block + glowing insertion line at the drop edge.",
+      "design": "Transient drag state: source dims, target edge highlights. (entry pass 2026-12-20: drag feedback is two-signal — the source block dims (you're moving it) and the drop edge glows 2px (where it lands); both clear on drop, making moves predictable.)",
+      "appearance": "Dimmed dragged block + glowing insertion line at the drop edge. (entry pass 2026-12-20: a dimmed dragged block + a glowing insertion line at the drop edge.)",
       "connections": [
         "F-drag-reorder",
         "C-block-grip",
@@ -2727,8 +2727,8 @@
       ],
       "verify": [],
       "function": "Page↔card conversion reachable in the UI via the textStyle model. Craft: cards transform pages into visually appealing cards.",
-      "design": "Convert page/card toggle driving the textStyle field.",
-      "appearance": "A page/card switch; doc reflows between page and card.",
+      "design": "Convert page/card toggle driving the textStyle field. (entry pass 2026-12-20: conversion is a model-level switch — the textStyle field drives page↔card rendering; converting reflows the same content between a page layout and a visually appealing card, with serialization preserving the choice.)",
+      "appearance": "A page/card switch; doc reflows between page and card. (entry pass 2026-12-20: a page/card switch (Configure Card modal, sweep 34); the doc reflows between page and card layouts.)",
       "connections": [
         "S-doc-view",
         "C-block-row",
@@ -2804,7 +2804,7 @@
       "verify": [],
       "function": "Search field to filter docs within a collection/space.",
       "design": "Slim input with a search glyph; filters the list live. (captured 2026-12-20: Craft's Drive header carries a search control; sort and more menus await observation — search filters members by title across table/gallery/kanban with a no-match state.",
-      "appearance": "Rounded input with magnifier icon; results filter as you type.",
+      "appearance": "Rounded input with magnifier icon; results filter as you type. (captured 2026-12-20: a rounded input with magnifier icon in the collection/Drive header; results filter as you type; a no-match state when empty.)",
       "connections": [
         "S-collections-view",
         "F-search",
@@ -3068,7 +3068,7 @@
       "verify": [],
       "function": "Legacy whiteboards (previous framework) cannot be opened directly: the block preview wears an 'Update Needed' label and stays visible/duplicable/movable until updated. Attempting to open one shows a migration dialog; 'Create new version' generates a new whiteboard directly below the original, copying all items into the new framework. The original block remains untouched as a reference; the migration can be repeated. Limitations: only the original version migrates (duplicates of legacy whiteboards do not); complex layering can leave text temporarily behind shapes, correctable via layer order. Very large boards (hundreds of elements) may render slower — split, separate topics, limit hi-res images, close other tabs/apps.",
       "design": "A preview label + a modal dialog gate the migration; the new block is generated in place (below the original) so content is preserved side-by-side.",
-      "appearance": "'Update Needed' label on the block preview; migration dialog with a 'Create new version' action.",
+      "appearance": "'Update Needed' label on the block preview; migration dialog with a 'Create new version' action. (captured 2026-12-20: an 'Update Needed' label on the block preview; a migration dialog with 'Create new version'; the new whiteboard block generates directly below the original, copying all items — the original stays as a reference.)",
       "connections": [
         "S-whiteboard-view",
         "C-whiteboard-canvas"
