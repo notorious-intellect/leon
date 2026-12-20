@@ -118,7 +118,8 @@
       "value": 4,
       "status": "done",
       "sources": [
-        "app capture"
+        "app capture",
+        "sweep 33-new-document.png, 36-blocks-inserted.png (2026-12-20)"
       ],
       "leon": "App.tsx .doc-meta + .toolbar",
       "journey": [
@@ -129,7 +130,7 @@
       ],
       "function": "Document title + metadata (author, dates) and the doc toolbar anchor. Craft: document header with title, cover image and meta; formatting via toolbar, slash menu, markdown and keyboard shortcuts.",
       "design": "Large title over a horizontal rule; muted meta row beneath; toolbar row with actions.",
-      "appearance": "Top of the doc canvas; large title, small gray meta (author · created · modified), toolbar beneath.",
+      "appearance": "Top of the doc canvas; large title, small gray meta (author · created · modified), toolbar beneath. The header row shows a back chevron, a circular + button, the document title with its folder tag (e.g. Unsorted) beneath, and the Share control.",
       "connections": [
         "S-doc-view",
         "S-toolbar-doc",
@@ -145,7 +146,8 @@
       "value": 4,
       "status": "done",
       "sources": [
-        "app capture"
+        "app capture",
+        "sweep 04-info-tab.png, 05-sidebar-hidden.png, 06-space-home.png, 09-navigation-menu.png (2026-12-20)"
       ],
       "leon": "panels.tsx InfoTab \\u2014 PROPERTIES (Created/Author), DOCUMENT REVIEW checklist, LOCATION/Backlinks/Comments, ACTIONS (Present \\u00b7 Move to\\u2026 \\u00b7 Star \\u00b7 Backups \\u00b7 Delete)",
       "journey": [
@@ -155,7 +157,7 @@
       "verify": [
         "P16"
       ],
-      "function": "Page Info / Actions inspector — properties, location, backlinks, comments, actions (Present, Move, Star, Backups, Delete). Craft: the right inspector panel — Page Info, Actions, properties and location; also hosts the Style, Format and Insert tabs.",
+      "function": "Page Info / Actions inspector — properties, location, backlinks, comments, actions (Present, Move, Star, Backups, Delete). Craft: the right inspector panel — Page Info, Actions, properties and location; also hosts the Style, Format and Insert tabs. (captured 2026-12-20: the Info tab splits into Page Info / Actions segments; Page Info shows PROPERTIES (Created, Updated, Author — e.g. 'Tim @NotoriousIntellect') and a DOCUMENT REVIEW checklist (Check Grammar and Spelling, Get Feedback on Structure, Check Tone of Voice, Ensure Clarity — each with an unchecked circle), while Actions lists Present, Move to…, Star Document, View Backups, Delete (red); a LOCATION section shows the doc's folder path (e.g. Repos / Unsorted).)",
       "design": "Right pane with tabbed Info/Actions sections; collapsible; property rows + review checklist.",
       "appearance": "Right region ~300px; muted section headers, property rows, action buttons; toggled by the info button.",
       "connections": [
@@ -173,7 +175,8 @@
       "value": 3,
       "status": "done",
       "sources": [
-        "app capture"
+        "app capture",
+        "sweep 36-blocks-inserted.png (2026-12-20)"
       ],
       "leon": "apps/leon-web/src/App.tsx doc-toolbar (back/add/avatars/assistant/info-toggle/share)",
       "journey": [
@@ -181,7 +184,7 @@
         "publish popover and assistant panel"
       ],
       "verify": [],
-      "function": "Doc-level actions: back chevron, add (+), Share, Assistant, info toggle. Craft: doc toolbar — back chevron, add, Share and Assistant; the formatting toolbar covers text style.",
+      "function": "Doc-level actions: back chevron, add (+), Share, Assistant, info toggle. Craft: doc toolbar — back chevron, add, Share and Assistant; the formatting toolbar covers text style. (captured 2026-12-20: the Share button wears a lock icon and a blue unread/collaborator dot; the Assistant pill floats bottom-right with a colored-ring logo.)",
       "design": "Horizontal toolbar above the doc; icon buttons; collaborator avatar stack.",
       "appearance": "Row atop the doc pane; back chevron + plus on the left, Share/Assistant/info on the right.",
       "connections": [
@@ -201,7 +204,8 @@
       "value": 2,
       "status": "done",
       "sources": [
-        "docs navigation/tabs"
+        "docs navigation/tabs",
+        "sweep 16-craft-menu.png (2026-12-20)"
       ],
       "leon": "apps/leon-web/src/panels.tsx TabStrip (role=tablist, close buttons)",
       "journey": [
@@ -210,7 +214,7 @@
       "verify": [],
       "function": "Horizontal tab strip for multiple open document tabs. Craft: tab management — manage tabs and navigate between open documents on macOS and iPad.",
       "design": "Row of tab chips above the canvas; active tab highlighted; per-tab close affordance.",
-      "appearance": "Under the title bar; tab pills with doc titles, active pill tinted, × on hover.",
+      "appearance": "Under the title bar; tab pills with doc titles, active pill tinted, × on hover. The strip is flanked by chrome: a sidebar-toggle icon with dropdown chevron (plus a blue notification dot), a Home icon, the tab pills (the active tab is a black pill with an ✕ close button), a bell-with-slash notifications-mute icon and a right-panel toggle with chevron.",
       "connections": [
         "S-app-shell",
         "S-doc-view"
@@ -225,16 +229,17 @@
       "value": 3,
       "status": "done",
       "sources": [
-        "docs search/quick-open"
+        "docs search/quick-open",
+        "sweep 07-quick-open.png, 08-quick-open-search.png (2026-12-20)"
       ],
       "leon": "apps/leon-web/src/panels.tsx QuickOpen (⌘K palette)",
       "journey": [
         "quick open jumps between documents"
       ],
       "verify": [],
-      "function": "Fuzzy-search overlay to jump to any doc/task by name. Craft: Quick Open opens any document, folder, space, view or daily note by name.",
+      "function": "Fuzzy-search overlay to jump to any doc/task by name. Craft: Quick Open opens any document, folder, space, view or daily note by name. (captured 2026-12-20: with an empty query the palette lists recent documents under a DOCUMENTS heading, each with its space name as subtitle and date-group headers like 'Yesterday, Thu, Dec 17'; typing a query adds a 'PAGES (from <space>)' section alongside the document matches.)",
       "design": "Centered modal search field over a dimmed backdrop; ranked result list with previews.",
-      "appearance": "Overlay panel, centered, rounded; search input + ranked results; Esc dismisses.",
+      "appearance": "Overlay panel, centered, rounded; search input + ranked results; Esc dismisses. Empty state shows recent documents; results are grouped by kind (DOCUMENTS / PAGES (from <space>)) with date headers.",
       "connections": [
         "S-app-shell",
         "F-search",
@@ -246,18 +251,19 @@
       "id": "S-settings",
       "code": "SCR-13",
       "kind": "screen",
-      "name": "Settings window (account, styles, on-device folders)",
+      "name": "Settings window (space + general tabs: Templates, Published Content, Stats, On-device Folders, Tags, Space Settings, Appearance & Sound, Language & Spelling, Advanced)",
       "value": 3,
       "status": "done",
       "sources": [
-        "user screenshot 2026-12-17"
+        "user screenshot 2026-12-17",
+        "sweep 17-settings-ondevice-folders.png … 25-settings-advanced.png (nine settings tabs, 2026-12-20)"
       ],
       "leon": "apps/leon-web/src/panels.tsx SettingsModal (appearance override + shortcuts)",
       "journey": [
         "settings dark override recolors the editor"
       ],
       "verify": [],
-      "function": "App settings — space, appearance, language, tags, templates, published content, stats, advanced. Craft: Settings — account, Spaces, styles, on-device folders, storage usage, version history and subscription/billing.",
+      "function": "App settings — space, appearance, language, tags, templates, published content, stats, advanced. Craft: Settings — account, Spaces, styles, on-device folders, storage usage, version history and subscription/billing. (captured 2026-12-20: the settings sidebar splits into Space Settings — Templates, Published Content, Stats, On-device Folders, Tags, Space Settings — and General Settings — Appearance & Sound, Language & Spelling, Advanced — under the space avatar + Free badge, space-name dropdown and a Craft Plus promo card. Templates: a Daily Note Template row ('None' + pencil) and a New Template button over an empty state ('Your custom templates will be saved here…' + Learn more). Published Content: a View Analytics row + publish empty state. Stats: Storage Limit 38 MB / 1 GB, Documents 11, Blocks 544, Pages 33, Words 6,302, Characters 37,918, Reading Time 39m 23s. On-device Folders: folder rows (e.g. Repos · 2.2 MB) + an add button. Tags: a Use Tags toggle, an Ignore List (Hex Color Value, Numbers) and Add Custom Rule. Space Settings: avatar + camera button and a Space Name field + pencil. Appearance & Sound: a System/Light/Dark theme picker, Interface Accent Color (rainbow wheel + swatch row), Enable Sound / Enable Haptics, Apply Document Style to the App, Reduce Animations. Language & Spelling: Language → English, Spelling → Disabled. Advanced: Completed Tasks in Docs (Strikethrough), Date Links (Badge), Customize Left Sidebar, Start Week On (Sunday), Default Start of Day Time (9:00 AM), Quick Entry keyboard shortcut (^ Space), plus an Editing section.)",
       "design": "Left settings-nav + right content pane; grouped preference rows.",
       "appearance": "Full-canvas settings screen; left nav of setting groups, right pane with toggles/inputs.",
       "connections": [
@@ -275,7 +281,8 @@
       "status": "done",
       "sources": [
         "app capture",
-        "docs tasks"
+        "docs tasks",
+        "sweep 10-tasks-view.png (2026-12-20)"
       ],
       "leon": "App.tsx nav tasks group",
       "journey": [
@@ -284,7 +291,7 @@
       "verify": [
         "P1"
       ],
-      "function": "Task list view — tasks across docs with dates and completion state. Craft: tasks across documents — Inbox, Today, Upcoming and All tabs, each with its own sorting, grouping and display options, plus a Logbook of completed tasks.",
+      "function": "Task list view — tasks across docs with dates and completion state. Craft: tasks across documents — Inbox, Today, Upcoming and All tabs, each with its own sorting, grouping and display options, plus a Logbook of completed tasks. (captured 2026-12-20: the Tasks view has a header + Tasks title, a filter segmented control (Inbox | Today | Upcoming | All), a view-mode toggle, a ⋯ menu and a search field; task rows are grouped under their source document (each group header carries a ⋯ menu) and show a reference tag with the source doc's glyph + name.)",
       "design": "List/table of task rows; checkbox, title, due date; filters and sort.",
       "appearance": "Full-canvas list; rows with checkboxes + due badges; filter/sort controls.",
       "connections": [
@@ -328,7 +335,8 @@
       "status": "done",
       "sources": [
         "docs daily-notes",
-        "app capture"
+        "app capture",
+        "sweep 12-daily-note.png (2026-12-20)"
       ],
       "leon": "App.tsx ensureDailyDoc",
       "journey": [
@@ -339,7 +347,7 @@
       ],
       "function": "The auto-created daily journal document (one per day). Craft: daily notes capture thoughts and plans as automatically organized daily pages.",
       "design": "A normal doc pre-tagged with today's date; autocreated on first use each day.",
-      "appearance": "Doc canvas with a dated title; otherwise identical to S-doc-view but auto-generated.",
+      "appearance": "Doc canvas with a dated title; otherwise identical to S-doc-view but auto-generated. The daily-note document is titled 'Today, Fri, Dec 18' with 'Today,' rendered in blue, a date stepper (< Dec 18, 2026 >) in the header, and an empty body with a caret; a floating pill with a circular right-arrow and ⋯ sits at the bottom center.",
       "connections": [
         "S-doc-view",
         "F-daily-note-autocreate",
@@ -355,7 +363,8 @@
       "value": 4,
       "status": "done",
       "sources": [
-        "docs whiteboards"
+        "docs whiteboards",
+        "sweep 54-whiteboard-context-menu.png (2026-12-20)"
       ],
       "leon": "BlockView.tsx svg.wb",
       "journey": [
@@ -366,7 +375,7 @@
       ],
       "function": "Infinite whiteboard canvas for freeform diagrams. Craft: whiteboards — infinite canvas for visual thinking, diagramming and freeform collaboration.",
       "design": "Zoomable/pannable canvas; floating shapes and sticky notes; minimal chrome.",
-      "appearance": "Full-canvas dotted/grid background; draggable objects; zoom controls.",
+      "appearance": "Full-canvas dotted/grid background; draggable objects; zoom controls. An empty whiteboard block renders as a large placeholder reading 'Tap to start whiteboard' inside a blue-outlined (selected) frame with a six-dot drag handle on the left and a ⋯ menu on the right.",
       "connections": [
         "S-app-shell",
         "C-whiteboard-canvas",
@@ -383,7 +392,8 @@
       "status": "done",
       "sources": [
         "docs collections",
-        "website"
+        "website",
+        "sweep 39-add-field-modal.png (2026-12-20)"
       ],
       "leon": "apps/leon-web/src/panels.tsx CollectionView (table/gallery/kanban)",
       "journey": [
@@ -394,7 +404,7 @@
       ],
       "function": "Browse documents grouped into collections and folders. Craft: collections — database-style tables and visual gallery cards; Table, Gallery and Kanban views with sorting, filtering and grouping, switchable instantly.",
       "design": "Grid or list of collection cards; expand to reveal contained documents.",
-      "appearance": "Full-canvas list/grid; collection rows with doc counts; expand chevrons.",
+      "appearance": "Full-canvas list/grid; collection rows with doc counts; expand chevrons. Collection cards render as a grid of cards each carrying a 'Title' placeholder; the selected card is outlined blue.",
       "connections": [
         "S-app-shell",
         "C-collection-row",
@@ -410,16 +420,17 @@
       "value": 2,
       "status": "done",
       "sources": [
-        "docs calendar"
+        "docs calendar",
+        "sweep 11-calendar-view.png (2026-12-20)"
       ],
       "leon": "apps/leon-web/src/panels.tsx CalendarMini (month grid, due dots, sync chips)",
       "journey": [
         "calendar day opens the daily note"
       ],
       "verify": [],
-      "function": "Month/week calendar of documents, tasks, and dated events. Craft: the sidebar Calendar view shows daily notes, scheduled tasks and synced events (Apple Calendar, Google Calendar, Outlook) for any day.",
+      "function": "Month/week calendar of documents, tasks, and dated events. Craft: the sidebar Calendar view shows daily notes, scheduled tasks and synced events (Apple Calendar, Google Calendar, Outlook) for any day. (captured 2026-12-20: the Calendar tab shows a filter group of checkboxes — Daily Notes / Tasks / Events — a 'Show Previous Days' button, and day cards for upcoming days: today's card (e.g. 'Dec 18 Today Friday') is highlighted and carries 'Add Task' and 'Create Daily Note' buttons; future day cards are dimmed.)",
       "design": "Calendar grid; day cells with event chips; click to open the linked item.",
-      "appearance": "Full-canvas calendar; month grid with dated entries; navigation arrows.",
+      "appearance": "Full-canvas calendar; month grid with dated entries; navigation arrows. Day cards carry inline Add Task / Create Daily Note actions; the today card is highlighted, future days dimmed.",
       "connections": [
         "S-app-shell",
         "F-calendar-sync",
@@ -590,7 +601,8 @@
       "status": "done",
       "sources": [
         "app capture",
-        "user screenshot"
+        "user screenshot",
+        "sweep 52-sidebar-row-menu.png (2026-12-20)"
       ],
       "leon": "App.tsx nav rows",
       "journey": [
@@ -720,14 +732,15 @@
       "value": 3,
       "status": "done",
       "sources": [
-        "app capture"
+        "app capture",
+        "sweep 14-starred.png (2026-12-20)"
       ],
       "leon": "App.tsx Section sec-starred",
       "journey": [],
       "verify": [
         "P1"
       ],
-      "function": "A starred document in the Starred group; quick access to favorites. Craft: starred documents get quick access from the sidebar.",
+      "function": "A starred document in the Starred group; quick access to favorites. Craft: starred documents get quick access from the sidebar. (captured 2026-12-20: the Starred view carries an explanatory banner — 'Star documents, pages, collection views, and folders you want to easily find later. Only you can see your starred items.' — and falls back to a 'This Folder is Empty' placeholder when nothing is starred.)",
       "design": "Same as a doc row with a filled star icon.",
       "appearance": "Doc row marked with a star glyph; tinted star.",
       "connections": [
@@ -744,14 +757,15 @@
       "value": 3,
       "status": "done",
       "sources": [
-        "website"
+        "website",
+        "sweep 39-add-field-modal.png, 37-collection-item-menu.png, 38-collection-submenu.png, 53-collection-add-view-menu.png (2026-12-20)"
       ],
       "leon": "App.tsx collections group",
       "journey": [],
       "verify": [
         "P1"
       ],
-      "function": "A collection (group of docs) in the sidebar; expands to its docs. Craft: collections organize content as database-style tables and gallery cards. Collection block (captured 2026-12-19): a card's right-click = Move out item (Beta) / Edit Properties ▸ (Items, Add Field) / Duplicate Item / Delete Item; the view-tab '+' opens Add Table View / Add Gallery View / Add Kanban View; Add Field opens a Field Name + Type modal.",
+      "function": "A collection (group of docs) in the sidebar; expands to its docs. Craft: collections organize content as database-style tables and gallery cards. Collection block (captured 2026-12-19): a card's right-click = Move out item (Beta) / Edit Properties ▸ (Items, Add Field) / Duplicate Item / Delete Item; the view-tab '+' opens Add Table View / Add Gallery View / Add Kanban View; Add Field opens a Field Name + Type modal. Add Field (captured 2026-12-20): a Field Name input with a T icon button, a Type dropdown preset to Text, and Cancel / Add buttons.",
       "design": "Collection icon + name + count + expand chevron.",
       "appearance": "Row with collection glyph, name, doc-count badge; expands to children.",
       "connections": [
@@ -770,7 +784,8 @@
       "status": "done",
       "sources": [
         "app capture",
-        "docs blocks"
+        "docs blocks",
+        "sweep 40-block-context-menu.png (2026-12-20)"
       ],
       "leon": "App.tsx .col > div",
       "journey": [
@@ -850,7 +865,8 @@
       "value": 4,
       "status": "done",
       "sources": [
-        "docs code"
+        "docs code",
+        "sweep 56-code-block-edit-menu.png (2026-12-20)"
       ],
       "leon": "BlockView.tsx code",
       "journey": [
@@ -1059,7 +1075,8 @@
       "value": 3,
       "status": "done",
       "sources": [
-        "docs mermaid"
+        "docs mermaid",
+        "sweep 50-mermaid-context-menu.png, 51-mermaid-code-editor.png (2026-12-20)"
       ],
       "leon": "apps/leon-web/src/mermaid.ts + BlockView diagram case (SVG, arrowheads)",
       "journey": [
@@ -1663,14 +1680,15 @@
       "value": 4,
       "status": "done",
       "sources": [
-        "docs export"
+        "docs export",
+        "sweep 35-image-file-picker.png (2026-12-20)"
       ],
       "leon": "leon-desktop/src-tauri/src/main.rs",
       "journey": [],
       "verify": [
         "P19"
       ],
-      "function": "Native open/save/export dialogs via the Tauri shell.",
+      "function": "Native open/save/export dialogs via the Tauri shell. (captured 2026-12-20: the file picker is the native NSOpenPanel — Recents/Shared/Favorites/Locations/Tags sidebar, iCloud cloud badges on synced files, a preview pane with metadata ('PDF document – 195 KB', Created date) and Cancel/Open buttons.)",
       "design": "Tauri file dialogs for open/save/export.",
       "appearance": "Native file picker dialogs.",
       "connections": [
@@ -1947,7 +1965,8 @@
       "value": 2,
       "status": "done",
       "sources": [
-        "docs shortcuts"
+        "docs shortcuts",
+        "sweep 26-file-menu.png … 32-help-menu.png (2026-12-20)"
       ],
       "leon": "\\u2318K quick open \\u00b7 \\u2318F find \\u00b7 \\u2318T today \\u00b7 / or \\\\ slash \\u00b7 Esc close",
       "journey": [
@@ -1957,7 +1976,7 @@
         "backslash inserts after the focused block"
       ],
       "verify": [],
-      "function": "A keyboard shortcuts reference. Craft: keyboard shortcuts to navigate, edit and organize work faster.",
+      "function": "A keyboard shortcuts reference. Craft: keyboard shortcuts to navigate, edit and organize work faster. (captured 2026-12-20: Help ▸ Show Keyboard Shortcuts ⌘⇧, plus Show Markdown Shortcuts; the menu bar badges the command set — File: New Tab ⌘T, New Window ⇧⌘N, New Document ⌘N, New Task ⌘J, Copy Deeplink ⌥⌘L, Close Window ⌘W, Print ⌘P; Edit: Search ⌘F, Use Selection to Search ⌘E, Duplicate ⌘D, Add or View Comments ⇧⌘M, Group ⌘G; Format: Title ^1 … Caption ^6, Page ⇧⌘P, Card ⇧⌘L, Copy/Paste Format ⌥⌘C/⌥⌘V; View: Focus Mode ⌘., Toggle Left Sidebar ⌘\\, Enter Full Screen ⌘F, Actual Size ⌘0; Navigation: Back ⌘◀, Forward ⌘▶, Out ⌘[, Quick Open ⌘O, All Docs ⌥⌘1, Starred ⌥⌘2, Shared with Me ⌥⌘3, Tasks ⌥⌘4, Calendar ⌥⌘5, Daily Note ⌥⌘N; Quick Entry: ^ Space.)",
       "design": "Shortcut cheat-sheet view (Help ▸ Show Keyboard Shortcuts).",
       "appearance": "Two-column shortcut list; opens from Help.",
       "connections": [
@@ -2151,14 +2170,15 @@
       "value": 2,
       "status": "done",
       "sources": [
-        "docs templates"
+        "docs templates",
+        "sweep 18-settings-templates.png (2026-12-20)"
       ],
       "leon": "TemplatesModal creates docs from starter markdown",
       "journey": [
         "templates create a new document"
       ],
       "verify": [],
-      "function": "Templates — prebuilt doc structures. Craft: reusable doc/page structures plus a bindable Daily Note template chosen in Settings > Templates.",
+      "function": "Templates — prebuilt doc structures. Craft: reusable doc/page structures plus a bindable Daily Note template chosen in Settings > Templates. (captured 2026-12-20: Settings ▸ Templates shows a Daily Note Template row ('None' + a pencil edit button), a New Template button, and an empty state — 'Your custom templates will be saved here…' with a Learn more link.)",
       "design": "Template gallery + apply-to-new-doc.",
       "appearance": "Template cards; create a doc from a template.",
       "connections": [
@@ -2445,14 +2465,15 @@
       "status": "done",
       "sources": [
         "res.craft.do/assets/theme/cards (54 files in public/theme/cards)",
-        "pageStyleProps card-assets"
+        "pageStyleProps card-assets",
+        "sweep 34-configure-card-modal.png (2026-12-20)"
       ],
       "leon": "vendored theme/cards assets as collection gallery cards",
       "journey": [
         "collection view lists and opens documents"
       ],
       "verify": [],
-      "function": "Asset library for styled cards (covers, dividers, decorations). Craft: cards — custom backgrounds, colors, images and preview styles.",
+      "function": "Asset library for styled cards (covers, dividers, decorations). Craft: cards — custom backgrounds, colors, images and preview styles. (captured 2026-12-20: the Configure Card modal shows a live card preview ('Card Title' + placeholder media) flanked by ← / → style-cycling arrows and five pagination dots (active dot white), a full-width cyan 'Apply Style' button with a checkmark, a PREVIEWS 2×3 grid of style thumbnails (image+text — selected with a blue outline, rocket+emoji, two-column image/text, yellow polaroid, overlapping photos, none) and a CUSTOM BACKGROUND section with a 'Custom' label + a + button.)",
       "design": "Grid of asset thumbnails to insert/apply.",
       "appearance": "Thumbnail grid of decorative assets; click to apply.",
       "connections": [
@@ -2548,7 +2569,8 @@
       "value": 4,
       "status": "done",
       "sources": [
-        "Craft Style tab capture 2026-12-18 (.features/screens/leon-style-tab.png)"
+        "Craft Style tab capture 2026-12-18 (.features/screens/leon-style-tab.png)",
+        "sweep 03-style-tab.png (2026-12-20)"
       ],
       "leon": "apps/leon-web/src/panels.tsx StyleTab + style-assets.ts",
       "journey": [
@@ -2558,7 +2580,7 @@
       "verify": [
         "P21"
       ],
-      "function": "Document styling — fonts, colors, page width, cover image, theme. Craft: styling — customizable fonts, colors, backgrounds and cover images; backdrops, block colors, washi tape separators, cards, app styles and default page styles.",
+      "function": "Document styling — fonts, colors, page width, cover image, theme. Craft: styling — customizable fonts, colors, backgrounds and cover images; backdrops, block colors, washi tape separators, cards, app styles and default page styles. (captured 2026-12-20: the Style tab leads with a live 'Original' preview card, then All Styles / Tailored Style buttons, COLOR (Backdrop +, Document Color, Text Color), COVER (Cover Image +), SEPARATOR STYLE (Line selected among three), FONT (Aa System selected among type specimens) and ADVANCED (Wide Page toggle).)",
       "design": "Inspector-style panel with style controls (palette, fonts, width, cover).",
       "appearance": "Right/inspector panel; swatches, font pickers, width sliders, cover upload.",
       "connections": [
@@ -2654,7 +2676,8 @@
       "value": 5,
       "status": "done",
       "sources": [
-        "Craft capture 2026-12-18 (Getting Started doc + All Docs drive)"
+        "Craft capture 2026-12-18 (Getting Started doc + All Docs drive)",
+        "sweep 36-blocks-inserted.png, 54-whiteboard-context-menu.png, 55-file-card-context-menu.png (2026-12-20)"
       ],
       "leon": "panels.tsx EditBar (text: format; page: Page|Card + Move; other: Move) + App.tsx onMove splice",
       "journey": [
@@ -2662,7 +2685,7 @@
         "move bar reorders a non-text block"
       ],
       "verify": [],
-      "function": "A floating bar with text style / B / I / list controls while text is selected. Craft: the formatting toolbar covers text style while editing.",
+      "function": "A floating bar with text style / B / I / list controls while text is selected. Craft: the formatting toolbar covers text style while editing. (captured 2026-12-20: Craft also floats a block-level mini-toolbar near the canvas bottom while a block is selected — icon buttons for table / frame (whiteboard) / copy / link / add-comment and a ⋯ menu, or translate / comment / ⋯ on whiteboard and file cards; the selected block wears a blue outline with drag handles.)",
       "design": "Selection-anchored floating toolbar.",
       "appearance": "Floating pill over the selection with B/I/style buttons.",
       "connections": [
@@ -2705,14 +2728,15 @@
       "value": 5,
       "status": "done",
       "sources": [
-        "Craft capture 2026-12-18 (Getting Started doc + All Docs drive)"
+        "Craft capture 2026-12-18 (Getting Started doc + All Docs drive)",
+        "sweep 13-all-docs.png, 14-starred.png, 15-shared-with-me.png, 16-craft-menu.png (2026-12-20)"
       ],
       "leon": "panels.tsx CollectionView gallery + cardAccent ink-side rim + styles.css .template-grid .style-card",
       "journey": [
         "collection view lists and opens documents"
       ],
       "verify": [],
-      "function": "File-attachment cards (images, files) shown as draggable cards. Craft: cards transform pages into visually appealing visuals with custom backgrounds, colors, images and preview styles.",
+      "function": "File-attachment cards (images, files) shown as draggable cards. Craft: cards transform pages into visually appealing visuals with custom backgrounds, colors, images and preview styles. (captured 2026-12-20: the All Docs view is a masonry grid of document cards (dark/light/accent variants) under the active 'All Docs' tab pill; a floating bar over the grid offers view-mode icons (card, column, list), sort, ⋯ and a search+chevron control, with a + button beside the view title and its date subtitle. The Starred and Shared with Me views reuse the same frame: a subheader with back button, title, view-mode segmented control, sort, ⋯ and search, an info banner on Starred ('Star documents, pages, collection views, and folders you want to easily find later. Only you can see your starred items.'), and 'This Folder is Empty' placeholders.)",
       "design": "Card with thumbnail, filename, size; drag to insert into the doc.",
       "appearance": "Compact cards with preview thumbnails; grid or list; hover actions.",
       "connections": [
@@ -2780,7 +2804,8 @@
       "value": 4,
       "status": "done",
       "sources": [
-        "Craft captures 2026-12-18: Tasks panel = doc checklists grouped under their heading ('Get stuff done') with a ⋯ menu; Attachments panel (x=162,y=137) = Media thumbnails + Links link cards with metadata (Tech Dad · 14:43 min · 17,986 views); Find panel (x=208,y=137) = 'Text in document' field + 'No results in doc'"
+        "Craft captures 2026-12-18: Tasks panel = doc checklists grouped under their heading ('Get stuff done') with a ⋯ menu; Attachments panel (x=162,y=137) = Media thumbnails + Links link cards with metadata (Tech Dad · 14:43 min · 17,986 views); Find panel (x=208,y=137) = 'Text in document' field + 'No results in doc'",
+        "sweep 33-new-document.png (2026-12-20)"
       ],
       "leon": "App.tsx sec-outline (OutlineNav) + sec-tasks (vault-wide, counted) + sec-attachments (AttachmentsNav) + FindBar (⌘F)",
       "journey": [
@@ -2788,7 +2813,7 @@
         "attachments section lists doc media and links"
       ],
       "verify": [],
-      "function": "Control to switch the sidebar's section/mode (space switcher). Craft: the document sidebar's four-icon view switcher (Table of Contents / Tasks / Attachments / Find).",
+      "function": "Control to switch the sidebar's section/mode (space switcher). Craft: the document sidebar's four-icon view switcher (Table of Contents / Tasks / Attachments / Find). (captured 2026-12-20: the four-icon row below the doc header = list/outline (active, filled pill), check-in-circle, paperclip and bookmark/flag icons; beneath it the Table of Contents section reads 'Table of Contents — Use titles, pages or cards to create a table of contents.', and a small two-dot pill sits at the sidebar's bottom-left.)",
       "design": "Header control with the current space/name + dropdown.",
       "appearance": "Top-of-sidebar label/dropdown; click switches space or section.",
       "connections": [
@@ -2806,7 +2831,8 @@
       "value": 3,
       "status": "done",
       "sources": [
-        "Craft capture 2026-12-18 (Insert tab at x=929,y=74: 'Drag and drop any item to the document' hint + search field + four groups; NESTED CONTENT partially read)"
+        "Craft capture 2026-12-18 (Insert tab at x=929,y=74: 'Drag and drop any item to the document' hint + search field + four groups; NESTED CONTENT partially read)",
+        "sweep 01-doc-find-panel.png, 33-new-document.png, 36-blocks-inserted.png (2026-12-20)"
       ],
       "leon": "panels.tsx INSERT_GROUPS + InsertTab (insert-tab, insert-<key>, search field) + the slash menu (slash-<key>, opened by \\\\ or /); insertFresh inserts after the focused block",
       "journey": [
@@ -2815,7 +2841,7 @@
         "backslash inserts after the focused block"
       ],
       "verify": [],
-      "function": "Tab or button to insert new content/blocks (the + menu). Craft: the slash menu inserts block types (page, card, task list, table, whiteboard, image, file, etc.).",
+      "function": "Tab or button to insert new content/blocks (the + menu). Craft: the slash menu inserts block types (page, card, task list, table, whiteboard, image, file, etc.). (captured 2026-12-20 across three docs: the SUGGESTED group is dynamic — it varies per document — while RICH BLOCKS (Table, Smart Link, Whiteboard, Code Block, Formula, Mermaid) and COLLECTIONS (Table, Gallery, Kanban) stay constant; NESTED CONTENT holds two cut-off tiles; the Search field carries a keyboard-shortcut badge and the drag hint reads 'Drag and drop any item to the document.')",
       "design": "A + affordance opening an insert menu of block types.",
       "appearance": "Plus button in the toolbar or a tab; opens the insert palette.",
       "connections": [
@@ -2860,7 +2886,8 @@
       "value": 3,
       "status": "done",
       "sources": [
-        "Craft capture 2026-12-18 (Format tab at x=966,y=74; the FONT section is clipped by the window edge)"
+        "Craft capture 2026-12-18 (Format tab at x=966,y=74; the FONT section is clipped by the window edge)",
+        "sweep 02-format-tab.png (2026-12-20)"
       ],
       "leon": "panels.tsx FormatTab (format-tab; textstyle-*, fmt-*, liststyle-*, fmt-deco-*, fmt-color-*, fmt-font-*, fmt-group-page/card) \\u2014 toggles the focused text block in place",
       "journey": [
@@ -2901,6 +2928,56 @@
         "C-block-row"
       ],
       "location": "In-document block slot — wherever a Craft doc embeds a collection (e.g. the Getting Started 👋 and Kitchen Sink docs); insertable from the insert menu's Collections group."
+    },
+    {
+      "id": "X-menu-bar",
+      "code": "CMP-49",
+      "kind": "component",
+      "name": "macOS app menu bar (File / Edit / Format / View / Navigation / Window / Help)",
+      "value": 3,
+      "status": "partial",
+      "sources": [
+        "sweep 26-file-menu.png, 27-edit-menu.png, 28-format-menu.png, 29-view-menu.png, 30-navigation-menu.png, 31-window-menu.png, 32-help-menu.png (2026-12-20)"
+      ],
+      "leon": "Tauri shell provides the native menu bar; leon covers the command surface through toolbar buttons, panels and shortcuts — no per-menu NSMenu inventory yet.",
+      "journey": [],
+      "verify": [],
+      "function": "The native macOS menu bar carries Craft's full command surface between the app menu and Help. File: New Tab ⌘T, New Window ⇧⌘N, Quick Entry, New Document ⌘N, New Task ⌘J, Copy Deeplink ⌥⌘L, Copy Markdown Deeplink, Close Window ⌘W, Print ⌘P. Edit: Undo/Redo, Search ⌘F, Use Selection to Search ⌘E, Copy, Copy As▸, Duplicate ⌘D, Delete, Cut, Paste, Paste without Formatting, Add or View Comments ⇧⌘M, Remind me▸, Group ⌘G, Ungroup, Move▸, Select▸, Substitutions▸, Writing Tools▸, AutoFill, Start Dictation, Emoji & Symbols. Format: Copy/Paste Format ⌥⌘C/⌥⌘V, Clear Format, Increase/Decrease Font Size, Title ^1 / Subtitle ^2 / Heading ^3 / Strong ^4 / Body ^5 / Caption ^6, Page ⇧⌘P, Card ⇧⌘L, Indentation▸, List▸, Decorations▸, Text▸. View: Focus Mode ⌘., Toggle Left Sidebar ⌘\\, Present, Enter Full Screen ⌘F, Tab Bar▸, Actual Size ⌘0, Zoom In/Out. Navigation: Back ⌘◀, Forward ⌘▶, Out ⌘[, Quick Open ⌘O, All Docs ⌥⌘1, Starred ⌥⌘2, Shared with Me ⌥⌘3, Tasks ⌥⌘4, Calendar ⌥⌘5, Daily Note ⌥⌘N. Window: Minimize, Zoom, Fill, Center, Move & Resize▸, Full Screen Tile▸, Move to▸, Bring All to Front, Remove Window from Set, tab commands (Next/Previous Tab, Reopen Last Closed Tab, Move Tab to Another Window▸), Float Window on Top. Help: Visit Craft Website, Visit the Craft Community, Show Keyboard Shortcuts ⌘⇧,, Show Markdown Shortcuts, Report Sync Error.",
+      "design": "Seven Craft menus (File, Edit, Format, View, Navigation, Window, Help) beside the app menu; shortcut badges right-aligned; ▸ submenu arrows; separators group related commands; checkmarks mark the active tab/window.",
+      "appearance": "Native macOS menu bar at the top of the screen; menus drop down as native panels; the Help menu opens with a search field; the Window menu checkmarks the focused document tab (e.g. ✓NOTORIOUS INTELLECT).",
+      "connections": [
+        "FEAT-19 keyboard shortcuts reference (same command set)",
+        "SCR-10 Quick Open (⌘O)",
+        "SCR-14 left navigation views (⌥⌘1–⌥⌘5)",
+        "SCR-17 tab strip (Window tab commands)",
+        "SCR-05 doc formatting (Format ^1–^6, ⇧⌘P/⇧⌘L)",
+        "FEAT-12 daily note (⌥⌘N, New Task ⌘J)"
+      ],
+      "location": "macOS menu bar, top of the screen; Craft's menus sit between the app menu and Help."
+    },
+    {
+      "id": "X-block-toolbar",
+      "code": "CMP-50",
+      "kind": "component",
+      "name": "Floating block toolbar (block-level pill: table / frame / copy / link / comment / ⋯)",
+      "value": 3,
+      "status": "partial",
+      "sources": [
+        "sweep 36-blocks-inserted.png, 54-whiteboard-context-menu.png, 55-file-card-context-menu.png (2026-12-20)"
+      ],
+      "leon": "No floating pill yet — block actions live in the ⋯ menus and the selection edit bar (BEH-02).",
+      "journey": [],
+      "verify": [],
+      "function": "A floating mini-toolbar that hovers near the canvas while a block is selected or focused, offering block-level actions: table, frame (whiteboard), copy, link, add-comment and a ⋯ menu; on whiteboard and file cards the same pill shows translate / comment / ⋯. Distinct from the text-selection edit bar (BEH-02): this one acts on the block, not the selection.",
+      "design": "Rounded dark pill floating over the document canvas near the selected block; a row of icon buttons; ⋯ opens the block context menu; the selected block wears a blue outline with drag handles.",
+      "appearance": "Small floating toolbar with ~6 icon buttons near the bottom of the focused block; observed over a whiteboard block (blue outline, 'Tap to start whiteboard', six-dot drag handle, ⋯) and a file card (PDF thumbnail, name, type, size).",
+      "connections": [
+        "CMP-03 block row menu (⋯ target)",
+        "BEH-02 floating edit bar (selection-level sibling)",
+        "BEH-03 edit-state wash on the focused block",
+        "SCR-21 whiteboard block"
+      ],
+      "location": "Overlay on the document canvas, anchored near the focused block."
     }
   ]
 }
