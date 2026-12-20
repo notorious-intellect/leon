@@ -588,8 +588,8 @@
         "P6"
       ],
       "function": "Section header in the sidebar that groups nav rows and collapses/expands them.",
-      "design": "Uppercase muted label + disclosure chevron; toggles the group's rows.",
-      "appearance": "Small-caps muted header with a chevron; indented rows beneath when expanded.",
+      "design": "Uppercase muted label + disclosure chevron; toggles the group's rows. (entry pass 2026-12-20: the header is the group's only chrome — uppercase muted label + disclosure chevron; collapsing hides the rows but keeps the header, so group state persists across sessions; flat groups (no children) render the header without a chevron.)",
+      "appearance": "Small-caps muted header with a chevron; indented rows beneath when expanded. (entry pass 2026-12-20: small-caps muted header with a chevron at the group's left; expanded groups show indented rows beneath; the header row itself is clickable anywhere, not just the chevron.)",
       "connections": [
         "S-sidebar-nav",
         "C-doc-row",
@@ -618,8 +618,8 @@
         "P9"
       ],
       "function": "A document in the sidebar nav; click to open, chevron for quick actions. Craft: documents are the building blocks of Craft; manage them across platforms. Sidebar-row menu (captured 2026-12-19): right-click a document row = Open in New Tab / Open in New Window / Star / Copy / Copy Link / Copy As ▸ / Duplicate / Move to… ▸ / Export As ▸ / Delete.",
-      "design": "Title row with hover chevron/menu; selected row tinted; optional star/folder icon.",
-      "appearance": "Single ellipsized title line; hover reveals a ⋯ menu; active row background-tinted.",
+      "design": "Title row with hover chevron/menu; selected row tinted; optional star/folder icon. (captured 2026-12-20: a sidebar-row menu is the row's action surface — right-click opens Open in New Tab / Open in New Window / Star / Copy / Copy Link / Copy As ▸ / Duplicate / Move to… ▸ / Export As ▸ / Delete; rows themselves are title-only (no metadata), with the chevron/⋯ as the only hover affordance.)",
+      "appearance": "Single ellipsized title line; hover reveals a ⋯ menu; active row background-tinted. (captured 2026-12-20: single ellipsized title line, hover-revealed ⋯, active row background-tinted; optional star/folder glyph; the row carries no dates or counts — the menu carries the actions.)",
       "connections": [
         "S-sidebar-nav",
         "S-doc-view",
@@ -645,8 +645,8 @@
         "P1"
       ],
       "function": "A folder in the sidebar; expands to show contained docs/subfolders. Craft: folders and subfolders for hierarchy.",
-      "design": "Folder icon + name + expand chevron; indented children.",
-      "appearance": "Row with folder glyph; click expands; children indented beneath.",
+      "design": "Folder icon + name + expand chevron; indented children. (entry pass 2026-12-20: folder rows are the nav's hierarchy primitive — expand chevron toggles contained docs/subfolders recursively; folders can nest arbitrarily deep, each level indenting its children one step.)",
+      "appearance": "Row with folder glyph; click expands; children indented beneath. (entry pass 2026-12-20: row with folder glyph + name + expand chevron; click expands in place; children indent beneath; no per-row actions beyond the chevron (actions live in the row's ⋯ menu).",
       "connections": [
         "S-sidebar-nav",
         "C-nav-group",
@@ -671,8 +671,8 @@
       ],
       "verify": [],
       "function": "A task in the Tasks view or sidebar; checkbox to complete. Craft: tasks — checkbox, title, status badge and source-doc link; edit in place, bulk edit, duplicate, complete or cancel.",
-      "design": "Checkbox + title + optional due date; strikethrough when done.",
-      "appearance": "Row with round checkbox, task title, muted due badge; checked = struck through.",
+      "design": "Checkbox + title + optional due date; strikethrough when done. (entry pass 2026-12-20: the task row is a cross-view primitive — it appears in the Tasks view, sidebar and daily notes with the same anatomy (checkbox, title, status badge, source-doc link); completion is a single checkbox action, with bulk edit / duplicate / complete / cancel available from its menu; done tasks strike through and sink to the Logbook.",
+      "appearance": "Row with round checkbox, task title, muted due badge; checked = struck through. (entry pass 2026-12-20: row with round checkbox, task title, muted due-date badge and a source-doc reference tag (glyph + name); checked = struck-through title; status badges color-code doing/done/blocked.",
       "connections": [
         "S-tasks-view",
         "C-reminder-row",
@@ -696,8 +696,8 @@
         "P12"
       ],
       "function": "A reminder (date/time) in the Reminders view; click opens its doc. Craft: reminders for tasks, blocks and standalone follow-ups.",
-      "design": "Clock icon + title + time/date label; grouped by day.",
-      "appearance": "Row with clock glyph, reminder text, and a muted time badge.",
+      "design": "Clock icon + title + time/date label; grouped by day. (entry pass 2026-12-20: reminders are a date/time row parallel to tasks — tied to a task, a block or a standalone follow-up; the row's time/date label is the primary content and clicking it opens the linked doc; grouping is by day.",
+      "appearance": "Row with clock glyph, reminder text, and a muted time badge. (entry pass 2026-12-20: row with clock glyph + reminder text + muted time badge, under date-group headers; no checkbox (reminders fire rather than complete).",
       "connections": [
         "S-reminders",
         "C-task-row",
@@ -721,8 +721,8 @@
         "P13"
       ],
       "function": "A tag label used to filter/group docs; click filters by tag. Craft: tags categorize and quickly find related documents across spaces.",
-      "design": "Small rounded chip with a # tag name; muted fill.",
-      "appearance": "Pill-shaped chip, small text, subtle background; hover darkens.",
+      "design": "Small rounded chip with a # tag name; muted fill. (entry pass 2026-12-20: tag chips are the cross-space categorization primitive — click filters the doc list by tag; tags carry an Ignore List and custom rules in Settings (Use Tags toggle, Add Custom Rule), so tagging is opt-in per space.",
+      "appearance": "Pill-shaped chip, small text, subtle background; hover darkens. (entry pass 2026-12-20: pill-shaped chip with '#' + tag name, small text on a subtle fill; hover darkens; selected tag chips mark the active filter.",
       "connections": [
         "S-sidebar-nav",
         "F-tag-filter"
@@ -771,8 +771,8 @@
         "P1"
       ],
       "function": "A collection (group of docs) in the sidebar; expands to its docs. Craft: collections organize content as database-style tables and gallery cards. Collection block (captured 2026-12-19): a card's right-click = Move out item (Beta) / Edit Properties ▸ (Items, Add Field) / Duplicate Item / Delete Item; the view-tab '+' opens Add Table View / Add Gallery View / Add Kanban View; Add Field opens a Field Name + Type modal. Add Field (captured 2026-12-20): a Field Name input with a T icon button, a Type dropdown preset to Text, and Cancel / Add buttons.",
-      "design": "Collection icon + name + count + expand chevron.",
-      "appearance": "Row with collection glyph, name, doc-count badge; expands to children.",
+      "design": "Collection icon + name + count + expand chevron. (captured 2026-12-20: a collection row expands to its docs and carries a database-style action set at the item level — right-click a card = Move out item (Beta) / Edit Properties ▸ (Items, Add Field) / Duplicate Item / Delete Item; the view-tab '+' opens Add Table View / Add Gallery View / Add Kanban View, and Add Field opens a Field Name + Type modal — so views and fields are managed from the collection UI itself.)",
+      "appearance": "Row with collection glyph, name, doc-count badge; expands to children. (captured 2026-12-20: row with collection glyph, name and doc-count badge; the view-tab row exposes the '+' add-view control; edit-property and add-field flows are modals over the collection canvas.)",
       "connections": [
         "S-sidebar-nav",
         "S-collections-view",
@@ -801,8 +801,8 @@
         "P18"
       ],
       "function": "One content block in the document canvas (text, code, table, etc.). Craft: blocks and pages — the block-based structure lets you build documents that grow with your ideas. Block menu (captured 2026-12-19): right-click a block = Open Assistant / Add Comment / Add Reaction / Remind me ▸ / Cut / Copy / Copy Link to Block / Copy As ▸ / Paste / Duplicate / Format ▸ / Insert ▸ / Sort ▸ / Move To ▸ / Send To ▸ / Delete; Mermaid and Code-Block blocks add an Edit entry that opens the block's code-editor pane; file-attachment blocks omit Add Comment / Add Reaction / Remind me.",
-      "design": "WYSIWYG block with hover grip + drag handle; block-type affordances.",
-      "appearance": "A line/group of content; hover shows a left grip and + affordance.",
+      "design": "WYSIWYG block with hover grip + drag handle; block-type affordances. (captured 2026-12-20: the block menu is the block's full action surface — right-click = Open Assistant / Add Comment / Add Reaction / Remind me ▸ / Cut / Copy / Copy Link to Block / Copy As ▸ / Paste / Duplicate / Format ▸ / Insert ▸ / Sort ▸ / Move To ▸ / Send To ▸ / Delete; Mermaid blocks add their own code-editor entry; the block row itself stays visually clean until hover.)",
+      "appearance": "A line/group of content; hover shows a left grip and + affordance. (captured 2026-12-20: a line/group of content with no persistent chrome; hover reveals the left grip and + affordance, right-click opens the full menu; type-specific affordances (table controls, code copy button) appear per block type.)",
       "connections": [
         "S-doc-view",
         "C-block-grip",
@@ -827,8 +827,8 @@
       ],
       "verify": [],
       "function": "The handle to drag-reorder a block; click opens the block menu.",
-      "design": "Left-edge six-dot grip revealed on block hover.",
-      "appearance": "Small six-dot handle at a block's left margin; appears on hover.",
+      "design": "Left-edge six-dot grip revealed on block hover. (entry pass 2026-12-20: the grip is the block row's only persistent affordance — revealed on hover, it is both the drag-reorder target and the click-to-open-block-menu entry; the + affordance beside it opens the insert/slash path.",
+      "appearance": "Small six-dot handle at a block's left margin; appears on hover. (entry pass 2026-12-20: small six-dot handle at a block's left margin, appearing on hover; muted gray, brightening on hover/drag.",
       "connections": [
         "C-block-row",
         "F-drag-reorder"
@@ -853,8 +853,8 @@
         "P5"
       ],
       "function": "Editable rich-text content: paragraphs, headings, lists, quotes. Craft: text formatting — bold, italic, lists, and markdown shortcuts.",
-      "design": "WYSIWYG text with inline formatting; heading sizes; list bullets.",
-      "appearance": "Rendered text at the doc's type scale; headings larger/bolder; lists indented.",
+      "design": "WYSIWYG text with inline formatting; heading sizes; list bullets. (entry pass 2026-12-20: text blocks are the default canvas primitive — paragraphs, headings and lists all render WYSIWYG with markdown shortcuts as the fast path; formatting is inline (bold/italic/lists/quotes) with heading sizes from H1–H4.",
+      "appearance": "Rendered text at the doc's type scale; headings larger/bolder; lists indented. (entry pass 2026-12-20: rendered text at the doc's type scale — headings larger/bolder, lists indented with bullets/numbers; no visible chrome until hover (grip/+) or selection.",
       "connections": [
         "S-doc-view",
         "C-block-row",
@@ -882,7 +882,7 @@
         "P5"
       ],
       "function": "Monospaced code with syntax highlighting and a language label. Craft: code blocks with syntax highlighting and formatting options. Craft: a code-style block's context menu carries Edit, which opens a dedicated code-editor pane with the full app sidebar (captured 2026-12-19).",
-      "design": "Code card with a language tag, mono font, and padded lines.",
+      "design": "Code card with a language tag, mono font, and padded lines. (captured 2026-12-20: a code-style block's context menu carries Edit, which opens a dedicated code-editor pane with the full app sidebar — code editing leaves the inline canvas for a purpose-built pane rather than expanding in place.)",
       "appearance": "Tinted code panel, monospace text, optional copy button + language chip.",
       "connections": [
         "S-doc-view",
@@ -910,8 +910,8 @@
         "P10"
       ],
       "function": "Highlighted note/warning box with icon and tinted background. Craft: callout blocks highlight content with color.",
-      "design": "Rounded tinted panel with a leading icon and text.",
-      "appearance": "Pastel rounded box (info/warn/success) with an icon + body text.",
+      "design": "Rounded tinted panel with a leading icon and text. (entry pass 2026-12-20: callouts are the emphasis primitive — a tinted panel with a leading icon marking info/warn/success intent; color is the semantic carrier (dark-aware tinting), and the body text stays editable inside the panel.",
+      "appearance": "Pastel rounded box (info/warn/success) with an icon + body text. (entry pass 2026-12-20: pastel rounded box with an icon + body text; tint varies by intent (info/warn/success); dark mode swaps to deeper tints.",
       "connections": [
         "S-doc-view",
         "C-block-row"
@@ -936,8 +936,8 @@
         "P3"
       ],
       "function": "Rendered mathematical expression (LaTeX). Craft: math formulas — LaTeX equations, inline or as standalone formula blocks.",
-      "design": "Centered rendered math; source editable on click.",
-      "appearance": "Rendered equation in italic serif math glyphs.",
+      "design": "Centered rendered math; source editable on click. (entry pass 2026-12-20: math blocks render LaTeX inline or standalone; the source is editable on click (rendered ↔ source toggle), so authoring stays WYSIWYG.",
+      "appearance": "Rendered equation in italic serif math glyphs. (entry pass 2026-12-20: rendered equation in italic serif math glyphs, centered or inline; source view shows the raw LaTeX in mono.",
       "connections": [
         "S-doc-view",
         "C-block-row"
@@ -961,8 +961,8 @@
         "P5"
       ],
       "function": "A progress bar / percentage indicator block. Craft: widgets — progress and status blocks render live state.",
-      "design": "Horizontal bar with fill + optional percent label.",
-      "appearance": "Rounded track with a colored fill; percent text beside it.",
+      "design": "Horizontal bar with fill + optional percent label. (entry pass 2026-12-20: progress blocks are live-state widgets — a bar + optional percent label rendering state inside docs; they read from task/progress data rather than holding static text.",
+      "appearance": "Rounded track with a colored fill; percent text beside it. (entry pass 2026-12-20: rounded track with a colored fill proportional to the value; percent text beside or inside the bar.",
       "connections": [
         "S-doc-view",
         "C-block-row",
@@ -987,8 +987,8 @@
         "P10"
       ],
       "function": "A small status/label badge (task state, priority). Craft: status badges (doing/done/blocked) track task state.",
-      "design": "Pill badge with icon + label; color-coded by state.",
-      "appearance": "Compact colored pill with short text/icon.",
+      "design": "Pill badge with icon + label; color-coded by state. (entry pass 2026-12-20: status badges are the task-state primitive (doing/done/blocked) — color-coded pills used in task rows, collection cards and the Tasks view; state changes come from the checkbox or the badge's own menu.",
+      "appearance": "Compact colored pill with short text/icon. (entry pass 2026-12-20: compact colored pill with short text/icon — doing (blue/amber), done (green), blocked (red); sits inline after the task title.",
       "connections": [
         "C-task-row",
         "C-progress"
@@ -1013,8 +1013,8 @@
         "P3"
       ],
       "function": "Auto-generated outline of the doc's headings; click to jump. Craft: table of contents block for document structure.",
-      "design": "Indented heading list; current-section highlight.",
-      "appearance": "Vertical list of headings indented by level; active row marked.",
+      "design": "Indented heading list; current-section highlight. (entry pass 2026-12-20: the TOC block is an auto-generated outline of the doc's headings — click jumps to the section; it regenerates as headings change and indents by heading level.",
+      "appearance": "Vertical list of headings indented by level; active row marked. (entry pass 2026-12-20: vertical list of headings indented by level; current-section row highlighted as the reader scrolls.",
       "connections": [
         "S-doc-view",
         "S-info-panel",
@@ -1040,8 +1040,8 @@
         "P3"
       ],
       "function": "Collapsible section that expands/collapses its content. Craft: toggles collapse and expand content blocks, keeping documents clean and organized.",
-      "design": "Header row with chevron; content revealed beneath on expand.",
-      "appearance": "Titled row with a ▸/▾ chevron; indented body when open.",
+      "design": "Header row with chevron; content revealed beneath on expand. (entry pass 2026-12-20: toggles are the organization primitive — collapsible sections keep long documents clean; the header row carries the title + chevron and the body reveals/hides beneath; state persists per block.",
+      "appearance": "Titled row with a ▸/▾ chevron; indented body when open. (entry pass 2026-12-20: titled row with ▸/▾ chevron; indented body when open; the header looks like a bold list item.",
       "connections": [
         "S-doc-view",
         "C-block-row"
@@ -1064,8 +1064,8 @@
         "P3"
       ],
       "function": "Side-by-side or inline text diff (additions/removals).",
-      "design": "Two-column or stacked diff with +/- coloring.",
-      "appearance": "Red strikethrough removals, green underlined additions; mono text.",
+      "design": "Two-column or stacked diff with +/- coloring. (entry pass 2026-12-20: diff blocks show additions/removals side-by-side or inline with +/- coloring — the canonical use is before/after text comparison in docs.",
+      "appearance": "Red strikethrough removals, green underlined additions; mono text. (entry pass 2026-12-20: red strikethrough removals, green underlined additions, mono text; two-column or stacked layout.",
       "connections": [
         "S-doc-view",
         "C-block-row"
@@ -1091,8 +1091,8 @@
         "P3"
       ],
       "function": "An embedded diagram (draw.io-style or whiteboard snippet). Craft: Mermaid diagrams — flowcharts, sequence diagrams, ER diagrams and other text-based diagrams.",
-      "design": "Canvas thumbnail that opens a full editor.",
-      "appearance": "Rendered diagram image/card; click to edit; toolbar on hover.",
+      "design": "Canvas thumbnail that opens a full editor. (entry pass 2026-12-20: Mermaid blocks are text-based diagrams (flowcharts, sequence, ER) — the source is a code block; rendering is automatic and the full editor opens from the block (a dedicated code-editor pane with the app sidebar for code-style blocks).",
+      "appearance": "Rendered diagram image/card; click to edit; toolbar on hover. (entry pass 2026-12-20: rendered diagram image/card in the canvas; click opens the editor; toolbar on hover.",
       "connections": [
         "S-whiteboard-view",
         "C-whiteboard-canvas",
@@ -1118,7 +1118,7 @@
         "P3"
       ],
       "function": "Grid table with editable cells, headers, and add/remove rows. Craft: tables — create and format tables, use formulas, sort data. LEON imports the wire's markdown grid (rowIds / clearCellFills / tableFormatting are Craft-side view state); an all-empty grid (Kitchen Sink, captured 2026-12-20) renders as a real table — separator rows are detected per-cell (dashes/colons only), so blank rows are content, not separators.",
-      "design": "Bordered grid; header row; per-row/column controls on hover.",
+      "design": "Bordered grid; header row; per-row/column controls on hover. (captured 2026-12-20: LEON imports the wire's markdown grid (rowIds / clearCellFills / tableFormatting are Craft-side view state); an all-empty grid renders as a real table — separator rows are detected per-cell (dashes/colons only), so blank rows are content, not separators.)",
       "appearance": "Cell grid with light borders; hover row highlights; +/⋯ controls.",
       "connections": [
         "S-doc-view",
@@ -1144,8 +1144,8 @@
         "P20"
       ],
       "function": "A pasted URL rendered as a rich preview card (OpenGraph). Craft: files and links — attach files, create links, and embed rich link previews.",
-      "design": "Card with favicon, title, description, and thumbnail.",
-      "appearance": "Rounded card with site metadata; click opens the link.",
+      "design": "Card with favicon, title, description, and thumbnail. (entry pass 2026-12-20: embed blocks turn a pasted URL into an OpenGraph rich-preview card — favicon, title, description and thumbnail fetched from the target; click opens the link.",
+      "appearance": "Rounded card with site metadata; click opens the link. (entry pass 2026-12-20: rounded card with site metadata (favicon + title + description + thumbnail); bordered, clickable.",
       "connections": [
         "S-doc-view",
         "C-block-row",
@@ -1172,8 +1172,8 @@
         "P20"
       ],
       "function": "An embedded social post (tweet) as a card. Craft: embeds — Figma, YouTube, tweets and more render as rich previews.",
-      "design": "Card with avatar, handle, text, and engagement.",
-      "appearance": "Social card with profile glyph, body text, and stats; bordered.",
+      "design": "Card with avatar, handle, text, and engagement. (entry pass 2026-12-20: tweet cards are a specific embed flavor — fetched via fxtwitter (avatar, name, text, engagement); part of Craft's embed family (Figma, YouTube, tweets) rendering as rich previews.",
+      "appearance": "Social card with profile glyph, body text, and stats; bordered. (entry pass 2026-12-20: social card with profile glyph, handle, body text and stats; bordered like other embeds.",
       "connections": [
         "S-doc-view",
         "C-embed-link",
@@ -1236,8 +1236,8 @@
         "P3"
       ],
       "function": "An embedded image with optional caption; resizable. Craft: media — add and manage images, videos, audio files and rich media content.",
-      "design": "Inline image with resize handles + caption field.",
-      "appearance": "Rendered image; hover shows resize corners + caption affordance.",
+      "design": "Inline image with resize handles + caption field. (entry pass 2026-12-20: image blocks are resizable with an optional caption field — media is first-class (images, videos, audio) and captions render beneath the image.",
+      "appearance": "Rendered image; hover shows resize corners + caption affordance. (entry pass 2026-12-20: rendered image; hover shows resize corners + caption affordance; caption in muted italic below.",
       "connections": [
         "S-doc-view",
         "C-block-row",
@@ -1261,8 +1261,8 @@
         "P3"
       ],
       "function": "An attached file (PDF, doc, etc.) shown as a downloadable card. Craft: attach files to documents.",
-      "design": "Card with file-type icon, name, and size; click to open/download.",
-      "appearance": "Compact card with a file glyph, filename, and size label.",
+      "design": "Card with file-type icon, name, and size; click to open/download. (entry pass 2026-12-20: file blocks are downloadable cards — file-type icon + name + size; click opens or downloads; the card is the attachment's whole UI in-canvas.",
+      "appearance": "Compact card with a file glyph, filename, and size label. (entry pass 2026-12-20: compact card with a file glyph, filename and size label; bordered, hover-lifted.",
       "connections": [
         "X-drive-cards",
         "C-image",
@@ -1288,8 +1288,8 @@
         "P11"
       ],
       "function": "A date chip marking a doc/task/event's date. Craft: date badges link to daily notes for quick time references.",
-      "design": "Small pill with a date; color-coded.",
-      "appearance": "Compact rounded badge with day/month text; tinted.",
+      "design": "Small pill with a date; color-coded. (entry pass 2026-12-20: date badges are the time-reference primitive — a chip marking a doc/task/event's date that links to the daily note for that day; color-coding carries recency/state.",
+      "appearance": "Compact rounded badge with day/month text; tinted. (entry pass 2026-12-20: compact rounded badge with day/month text, tinted; clicking opens the linked daily note.",
       "connections": [
         "C-task-row",
         "S-calendar-view",
@@ -1315,8 +1315,8 @@
         "P21"
       ],
       "function": "A header cover image/banner at the top of a doc. Craft: cover images — add and customize with cropping, positioning and aspect ratio options.",
-      "design": "Full-width image band above the title; optional upload/gradient.",
-      "appearance": "Wide image strip atop the doc; title overlays or sits below it.",
+      "design": "Full-width image band above the title; optional upload/gradient. (entry pass 2026-12-20: cover images are a per-doc header banner — add/customize with cropping, positioning and aspect-ratio options; the cover sits above the title and is part of the doc's identity (shared with themes/backdrops).",
+      "appearance": "Wide image strip atop the doc; title overlays or sits below it. (entry pass 2026-12-20: wide image strip atop the doc; title overlays or sits below it; crop/position controls appear on hover.",
       "connections": [
         "S-doc-header",
         "S-style-tab",
@@ -1342,8 +1342,8 @@
         "P5"
       ],
       "function": "Color palette control for the doc's accent/text colors. Craft: backdrops, document and text colors, fonts and washi tape separators, plus the Styles Gallery for preset looks.",
-      "design": "Grid of swatches; click applies an accent color.",
-      "appearance": "Row/grid of circular color swatches; selected one ringed.",
+      "design": "Grid of swatches; click applies an accent color. (entry pass 2026-12-20: the styling interpreter maps Craft's style vocabulary (backdrops, doc/text colors, fonts, washi separators, Styles Gallery presets) onto rendered output — one control surface (the Style tab) drives palette, typography and decoration together.",
+      "appearance": "Row/grid of circular color swatches; selected one ringed. (entry pass 2026-12-20: row/grid of circular color swatches (selected ringed) plus font pickers and backdrop/washi pickers in the Style tab; swatches apply to selected text or the whole doc.",
       "connections": [
         "S-style-tab",
         "C-text-block",
@@ -1367,8 +1367,8 @@
       ],
       "verify": [],
       "function": "The app/brand logo shown in chrome and empty states.",
-      "design": "Minimal mark; monochrome or accent.",
-      "appearance": "Small logo glyph in the sidebar header, empty states, and about.",
+      "design": "Minimal mark; monochrome or accent. (entry pass 2026-12-20: the brand mark is minimal chrome — monochrome or accent — shown in the sidebar header, empty states and about; it doubles as the app's identity in the workspace menu and share surfaces.",
+      "appearance": "Small logo glyph in the sidebar header, empty states, and about. (entry pass 2026-12-20: small logo glyph in the sidebar header, empty states and about; scales with the chrome, never inside the doc canvas.",
       "connections": [
         "S-app-shell",
         "S-sidebar-nav"
@@ -1395,8 +1395,8 @@
         "P8"
       ],
       "function": "The constrained ~700px reading/writing column width.",
-      "design": "Centered fixed-width column with generous side margins.",
-      "appearance": "Text column ~700px wide, centered on the paper field.",
+      "design": "Centered fixed-width column with generous side margins. (entry pass 2026-12-20: the ~700px reading column is the canvas's core constraint — a centered fixed-width column with generous side margins, keeping line lengths readable on wide windows; it applies to reading AND writing (no wide-edit mode).",
+      "appearance": "Text column ~700px wide, centered on the paper field. (entry pass 2026-12-20: text column ~700px wide, centered on the paper field; margins absorb the extra width.",
       "connections": [
         "S-doc-view",
         "S-style-tab"
@@ -1419,8 +1419,8 @@
         "P10"
       ],
       "function": "Light/dark (and system) appearance theme for the app. Craft: app styles extend a document's styling to the app interface, including dark mode.",
-      "design": "Theme tokens (bg, fg, accents) swapped by mode.",
-      "appearance": "Whole UI re-colors; dark = near-black field, light text.",
+      "design": "Theme tokens (bg, fg, accents) swapped by mode. (entry pass 2026-12-20: dark mode is a theme-token swap (bg/fg/accents by prefers-color-scheme or manual override) — Craft's app styles extend a document's styling to the interface, so dark mode recolors chrome AND doc surface together.",
+      "appearance": "Whole UI re-colors; dark = near-black field, light text. (entry pass 2026-12-20: whole UI re-colors — dark = near-black field, light text; light = warm neutral field; accent colors persist across modes.",
       "connections": [
         "S-settings",
         "C-styling-palette",
@@ -1446,8 +1446,8 @@
         "P16"
       ],
       "function": "Button that shows/hides the right info panel.",
-      "design": "Icon button (info/sidebar glyph) in the doc toolbar.",
-      "appearance": "Small icon button; toggles the inspector pane; active = pressed state.",
+      "design": "Icon button (info/sidebar glyph) in the doc toolbar. (entry pass 2026-12-20: the inspector toggle is the right pane's only control — an icon button in the doc toolbar showing/hiding the info panel; the pane's own tabs (Info/Format/Style) live inside it.",
+      "appearance": "Small icon button; toggles the inspector pane; active = pressed state. (entry pass 2026-12-20: small icon button (info/sidebar glyph) in the toolbar; active = pressed state; toggles the ~300px right pane.",
       "connections": [
         "S-toolbar-doc",
         "S-info-panel"
@@ -1470,8 +1470,8 @@
       ],
       "verify": [],
       "function": "Vertical guide line showing nesting/indent level in lists. Craft: a 5-level indentation limit designed for mobile readability and document structure.",
-      "design": "Thin vertical rule at the indent boundary.",
-      "appearance": "Faint vertical line at the left of nested list items.",
+      "design": "Thin vertical rule at the indent boundary. (entry pass 2026-12-20: indentation is capped at 5 levels (designed for mobile readability) — guide lines show nesting depth in lists; deeper nesting is expressed as nested toggles/collections rather than deeper indents.",
+      "appearance": "Faint vertical line at the left of nested list items. (entry pass 2026-12-20: faint vertical line at the left of nested list items; one rule per indent level.",
       "connections": [
         "C-text-block",
         "C-block-row"
@@ -2353,8 +2353,8 @@
         "P21"
       ],
       "function": "The doc's background backdrop (paper texture/gradient). Craft: backdrops, document and text colors, fonts and washi tape separators.",
-      "design": "Full-canvas background behind the page column.",
-      "appearance": "Warm neutral/texture field behind the doc; set per doc/theme.",
+      "design": "Full-canvas background behind the page column. (entry pass 2026-12-20: backdrops are a per-doc/theme background layer — image / gradient / solid / none — sitting behind the page column; they are part of the doc's style identity (paired with fonts and colors).",
+      "appearance": "Warm neutral/texture field behind the doc; set per doc/theme. (entry pass 2026-12-20: warm neutral/texture field behind the doc column; set per doc/theme; the column itself stays paper-white.",
       "connections": [
         "S-doc-view",
         "C-dark-mode",
@@ -2382,8 +2382,8 @@
         "P21"
       ],
       "function": "Decorative washi-tape / accent flourish on a doc. Craft: washi tape separators.",
-      "design": "Optional decorative element (tape corner, divider).",
-      "appearance": "Subtle decorative accent in styled docs.",
+      "design": "Optional decorative element (tape corner, divider). (entry pass 2026-12-20: washi separators are decorative tape/flourish accents — part of the style vocabulary (backdrops + colors + fonts + washi); applied as dividers or corner accents in styled docs.",
+      "appearance": "Subtle decorative accent in styled docs. (entry pass 2026-12-20: subtle decorative tape/divider accent in styled docs; optional, off by default.",
       "connections": [
         "S-style-tab",
         "C-style-backdrop"
@@ -2409,8 +2409,8 @@
         "P21"
       ],
       "function": "Font picker for the doc's typeface. Craft: customizable fonts (system, rounded, serif, mono pairs).",
-      "design": "Dropdown/list of font families with previews.",
-      "appearance": "Font selector showing family names in their own typeface.",
+      "design": "Dropdown/list of font families with previews. (entry pass 2026-12-20: font pairs are curated (system / rounded / serif / mono) rather than arbitrary families — each pair covers UI + body consistently; the picker previews each family in its own typeface.",
+      "appearance": "Font selector showing family names in their own typeface. (entry pass 2026-12-20: font selector showing family names rendered in their own typeface; selection applies doc-wide.",
       "connections": [
         "S-style-tab",
         "C-text-block",
@@ -2437,8 +2437,8 @@
         "P21"
       ],
       "function": "Control to set the doc's text/accent color. Craft: document and text colors (light/dark pairs).",
-      "design": "Swatch picker for text and accent colors.",
-      "appearance": "Color swatches/dropdown applied to selected text or the doc.",
+      "design": "Swatch picker for text and accent colors. (entry pass 2026-12-20: text color is a light/dark pair control — the chosen color adapts per mode; applies to selected text or the whole doc (document and text colors are separate controls).",
+      "appearance": "Color swatches/dropdown applied to selected text or the doc. (entry pass 2026-12-20: color swatches/dropdown applied to selected text or the doc; swatch grid in the Style tab.",
       "connections": [
         "S-style-tab",
         "C-styling-palette",
@@ -2568,8 +2568,8 @@
         "P21"
       ],
       "function": "Illustration/graphics set used across themes and empty states.",
-      "design": "A library of themed illustrations and icons.",
-      "appearance": "Decorative illustrations in onboarding, empty states, and themes.",
+      "design": "A library of themed illustrations and icons. (entry pass 2026-12-20: the graphics set is 78 real Craft assets pulled from res.craft.do (backdrops, washi, cards, covers) — committed and offline-served; it backs themes AND empty states/onboarding illustration, keeping leon's visuals on Craft's own asset pipeline.",
+      "appearance": "Decorative illustrations in onboarding, empty states, and themes. (entry pass 2026-12-20: decorative illustrations in onboarding, empty states and themes; warm Craft-illustration style, served from apps/leon-web/public/theme/**.",
       "connections": [
         "C-dark-mode",
         "S-settings",
@@ -2623,8 +2623,8 @@
       ],
       "verify": [],
       "function": "Library of saved style presets applied across docs. Craft: the Styles Gallery — browse preset looks; All Styles / Tailored Style cards.",
-      "design": "List/grid of style presets with previews.",
-      "appearance": "Preset cards/thumbnails; click applies a style set.",
+      "design": "List/grid of style presets with previews. (entry pass 2026-12-20: the Styles Gallery is preset-look browsing — All Styles / Tailored Style cards (e.g. Infinity Void); applying a preset sets backdrop + colors + fonts + separators as one bundle.",
+      "appearance": "Preset cards/thumbnails; click applies a style set. (entry pass 2026-12-20: preset cards/thumbnails with preview imagery; click applies the style set doc-wide; grouped All Styles / Tailored Style.",
       "connections": [
         "S-style-tab",
         "C-style-card-assets",
@@ -2778,8 +2778,8 @@
       ],
       "verify": [],
       "function": "Floating or sidebar outline of the doc's headings for navigation. Craft: the outline / table of contents navigation jumps the editor and carries the focused block.",
-      "design": "Compact heading list; current section highlighted.",
-      "appearance": "Vertical outline; indented headings; active row marked.",
+      "design": "Compact heading list; current section highlighted. (captured 2026-12-20: Craft parks the outline in the sidebar under a four-tab switcher (Table of Contents / Tasks / Attachments / Find) — the same list serves both navigation and focus-tracking (the outline carries the focused block).",
+      "appearance": "Vertical outline; indented headings; active row marked. (captured 2026-12-20: a compact indented heading list in the sidebar outline section; the active row tracks the focused block; four-tab switcher above scopes it to outline/tasks/attachments/find.)",
       "connections": [
         "S-doc-view",
         "C-toc",
@@ -2803,7 +2803,7 @@
       ],
       "verify": [],
       "function": "Search field to filter docs within a collection/space.",
-      "design": "Slim input with a search glyph; filters the list live.",
+      "design": "Slim input with a search glyph; filters the list live. (captured 2026-12-20: Craft's Drive header carries a search control; sort and more menus await observation — search filters members by title across table/gallery/kanban with a no-match state.",
       "appearance": "Rounded input with magnifier icon; results filter as you type.",
       "connections": [
         "S-collections-view",
@@ -2887,8 +2887,8 @@
       ],
       "verify": [],
       "function": "Menu to switch or manage workspaces/spaces. Craft: the document header's more/⋯ control — Show Daily Notes / Import / Export As / Export Daily Notes / Stats.",
-      "design": "Dropdown listing spaces with icons + active marker.",
-      "appearance": "Menu from the sidebar header; space rows; checkmark on active.",
+      "design": "Dropdown listing spaces with icons + active marker. (captured 2026-12-20: the workspace menu is the document header's more/⋯ control — the one Craft NSMenu the AX tree exposed: Show Daily Notes / Import ▸ (Markdown, Textbundle, Notion, Evernote, Google Docs, Readwise) / Export As ▸ (Markdown, Textbundle, PDF) / Export Daily Notes ▸ (All, Select Dates…) / Stats — import/export/daily-notes/stats all live here rather than in a separate workspace switcher.",
+      "appearance": "Menu from the sidebar header; space rows; checkmark on active. (captured 2026-12-20: an NSMenu dropdown from the header ⋯ control — plain text rows with ▸ submenu markers; no space icons or active checkmark (the workspace identity is the header's folder tag, not a menu).",
       "connections": [
         "S-sidebar-nav",
         "X-sidebar-switcher",
@@ -2913,8 +2913,8 @@
       ],
       "verify": [],
       "function": "Formatting controls (bold/italic/heading/list) for the selection. Craft: the right-panel Format tab — TITLES / CONTENT / GROUPS, an inline icon grid, DECORATIONS, COLOR swatches and FONT.",
-      "design": "Inline formatting toolbar or the Format menu's tab.",
-      "appearance": "Row of B/I/U/list/heading controls; appears on selection.",
+      "design": "Inline formatting toolbar or the Format menu's tab. (captured 2026-12-20: the Format tab is sectioned — TITLES / CONTENT / GROUPS + an inline icon grid + DECORATIONS + COLOR swatches + FONT — formatting is organized by block-role groups rather than a flat B/I/U row; LEON rebuilds the same sections over the focused block.",
+      "appearance": "Row of B/I/U/list/heading controls; appears on selection. (captured 2026-12-20: a right-panel tab with uppercase section headers (TITLES / CONTENT / GROUPS / DECORATIONS / COLOR / FONT), an inline grid of style icons, and color swatch rows; acts on the focused block, not a selection toolbar.",
       "connections": [
         "S-doc-view",
         "C-text-block",
