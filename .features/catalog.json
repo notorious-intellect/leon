@@ -365,7 +365,9 @@
       "sources": [
         "docs whiteboards",
         "sweep 54-whiteboard-context-menu.png (2026-12-20)",
-        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)"
+        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)",
+        "sweep 57-whiteboard-editor.png (2026-12-20)",
+        "sweep 67-whiteboard-block-after-close.png (2026-12-20)"
       ],
       "leon": "BlockView.tsx svg.wb",
       "journey": [
@@ -374,13 +376,14 @@
       "verify": [
         "P17"
       ],
-      "function": "Infinite whiteboard canvas for freeform diagrams. Craft: whiteboards — infinite canvas for visual thinking, diagramming and freeform collaboration. (docs 2026-12-20: creation — type /whiteboard + Return, or click + ▸ Whiteboard; the block then opens a FULL-SCREEN editing canvas on click. In-document it displays as a preview block showing a canvas snapshot: auto-updates after you close the whiteboard and adapts to the document's light/dark mode. Export: the macOS app has no Export menu — select the whiteboard and press ⇧⌥C to copy a PNG to the clipboard; Craft for web offers Export image (⌘⇧E) with PNG/SVG, background/dark-mode/embed-scene toggles and 1x/2x/3x scale. Collaboration: named cursors, live updates, automatic merge; edit access follows document permissions.)",
-      "design": "Zoomable/pannable canvas; floating shapes and sticky notes; minimal chrome. Editing opens a dedicated full-screen canvas (not an inline editor); the in-document block is a read-only snapshot preview.",
-      "appearance": "Full-canvas dotted/grid background; draggable objects; zoom controls. An empty whiteboard block renders as a large placeholder reading 'Tap to start whiteboard' inside a blue-outlined (selected) frame with a six-dot drag handle on the left and a ⋯ menu on the right.",
+      "function": "Infinite whiteboard canvas for freeform diagrams. Craft: whiteboards — infinite canvas for visual thinking, diagramming and freeform collaboration. (docs 2026-12-20: creation — type /whiteboard + Return, or click + ▸ Whiteboard; the block then opens a FULL-SCREEN editing canvas on click. In-document it displays as a preview block showing a canvas snapshot: auto-updates after you close the whiteboard and adapts to the document's light/dark mode. Export: the macOS app has no Export menu — select the whiteboard and press ⇧⌥C to copy a PNG to the clipboard; Craft for web offers Export image (⌘⇧E) with PNG/SVG, background/dark-mode/embed-scene toggles and 1x/2x/3x scale. Collaboration: named cursors, live updates, automatic merge; edit access follows document permissions.) (captured 2026-12-20: double-clicking the block opens a SEPARATE LeonWhiteboard app window — own pid, own menu bar (Apple/LeonWhiteboard/File/Edit/Format/View/Window/Help), AXWebArea 'Whiteboard', a webview app — not an in-document full-screen view; closing it (⌘W) returns to the document and refreshes the block's preview snapshot; an empty whiteboard restores the 'Tap to start whiteboard' placeholder. Editor hint text: 'Enter to add text, Cmd+↑↓ to create a flowchart' and 'To move canvas, hold Scroll wheel or Space while dragging, or use the hand tool'.)",
+      "design": "Zoomable/pannable canvas; floating shapes and sticky notes; minimal chrome. Editing opens a dedicated full-screen canvas (not an inline editor); the in-document block is a read-only snapshot preview. (captured 2026-12-20: the editor window is 1400×1050 with its own traffic lights and a hamburger menu button below them; the in-document block itself carries no drag handle and no ⋯ handle — only a static teal/blue selection outline when selected.)",
+      "appearance": "Full-canvas dotted/grid background; draggable objects; zoom controls. An empty whiteboard block renders as a large placeholder reading 'Tap to start whiteboard' inside a blue-outlined (selected) frame with a six-dot drag handle on the left and a ⋯ menu on the right. (captured 2026-12-20: after closing the editor the block renders as an empty bordered frame; undoing the drawn content returns the placeholder — the preview mirrors the whiteboard content and adapts to the document's light/dark mode.)",
       "connections": [
         "S-app-shell",
         "C-whiteboard-canvas",
-        "C-diagram"
+        "C-diagram",
+        "X-whiteboard-editor"
       ],
       "location": "Full-canvas view; a document type rendered as a board."
     },
@@ -1186,7 +1189,12 @@
       "status": "done",
       "sources": [
         "docs whiteboards",
-        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)"
+        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)",
+        "sweep 58-whiteboard-canvas-context.png (2026-12-20)",
+        "sweep 61-whiteboard-shape-context-menu.png (2026-12-20)",
+        "sweep 62-whiteboard-hamburger-menu.png (2026-12-20)",
+        "sweep 65-whiteboard-zen-mode.png (2026-12-20)",
+        "sweep 66-whiteboard-grid-on.png (2026-12-20)"
       ],
       "leon": "BlockView.tsx svg.wb",
       "journey": [
@@ -1195,12 +1203,14 @@
       "verify": [
         "P17"
       ],
-      "function": "The infinite drawing surface for whiteboard docs. Craft: whiteboard canvas — infinite canvas for visual thinking, diagramming and freeform collaboration. (docs 2026-12-20: canvas element vocabulary — freehand pencil strokes, arrows with customizable arrowheads at both ends, shapes (rectangle / diamond / ellipse) with fill + opacity, stroke + width and inner text (double-click to add), standalone text (font/size/color) and sticky notes (background color); media limits: up to 50 images and 10 videos per whiteboard, 100MB max per file. Background: grid styles Dots / Lines / Squares / None plus an arbitrary background color, visible both while editing and in the document preview.)",
-      "design": "Pan/zoom canvas with snapping shapes and sticky notes. Navigation: pan by two-finger drag or Space+drag; zoom by pinch, ⌘+/⌘- or the zoom controls; a zoom-reset button fits all content into view.",
-      "appearance": "Dotted/grid backdrop; draggable objects; zoom/pan controls.",
+      "function": "The infinite drawing surface for whiteboard docs. Craft: whiteboard canvas — infinite canvas for visual thinking, diagramming and freeform collaboration. (docs 2026-12-20: canvas element vocabulary — freehand pencil strokes, arrows with customizable arrowheads at both ends, shapes (rectangle / diamond / ellipse) with fill + opacity, stroke + width and inner text (double-click to add), standalone text (font/size/color) and sticky notes (background color); media limits: up to 50 images and 10 videos per whiteboard, 100MB max per file. Background: grid styles Dots / Lines / Squares / None plus an arbitrary background color, visible both while editing and in the document preview.) (captured 2026-12-20: the engine is Excalidraw — More tools ▸ Generate offers 'Mermaid to Excalidraw', and the sloppiness levels Architect/Artist/Cartoonist are Excalidraw's hand-drawn rendering styles. Canvas controls: Toggle grid ⌘' (dotted grid; Grid step configurable via the ⌥/ inspector), Snap to objects ⌥S, Zen mode ⌥Z (hides both side panels; an 'Exit zen mode' button replaces the help button). Canvas context menu (right-click): Paste ⌘V / Select all ⌘A / Toggle grid ⌘' / Snap to objects ⌥S / Zen mode ⌥Z / Canvas & Shape properties ⌥/ — plus Copy to clipboard as PNG ⇧⌥C and Copy to clipboard as SVG when a shape is selected. Canvas background: five swatches (#ffffff #f8f9fa #f5faff #fffce8 #fdf8f6) + a custom colour picker, in the hamburger menu. Bottom bars: Zoom out / Reset zoom / Zoom in / Undo / Redo bottom-left, Help bottom-right.)",
+      "design": "Pan/zoom canvas with snapping shapes and sticky notes. Navigation: pan by two-finger drag or Space+drag; zoom by pinch, ⌘+/⌘- or the zoom controls; a zoom-reset button fits all content into view. (captured 2026-12-20: the grid renders as a dot lattice (⌘'); Zen mode strips both side panels leaving only the toolbar, canvas and zoom controls; the ⌥/ properties inspector shows General ▸ Scene (shape count, width, height) and, with the grid on, Canvas ▸ Grid step.)",
+      "appearance": "Dotted/grid backdrop; draggable objects; zoom/pan controls. (captured 2026-12-20: dark canvas by default; drawn shapes are white rounded rectangles with blue corner selection handles; the flowchart hint 'Enter to add text, Cmd+↑↓ to create a flowchart' floats over the canvas beside the selected shape.)",
       "connections": [
         "S-whiteboard-view",
-        "C-diagram"
+        "C-diagram",
+        "X-whiteboard-editor",
+        "X-whiteboard-toolbar"
       ],
       "location": "The canvas of a whiteboard document."
     },
@@ -2992,14 +3002,17 @@
       "value": 4,
       "status": "missing",
       "sources": [
-        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)"
+        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)",
+        "sweep 57-whiteboard-editor.png (2026-12-20)",
+        "sweep 59-whiteboard-rect-tool-props.png (2026-12-20)",
+        "sweep 63-whiteboard-more-tools.png (2026-12-20)"
       ],
       "leon": "leon renders the whiteboard as a static SVG preview (BlockView.tsx svg.wb) — no editing canvas and no tool palette yet.",
       "journey": [],
       "verify": [],
-      "function": "The full-screen whiteboard editor's tool strip: Selection tool (click to select one, drag to select many; move by drag; resize via corner handles; Delete/Backspace removes). Pencil (press P — freehand strokes with stroke width and colour adjustable from the toolbar). Arrow (press A — drag start→end, arrowhead style customisable for both ends, line thickness and colour). Shapes (rectangle / diamond / ellipse via the shape icon; fill colour + opacity, stroke colour + width, text inside via double-click). Text (press T — standalone labels with font/size/colour). Sticky notes (click the sticky icon, place, type, choose background colour). Image (image icon ▸ file from device; ≤50 images, ≤10 videos, 100MB per file). Background icon (grid style Dots/Lines/Squares/None + arbitrary background colour, visible while editing and in the preview).",
-      "design": "Toolbar inside the full-screen editing canvas; each tool carries a keyboard shortcut (P pencil, A arrow, T text) and exposes stroke/fill/colour controls; the background icon opens grid + colour settings.",
-      "appearance": "A floating tool strip over the infinite canvas; per docs the whiteboard 'opens in full screen, ready for you to start creating' — the toolbar is the primary chrome of that editing mode.",
+      "function": "The full-screen whiteboard editor's tool strip: Selection tool (click to select one, drag to select many; move by drag; resize via corner handles; Delete/Backspace removes). Pencil (press P — freehand strokes with stroke width and colour adjustable from the toolbar). Arrow (press A — drag start→end, arrowhead style customisable for both ends, line thickness and colour). Shapes (rectangle / diamond / ellipse via the shape icon; fill colour + opacity, stroke colour + width, text inside via double-click). Text (press T — standalone labels with font/size/colour). Sticky notes (click the sticky icon, place, type, choose background colour). Image (image icon ▸ file from device; ≤50 images, ≤10 videos, 100MB per file). Background icon (grid style Dots/Lines/Squares/None + arbitrary background colour, visible while editing and in the preview). (captured 2026-12-20: the LIVE toolbar in the LeonWhiteboard editor is — Hand (panning tool), Selection 1, Rectangle 2, Diamond 3, Ellipse 4, Arrow 5, Line 6, Draw 7, Text 8, Insert image 9, Eraser 0 — each a radio button with its shortcut digit rendered as a badge beside the icon — plus a 'More tools' button (Frame tool F / Laser pointer K / Lasso selection, and a Generate section with 'Mermaid to Excalidraw') and a 'Keep selected tool active after drawing' checkbox at the strip's left end. The docs' P/A/T shortcuts and sticky-note tool do not match the live build (freehand = 'Draw' 7; no sticky tool observed); the live inventory above is authoritative. A 'Shapes' heading labels the strip.)",
+      "design": "Toolbar inside the full-screen editing canvas; each tool carries a keyboard shortcut (P pencil, A arrow, T text) and exposes stroke/fill/colour controls; the background icon opens grid + colour settings. (captured 2026-12-20: the strip is a centred floating pill over the canvas; the active tool is highlighted blue; shortcut digits render as small badges beside each icon; More tools is a separated 40×40 button at the right end of the strip.)",
+      "appearance": "A floating tool strip over the infinite canvas; per docs the whiteboard 'opens in full screen, ready for you to start creating' — the toolbar is the primary chrome of that editing mode. (captured 2026-12-20: 13 controls total — 11 numbered shape/draw tools + Hand + More tools — plus the keep-tool-active checkbox; the selected tool shows a blue fill.)",
       "connections": [
         "S-whiteboard-view (the block that opens it)",
         "C-whiteboard-canvas (the surface the tools act on)",
@@ -3015,14 +3028,17 @@
       "value": 3,
       "status": "missing",
       "sources": [
-        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)"
+        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)",
+        "sweep 59-whiteboard-rect-tool-props.png (2026-12-20)",
+        "sweep 60-whiteboard-shape-selected.png (2026-12-20)",
+        "sweep 61-whiteboard-shape-context-menu.png (2026-12-20)"
       ],
       "leon": "leon's SVG canvas renders elements in wire order — no z-order controls, grouping or collab cursors.",
       "journey": [],
       "verify": [],
-      "function": "Layer order via right-click ▸ Arrange ▸ Bring Forward / Send Backward / Bring to Front / Send to Back. Grouping: select multiple elements and right-click ▸ Group to move them as one unit (Ungroup to edit individually). Clipboard: ⌘D duplicate, ⌘C/⌘V copy/paste, ⌘X cut. Collaboration: every person's cursor appears with their name, changes merge live without conflicts; edit access follows document permissions (viewers cannot modify).",
-      "design": "Right-click context menu is the arrange/group surface; shortcuts cover the clipboard set; collaboration is presence-first (named cursors) with automatic merge.",
-      "appearance": "Context menu over the selected element(s); named cursors move over the canvas during collaboration.",
+      "function": "Layer order via right-click ▸ Arrange ▸ Bring Forward / Send Backward / Bring to Front / Send to Back. Grouping: select multiple elements and right-click ▸ Group to move them as one unit (Ungroup to edit individually). Clipboard: ⌘D duplicate, ⌘C/⌘V copy/paste, ⌘X cut. Collaboration: every person's cursor appears with their name, changes merge live without conflicts; edit access follows document permissions (viewers cannot modify). (captured 2026-12-20: layer order lives in the properties panel's Layers section — Send to back ⌘⌥[ / Send backward ⌘[ / Bring forward ⌘] / Bring to front ⌘⌥] — four icon buttons with shortcut tooltips, NOT the right-click ▸ Arrange submenu the docs describe. The shape context menu adds Copy to clipboard as PNG ⇧⌥C and Copy to clipboard as SVG, and the Actions row carries Duplicate / Delete / Add link. Group/Ungroup was not observed live — likely under the native Format menu (the app's menu bar mirrors File/Edit/Format/View/Window/Help; uncaptured).)",
+      "design": "Right-click context menu is the arrange/group surface; shortcuts cover the clipboard set; collaboration is presence-first (named cursors) with automatic merge. (captured 2026-12-20: arrange is a persistent panel section (Layers) rather than a menu; each button's tooltip carries its shortcut.)",
+      "appearance": "Context menu over the selected element(s); named cursors move over the canvas during collaboration. (captured 2026-12-20: Layers = four small icon buttons (send-to-back / send-backward / bring-forward / bring-to-front); Actions = duplicate / trash / link icons in a row.)",
       "connections": [
         "C-whiteboard-canvas (elements being arranged)",
         "X-whiteboard-toolbar (selection tool feeds grouping)"
@@ -3072,6 +3088,101 @@
         "X-whiteboard-toolbar (comment/mention notifications originate from collab activity)"
       ],
       "location": "Right zone of the document tab strip, beside the space avatar and panel toggles."
+    },
+    {
+      "id": "X-whiteboard-editor",
+      "code": "SCR-23",
+      "kind": "screen",
+      "name": "Whiteboard editor window (LeonWhiteboard)",
+      "value": 4,
+      "status": "missing",
+      "leon": "No editor window in leon — the whiteboard block renders a static svg.wb preview (BlockView.tsx); no separate window, no canvas editing, no toolbar.",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "sweep 57-whiteboard-editor.png, 58-whiteboard-canvas-context.png, …, 66-whiteboard-grid-on.png (2026-12-20)",
+        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)"
+      ],
+      "function": "The whiteboard editing surface, opened as a SEPARATE app window by double-clicking a whiteboard block in a document. Craft: LeonWhiteboard — its own process and menu bar (Apple/LeonWhiteboard/File/Edit/Format/View/Window/Help), content rendered in a webview (AXWebArea 'Whiteboard'). The window hosts: the floating tool strip (top centre), the shape style panel (left, appears with a selection), the properties inspector (right, ⌥/), the canvas context menu (right-click), the hamburger canvas menu (top-left), zoom/undo/redo (bottom-left) and Help (bottom-right). Closing it (⌘W) returns to the document and refreshes the block's preview snapshot; an empty whiteboard restores the 'Tap to start whiteboard' placeholder.",
+      "design": "Dark-themed canvas app (Excalidraw-based: sloppiness Architect/Artist/Cartoonist, 'Mermaid to Excalidraw' generation). Chrome = a floating toolbar pill + two side panels + bottom control bars; the window carries its own traffic lights and a hamburger menu button beneath them. 1400×1050 at capture.",
+      "appearance": "Empty canvas: dark backdrop (dotted grid when toggled ⌘'), the centred tool pill with numbered shortcut badges, hint text 'To move canvas, hold Scroll wheel or Space while dragging, or use the hand tool' and, with a shape selected, 'Enter to add text, Cmd+↑↓ to create a flowchart'; zoom − / 100% / + and undo/redo bottom-left; a circular ? Help bottom-right (sweep 57, 65, 66).",
+      "connections": [
+        "S-whiteboard-view (the block that opens it)",
+        "X-whiteboard-toolbar (the tool strip)",
+        "C-whiteboard-canvas (the drawing surface)",
+        "X-whiteboard-arrange (layers/actions)",
+        "X-whiteboard-props (the property panels)",
+        "X-whiteboard-menu (the canvas menu)"
+      ],
+      "location": "A separate window opened from a whiteboard block; takes focus until closed (⌘W), which returns to the document."
+    },
+    {
+      "id": "X-whiteboard-props",
+      "code": "CMP-53",
+      "kind": "component",
+      "name": "Whiteboard properties panels (shape style panel + ⌥/ inspector)",
+      "value": 3,
+      "status": "missing",
+      "leon": "None — leon's whiteboard preview has no property surfaces at all.",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "sweep 59-whiteboard-rect-tool-props.png, 60-whiteboard-shape-selected.png, 64-whiteboard-properties-panel.png, 66-whiteboard-grid-on.png (2026-12-20)"
+      ],
+      "function": "Two property surfaces. LEFT panel — 'Selected shape actions', appears with a shape selected: Stroke (five swatches #1e1e1e / #e03131 / #2f9e44 / #1971c2 / #f08c00 + a custom colour popup); Background (transparent + #ffc9c9 / #b2f2bb / #a5d8ff / #ffec99 + custom popup); Stroke width (Thin / Bold / Extra bold radio buttons); Stroke style (Solid / Dashed / Dotted); Sloppiness (Architect / Artist / Cartoonist — Excalidraw hand-drawn rendering); Edges (Sharp / Round); Opacity (slider 0–100); Layers (Send to back ⌘⌥[ / Send backward ⌘[ / Bring forward ⌘] / Bring to front ⌘⌥]); Actions (Duplicate / Delete / Add link). RIGHT inspector — 'Canvas & Shape properties' (⌥/, closable ✕): General ▸ Scene (shape count, width, height); Canvas ▸ Grid step (present when the grid is on); Shape properties ▸ <type> (X / Y / W / H numeric fields + rotation angle).",
+      "design": "Left panel = contextual style controls docked over the canvas, section-per-concern with icon/swatch/radio controls and shortcut tooltips; right inspector = a toggleable numeric/scene panel. Both dark-themed and compact.",
+      "appearance": "Left panel sections top-to-bottom: Stroke, Background, Stroke width, Stroke style, Sloppiness, Edges, Opacity, Layers, Actions — each a small heading over a row of 22–46px controls; the right inspector shows a 'Properties' header + ✕ with Scene / Canvas / Shape numeric rows (sweep 59, 60, 64, 66).",
+      "connections": [
+        "X-whiteboard-editor (the window hosting them)",
+        "X-whiteboard-arrange (Layers/Actions live here)",
+        "X-whiteboard-toolbar (the selection feeds the panel)"
+      ],
+      "location": "Left edge (shape style panel) and right edge (⌥/ inspector) of the LeonWhiteboard editor window."
+    },
+    {
+      "id": "X-whiteboard-menu",
+      "code": "CMP-54",
+      "kind": "component",
+      "name": "Whiteboard canvas menu (hamburger popover)",
+      "value": 2,
+      "status": "missing",
+      "leon": "None — no canvas-level menu in leon.",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "sweep 62-whiteboard-hamburger-menu.png (2026-12-20)"
+      ],
+      "function": "The hamburger button (top-left of the editor window, below the traffic lights) opens a popover: Find on canvas (⌘F — search within the whiteboard), Help (?), Reset the canvas (clear the board), and Canvas background — five swatches (#ffffff / #f8f9fa / #f5faff / #fffce8 / #fdf8f6) plus a custom colour popup.",
+      "design": "A small popover anchored under the hamburger button; rows are icon + label + shortcut, the background row is a heading over a swatch strip with a divider before the custom picker.",
+      "appearance": "A 32×32 hamburger glyph at the window's top-left; the popover's rows measure ~197×32 with a swatch row of 22px squares (sweep 62).",
+      "connections": [
+        "X-whiteboard-editor (the window it belongs to)",
+        "C-whiteboard-canvas (background/reset act on the canvas)"
+      ],
+      "location": "Top-left of the LeonWhiteboard editor window, beneath the traffic lights."
+    },
+    {
+      "id": "X-whiteboard-generate",
+      "code": "FEAT-38",
+      "kind": "feature",
+      "name": "Whiteboard generation (Mermaid → Excalidraw, flowchart ⌘↑↓)",
+      "value": 2,
+      "status": "missing",
+      "leon": "None — leon renders mermaid as a static diagram block (BlockView.tsx case 'diagram'); no whiteboard generation or flowchart growing.",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "sweep 60-whiteboard-shape-selected.png, 63-whiteboard-more-tools.png (2026-12-20)"
+      ],
+      "function": "Two generation affordances: (1) More tools ▸ Generate ▸ 'Mermaid to Excalidraw' converts a mermaid diagram into editable whiteboard shapes; (2) with a shape selected, 'Cmd+↑↓ to create a flowchart' grows a flowchart from the selection (hint text over the canvas). The 'Generate' section header implies further generation tools behind it.",
+      "design": "Generation is tucked behind the toolbar's More tools button (a separated 40×40 cube icon) and the selection hint text; no modal appeared in the captured flow.",
+      "appearance": "Dropdown rows: 'Frame tool F', 'Laser pointer K', 'Lasso selection', a 'Generate' section header, and 'Mermaid to Excalidraw' with an expand chevron (sweep 63); the flowchart hint floats over the canvas beside the selected shape (sweep 60).",
+      "connections": [
+        "X-whiteboard-toolbar (More tools hosts Generate)",
+        "C-diagram (mermaid source blocks)",
+        "X-whiteboard-editor (the window)"
+      ],
+      "location": "The More tools dropdown and the canvas hint text inside the LeonWhiteboard editor window."
     }
   ]
 }
