@@ -364,7 +364,8 @@
       "status": "done",
       "sources": [
         "docs whiteboards",
-        "sweep 54-whiteboard-context-menu.png (2026-12-20)"
+        "sweep 54-whiteboard-context-menu.png (2026-12-20)",
+        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)"
       ],
       "leon": "BlockView.tsx svg.wb",
       "journey": [
@@ -373,8 +374,8 @@
       "verify": [
         "P17"
       ],
-      "function": "Infinite whiteboard canvas for freeform diagrams. Craft: whiteboards — infinite canvas for visual thinking, diagramming and freeform collaboration.",
-      "design": "Zoomable/pannable canvas; floating shapes and sticky notes; minimal chrome.",
+      "function": "Infinite whiteboard canvas for freeform diagrams. Craft: whiteboards — infinite canvas for visual thinking, diagramming and freeform collaboration. (docs 2026-12-20: creation — type /whiteboard + Return, or click + ▸ Whiteboard; the block then opens a FULL-SCREEN editing canvas on click. In-document it displays as a preview block showing a canvas snapshot: auto-updates after you close the whiteboard and adapts to the document's light/dark mode. Export: the macOS app has no Export menu — select the whiteboard and press ⇧⌥C to copy a PNG to the clipboard; Craft for web offers Export image (⌘⇧E) with PNG/SVG, background/dark-mode/embed-scene toggles and 1x/2x/3x scale. Collaboration: named cursors, live updates, automatic merge; edit access follows document permissions.)",
+      "design": "Zoomable/pannable canvas; floating shapes and sticky notes; minimal chrome. Editing opens a dedicated full-screen canvas (not an inline editor); the in-document block is a read-only snapshot preview.",
       "appearance": "Full-canvas dotted/grid background; draggable objects; zoom controls. An empty whiteboard block renders as a large placeholder reading 'Tap to start whiteboard' inside a blue-outlined (selected) frame with a six-dot drag handle on the left and a ⋯ menu on the right.",
       "connections": [
         "S-app-shell",
@@ -1184,7 +1185,8 @@
       "value": 4,
       "status": "done",
       "sources": [
-        "docs whiteboards"
+        "docs whiteboards",
+        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)"
       ],
       "leon": "BlockView.tsx svg.wb",
       "journey": [
@@ -1193,8 +1195,8 @@
       "verify": [
         "P17"
       ],
-      "function": "The infinite drawing surface for whiteboard docs. Craft: whiteboard canvas — infinite canvas for visual thinking, diagramming and freeform collaboration.",
-      "design": "Pan/zoom canvas with snapping shapes and sticky notes.",
+      "function": "The infinite drawing surface for whiteboard docs. Craft: whiteboard canvas — infinite canvas for visual thinking, diagramming and freeform collaboration. (docs 2026-12-20: canvas element vocabulary — freehand pencil strokes, arrows with customizable arrowheads at both ends, shapes (rectangle / diamond / ellipse) with fill + opacity, stroke + width and inner text (double-click to add), standalone text (font/size/color) and sticky notes (background color); media limits: up to 50 images and 10 videos per whiteboard, 100MB max per file. Background: grid styles Dots / Lines / Squares / None plus an arbitrary background color, visible both while editing and in the document preview.)",
+      "design": "Pan/zoom canvas with snapping shapes and sticky notes. Navigation: pan by two-finger drag or Space+drag; zoom by pinch, ⌘+/⌘- or the zoom controls; a zoom-reset button fits all content into view.",
       "appearance": "Dotted/grid backdrop; draggable objects; zoom/pan controls.",
       "connections": [
         "S-whiteboard-view",
@@ -2833,7 +2835,8 @@
       "sources": [
         "Craft capture 2026-12-18 (Insert tab at x=929,y=74: 'Drag and drop any item to the document' hint + search field + four groups; NESTED CONTENT partially read)",
         "sweep 01-doc-find-panel.png, 33-new-document.png, 36-blocks-inserted.png (2026-12-20)",
-        "sweep 41-format-submenu.png … 49-remind-me-submenu.png (duplicate Insert-panel frames — the submenu never opened in the sweep, 2026-12-20)"
+        "sweep 41-format-submenu.png … 49-remind-me-submenu.png (duplicate Insert-panel frames — the submenu never opened in the sweep, 2026-12-20)",
+        "app capture 2026-12-20 (computer_use: selected Mermaid block toolbar — </> · brush · magic · comment · ⋯)"
       ],
       "leon": "panels.tsx INSERT_GROUPS + InsertTab (insert-tab, insert-<key>, search field) + the slash menu (slash-<key>, opened by \\\\ or /); insertFresh inserts after the focused block",
       "journey": [
@@ -2842,7 +2845,7 @@
         "backslash inserts after the focused block"
       ],
       "verify": [],
-      "function": "Tab or button to insert new content/blocks (the + menu). Craft: the slash menu inserts block types (page, card, task list, table, whiteboard, image, file, etc.). (captured 2026-12-20 across three docs: the SUGGESTED group is dynamic — it varies per document — while RICH BLOCKS (Table, Smart Link, Whiteboard, Code Block, Formula, Mermaid) and COLLECTIONS (Table, Gallery, Kanban) stay constant; NESTED CONTENT holds two cut-off tiles; the Search field carries a keyboard-shortcut badge and the drag hint reads 'Drag and drop any item to the document.')",
+      "function": "Tab or button to insert new content/blocks (the + menu). Craft: the slash menu inserts block types (page, card, task list, table, whiteboard, image, file, etc.). (captured 2026-12-20 across three docs: the SUGGESTED group is dynamic — it varies per document — while RICH BLOCKS (Table, Smart Link, Whiteboard, Code Block, Formula, Mermaid) and COLLECTIONS (Table, Gallery, Kanban) stay constant; NESTED CONTENT holds two cut-off tiles; the Search field carries a keyboard-shortcut badge and the drag hint reads 'Drag and drop any item to the document.') (captured 2026-12-20 live: a fourth SUGGESTED ordering observed in situ — Page, Code Block, Smart Link, Page Break / Image, Whiteboard, Table, Task List — further confirming the group is personalised rather than fixed.)",
       "design": "A + affordance opening an insert menu of block types.",
       "appearance": "Plus button in the toolbar or a tab; opens the insert palette.",
       "connections": [
@@ -2964,12 +2967,13 @@
       "value": 3,
       "status": "partial",
       "sources": [
-        "sweep 36-blocks-inserted.png, 54-whiteboard-context-menu.png, 55-file-card-context-menu.png (2026-12-20)"
+        "sweep 36-blocks-inserted.png, 54-whiteboard-context-menu.png, 55-file-card-context-menu.png (2026-12-20)",
+        "app capture 2026-12-20 (computer_use: selected Mermaid block toolbar — </> · brush · magic · comment · ⋯)"
       ],
       "leon": "No floating pill yet — block actions live in the ⋯ menus and the selection edit bar (BEH-02).",
       "journey": [],
       "verify": [],
-      "function": "A floating mini-toolbar that hovers near the canvas while a block is selected or focused, offering block-level actions: table, frame (whiteboard), copy, link, add-comment and a ⋯ menu; on whiteboard and file cards the same pill shows translate / comment / ⋯. Distinct from the text-selection edit bar (BEH-02): this one acts on the block, not the selection.",
+      "function": "A floating mini-toolbar that hovers near the canvas while a block is selected or focused, offering block-level actions: table, frame (whiteboard), copy, link, add-comment and a ⋯ menu; on whiteboard and file cards the same pill shows translate / comment / ⋯. Distinct from the text-selection edit bar (BEH-02): this one acts on the block, not the selection. (captured 2026-12-20 live: with a Mermaid diagram block selected the same floating pill shows </> (code), brush, magic (Assistant), comment and ⋯ — the tool set varies per block type, confirming the pill is block-scoped rather than document-scoped.)",
       "design": "Rounded dark pill floating over the document canvas near the selected block; a row of icon buttons; ⋯ opens the block context menu; the selected block wears a blue outline with drag handles.",
       "appearance": "Small floating toolbar with ~6 icon buttons near the bottom of the focused block; observed over a whiteboard block (blue outline, 'Tap to start whiteboard', six-dot drag handle, ⋯) and a file card (PDF thumbnail, name, type, size).",
       "connections": [
@@ -2979,6 +2983,73 @@
         "SCR-21 whiteboard block"
       ],
       "location": "Overlay on the document canvas, anchored near the focused block."
+    },
+    {
+      "id": "X-whiteboard-toolbar",
+      "code": "CMP-51",
+      "kind": "component",
+      "name": "Whiteboard editing toolbar (selection / pencil / arrow / shapes / text / sticky / image / background)",
+      "value": 4,
+      "status": "missing",
+      "sources": [
+        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)"
+      ],
+      "leon": "leon renders the whiteboard as a static SVG preview (BlockView.tsx svg.wb) — no editing canvas and no tool palette yet.",
+      "journey": [],
+      "verify": [],
+      "function": "The full-screen whiteboard editor's tool strip: Selection tool (click to select one, drag to select many; move by drag; resize via corner handles; Delete/Backspace removes). Pencil (press P — freehand strokes with stroke width and colour adjustable from the toolbar). Arrow (press A — drag start→end, arrowhead style customisable for both ends, line thickness and colour). Shapes (rectangle / diamond / ellipse via the shape icon; fill colour + opacity, stroke colour + width, text inside via double-click). Text (press T — standalone labels with font/size/colour). Sticky notes (click the sticky icon, place, type, choose background colour). Image (image icon ▸ file from device; ≤50 images, ≤10 videos, 100MB per file). Background icon (grid style Dots/Lines/Squares/None + arbitrary background colour, visible while editing and in the preview).",
+      "design": "Toolbar inside the full-screen editing canvas; each tool carries a keyboard shortcut (P pencil, A arrow, T text) and exposes stroke/fill/colour controls; the background icon opens grid + colour settings.",
+      "appearance": "A floating tool strip over the infinite canvas; per docs the whiteboard 'opens in full screen, ready for you to start creating' — the toolbar is the primary chrome of that editing mode.",
+      "connections": [
+        "S-whiteboard-view (the block that opens it)",
+        "C-whiteboard-canvas (the surface the tools act on)",
+        "X-block-toolbar (the block-scoped pill in document view)"
+      ],
+      "location": "Toolbar inside the full-screen whiteboard editing canvas."
+    },
+    {
+      "id": "X-whiteboard-arrange",
+      "code": "BEH-05",
+      "kind": "behavior",
+      "name": "Whiteboard arrange & group (layer order, grouping, duplicate/copy/cut, live collaboration)",
+      "value": 3,
+      "status": "missing",
+      "sources": [
+        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)"
+      ],
+      "leon": "leon's SVG canvas renders elements in wire order — no z-order controls, grouping or collab cursors.",
+      "journey": [],
+      "verify": [],
+      "function": "Layer order via right-click ▸ Arrange ▸ Bring Forward / Send Backward / Bring to Front / Send to Back. Grouping: select multiple elements and right-click ▸ Group to move them as one unit (Ungroup to edit individually). Clipboard: ⌘D duplicate, ⌘C/⌘V copy/paste, ⌘X cut. Collaboration: every person's cursor appears with their name, changes merge live without conflicts; edit access follows document permissions (viewers cannot modify).",
+      "design": "Right-click context menu is the arrange/group surface; shortcuts cover the clipboard set; collaboration is presence-first (named cursors) with automatic merge.",
+      "appearance": "Context menu over the selected element(s); named cursors move over the canvas during collaboration.",
+      "connections": [
+        "C-whiteboard-canvas (elements being arranged)",
+        "X-whiteboard-toolbar (selection tool feeds grouping)"
+      ],
+      "location": "Right-click context menu and keyboard shortcuts inside the whiteboard canvas."
+    },
+    {
+      "id": "F-legacy-whiteboard-migration",
+      "code": "FEAT-37",
+      "kind": "feature",
+      "name": "Legacy whiteboard migration (Update Needed → Create new version)",
+      "value": 2,
+      "status": "missing",
+      "sources": [
+        "support.craft.do/en/write-and-edit/whiteboards (mined 2026-12-20)"
+      ],
+      "leon": "leon imports the current whiteboard wire payload only — no legacy-version detection or migration flow.",
+      "journey": [],
+      "verify": [],
+      "function": "Legacy whiteboards (previous framework) cannot be opened directly: the block preview wears an 'Update Needed' label and stays visible/duplicable/movable until updated. Attempting to open one shows a migration dialog; 'Create new version' generates a new whiteboard directly below the original, copying all items into the new framework. The original block remains untouched as a reference; the migration can be repeated. Limitations: only the original version migrates (duplicates of legacy whiteboards do not); complex layering can leave text temporarily behind shapes, correctable via layer order. Very large boards (hundreds of elements) may render slower — split, separate topics, limit hi-res images, close other tabs/apps.",
+      "design": "A preview label + a modal dialog gate the migration; the new block is generated in place (below the original) so content is preserved side-by-side.",
+      "appearance": "'Update Needed' label on the block preview; migration dialog with a 'Create new version' action.",
+      "connections": [
+        "S-whiteboard-view (the block that carries the label)",
+        "C-whiteboard-canvas (target of the migration)"
+      ],
+      "location": "Whiteboard block preview in the document; migration dialog on open."
     }
   ]
 }
