@@ -186,6 +186,11 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator("svg.wb rect").first()).toBeVisible();
   });
 
+  // 14b. Whiteboard canvas lives inside the document editor (not a separate window yet).
+  await step("whiteboard svg canvas is inside the document editor", async () => {
+    await expect(page.locator("main#editor svg.wb").first()).toBeVisible();
+  });
+
   // 15. Drag-reorder editing feature (P18 value inside a journey).
   await step("drag reorder moves block rows", async () => {
     const b0 = page.locator('[data-testid="block-0"]');
