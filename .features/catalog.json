@@ -5037,9 +5037,9 @@
       "sources": [
         "app captures 2026-12-20 (bell-with-slash icon in the tab-strip right zone of every sweep capture)"
       ],
-      "function": "Notification centre reached from the bell icon in the header/tab-strip right zone. The icon renders with a diagonal slash in every captured frame — the app's muted state — implying a toggleable mute; the panel itself was not opened during the 2026-12-20 sweep, so its contents (mentions, comments, reminder digests) are unverified. Acceptance: from a cold start, notification centre (header bell with mute slash) works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it. Panel contents (unverified, inferred): rows for mentions, comments and reminder digests, each with an unread dot; 'Mark all read' clears them; the bell slash toggles mute on/off. Build the panel to that spec; verify against the reference app before shipping.",
-      "design": "A header-zone bell affordance opening a notification panel; the slash overlay communicates mute state at a glance.",
-      "appearance": "Small bell glyph with a diagonal slash (muted), positioned beside the space avatar and the right-panel toggle.",
+      "function": "A notification centre reached from the muted bell (diagonal slash) in the header/tab-strip right zone. It opens a 'Notifications' popover with two tabs: Activity — empty state 'No notifications yet — You'll be notified here when someone mentions you, writes a comment on your document or replies to your comments', plus an 'Enable Push Notifications' button; Reminders — empty state 'Create a reminder to never forget tasks or ideas' with a 'Create Reminder' button and a 'Learn More About Reminders' link. (Observed live 2026-12-21 in Craft 3.7.3.)",
+      "design": "Header-zone bell (muted, diagonal slash) opening a Notifications popover with Activity / Reminders segmented tabs; each tab has its own empty state (grey placeholder rows + centred text + blue pill action).",
+      "appearance": "Bell glyph with a diagonal slash, beside the + and the right-panel toggle. The popover header carries 'Notifications' plus +, … and an info (i) button.",
       "connections": [
         "S-app-shell",
         "X-whiteboard-toolbar"
