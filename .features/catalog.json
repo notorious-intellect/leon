@@ -6858,7 +6858,7 @@
         "help-center"
       ],
       "function": "web-view bridge: bridge load JS at runtime in native web view; blueprint item 7 web layer. Leon is native React (no bridge); the web-layer contract is untracked. Acceptance: from a cold start, web-view bridge — native web view js layer works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
-      "design": "web-view bridge contract: bridge / view load JS at runtime in native web view.",
+      "design": "web-view bridge contract: bridge / view load JS at runtime in native web view. Leon-side: apps/leon-web/src/App.tsx (web shell). Build it exactly as specified above, including empty and error states.",
       "appearance": "Native app with embedded web mini-apps; leon is web-only. The bridge contract covers native shell <-> JS runtime messaging; leon is native React with no bridge.",
       "connections": [
         "S-app-shell"
@@ -6885,7 +6885,7 @@
       "rating": 100,
       "blindScore": 100,
       "blindScore2": 100,
-      "soloScore": 100
+      "soloScore": 80
     },
     {
       "id": "F-craft-fonts",
@@ -6948,7 +6948,7 @@
         "help-center"
       ],
       "function": "config service: feature flags, environments, SyncV2 config. Leon uses raw .env; no flag service, no environment model. Acceptance: from a cold start, config service — feature flags & syncv2 config works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
-      "design": "config service in the app shell: feature flags, environments, SyncV2 config.",
+      "design": "config service in the app shell: feature flags, environments, SyncV2 config. Leon-side: apps/leon-web/.env (flags). Build it exactly as specified above, including empty and error states.",
       "appearance": "env at build time only. The flag service gates features by environment; leon uses raw .env at build time only.",
       "connections": [
         "S-app-shell"
@@ -6975,7 +6975,7 @@
       "rating": 100,
       "blindScore": 100,
       "blindScore2": 100,
-      "soloScore": 100
+      "soloScore": 80
     },
     {
       "id": "F-share-sheet",
@@ -7038,7 +7038,7 @@
         "help-center"
       ],
       "function": "mermaid renderer: mermaid diagrams rendered in docs. Leon has a mermaid code editor (sweep 51) but no rendered-diagram block. Acceptance: from a cold start, mermaid renderer diagrams works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
-      "design": "mermaid renderer in the app block canvas: mermaid diagrams rendered as blocks.",
+      "design": "mermaid renderer in the app block canvas: mermaid diagrams rendered as blocks. Leon-side: apps/leon-web/src/BlockView.tsx. Build it exactly as specified above, including empty and error states.",
       "appearance": "The diagram renderer draws mermaid in the block canvas; leon has a mermaid code editor only.",
       "connections": [
         "C-code-block"
@@ -7065,7 +7065,7 @@
       "rating": 100,
       "blindScore": 100,
       "blindScore2": 100,
-      "soloScore": 100
+      "soloScore": 80
     }
   ]
 }
