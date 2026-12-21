@@ -108,8 +108,10 @@ for (const e of entries) {
   if (e.status !== ds) errors.push(`R6 ${e.id}: status "${e.status}" ≠ derived "${ds}"`);
   const unresolved = e.connections.filter((c) => !byId.has(c));
   if (unresolved.length) errors.push(`R7 ${e.id}: unresolved connections: ${unresolved.join(", ")}`);
-  const cd = e.connections.every((c) => byId.get(c)!.status !== "missing");
-  if (r.connections !== cd) errors.push(`R7 ${e.id}: review.connections ${r.connections} ≠ derived ${cd} (neighbour missing)`);
+  else {
+    const cd = e.connections.every((c) => byId.get(c)!.status !== "missing");
+    if (r.connections !== cd) errors.push(`R7 ${e.id}: review.connections ${r.connections} ≠ derived ${cd} (neighbour missing)`);
+  }
   if (e.motion !== undefined && !/^(feature|gap|absent|n\/a) — /.test(e.motion)) {
     errors.push(`R8 ${e.id}: motion field lacks a verdict token (feature/gap/absent/n/a)`);
   }

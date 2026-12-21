@@ -139,3 +139,33 @@ missing 27); tiers required 135 · optional 15 · platform-na 5; motion census
 feature 12 · gap 84 · absent 20 · n/a 39; required-missing debt 17. map.html
 re-synced to 155 ITEMS (WF wireframes untouched; renderer tolerates missing
 codes).
+
+
+## 18-topic accounting (2026-12-21, post-v6)
+
+The sweep found 190 help-centre topics, 29 zero-hit; 18 substantive (the other
+11 are language-file duplicates). Post-v6 accounting, derived programmatically:
+
+- **Minted in v6 (4):** Drawings → FEAT-54; Integrate → FEAT-59; Stop Receiving
+  Emails from Craft → FEAT-57; Recovering Deleted Content → FEAT-56.
+- **Already covered pre-v6 (1):** Domains → SCR-09 (Share & publish, custom
+  domain) + FEAT-24 (one-click publish).
+- **Justified absent (9):** account/billing/platform surfaces a single-user
+  local-first leon has no layer for — Teams; Managing Team Seats and Billing;
+  Upgrading Team from App Store Subscription; Payment Methods; Refund Policy;
+  Discount Codes; Siri AI; Setapp; Authentication and Login Security (leon-side
+  auth surface = FEAT-59 API-key management). Same justification bucket as the
+  v6 resolution note.
+- **Meta, no surface (2):** Introduction; Troubleshooting — help-centre
+  navigation, not product surfaces.
+- **Closed post-review (2):** Subscripts and Superscripts — real gap (the
+  catalog "hits" were substring coincidences with "subscription"; grep of
+  BlockView.tsx + leon-core/src for sub/superscript returns zero hits) → minted
+  CMP-66, required-missing with a dated deferral. Languages — SCR-13 carries the
+  Language & Spelling pane on the Craft side but leon's SettingsModal has no
+  language control → recorded as a gap note on SCR-13's design field (unmet), not a new entry.
+
+Gate fix landed with the closure: R7 pushed the unresolved-connection error and
+then dereferenced `byId.get(c)!` anyway, crashing the gate on any code-as-connection
+typo (CMP-66 first shipped `"CMP-37"` — a code; `connections[]` holds entry ids,
+e.g. `C-text-block`). R7 now reports and skips the derivation instead of crashing.

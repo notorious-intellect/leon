@@ -368,7 +368,7 @@
         "appearance": false,
         "location": false,
         "notes": {
-          "design": "5 settings panes — no settings nav / 9 panes",
+          "design": "5 settings panes — no settings nav / 9 panes; no language control — Craft ships an 11-language UI, leon SettingsModal = appearance override + shortcuts (panels.tsx)",
           "appearance": "modal overlay, not a 2-column full-canvas view",
           "location": "modal, not a full-canvas Settings view"
         },
@@ -5681,6 +5681,41 @@
         "item": false,
         "notes": {
           "function": "no tab bar; sidebar navigation only"
+        }
+      }
+    },
+    {
+      "id": "C-sub-superscript",
+      "code": "CMP-66",
+      "kind": "component",
+      "name": "Subscript & superscript inline styles",
+      "value": 2,
+      "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: text-formatting completion wave; CMP-37 carries bold/italic/lists/quotes/headings and sub/sup ride with it",
+      "leon": "none — BlockView.tsx text + leon-core grep for sub/superscript returns zero hits",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "craft-support.mintlify.app/en/write-and-edit/formatting/subscript-superscript.md (help topic, zero-hit in the 2026-12-21 sweep)"
+      ],
+      "function": "Inline subscript and superscript text styles (help topic: Subscripts and Superscripts). Craft: sub/sup as inline formatting on the text block, alongside bold/italic.",
+      "design": "Inline styles inside the text block, toggled from the formatting controls or markdown syntax.",
+      "appearance": "Raised (superscript) or lowered (subscript) small text within the line.",
+      "connections": [
+        "C-text-block"
+      ],
+      "location": "Text block inline run; leon: BlockView.tsx text renderer",
+      "motion": "n/a — static inline style swap, no transition; leon lacks the style itself",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "no sub/sup support — grep of BlockView.tsx + leon-core/src for subscript|superscript|<sub>|<sup> returns zero hits (CMP-37 covers bold/italic/lists/quotes/headings only)"
         }
       }
     },
