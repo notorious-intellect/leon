@@ -2549,7 +2549,7 @@
       "sources": [
         "website block editor"
       ],
-      "function": "Drag & drop to reorder blocks. Craft: drag and drop content blocks freely.",
+      "function": "Drag & drop to reorder blocks. Craft: drag and drop content blocks freely. Grip-drag in CBE_BlockContainerView (arch-doc Layer 3).",
       "design": "Grip-drag reordering with a drop indicator. (entry pass 2026-12-20: reordering is grip-drag — the block row's six-dot grip is the drag target; a drop-indicator edge shows placement; drop commits the move with BEH-01's dim/glow feedback.)",
       "appearance": "Drag a block via its grip; drop edge shows placement. (entry pass 2026-12-20: drag a block by its grip; a glowing insertion line marks the drop edge; the dragged block dims mid-drag.) The drag grip shows on hover and the insertion line previews the drop target (Craft: CBE_BlockContainerView DragAndDropEnabled).",
       "connections": [
@@ -2567,9 +2567,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "F-file-open-save",
@@ -3609,7 +3609,7 @@
         "pageStyleProps separatorStyle washi(image,…)",
         "Craft Style tab capture 2026-12-18 (.features/screens/leon-style-tab.png)"
       ],
-      "function": "Decorative washi-tape / accent flourish on a doc. Craft: washi tape separators.",
+      "function": "Decorative washi-tape / accent flourish on a doc. Craft: washi tape separators. CraftPageStyle washi separators (arch-doc Layer 3).",
       "design": "Optional decorative element (tape corner, divider). (entry pass 2026-12-20: washi separators are decorative tape/flourish accents — part of the style vocabulary (backdrops + colors + fonts + washi); applied as dividers or corner accents in styled docs.",
       "appearance": "Subtle decorative accent in styled docs. (entry pass 2026-12-20: subtle decorative tape/divider accent in styled docs; optional, off by default. The tape is a decorative flourish above the fold, not a block type (Craft: washi-tape separators in CraftPageStyle).",
       "connections": [
@@ -3626,9 +3626,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "C-style-fonts",
@@ -4005,7 +4005,7 @@
       "sources": [
         "Craft capture 2026-12-18 (Getting Started doc + All Docs drive)"
       ],
-      "function": "The caret-holding block wears a subtle wash (Craft paper tint).",
+      "function": "The caret-holding block wears a subtle wash (Craft paper tint). CBE_TextView focus state (arch-doc Layer 3).",
       "design": "Focused-block background wash while editing. (entry pass 2026-12-20: the wash is the focus signal — the caret-holding block paints a pale Craft-paper tint while editing, marking 'where you are' without a cursor outline; it clears on blur (commit-on-blur, FEAT-15).",
       "appearance": "Edited block gets a faint tinted background wash. (entry pass 2026-12-20: a faint tinted background wash on the edited block; no border or outline.) The wash is a paper-tint background on the focused block only, fading when the caret leaves (Craft: CBE_TextView focus state).",
       "connections": [
@@ -4023,9 +4023,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "X-drag-feedback",
