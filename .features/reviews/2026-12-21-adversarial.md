@@ -1,0 +1,90 @@
+# Adversarial feature review — 2026-12-21
+
+Scope: full system review of `.features/` (catalog.json, CHECKLIST.md, ITEMS.md, MAP.md,
+map.html, review-notes.md, scripts/features-catalog.ts, .evidence/) against
+`craft-architecture.md`, craft.do/llms-full.txt, and the support.craft.do help-center
+index (190 entries). Recipe: `feature-feature/references/adversarial-review.md`.
+
+## What passes (machine-verified)
+
+- Gate: `PARITY-CATALOG-OK`; 146 entries — 87 done / 40 partial / 19 missing.
+- Integrity: 0 unresolved connections; verify ids symmetric (19 cited == 19 measured,
+  no phantoms, no unused); 0 status-derivation mismatches (R6/R7 hold); motion
+  vocabulary clean (feature 12 / gap 83 / absent 13 / n-a 38 == 146);
+  map.html == CHECKLIST == ITEMS == MAP == 146; near-dup pairs legitimate
+  (starred-row/nav-group, daily-note doc/feature); tree clean; verdict
+  tested_commit == HEAD (9ca3825).
+
+## Ranked findings
+
+### F1 — No required/optional tier dimension (the headline gap)
+`value` (1–5) is priority, not tier. Nothing in catalog, generator, CHECKLIST, MAP or
+map.html distinguishes required from optional. Under the stated rule (optional = AI +
+share/publish): optional set ≈ 16 entries (11%): FEAT-04/08/24/38/43/44/48/49/50/51/52/53,
+CMP-58/59/60, SCR-09. Consequence: 7 of 19 `missing` entries are optional; the real
+closure debt is **12 required-missing** — whiteboard cluster (SCR-23, CMP-51/53/54,
+BEH-05, FEAT-37, + partial CMP-40/SCR-21), CMP-50 floating toolbar, CMP-52 bell,
+FEAT-39 onboarding, FEAT-40 state restoration, CMP-62 magnifier, BEH-08 marquee.
+The 10 "broken connections" the gate prints are exactly these: edges into missing
+whiteboard/onboarding entries — by design, but they pin 10 entries below `done`.
+Fix: `tier: required|optional` field + tier-aware sections in generated docs + gate
+rule (required-missing needs dated deferral annotation; optional-missing unflagged).
+
+### F2 — No platform dimension; iOS-only surfaces judged on desktop leon
+Craft ships on Mac/iPad/iPhone/Vision Pro/Windows/Android/Web; leon is web+Tauri-macOS.
+Untracked or mis-scoped: bottom navigator tab bar (0 hits), BEH-07 touch/press pipeline
+(partial — leon is mouse+drag), FEAT-36 home-screen widget marked **done** with leon =
+"galley-margin ann rail" (an analogy, not feature), CMP-61 bottom sheet (partial),
+CMP-62 liquid-glass magnifier (missing). Without a platform tag, "required" is ambiguous
+for surfaces leon structurally cannot have.
+
+### F3 — Surface gaps vs architecture doc + help center (zero-hit candidates)
+- **Drawings/ink** (help "Drawings": sketches, shape recognition, Apple Pencil;
+  GoodNotes/Notability/Noteful comparison) — 0 hits.
+- **Audio/voice** (LeonAudio module; "Media: images, videos, audio files") — no
+  audio-block/voice-memo/transcription entry ('recording' 0 hits).
+- **Emoji picker** (CraftEmoji; "Inserting Emoji") — 0 hits.
+- **Trash & recovering deleted content** — 'trash' only incidental; leon's App.tsx
+  already has trash/unsorted strings — untracked surface.
+- **Share extension + EmailTemplate.html/Pro + email.js** (blueprint item 7 web-layer
+  assets) — 0 hits.
+- **Google Maps embed** — no embed-family entry (CMP-33 richUrl only incidental).
+- **Image Playground** (AI images) — 0 hits (optional tier regardless).
+- **Code highlighting engine**: CMP-05 claims "syntax styling" **done**, but leon has no
+  highlight engine (BlockView renders bare `<pre>{rawCode}</pre>`; no shiki/prism/
+  tree-sitter dep) vs Craft TreeSitter + CBE_CodeRenderer (TomorrowTheme). Overstated —
+  annotate engine gap or drop to partial.
+- **Accounts/enterprise**: Siri, Setapp, Teams/seats, SSO/SCIM/admin, multiple accounts —
+  0 hits (single-user leon ⇒ justify absence rather than mint entries).
+- **Connections/API-keys management** (WorkflowLink MCP/REST management) — leon consumes
+  via .env; the management surface is untracked.
+- Infra (PoW::HashCash, Telegraph server, websocket≡socketio via FEAT-41) — fold or
+  justify; websocket is covered.
+
+### F4 — Stale claims / doc drift
+- `catalog.generated = "2026-12-19"` and review-notes.md header same date — both predate
+  the v4 motion wave (2026-12-21, +25 entries). Generator never bumps `generated`.
+- PRODUCT.md claims "P1–P21 and the 31-step browser journey": journey.ts now has **40**
+  steps; success-criteria documents 21 P-ids; evidence carries **19** metrics; catalog
+  notes say "P1-P20". Four documents, four counts — 2 criteria criteria produce no metric.
+- Catalog notes v4 motion census (feature 12 / gap 73 / absent 10 / n-a 26 == 121) is a
+  pre-v4-additions snapshot; live census is 146. Historical — annotate, don't rewrite.
+- Notes call `motion` an "optional 6th entry field"; all 146 carry it — it is now
+  mandatory. Wording drift.
+
+### F5 — Field census (recipe §4)
+26 entries with `function` < 80 chars; 3 truly thin (< 50): FEAT-28 (28 ch),
+FEAT-06 (42), CMP-19 (45). 54/146 `leon` fields lack a concrete file/testid citation
+(many cite CSS selectors or component names — half-concrete).
+
+### F6 — R4 journey gaps (value ≥ 4, no journey step)
+CMP-09 (P10 ✓), FEAT-22 (P14/15 ✓), FEAT-17 (P19 ✓), CMP-48 (P3 ✓) carry verify
+coverage — justify (env/OS-level surfaces). CMP-51 & SCR-23 have neither — ride the
+whiteboard wave.
+
+## Verdict
+The machinery is sound and honest (gate green, derivations consistent, artifacts
+in sync). The tracker is **not yet "every aspect of Craft fully tracked"** because:
+(a) the required/optional dimension the goal names doesn't exist; (b) ~10 documented
+Craft surfaces have zero hits; (c) doc drift (dates, step/P counts) misrepresents scale.
+All three are fixable in one wave (v5) without touching the gate's core invariants.

@@ -29,6 +29,10 @@
  *       every connections[] id resolves to a catalog entry
  *   R8  every `motion` field (optional 6th entry field) starts with a verdict
  *       token (feature/gap/absent/n/a) — descriptive review evidence, never derived
+ *   R9  every entry carries `tier` ∈ required|optional|platform-na (v5 tier
+ *       wave); required-missing entries carry a dated `deferral` annotation
+ *       (deferred surfaces read as decisions); optional-missing entries stay
+ *       unflagged; platform-na entries are excluded from required debt
  *
  * Usage: bun run features-catalog   (from repo root)
  */
@@ -62,6 +66,7 @@ interface Review {
 }
 interface Entry {
   id: string; code?: string; kind: string; name: string; value: number; status: string;
+  tier?: string; deferral?: string;
   sources: string[]; leon: string | null; journey: string[]; verify: string[];
   function?: string; design?: string; appearance?: string; connections: string[]; location?: string;
   motion?: string;
@@ -70,6 +75,8 @@ interface Entry {
 const OWN = ["function", "design", "appearance", "location"] as const;
 const FIVE = ["function", "design", "appearance", "connections", "location"] as const;
 const ALL6 = [...FIVE, "item"] as const;
+const TIERS: readonly string[] = ["required", "optional", "platform-na"];
+const tierSections: Array<[string, string]> = [["required", "Required"], ["optional", "Optional"], ["platform-na", "Platform n/a"]];
 const entries = (catalog.entries as Entry[]).map((e) => ({
   ...e, journey: e.journey ?? [], verify: e.verify ?? [], connections: e.connections ?? [],
 }));
@@ -106,6 +113,13 @@ for (const e of entries) {
   if (e.motion !== undefined && !/^(feature|gap|absent|n\/a) — /.test(e.motion)) {
     errors.push(`R8 ${e.id}: motion field lacks a verdict token (feature/gap/absent/n/a)`);
   }
+  // R9 — tier dimension (v5 wave): required | optional | platform-na on every
+  // entry; required-missing must carry a dated deferral annotation so the
+  // whiteboard-cluster debt reads as a decision, not an oversight.
+  if (!TIERS.includes(e.tier ?? "")) errors.push(`R9 ${e.id}: tier "${e.tier ?? "∅"}" not in required|optional|platform-na`);
+  if (e.tier === "required" && e.status === "missing" && !/^\d{4}-\d{2}-\d{2}/.test(e.deferral ?? "")) {
+    errors.push(`R9 ${e.id}: required-missing lacks a dated deferral annotation`);
+  }
 }
 
 const chip = (e: Entry) =>
@@ -115,20 +129,28 @@ const codeOf = (e: Entry) => e.code ?? e.id;
 // ---- CHECKLIST.md -------------------------------------------------------
 const kinds: Array<[string, string]> = [["screen", "Screens"], ["component", "Screen components"], ["feature", "Features"], ["behavior", "Behaviors"]];
 let cl = `# Feature checklist — Craft → leon\n\n Generated ${catalog.generated} · ${entries.length} entries · sources: ${Object.values(catalog.sources).join(" | ")}\n\n`;
+const tierCount = (t: string) => entries.filter((e) => (e.tier ?? "required") === t).length;
+cl += `Tiers (R9): required ${tierCount("required")} · optional ${tierCount("optional")} · platform n/a ${tierCount("platform-na")} — sections are tier-major, kind-minor.\n`;
 cl += `Rules: done ⇒ ≥1 coverage; journey steps parsed live from apps/leon-web/e2e/journey.ts.\n`;
 cl += `Review: each item carries five verdict subtasks (function / design / appearance / connections / location) judged against live leon; an unmet field may carry a gap note (R5–R7).\n`;
-for (const [kind, title] of kinds) {
-  const rows = entries.filter((e) => e.kind === kind).sort((a, b) => b.value - a.value);
-  cl += `\n## ${title} (${rows.length})\n\n`;
-  for (const e of rows) {
-    const box = e.status === "done" ? "x" : e.status === "partial" ? "~" : " ";
-    cl += `- [${box}] **${codeOf(e)}** \`${e.id}\` ${e.name} — value ${e.value} · ${e.status} · leon: \`${e.leon ?? "—"}\` · coverage: ${chip(e)}\n`;
-    const r = e.review;
-    if (r) {
-      for (const f of FIVE) {
-        const ok = r[f];
-        const note = ok ? undefined : r.notes?.[f];
-        cl += `  - [${ok ? "x" : " "}] ${f}${note ? ` — ${note}` : ""}\n`;
+for (const [tier, tlabel] of tierSections) {
+  const tierRows = entries.filter((e) => (e.tier ?? "required") === tier);
+  cl += `\n## ${tlabel} (${tierRows.length})\n`;
+  for (const [kind, title] of kinds) {
+    const rows = tierRows.filter((e) => e.kind === kind).sort((a, b) => b.value - a.value);
+    if (!rows.length) continue;
+    cl += `\n### ${title} (${rows.length})\n\n`;
+    for (const e of rows) {
+      const box = e.status === "done" ? "x" : e.status === "partial" ? "~" : " ";
+      cl += `- [${box}] **${codeOf(e)}** \`${e.id}\` ${e.name} — value ${e.value} · ${e.status} · leon: \`${e.leon ?? "—"}\` · coverage: ${chip(e)}\n`;
+      if (e.deferral) cl += `  - deferral: ${e.deferral}\n`;
+      const r = e.review;
+      if (r) {
+        for (const f of FIVE) {
+          const ok = r[f];
+          const note = ok ? undefined : r.notes?.[f];
+          cl += `  - [${ok ? "x" : " "}] ${f}${note ? ` — ${note}` : ""}\n`;
+        }
       }
     }
   }
@@ -136,18 +158,26 @@ for (const [kind, title] of kinds) {
 
 // ---- MAP.md --------------------------------------------------------------
 let map = `# Feature map — value → leon → test coverage\n\n Generated ${catalog.generated}\n\n`;
+map += `Tiers (R9): required ${tierCount("required")} · optional ${tierCount("optional")} · platform n/a ${tierCount("platform-na")}. Required debt = required-missing entries, each carrying a dated deferral annotation.\n`;
 for (let v = 5; v >= 1; v--) {
   const rows = entries.filter((e) => e.value === v).sort((a, b) => (a.kind + a.id).localeCompare(b.kind + b.id));
   if (!rows.length) continue;
-  map += `\n## Value ${v} (${rows.length})\n\n| code | id | kind | name | status | leon | coverage |\n|---|---|---|---|---|---|---|\n`;
-  for (const e of rows) map += `| ${codeOf(e)} | ${e.id} | ${e.kind} | ${e.name} | ${e.status} | \`${e.leon ?? "—"}\` | ${chip(e)} |\n`;
+  map += `\n## Value ${v} (${rows.length})\n\n| code | id | kind | name | status | tier | leon | coverage |\n|---|---|---|---|---|---|---|---|\n`;
+  for (const e of rows) map += `| ${codeOf(e)} | ${e.id} | ${e.kind} | ${e.name} | ${e.status} | ${e.tier ?? "required"} | \`${e.leon ?? "—"}\` | ${chip(e)} |\n`;
 }
 const missing = entries.filter((e) => e.status === "missing").sort((a, b) => b.value - a.value);
 const partial = entries.filter((e) => e.status === "partial").sort((a, b) => b.value - a.value);
-map += `\n## Gaps\n\n### Missing (${missing.length})\n\n`;
-for (const e of missing) map += `- **${codeOf(e)}** ${e.name} (value ${e.value}) — sources: ${e.sources.join(", ")}\n`;
+map += `\n## Gaps\n`;
+for (const [tier, tlabel] of tierSections) {
+  const rows = missing.filter((e) => (e.tier ?? "required") === tier);
+  if (!rows.length) continue;
+  map += `\n### Missing — ${tlabel} (${rows.length})\n\n`;
+  for (const e of rows) {
+    map += `- **${codeOf(e)}** ${e.name} (value ${e.value}) — sources: ${e.sources.join(", ")}${e.deferral ? ` — deferred: ${e.deferral}` : ""}\n`;
+  }
+}
 map += `\n### Partial (${partial.length})\n\n`;
-for (const e of partial) map += `- **${codeOf(e)}** ${e.name} (value ${e.value}) — leon: \`${e.leon ?? "—"}\`\n`;
+for (const e of partial) map += `- **${codeOf(e)}** ${e.name} (value ${e.value}) — leon: \`${e.leon ?? "—"}\`${e.tier && e.tier !== "required" ? ` — tier: ${e.tier}` : ""}\n`;
 const broken = entries.filter((e) => e.review && !e.review.connections).sort((a, b) => b.value - a.value);
 map += `\n### Broken connections (R7) — ${broken.length}\n\n`;
 for (const e of broken) {
@@ -167,7 +197,8 @@ for (const [kind, title] of itemKinds) {
   if (!rows.length) continue;
   items += `\n## ${title} (${rows.length})\n`;
   for (const e of rows) {
-    items += `\n### ${codeOf(e)} · \`${e.id}\` — ${e.name}\n\n`;
+    items += `\n### ${codeOf(e)} · \`${e.id}\` — ${e.name} · ${e.tier ?? "required"}\n\n`;
+    if (e.deferral) items += `- **Deferral:** ${e.deferral}\n`;
     const r = e.review;
     const v = (f: (typeof FIVE)[number]) => (r ? (r[f] ? "✓" : "✗") : "?");
     const gap = (f: (typeof FIVE)[number]) => {
@@ -192,11 +223,24 @@ for (const [kind, title] of itemKinds) {
 // ---- review-notes.md (review digest) --------------------------------------
 const cnt = (s: string) => entries.filter((e) => e.status === s).length;
 let rn = `# Feature review notes — Craft → leon\n\n Generated ${catalog.generated} · ${entries.length} entries · census: ${cnt("done")} done · ${cnt("partial")} partial · ${cnt("missing")} missing\n\n`;
-rn += `Method: each entry field carries a verdict (review.{function,design,appearance,connections,location}) judged against live leon — component reads and UI probes, not status reuse. review.item = AND(function, design, appearance, location); review.connections ⇔ every connected entry non-missing; status derives from the verdicts (R6/R7). Gap notes attach to unmet fields only.\n`;
+rn += `Method: each entry field carries a verdict (review.{function,design,appearance,connections,location}) judged against live leon — component reads and UI probes, not status reuse. review.item = AND(function, design, appearance, location); review.connections ⇔ every connected entry non-missing; status derives from the verdicts (R6/R7). Gap notes attach to unmet fields only. R9: tier ∈ required|optional|platform-na; required-missing carries a dated deferral annotation; optional-missing stays unflagged; platform n/a is excluded from required debt.\n`;
 rn += `\n## Census by kind\n\n| kind | done | partial | missing |\n|---|---|---|---|\n`;
 for (const [kind, title] of kinds) {
   const rows = entries.filter((e) => e.kind === kind);
   rn += `| ${title} | ${rows.filter((e) => e.status === "done").length} | ${rows.filter((e) => e.status === "partial").length} | ${rows.filter((e) => e.status === "missing").length} |\n`;
+}
+rn += `\n## Census by tier (R9)\n\n| tier | done | partial | missing |\n|---|---|---|---|\n`;
+for (const [tier, tlabel] of tierSections) {
+  const rows = entries.filter((e) => (e.tier ?? "required") === tier);
+  rn += `| ${tlabel} | ${rows.filter((e) => e.status === "done").length} | ${rows.filter((e) => e.status === "partial").length} | ${rows.filter((e) => e.status === "missing").length} |\n`;
+}
+const reqDebt = entries.filter((e) => e.tier === "required" && e.status === "missing").sort((a, b) => b.value - a.value);
+rn += `\n## Required debt — missing, dated deferrals apply (${reqDebt.length})\n\n`;
+for (const e of reqDebt) rn += `- **${codeOf(e)}** ${e.name} (value ${e.value}) — ${e.deferral ?? "—"}\n`;
+const nonReqMissing = entries.filter((e) => e.status === "missing" && e.tier !== "required").sort((a, b) => b.value - a.value);
+if (nonReqMissing.length) {
+  rn += `\n## Optional & platform n/a missing (unflagged by design)\n\n`;
+  for (const e of nonReqMissing) rn += `- **${codeOf(e)}** ${e.name} (value ${e.value}) — tier: ${e.tier}\n`;
 }
 rn += `\n## Broken connections (${broken.length})\n\n`;
 for (const e of broken) {
@@ -223,6 +267,7 @@ writeFileSync(join(ROOT, ".features/review-notes.md"), rn);
 console.log(`features-catalog: ${entries.length} entries — done ${cnt("done")}, partial ${cnt("partial")}, missing ${cnt("missing")}`);
 console.log(`journeys parsed: ${journeyNames.size} · verify ids seen: ${verifyIds.size} · broken connections: ${broken.length} · gap notes: ${noted.length}`);
 console.log(`motion census: feature ${mtok("feature")} · gap ${mtok("gap")} · absent ${mtok("absent")} · n/a ${mtok("n/a")}`);
+console.log(`tier census: required ${tierCount("required")} · optional ${tierCount("optional")} · platform n/a ${tierCount("platform-na")} · required-missing debt ${entries.filter((e) => e.tier === "required" && e.status === "missing").length}`);
 for (const err of errors) console.log(err);
 if (errors.length) process.exit(1);
 console.log("PARITY-CATALOG-OK");

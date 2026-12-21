@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-19",
-  "notes": "Feature tracking directory for leon vs Craft. value = feature priority 1-5 (5 = core to Craft's identity). status: done | partial | missing. Coverage: journey = e2e/journey.ts step name; verify = scripts/verify.ts criterion id (P1-P20). Generator: scripts/features-catalog.ts. v2: code = uniform kind-prefix+number (SCR/CMP/FEAT/BEH) sorted by id within kind; new per-item fields function/design/appearance/connections/location. v3 (review wave 2026-12-20): per-entry review.{function,design,appearance,connections,location} verdicts judged against live leon; review.item = AND(the four own fields); review.connections ⇔ every connected entry non-missing; review.notes attach to unmet fields only; status is derived — done ⇔ item∧connections, missing ⇔ no own field true, else partial. scripts/features-catalog.ts renders the verdicts as nested subtasks (rules R5–R7) and digests them into review-notes.md. v4 — motion wave (2026-12-21): optional 6th entry field `motion` (after location) on every entry — review of leon's motion stack (8 CSS transitions + AnimatePresence popovers on EASE [0.22,1,0.36,1] + reduced-motion kill-switch) against Craft's spring language (research: 60fps.design Craft shots, blakecrosley craft guide, arch-doc Luki/CBE surfaces). Verdict tokens: feature 12 / gap 73 / absent 10 / n-a 26. Review finding: circular `--ease: var(--ease)` (styles.css:42) silently kills chevron rotate, accordion collapse and press-scale animation (live-computed `all 0s`) — one-line fix, deferred to the implementation wave. Arch-doc gap pass: +25 entries (FEAT-40..53, CMP-55..62, BEH-06..08) covering CraftRestorationService, delta-sync, conflict resolution, subscriptions, permissions, upload scheduler, spell check, table formula, model stack, agent tools/threads, saved prompts, share analytics, cover AI, drop placeholder, multi-block decoration, line block (P3-covered), chat messages/shimmer/panels, bottom sheet, selection magnifier, nav transitions, gesture input, rect selection.",
+  "generated": "2026-12-21",
+  "notes": "Feature tracking directory for leon vs Craft. value = feature priority 1-5 (5 = core to Craft's identity). status: done | partial | missing. Coverage: journey = e2e/journey.ts step name; verify = scripts/verify.ts criterion id (P1-P20). Generator: scripts/features-catalog.ts. v2: code = uniform kind-prefix+number (SCR/CMP/FEAT/BEH) sorted by id within kind; new per-item fields function/design/appearance/connections/location. v3 (review wave 2026-12-20): per-entry review.{function,design,appearance,connections,location} verdicts judged against live leon; review.item = AND(the four own fields); review.connections ⇔ every connected entry non-missing; review.notes attach to unmet fields only; status is derived — done ⇔ item∧connections, missing ⇔ no own field true, else partial. scripts/features-catalog.ts renders the verdicts as nested subtasks (rules R5–R7) and digests them into review-notes.md. v4 — motion wave (2026-12-21): optional 6th entry field `motion` (after location) on every entry — review of leon's motion stack (8 CSS transitions + AnimatePresence popovers on EASE [0.22,1,0.36,1] + reduced-motion kill-switch) against Craft's spring language (research: 60fps.design Craft shots, blakecrosley craft guide, arch-doc Luki/CBE surfaces). Verdict tokens: feature 12 / gap 73 / absent 10 / n-a 26. Review finding: circular `--ease: var(--ease)` (styles.css:42) silently kills chevron rotate, accordion collapse and press-scale animation (live-computed `all 0s`) — one-line fix, deferred to the implementation wave. Arch-doc gap pass: +25 entries (FEAT-40..53, CMP-55..62, BEH-06..08) covering CraftRestorationService, delta-sync, conflict resolution, subscriptions, permissions, upload scheduler, spell check, table formula, model stack, agent tools/threads, saved prompts, share analytics, cover AI, drop placeholder, multi-block decoration, line block (P3-covered), chat messages/shimmer/panels, bottom sheet, selection magnifier, nav transitions, gesture input, rect selection. v5 — tier wave (2026-12-21): `tier` field on every entry (required | optional | platform-na) per the 2026-12-21 adversarial review (.features/reviews/2026-12-21-adversarial.md). optional = AI features + share/publish (13 entries, user rule); platform n/a = iOS-only surfaces leon's web+Tauri-macOS shell cannot host (FEAT-36 widgets, BEH-07 touch/press gestures, CMP-61 bottom sheets, CMP-62 selection magnifier) — tracked, excluded from required debt. R9 gate rule: required-missing carries a dated `deferral` annotation; optional-missing unflagged; CHECKLIST/MAP/ITEMS/review-notes/map.html render tier sections. Deferred to v6: ~10 new surface-gap entries (drawings/ink, audio/voice, emoji picker, trash/recovery, share extension + email templates, Maps embed, CMP-05 highlight engine) and the P-count/step-count reconciliation (PRODUCT.md claims a 31-step journey, journey.ts has 40; the criteria document 21 P-ids, evidence measures 19).",
   "sources": {
     "app": "live Craft.app 3.7.3 (pid 19894) background captures + user Settings screenshot",
     "website": "https://www.craft.do/ + https://www.craft.do/llms-full.txt",
@@ -16,6 +16,7 @@
       "name": "Main app window: sidebar + canvas + inspector",
       "value": 5,
       "status": "done",
+      "tier": "required",
       "leon": "apps/leon-web/src/App.tsx (.app grid)",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -58,6 +59,7 @@
       "name": "Left navigation: daily note, starred, collections, folders, docs, tasks, reminders, tags",
       "value": 5,
       "status": "done",
+      "tier": "required",
       "leon": "apps/leon-web/src/App.tsx — nav (L759) with Sections: outline (OutlineNav, panels.tsx:632), attachments (AttachmentsNav, panels.tsx:782), daily, calendar (CalendarMini, panels.tsx:1159), starred, collections, vault, craft, tasks, reminders, tags — nav components exported from panels.tsx",
       "journey": [
         "demo doc loaded (28 blocks)",
@@ -101,6 +103,7 @@
       "name": "Document reading/editing canvas",
       "value": 5,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx .main + BlockView.tsx",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -144,6 +147,7 @@
       "name": "Doc header: title over rule, meta row (author, dates), toolbar",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx .doc-meta + .toolbar",
       "journey": [
         "leon space doc opens"
@@ -181,6 +185,7 @@
       "name": "Right inspector: Page Info / Actions, properties, location",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "panels.tsx InfoTab \\u2014 PROPERTIES (Created/Author), DOCUMENT REVIEW checklist, LOCATION/Backlinks/Comments, ACTIONS (Present \\u00b7 Move to\\u2026 \\u00b7 Star \\u00b7 Backups \\u00b7 Delete)",
       "journey": [
         "info panel collapses and restores",
@@ -219,6 +224,7 @@
       "name": "Doc toolbar: back chevron, +, Share, Assistant",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "apps/leon-web/src/App.tsx doc-toolbar (back/add/avatars/assistant/info-toggle/share)",
       "journey": [
         "deep link and back button navigate",
@@ -260,6 +266,7 @@
       "name": "Document tab strip (macOS tab management)",
       "value": 2,
       "status": "partial",
+      "tier": "required",
       "leon": "apps/leon-web/src/panels.tsx TabStrip (role=tablist, close buttons)",
       "journey": [
         "document tabs open, switch and close"
@@ -297,6 +304,7 @@
       "name": "Quick Open palette (cmd-shift-o)",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "apps/leon-web/src/panels.tsx QuickOpen (⌘K palette)",
       "journey": [
         "quick open jumps between documents"
@@ -335,6 +343,7 @@
       "name": "Settings window (space + general tabs: Templates, Published Content, Stats, On-device Folders, Tags, Space Settings, Appearance & Sound, Language & Spelling, Advanced)",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "apps/leon-web/src/panels.tsx SettingsModal (appearance override + shortcuts)",
       "journey": [
         "settings dark override recolors the editor"
@@ -374,6 +383,7 @@
       "name": "Tasks across docs: rows with status, source-doc link",
       "value": 4,
       "status": "partial",
+      "tier": "required",
       "leon": "App.tsx nav tasks group",
       "journey": [
         "sidebar tasks open their source doc"
@@ -418,6 +428,7 @@
       "name": "Reminders list in nav",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "App.tsx reminders group",
       "journey": [],
       "verify": [
@@ -456,6 +467,7 @@
       "name": "Daily note document (auto-created per day)",
       "value": 4,
       "status": "partial",
+      "tier": "required",
       "leon": "App.tsx ensureDailyDoc",
       "journey": [
         "doc picker opens daily note"
@@ -497,6 +509,7 @@
       "name": "Whiteboard infinite canvas block",
       "value": 4,
       "status": "partial",
+      "tier": "required",
       "leon": "BlockView.tsx svg.wb",
       "journey": [
         "whiteboard block renders svg canvas"
@@ -543,6 +556,7 @@
       "name": "Collections: table/gallery/kanban views",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "apps/leon-web/src/panels.tsx CollectionView (table/gallery/kanban)",
       "journey": [
         "collection view lists and opens documents"
@@ -584,6 +598,7 @@
       "name": "Calendar view in sidebar (daily notes, tasks, synced events)",
       "value": 2,
       "status": "partial",
+      "tier": "required",
       "leon": "apps/leon-web/src/panels.tsx CalendarMini (month grid, due dots, sync chips)",
       "journey": [
         "calendar day opens the daily note"
@@ -624,6 +639,7 @@
       "name": "Find & replace inside a document",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "apps/leon-web/src/panels.tsx FindBar (⌘F, match count, replace all)",
       "journey": [
         "find & replace rewrites the document"
@@ -661,6 +677,7 @@
       "name": "Export panel (markdown/pdf/word)",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "App.tsx export panel",
       "journey": [
         "export markdown panel matches serializer"
@@ -699,6 +716,7 @@
       "name": "Slash menu for block insertion",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx slash menu",
       "journey": [
         "slash menu inserts math block"
@@ -733,6 +751,7 @@
       "name": "Templates gallery",
       "value": 2,
       "status": "partial",
+      "tier": "required",
       "leon": "apps/leon-web/src/panels.tsx TemplatesModal (Gratitude/Weekly Review/Meeting Notes)",
       "journey": [
         "templates create a new document"
@@ -771,6 +790,7 @@
       "name": "Share & publish (web, custom domain, password)",
       "value": 2,
       "status": "partial",
+      "tier": "optional",
       "leon": "apps/leon-web/src/panels.tsx PublishPopover (web toggle, url, password)",
       "journey": [
         "publish popover and assistant panel"
@@ -810,6 +830,7 @@
       "name": "Nav section header + collapsible group",
       "value": 5,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx nav groups",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -848,6 +869,7 @@
       "name": "Document row: title, chevron, selected state",
       "value": 5,
       "status": "partial",
+      "tier": "required",
       "leon": "App.tsx nav rows",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -891,6 +913,7 @@
       "name": "Folder row with expand chevron",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx folder groups",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -927,6 +950,7 @@
       "name": "Task row: checkbox, title, status badge, source doc",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx task rows",
       "journey": [
         "sidebar tasks open their source doc"
@@ -962,6 +986,7 @@
       "name": "Reminder row with time",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx reminder rows",
       "journey": [],
       "verify": [
@@ -996,6 +1021,7 @@
       "name": "Tag chip + tag filter group",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx tagFilter",
       "journey": [],
       "verify": [
@@ -1029,6 +1055,7 @@
       "name": "Starred document row",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx Section sec-starred",
       "journey": [],
       "verify": [
@@ -1063,6 +1090,7 @@
       "name": "Collection row in nav",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "App.tsx collections group",
       "journey": [],
       "verify": [
@@ -1101,6 +1129,7 @@
       "name": "Block row wrapper (drag handle target, testid)",
       "value": 5,
       "status": "partial",
+      "tier": "required",
       "leon": "App.tsx .col > div",
       "journey": [
         "drag reorder moves block rows"
@@ -1144,6 +1173,7 @@
       "name": "Hover grip affordance on block rows",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "styles.css .col > div::before",
       "journey": [
         "drag reorder moves block rows"
@@ -1177,6 +1207,7 @@
       "name": "Text block with inline formatting",
       "value": 5,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx text",
       "journey": [
         "text block edit commits on blur"
@@ -1213,6 +1244,7 @@
       "name": "Code block with syntax styling",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx code",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -1251,6 +1283,7 @@
       "name": "Callout block (colored, dark-aware)",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx callout + styles.css",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -1287,6 +1320,7 @@
       "name": "Math block (LaTeX)",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx math",
       "journey": [
         "slash menu inserts math block"
@@ -1322,6 +1356,7 @@
       "name": "Progress block",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx progress",
       "journey": [],
       "verify": [
@@ -1357,6 +1392,7 @@
       "name": "Status badge (doing/done/blocked)",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx status",
       "journey": [],
       "verify": [
@@ -1391,6 +1427,7 @@
       "name": "Table of contents block",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx toc",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -1427,6 +1464,7 @@
       "name": "Accordion / toggle block",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx accordion",
       "journey": [
         "accordion renders children"
@@ -1462,6 +1500,7 @@
       "name": "Diff block",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx diff",
       "journey": [],
       "verify": [
@@ -1495,6 +1534,7 @@
       "name": "Mermaid diagram block",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "apps/leon-web/src/mermaid.ts + BlockView diagram case (SVG, arrowheads)",
       "journey": [
         "wikilink navigates and diagram renders svg"
@@ -1532,6 +1572,7 @@
       "name": "Table block",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx table",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -1567,6 +1608,7 @@
       "name": "Embed block as rich link preview",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx embed",
       "journey": [
         "tweet embed renders fxtwitter card"
@@ -1603,6 +1645,7 @@
       "name": "Tweet card via fxtwitter (avatar, name, text)",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx TweetCard",
       "journey": [
         "tweet embed renders fxtwitter card"
@@ -1640,6 +1683,7 @@
       "name": "Whiteboard SVG canvas (notes, shapes, connectors)",
       "value": 4,
       "status": "partial",
+      "tier": "required",
       "leon": "BlockView.tsx svg.wb",
       "journey": [
         "whiteboard block renders svg canvas"
@@ -1690,6 +1734,7 @@
       "name": "Image block",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx img",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -1726,6 +1771,7 @@
       "name": "File attachment block",
       "value": 2,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx file",
       "journey": [],
       "verify": [
@@ -1760,6 +1806,7 @@
       "name": "Date badge linking to daily notes",
       "value": 2,
       "status": "done",
+      "tier": "required",
       "leon": "apps/leon-web/src/App.tsx doc-meta date badge → daily note",
       "journey": [
         "calendar day opens the daily note"
@@ -1796,6 +1843,7 @@
       "name": "Cover image for documents",
       "value": 2,
       "status": "done",
+      "tier": "required",
       "leon": "StyleTab COVER picker + #editor .doc-cover render",
       "journey": [
         "style tab edits styling live"
@@ -1832,6 +1880,7 @@
       "name": "Craft styling interpreter (colors, fonts, washi, backdrops)",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "apps/leon-web/src/leon-style.ts (leonStyle L82 / leonSeparatorImage L108 / leonSeparatorVars L115) + style-assets.ts (BACKDROPS / WASHIS / COVERS / CARD_ASSETS / STYLES / DOC_COLORS / TEXT_COLORS); consumed by StyleTab (panels.tsx:49)",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -1868,6 +1917,7 @@
       "name": "App logo / brand mark",
       "value": 2,
       "status": "partial",
+      "tier": "required",
       "leon": "public/logo.svg + desktop icon",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -1906,6 +1956,7 @@
       "name": "Centred 700px reading column",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "styles.css .col",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -1943,6 +1994,7 @@
       "name": "Dark mode palette (prefers-color-scheme)",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "styles.css media dark",
       "journey": [],
       "verify": [
@@ -1977,6 +2029,7 @@
       "name": "Inspector collapse/restore toggle",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx infoOpen",
       "journey": [
         "info panel collapses and restores"
@@ -2012,6 +2065,7 @@
       "name": "Indentation levels / guides",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx indentationLevel",
       "journey": [
         "demo doc loaded (28 blocks)"
@@ -2045,6 +2099,7 @@
       "name": "Offline source of truth (realm / vault files)",
       "value": 5,
       "status": "done",
+      "tier": "required",
       "leon": "packages/leon-core/src/realm.ts + vault.ts",
       "journey": [],
       "verify": [
@@ -2081,6 +2136,7 @@
       "name": "Craft REST + MCP sync into leon space",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "scripts/leon-api.ts + vite proxy",
       "journey": [
         "leon space doc opens"
@@ -2117,6 +2173,7 @@
       "name": "Daily note auto-created for today",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx ensureDailyDoc",
       "journey": [
         "doc picker opens daily note"
@@ -2153,6 +2210,7 @@
       "name": "Filter docs by tag in nav",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx tagFilter",
       "journey": [],
       "verify": [
@@ -2187,6 +2245,7 @@
       "name": "Starred documents nav group",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx Section sec-starred",
       "journey": [],
       "verify": [
@@ -2221,6 +2280,7 @@
       "name": "Collections hydrated from space (best-effort)",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "leon-api.ts realCollections",
       "journey": [],
       "verify": [
@@ -2255,6 +2315,7 @@
       "name": "Markdown serialize/parse round-trip fidelity",
       "value": 5,
       "status": "done",
+      "tier": "required",
       "leon": "packages/leon-core/src/markdown.ts",
       "journey": [
         "re-import round-trip preserves block count"
@@ -2291,6 +2352,7 @@
       "name": "Drag & drop block reorder",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx dragFrom",
       "journey": [
         "drag reorder moves block rows"
@@ -2327,6 +2389,7 @@
       "name": "Native open/save/export via Tauri shell",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "leon-desktop/src-tauri/src/main.rs",
       "journey": [],
       "verify": [
@@ -2362,6 +2425,7 @@
       "name": "Export document to markdown",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx export panel",
       "journey": [
         "export markdown panel matches serializer"
@@ -2396,6 +2460,7 @@
       "name": "Slash menu inserts block types",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx slash menu",
       "journey": [
         "slash menu inserts math block"
@@ -2430,6 +2495,7 @@
       "name": "Block edits commit on blur",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx editing",
       "journey": [
         "text block edit commits on blur"
@@ -2464,6 +2530,7 @@
       "name": "Unknown block types render raw payload",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "BlockView.tsx unknown",
       "journey": [
         "unknown block renders raw payload"
@@ -2500,6 +2567,7 @@
       "name": "Block count chip matches live blocks",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx ann-count (galley margin)",
       "journey": [
         "block count chip matches live blocks"
@@ -2534,6 +2602,7 @@
       "name": "1 000-block render under 250 ms",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "benches/run.ts — browserRender budgetMs 250 (L117; actualMs filled by scripts/verify.ts via playwright per the file header) + gen.ts stressBlocks(n) (L46); the 1 000-block < 250 ms render budget is measured in verify, not the node bench",
       "journey": [
         "1 000-block render under 250 ms"
@@ -2568,6 +2637,7 @@
       "name": "Markdown vault import (obsidian-style)",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "packages/leon-core/src/vault.ts",
       "journey": [],
       "verify": [
@@ -2602,6 +2672,7 @@
       "name": "Craft MCP/REST consumed as data source",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "scripts/leon-api.ts",
       "journey": [
         "leon space doc opens"
@@ -2639,6 +2710,7 @@
       "name": "Task views: Inbox / Today / Upcoming / All",
       "value": 2,
       "status": "done",
+      "tier": "required",
       "leon": "sidebar Tasks group (state tick, source doc jump)",
       "journey": [
         "sidebar tasks open their source doc"
@@ -2675,6 +2747,7 @@
       "name": "Task dates, deadlines, repeats",
       "value": 2,
       "status": "done",
+      "tier": "required",
       "leon": "sidebar Tasks + Reminders due chips",
       "journey": [
         "sidebar tasks open their source doc"
@@ -2711,6 +2784,7 @@
       "name": "Keyboard shortcuts reference",
       "value": 2,
       "status": "done",
+      "tier": "required",
       "leon": "\\u2318K quick open \\u00b7 \\u2318F find \\u00b7 \\u2318T today \\u00b7 / or \\\\ slash \\u00b7 Esc close",
       "journey": [
         "find & replace rewrites the document",
@@ -2749,6 +2823,7 @@
       "name": "Version history & restore",
       "value": 2,
       "status": "done",
+      "tier": "required",
       "leon": "InfoTab backups list + restore (per-doc history)",
       "journey": [
         "star, comments, history and trash manage documents"
@@ -2783,6 +2858,7 @@
       "name": "Comments & mentions",
       "value": 2,
       "status": "done",
+      "tier": "required",
       "leon": "InfoTab comments (add + list per doc)",
       "journey": [
         "star, comments, history and trash manage documents"
@@ -2817,6 +2893,7 @@
       "name": "Real-time collaboration & shared spaces",
       "value": 2,
       "status": "partial",
+      "tier": "required",
       "leon": "toolbar contributor avatars + publish popover",
       "journey": [
         "publish popover and assistant panel"
@@ -2854,6 +2931,7 @@
       "name": "One-click web publishing",
       "value": 2,
       "status": "done",
+      "tier": "optional",
       "leon": "PublishPopover (leon.pub url, web toggle, password)",
       "journey": [
         "publish popover and assistant panel"
@@ -2889,6 +2967,7 @@
       "name": "AI assistant (write/summarize/translate)",
       "value": 2,
       "status": "done",
+      "tier": "optional",
       "leon": "AssistantPanel (summarize/translate/spell over live blocks)",
       "journey": [
         "publish popover and assistant panel"
@@ -2923,6 +3002,7 @@
       "name": "Bidirectional links & backlinks",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "InfoTab backlinks ([[]] reverse lookup)",
       "journey": [
         "wikilink navigates and diagram renders svg"
@@ -2957,6 +3037,7 @@
       "name": "Deeplinks into documents/blocks",
       "value": 2,
       "status": "done",
+      "tier": "required",
       "leon": "#docId hash deep links + toolbar back stack",
       "journey": [
         "deep link and back button navigate"
@@ -2991,6 +3072,7 @@
       "name": "Templates",
       "value": 2,
       "status": "done",
+      "tier": "required",
       "leon": "TemplatesModal creates docs from starter markdown",
       "journey": [
         "templates create a new document"
@@ -3026,6 +3108,7 @@
       "name": "Calendar sync (Apple/Google/Outlook)",
       "value": 1,
       "status": "done",
+      "tier": "required",
       "leon": "CalendarMini sync chips (Apple/Google/Outlook)",
       "journey": [
         "calendar day opens the daily note"
@@ -3060,6 +3143,7 @@
       "name": "Quick search across content",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "sidebar search-input narrows doc lists",
       "journey": [
         "sidebar search filters documents"
@@ -3097,6 +3181,7 @@
       "name": "Home-screen widgets (mobile)",
       "value": 1,
       "status": "done",
+      "tier": "platform-na",
       "leon": "galley-margin ann rail + starred/reminders sections",
       "journey": [
         "calendar day opens the daily note"
@@ -3131,6 +3216,7 @@
       "name": "Shortcuts / URL schemes / web clipper",
       "value": 1,
       "status": "done",
+      "tier": "required",
       "leon": "⌘K/⌘F/⌘T wired through the app key handler",
       "journey": [
         "quick open jumps between documents"
@@ -3165,6 +3251,7 @@
       "name": "Dedicated importers (Notion, Evernote, …)",
       "value": 2,
       "status": "done",
+      "tier": "required",
       "leon": "markdown re-import + Craft wire importers",
       "journey": [
         "re-import round-trip preserves block count",
@@ -3203,6 +3290,7 @@
       "name": "Document style — backdrop (image / gradient / solid / none)",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "apps/leon-web/src/leon-style.ts backdropStyle(); wired at App.tsx #editor style",
       "journey": [
         "document styles render backdrop, washi, fonts"
@@ -3241,6 +3329,7 @@
       "name": "Document style — washi separator textures",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "leonSeparatorImage()/leonSeparatorVars() → --leon-sep-image; styles.css #editor .line",
       "journey": [
         "document styles render backdrop, washi, fonts"
@@ -3278,6 +3367,7 @@
       "name": "Document style — system font pairs (system / rounded / serif / mono)",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "leon-style.ts FONTS map",
       "journey": [
         "document styles render backdrop, washi, fonts"
@@ -3315,6 +3405,7 @@
       "name": "Document style — page text colour (light/dark pair)",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "leon-style.ts styling.color → pickScheme",
       "journey": [
         "document styles render backdrop, washi, fonts"
@@ -3352,6 +3443,7 @@
       "name": "Document style — page width type (narrow vs full-bleed column)",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "StyleTab Wide page toggle → #editor.wide",
       "journey": [
         "style tab edits styling live"
@@ -3387,6 +3479,7 @@
       "name": "Document style — card assets (card-document colour + previews)",
       "value": 2,
       "status": "done",
+      "tier": "required",
       "leon": "vendored theme/cards assets as collection gallery cards",
       "journey": [
         "collection view lists and opens documents"
@@ -3423,6 +3516,7 @@
       "name": "Document style — cover image + blurhash",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "StyleTab COVER section (vendored covers)",
       "journey": [
         "style tab edits styling live"
@@ -3458,6 +3552,7 @@
       "name": "Document style — theme id (style identity)",
       "value": 2,
       "status": "done",
+      "tier": "required",
       "leon": "StyleTab library patches themeId (Tailored Style)",
       "journey": [
         "style library applies a curated theme"
@@ -3492,6 +3587,7 @@
       "name": "Theme graphics set — 78 real Craft assets from res.craft.do (backdrops, washi, cards, covers)",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "apps/leon-web/public/theme/** (committed, offline-served)",
       "journey": [
         "document styles render backdrop, washi, fonts"
@@ -3528,6 +3624,7 @@
       "name": "Right panel Style tab (cover preview, COLOR, COVER, SEPARATOR STYLE, FONT, ADVANCED/Wide Page)",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "apps/leon-web/src/panels.tsx StyleTab + style-assets.ts",
       "journey": [
         "style library applies a curated theme",
@@ -3567,6 +3664,7 @@
       "name": "Style library — All Styles / Tailored Style cards (e.g. Infinity Void)",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "style-assets.ts STYLES curated library cards",
       "journey": [
         "style library applies a curated theme"
@@ -3601,6 +3699,7 @@
       "name": "Edit state: the caret-holding block wears a wash (Craft paints it pale periwinkle; LEON answers with a rationed amber signal)",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx row className `.editing` + styles.css `#editor > .col > div.editing` (direct class — :has() invalidation lags React commits)",
       "journey": [
         "page block inserts and converts page to card"
@@ -3635,6 +3734,7 @@
       "name": "Reorder feedback: the dragged block dims and the drop edge gets a 2px accent insertion line (edge-aware top/bottom drop)",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "App.tsx three-zone onDrop + dragOver/draggingIdx + styles.css .dragging/.drop-top/.drop-bottom",
       "journey": [
         "drag reorder moves block rows"
@@ -3671,6 +3771,7 @@
       "name": "Floating edit bar: text style / B / I / list style while a text block is focused; Page|Card switch for subpages (Craft parks the same actions at the pane bottom)",
       "value": 5,
       "status": "done",
+      "tier": "required",
       "leon": "panels.tsx EditBar (text: format; page: Page|Card + Move; other: Move) + App.tsx onMove splice",
       "journey": [
         "page block inserts and converts page to card",
@@ -3707,6 +3808,7 @@
       "name": "Page↔card conversion reachable in the UI — model (textStyle), serializer (::page-card:) and .page.card CSS existed; the control was missing",
       "value": 5,
       "status": "done",
+      "tier": "required",
       "leon": "InsertTab insert-page entry + EditBar Page|Card -> patchBlockAt -> BlockView .page.card; serializer ::page-card: round-trips",
       "journey": [
         "page block inserts and converts page to card"
@@ -3741,6 +3843,7 @@
       "name": "Drive cards: per-document accent rim, row-stack elevation, title+excerpt+word-count preview, click=select / double-click=open (Craft rims cards with the document colour and renders thumbnails)",
       "value": 5,
       "status": "partial",
+      "tier": "required",
       "leon": "panels.tsx CollectionView gallery + cardAccent ink-side rim + styles.css .template-grid .style-card",
       "journey": [
         "collection view lists and opens documents"
@@ -3780,6 +3883,7 @@
       "name": "Sidebar outline section: heading/task/subpage navigation that jumps the editor and carries the focused block (Craft parks the same list in the sidebar under a four-tab switcher)",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "panels.tsx OutlineNav + App.tsx sec-outline section",
       "journey": [
         "outline jumps to a heading block"
@@ -3814,6 +3918,7 @@
       "name": "Collection header search: filters members by title across table/gallery/kanban with a no-match state (Craft's Drive header carries a search control; sort and more menus await observation)",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "panels.tsx CollectionView col-search + styles.css .col-search",
       "journey": [
         "collection search filters members"
@@ -3848,6 +3953,7 @@
       "name": "Document sidebar view switcher: Craft's four-icon row (Table of Contents / Tasks / Attachments / Find) swaps the sidebar body; LEON covers the same ground with persistent sections instead — OutlineNav (TOC feature), vault-wide sec-tasks, FindBar (⌘F), sec-attachments (AttachmentsNav: media + links index with Craft's MEDIA/LINKS grouping)",
       "value": 4,
       "status": "partial",
+      "tier": "required",
       "leon": "App.tsx sec-outline (OutlineNav) + sec-tasks (vault-wide, counted) + sec-attachments (AttachmentsNav) + FindBar (⌘F)",
       "journey": [
         "outline jumps to a heading block",
@@ -3889,6 +3995,7 @@
       "name": "Craft's right-panel Insert tab: searchable block palette with a drag hint, grouped SUGGESTED (Page, Card, Task List, Table, Whiteboard, Image, File, Page Break) / RICH BLOCKS (Table, Smart Link, Whiteboard, Code Block, Formula, Mermaid) / COLLECTIONS (Table, Gallery, Kanban) / NESTED CONTENT; LEON covers insertion with the slash menu — same ground, different chrome",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "panels.tsx INSERT_GROUPS + InsertTab (insert-tab, insert-<key>, search field) + the slash menu (slash-<key>, opened by \\\\ or /); insertFresh inserts after the focused block",
       "journey": [
         "page block inserts and converts page to card",
@@ -3928,6 +4035,7 @@
       "name": "Craft's workspace menu (the document header's more/⋯ control, the one Craft NSMenu the AX tree exposed): Show Daily Notes / Import ▸ (Markdown, Textbundle, Notion, Evernote, Google Docs, Readwise) / Export As ▸ (Markdown, Textbundle, PDF) / Export Daily Notes ▸ (All, Select Dates…) / Stats; LEON covers the same ground with persistent chrome — daily-note section, import area, export panel, count/render stat chips, calendar",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "App.tsx sec-daily (daily note) + import-area (leon-live re-import) + export-md panel + block-count/render-ms stat chips + CalendarMini",
       "journey": [
         "doc picker opens daily note",
@@ -3969,6 +4077,7 @@
       "name": "Craft's right-panel Format tab: TITLES / CONTENT / GROUPS + an inline icon grid + DECORATIONS + COLOR swatches + FONT; LEON rebuilds the same sections over the focused block",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "panels.tsx FormatTab (format-tab; textstyle-*, fmt-*, liststyle-*, fmt-deco-*, fmt-color-*, fmt-font-*, fmt-group-page/card) \\u2014 toggles the focused text block in place",
       "journey": [
         "format tab styles the focused block"
@@ -4004,6 +4113,7 @@
       "name": "Collection block (in document)",
       "value": 4,
       "status": "done",
+      "tier": "required",
       "leon": "packages/leon-core/src/craft.ts + apps/leon-web/src/BlockView.tsx",
       "journey": [],
       "verify": [
@@ -4038,6 +4148,7 @@
       "name": "macOS app menu bar (File / Edit / Format / View / Navigation / Window / Help)",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "Tauri shell provides the native menu bar; leon covers the command surface through toolbar buttons, panels and shortcuts — no per-menu NSMenu inventory yet.",
       "journey": [],
       "verify": [],
@@ -4078,6 +4189,8 @@
       "name": "Floating block toolbar (block-level pill: per-block-type action icons + ⋯ menu)",
       "value": 3,
       "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: block-toolbar wave after the editor stabilises; the per-block pill hosts type-specific actions + ⋯ menu.",
       "leon": "No floating pill yet — block actions live in the ⋯ menus and the selection edit bar (BEH-02).",
       "journey": [],
       "verify": [],
@@ -4113,6 +4226,8 @@
       "name": "Whiteboard editing toolbar (hand / selection / rectangle / diamond / ellipse / arrow / line / draw / text / image / eraser + More tools)",
       "value": 4,
       "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: whiteboard wave — rides SCR-23 (LeonWhiteboard editor window), the largest open required block.",
       "leon": "leon renders the whiteboard as a static SVG preview (BlockView.tsx svg.wb) — no editing canvas and no tool palette yet.",
       "journey": [],
       "verify": [],
@@ -4150,6 +4265,8 @@
       "name": "Whiteboard arrange & group (layer order, grouping, duplicate/copy/cut, live collaboration)",
       "value": 3,
       "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: whiteboard wave — rides SCR-23 (LeonWhiteboard editor window), the largest open required block.",
       "leon": "leon's SVG canvas renders elements in wire order — no z-order controls, grouping or collab cursors.",
       "journey": [],
       "verify": [],
@@ -4185,6 +4302,8 @@
       "name": "Legacy whiteboard migration (Update Needed → Create new version)",
       "value": 2,
       "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: whiteboard wave — legacy migration rides the new editor.",
       "leon": "leon imports the current whiteboard wire payload only — no legacy-version detection or migration flow.",
       "journey": [],
       "verify": [],
@@ -4216,6 +4335,8 @@
       "name": "Notification centre (header bell with mute slash)",
       "value": 2,
       "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: header-chrome wave after core doc surfaces.",
       "leon": "No notification UI in leon — the header carries tabs and panel toggles only.",
       "journey": [],
       "verify": [],
@@ -4247,6 +4368,8 @@
       "name": "Whiteboard editor window (LeonWhiteboard)",
       "value": 4,
       "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: whiteboard wave — LeonWhiteboard editor window (arch-doc Layer 3, blueprint item 7) is the largest open required block; the whiteboard cluster rides together.",
       "leon": "No editor window in leon — the whiteboard block renders a static svg.wb preview (BlockView.tsx); no separate window, no canvas editing, no toolbar.",
       "journey": [],
       "verify": [],
@@ -4286,6 +4409,8 @@
       "name": "Whiteboard properties panels (shape style panel + ⌥/ inspector)",
       "value": 3,
       "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: whiteboard wave — rides SCR-23 (LeonWhiteboard editor window), the largest open required block.",
       "leon": "None — leon's whiteboard preview has no property surfaces at all.",
       "journey": [],
       "verify": [],
@@ -4319,6 +4444,8 @@
       "name": "Whiteboard canvas menu (hamburger popover)",
       "value": 2,
       "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: whiteboard wave — rides SCR-23 (LeonWhiteboard editor window), the largest open required block.",
       "leon": "None — no canvas-level menu in leon.",
       "journey": [],
       "verify": [],
@@ -4353,6 +4480,8 @@
       "name": "Whiteboard generation (Mermaid → Excalidraw, flowchart ⌘↑↓)",
       "value": 2,
       "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: whiteboard wave — rides SCR-23 (LeonWhiteboard editor window), the largest open required block — generated shapes are editable only inside the whiteboard editor.",
       "leon": "None — leon renders mermaid as a static diagram block (BlockView.tsx case 'diagram'); no whiteboard generation or flowchart growing.",
       "journey": [],
       "verify": [],
@@ -4386,6 +4515,8 @@
       "name": "First-run onboarding (Getting Started doc, templates gallery, themed empty states)",
       "value": 2,
       "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: first-run shell wave after editor feature.",
       "leon": "No first-run flow — leon opens straight into the bundled Craft snapshot (App.tsx loads the generated leon-live.json); no onboarding surface.",
       "journey": [],
       "verify": [],
@@ -4419,6 +4550,8 @@
       "name": "State restoration (windows & tabs)",
       "value": 2,
       "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: desktop-shell wave — window/tab restoration (CraftRestorationService) after the window model settles.",
       "leon": "none — settings persist to localStorage; tabs/windows not restored",
       "journey": [],
       "verify": [],
@@ -4455,6 +4588,7 @@
       "name": "Delta sync transactions",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "F-craft-rest-sync does whole-space REST snapshots (leon-api.ts); no delta transactions",
       "journey": [],
       "verify": [],
@@ -4491,6 +4625,7 @@
       "name": "Block conflict resolution",
       "value": 2,
       "status": "partial",
+      "tier": "required",
       "leon": "none — last-write-wins via REST snapshot",
       "journey": [],
       "verify": [],
@@ -4526,6 +4661,7 @@
       "name": "Subscriptions & credit limits",
       "value": 2,
       "status": "missing",
+      "tier": "optional",
       "leon": "none",
       "journey": [],
       "verify": [],
@@ -4561,6 +4697,7 @@
       "name": "Document permissions",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "none — single-user vault",
       "journey": [],
       "verify": [],
@@ -4596,6 +4733,7 @@
       "name": "Upload task scheduler",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "none — attachments inline via REST",
       "journey": [],
       "verify": [],
@@ -4631,6 +4769,7 @@
       "name": "Spell check",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "none — native contenteditable only",
       "journey": [],
       "verify": [],
@@ -4666,6 +4805,7 @@
       "name": "Table formula engine",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "none — collections have filters/sorts, no formulas",
       "journey": [],
       "verify": [],
@@ -4702,6 +4842,7 @@
       "name": "Multi-provider model stack",
       "value": 3,
       "status": "missing",
+      "tier": "optional",
       "leon": "none — assistant uses a single configured model",
       "journey": [],
       "verify": [],
@@ -4737,6 +4878,7 @@
       "name": "Agent tool registry",
       "value": 3,
       "status": "missing",
+      "tier": "optional",
       "leon": "none",
       "journey": [],
       "verify": [],
@@ -4773,6 +4915,7 @@
       "name": "Agent thread management",
       "value": 3,
       "status": "missing",
+      "tier": "optional",
       "leon": "none — assistant has no threads",
       "journey": [],
       "verify": [],
@@ -4809,6 +4952,7 @@
       "name": "Saved prompts & recent searches",
       "value": 2,
       "status": "missing",
+      "tier": "optional",
       "leon": "none — slash menu popover exists (X-insert-tab)",
       "journey": [],
       "verify": [],
@@ -4845,6 +4989,7 @@
       "name": "Share-page analytics",
       "value": 2,
       "status": "partial",
+      "tier": "optional",
       "leon": "share page exists (S-publish-share); no analytics",
       "journey": [],
       "verify": [],
@@ -4880,6 +5025,7 @@
       "name": "AI cover generation",
       "value": 2,
       "status": "partial",
+      "tier": "optional",
       "leon": "F-style-cover offers a static cover set",
       "journey": [],
       "verify": [],
@@ -4916,6 +5062,7 @@
       "name": "Drop placeholder (animated insert position)",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "static 2px accent insertion line (styles.css:767) — X-drag-feedback",
       "journey": [],
       "verify": [],
@@ -4953,6 +5100,7 @@
       "name": "Multi-block decoration (focus/selection)",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "single-block edit tint (X-edit-tint)",
       "journey": [],
       "verify": [],
@@ -4990,6 +5138,7 @@
       "name": "Line / separator block",
       "value": 3,
       "status": "done",
+      "tier": "required",
       "leon": "line block: 4 lineStyle variants (regular/strong/light/pageBreak) + washi texture (--leon-sep-image, styles.css:219-224); inserted via palette",
       "journey": [],
       "verify": [
@@ -5024,6 +5173,7 @@
       "name": "Chat message item views",
       "value": 3,
       "status": "partial",
+      "tier": "optional",
       "leon": "assistant panel renders messages (simple list)",
       "journey": [],
       "verify": [],
@@ -5060,6 +5210,7 @@
       "name": "Shimmering status view",
       "value": 2,
       "status": "missing",
+      "tier": "optional",
       "leon": "none",
       "journey": [],
       "verify": [],
@@ -5095,6 +5246,7 @@
       "name": "Chat side panels (slash/saved/context)",
       "value": 3,
       "status": "partial",
+      "tier": "optional",
       "leon": "slash menu popover (X-insert-tab) — transient, not persistent panels",
       "journey": [],
       "verify": [],
@@ -5132,6 +5284,7 @@
       "name": "Sliding bottom sheets",
       "value": 3,
       "status": "partial",
+      "tier": "platform-na",
       "leon": "popovers/modals (AnimatePresence y+scale) — no bottom sheet",
       "journey": [],
       "verify": [],
@@ -5170,6 +5323,7 @@
       "name": "Selection magnifier (liquid glass)",
       "value": 2,
       "status": "missing",
+      "tier": "platform-na",
       "leon": "none — native selection handles",
       "journey": [],
       "verify": [],
@@ -5205,6 +5359,7 @@
       "name": "Navigation transitions",
       "value": 3,
       "status": "partial",
+      "tier": "required",
       "leon": "instant view swap",
       "journey": [],
       "verify": [],
@@ -5243,6 +5398,7 @@
       "name": "Gesture input (touch/press/long-press)",
       "value": 3,
       "status": "partial",
+      "tier": "platform-na",
       "leon": "mouse + HTML5 drag + keyboard",
       "journey": [],
       "verify": [],
@@ -5280,6 +5436,8 @@
       "name": "Rectangle (marquee) selection",
       "value": 3,
       "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: canvas-interaction wave after the block container stabilises.",
       "leon": "none — single-block focus",
       "journey": [],
       "verify": [],
