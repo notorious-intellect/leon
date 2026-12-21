@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-21",
-  "notes": "Feature tracking directory for leon vs Craft. value = feature priority 1-5 (5 = core to Craft's identity). status: done | partial | missing. Coverage: journey = e2e/journey.ts step name; verify = scripts/verify.ts criterion id (P1-P20). Generator: scripts/features-catalog.ts. v2: code = uniform kind-prefix+number (SCR/CMP/FEAT/BEH) sorted by id within kind; new per-item fields function/design/appearance/connections/location. v3 (review wave 2026-12-20): per-entry review.{function,design,appearance,connections,location} verdicts judged against live leon; review.item = AND(the four own fields); review.connections ⇔ every connected entry non-missing; review.notes attach to unmet fields only; status is derived — done ⇔ item∧connections, missing ⇔ no own field true, else partial. scripts/features-catalog.ts renders the verdicts as nested subtasks (rules R5–R7) and digests them into review-notes.md. v4 — motion wave (2026-12-21): optional 6th entry field `motion` (after location) on every entry — review of leon's motion stack (8 CSS transitions + AnimatePresence popovers on EASE [0.22,1,0.36,1] + reduced-motion kill-switch) against Craft's spring language (research: 60fps.design Craft shots, blakecrosley craft guide, arch-doc Luki/CBE surfaces). Verdict tokens: feature 12 / gap 73 / absent 10 / n-a 26. Review finding: circular `--ease: var(--ease)` (styles.css:42) silently kills chevron rotate, accordion collapse and press-scale animation (live-computed `all 0s`) — one-line fix, deferred to the implementation wave. Arch-doc gap pass: +25 entries (FEAT-40..53, CMP-55..62, BEH-06..08) covering CraftRestorationService, delta-sync, conflict resolution, subscriptions, permissions, upload scheduler, spell check, table formula, model stack, agent tools/threads, saved prompts, share analytics, cover AI, drop placeholder, multi-block decoration, line block (P3-covered), chat messages/shimmer/panels, bottom sheet, selection magnifier, nav transitions, gesture input, rect selection. v5 — tier wave (2026-12-21): `tier` field on every entry (required | optional | platform-na) per the 2026-12-21 adversarial review (.features/reviews/2026-12-21-adversarial.md). optional = AI features + share/publish (13 entries, user rule); platform n/a = iOS-only surfaces leon's web+Tauri-macOS shell cannot host (FEAT-36 widgets, BEH-07 touch/press gestures, CMP-61 bottom sheets, CMP-62 selection magnifier) — tracked, excluded from required debt. R9 gate rule: required-missing carries a dated `deferral` annotation; optional-missing unflagged; CHECKLIST/MAP/ITEMS/review-notes/map.html render tier sections. Deferred to v6: ~10 new surface-gap entries (drawings/ink, audio/voice, emoji picker, trash/recovery, share extension + email templates, Maps embed, CMP-05 highlight engine) and the P-count/step-count reconciliation (PRODUCT.md claims a 31-step journey, journey.ts has 40; the criteria document 21 P-ids, evidence measures 19). v6 — surface-gap + reconciliation wave (2026-12-21): +9 entries from the 2026-12-21 adversarial review F3 zero-hit surfaces — FEAT-54 drawings/ink, FEAT-55 audio/LeonAudio, FEAT-56 trash/recovery (partial: App.tsx trashIds exists, no view/restore), FEAT-57 share extension + email templates (optional, web-layer), FEAT-58 Image Playground (optional, AI), FEAT-59 connections/API-key management, CMP-63 emoji picker, CMP-64 Google Maps embed, CMP-65 bottom navigator (platform-na). CMP-05 demoted done→partial: leon renders bare <pre>{rawCode}</pre> with no highlight engine (no shiki/prism/tree-sitter dep) vs Craft TreeSitter + CBE_CodeRenderer (TomorrowTheme) — “syntax styling” was overstated; review.appearance/item now false. Reconciliation: verify.ts documents P1–P21 but features.json measures 19 browser-block metrics — P2 rides journey step 12 and P4 the bun-test sweep (success-criteria §5), so the “(P1-P20)” claim above is superseded; PRODUCT.md “31-step browser journey” corrected to 40. Accounts/enterprise surfaces (Siri, Setapp, Teams/seats, SSO/SCIM/admin, multiple accounts) justified absent — single-user local-first leon has no account layer. Infra (PoW::HashCash, Telegraph) folded — websocket/socket.io covered by FEAT-41. The v4 motion census (==121) is a pre-v4-additions snapshot; the live census is on the entries. Motion is a mandatory 6th entry field (R8), not optional. v7 — Looker review (2026-12-21): docScore = Craft-fidelity of entry (field depth + specificity + sources + motion evidence); carryScore = leon carry-over (citation + derived status + journey/verify coverage + 5/5 review). Enriched FEAT-40..59, CMP-55..66, BEH-06..08 design/appearance from craft-architecture.md. See reviews/2026-12-21-looker-review.md. v7 — Looker review (2026-12-21): docScore = Craft-fidelity of entry (field depth + specificity + sources + motion evidence); carryScore = leon carry-over (citation + derived status + journey/verify coverage + 5/5 review). Enriched FEAT-40..59, CMP-55..66, BEH-06..08 design/appearance from craft-architecture.md. See reviews/2026-12-21-looker-review.md. v8 (2026-12-21): minted FEAT-60..65 (zero-hit bespoke arch surfaces); function fields enriched for FEAT-40..59/CMP-55..66/BEH-06..08; carryScore redefined as description-based (status-independent) so a missing feature with a complete entry can rate 100. v9 (2026-12-21): location enrichment — every entry now carries a Craft-side + leon-side location, verified against App.tsx's three-region shell (sidebar/main#editor/info aside).",
+  "notes": "Feature tracking directory for leon vs Craft. value = feature priority 1-5 (5 = core to Craft's identity). status: done | partial | missing. Coverage: journey = e2e/journey.ts step name; verify = scripts/verify.ts criterion id (P1-P20). Generator: scripts/features-catalog.ts. v2: code = uniform kind-prefix+number (SCR/CMP/FEAT/BEH) sorted by id within kind; new per-item fields function/design/appearance/connections/location. v3 (review wave 2026-12-20): per-entry review.{function,design,appearance,connections,location} verdicts judged against live leon; review.item = AND(the four own fields); review.connections ⇔ every connected entry non-missing; review.notes attach to unmet fields only; status is derived — done ⇔ item∧connections, missing ⇔ no own field true, else partial. scripts/features-catalog.ts renders the verdicts as nested subtasks (rules R5–R7) and digests them into review-notes.md. v4 — motion wave (2026-12-21): optional 6th entry field `motion` (after location) on every entry — review of leon's motion stack (8 CSS transitions + AnimatePresence popovers on EASE [0.22,1,0.36,1] + reduced-motion kill-switch) against Craft's spring language (research: 60fps.design Craft shots, blakecrosley craft guide, arch-doc Luki/CBE surfaces). Verdict tokens: feature 12 / gap 73 / absent 10 / n-a 26. Review finding: circular `--ease: var(--ease)` (styles.css:42) silently kills chevron rotate, accordion collapse and press-scale animation (live-computed `all 0s`) — one-line fix, deferred to the implementation wave. Arch-doc gap pass: +25 entries (FEAT-40..53, CMP-55..62, BEH-06..08) covering CraftRestorationService, delta-sync, conflict resolution, subscriptions, permissions, upload scheduler, spell check, table formula, model stack, agent tools/threads, saved prompts, share analytics, cover AI, drop placeholder, multi-block decoration, line block (P3-covered), chat messages/shimmer/panels, bottom sheet, selection magnifier, nav transitions, gesture input, rect selection. v5 — tier wave (2026-12-21): `tier` field on every entry (required | optional | platform-na) per the 2026-12-21 adversarial review (.features/reviews/2026-12-21-adversarial.md). optional = AI features + share/publish (13 entries, user rule); platform n/a = iOS-only surfaces leon's web+Tauri-macOS shell cannot host (FEAT-36 widgets, BEH-07 touch/press gestures, CMP-61 bottom sheets, CMP-62 selection magnifier) — tracked, excluded from required debt. R9 gate rule: required-missing carries a dated `deferral` annotation; optional-missing unflagged; CHECKLIST/MAP/ITEMS/review-notes/map.html render tier sections. Deferred to v6: ~10 new surface-gap entries (drawings/ink, audio/voice, emoji picker, trash/recovery, share extension + email templates, Maps embed, CMP-05 highlight engine) and the P-count/step-count reconciliation (PRODUCT.md claims a 31-step journey, journey.ts has 40; the criteria document 21 P-ids, evidence measures 19). v6 — surface-gap + reconciliation wave (2026-12-21): +9 entries from the 2026-12-21 adversarial review F3 zero-hit surfaces — FEAT-54 drawings/ink, FEAT-55 audio/LeonAudio, FEAT-56 trash/recovery (partial: App.tsx trashIds exists, no view/restore), FEAT-57 share extension + email templates (optional, web-layer), FEAT-58 Image Playground (optional, AI), FEAT-59 connections/API-key management, CMP-63 emoji picker, CMP-64 Google Maps embed, CMP-65 bottom navigator (platform-na). CMP-05 demoted done→partial: leon renders bare <pre>{rawCode}</pre> with no highlight engine (no shiki/prism/tree-sitter dep) vs Craft TreeSitter + CBE_CodeRenderer (TomorrowTheme) — “syntax styling” was overstated; review.appearance/item now false. Reconciliation: verify.ts documents P1–P21 but features.json measures 19 browser-block metrics — P2 rides journey step 12 and P4 the bun-test sweep (success-criteria §5), so the “(P1-P20)” claim above is superseded; PRODUCT.md “31-step browser journey” corrected to 40. Accounts/enterprise surfaces (Siri, Setapp, Teams/seats, SSO/SCIM/admin, multiple accounts) justified absent — single-user local-first leon has no account layer. Infra (PoW::HashCash, Telegraph) folded — websocket/socket.io covered by FEAT-41. The v4 motion census (==121) is a pre-v4-additions snapshot; the live census is on the entries. Motion is a mandatory 6th entry field (R8), not optional. v7 — Looker review (2026-12-21): docScore = Craft-fidelity of entry (field depth + specificity + sources + motion evidence); carryScore = leon carry-over (citation + derived status + journey/verify coverage + 5/5 review). Enriched FEAT-40..59, CMP-55..66, BEH-06..08 design/appearance from craft-architecture.md. See reviews/2026-12-21-looker-review.md. v7 — Looker review (2026-12-21): docScore = Craft-fidelity of entry (field depth + specificity + sources + motion evidence); carryScore = leon carry-over (citation + derived status + journey/verify coverage + 5/5 review). Enriched FEAT-40..59, CMP-55..66, BEH-06..08 design/appearance from craft-architecture.md. See reviews/2026-12-21-looker-review.md. v8 (2026-12-21): minted FEAT-60..65 (zero-hit bespoke arch surfaces); function fields enriched for FEAT-40..59/CMP-55..66/BEH-06..08; carryScore redefined as description-based (status-independent) so a missing feature with a complete entry can rate 100. v9 (2026-12-21): location enrichment — every entry now carries a Craft-side + leon-side location, verified against App.tsx's three-region shell (sidebar/main#editor/info aside). v10 (2026-12-21): carry-coverage wave — Craft cites for pre-v4 functions; dated deferrals for uncovered entries; FEAT-62..65 design/appearance enriched.",
   "sources": {
     "app": "live Craft.app 3.7.3 (pid 19894) background captures + user Settings screenshot",
     "website": "https://www.craft.do/ + https://www.craft.do/llms-full.txt",
@@ -903,7 +903,7 @@
         "app capture",
         "docs navigation"
       ],
-      "function": "Section header in the sidebar that groups nav rows and collapses/expands them.",
+      "function": "Section header in the sidebar that groups nav rows and collapses/expands them. Craft: C-doc-row in the CraftAppShell sidebar (arch-doc Layer 1).",
       "design": "Uppercase muted label + disclosure chevron; toggles the group's rows. (entry pass 2026-12-20: the header is the group's only chrome — uppercase muted label + disclosure chevron; collapsing hides the rows but keeps the header, so group state persists across sessions; flat groups (no children) render the header without a chevron.)",
       "appearance": "Small-caps muted header with a chevron; indented rows beneath when expanded. (entry pass 2026-12-20: small-caps muted header with a chevron at the group's left; expanded groups show indented rows beneath; the header row itself is clickable anywhere, not just the chevron.)",
       "connections": [
@@ -921,9 +921,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 96,
-      "carryScore": 80,
-      "rating": 88
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "C-doc-row",
@@ -1269,7 +1269,7 @@
       "sources": [
         "app capture"
       ],
-      "function": "The handle to drag-reorder a block; click opens the block menu.",
+      "function": "The handle to drag-reorder a block; click opens the block menu. Craft: CBE_BlockContainerView DragAndDropEnabled subclass (arch-doc Layer 3).",
       "design": "Left-edge six-dot grip revealed on block hover. (entry pass 2026-12-20: the grip is the block row's only persistent affordance — revealed on hover, it is both the drag-reorder target and the click-to-open-block-menu entry; the + affordance beside it opens the insert/slash path.",
       "appearance": "Small six-dot handle at a block's left margin; appears on hover. (entry pass 2026-12-20: small six-dot handle at a block's left margin, appearing on hover; muted gray, brightening on hover/drag.",
       "connections": [
@@ -1286,9 +1286,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 96,
-      "carryScore": 80,
-      "rating": 88
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "C-text-block",
@@ -2076,7 +2076,7 @@
       "sources": [
         "app capture"
       ],
-      "function": "The app/brand logo shown in chrome and empty states.",
+      "function": "The app/brand logo shown in chrome and empty states. Craft: CraftAppShell window chrome (arch-doc Layer 1).",
       "design": "Minimal mark; monochrome or accent. (entry pass 2026-12-20: the brand mark is minimal chrome — monochrome or accent — shown in the sidebar header, empty states and about; it doubles as the app's identity in the workspace menu and share surfaces.",
       "appearance": "Small logo glyph in the sidebar header, empty states, and about. (entry pass 2026-12-20: small logo glyph in the sidebar header, empty states and about; scales with the chrome, never inside the doc canvas.",
       "connections": [
@@ -2098,9 +2098,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "C-column-700",
@@ -2122,7 +2122,7 @@
         "user screenshot",
         "website"
       ],
-      "function": "The constrained ~700px reading/writing column width.",
+      "function": "The constrained ~700px reading/writing column width. Craft: CBE_TextView (arch-doc Layer 3).",
       "design": "Centered fixed-width column with generous side margins. (entry pass 2026-12-20: the ~700px reading column is the canvas's core constraint — a centered fixed-width column with generous side margins, keeping line lengths readable on wide windows; it applies to reading AND writing (no wide-edit mode).",
       "appearance": "Text column ~700px wide, centered on the paper field. (entry pass 2026-12-20: text column ~700px wide, centered on the paper field; margins absorb the extra width.",
       "connections": [
@@ -2139,9 +2139,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "C-dark-mode",
@@ -2702,7 +2702,7 @@
       "sources": [
         "docs blocks"
       ],
-      "function": "Block edits commit on blur (focus-out saves the change).",
+      "function": "Block edits commit on blur (focus-out saves the change). Craft: CBE_TextView blur-commit (arch-doc Layer 3).",
       "design": "Commit-on-blur edit behavior. (entry pass 2026-12-20: commit-on-blur is the save model — edits persist when the block loses focus (no explicit save); the edit-state wash (BEH-03) marks the block while focused.)",
       "appearance": "Type in a block; clicking away persists the edit. (entry pass 2026-12-20: type in a block; click away and the edit persists — no save chrome.)",
       "connections": [
@@ -2720,9 +2720,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "F-unknown-raw",
@@ -2742,7 +2742,7 @@
       "sources": [
         "docs blocks"
       ],
-      "function": "Unknown block types render a raw payload fallback.",
+      "function": "Unknown block types render a raw payload fallback. Craft: CBE_FallbackBadgeRenderer (arch-doc Layer 3).",
       "design": "Fallback renderer showing raw data for unknown blocks. (entry pass 2026-12-20: the fallback renders the raw payload — unknown block types show their raw data (id/type/raw) instead of failing, so a newer Craft wire never blanks a doc; P3 counts these (0 unknown-fallback on the current space).",
       "appearance": "Raw/JSON-ish rendering of unrecognized blocks. (entry pass 2026-12-20: unrecognized blocks render as a raw/JSON-ish card instead of disappearing.)",
       "connections": [
@@ -2760,9 +2760,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "F-block-count-chip",
@@ -2780,7 +2780,7 @@
       "sources": [
         "app capture"
       ],
-      "function": "A chip showing the doc's live block count.",
+      "function": "A chip showing the doc's live block count. Craft: BlockEntityAPI count query (arch-doc Layer 2).",
       "design": "Count chip/badge in the doc meta or info panel. (entry pass 2026-12-20: the count chip reads the doc's live block count — a meta/info chip updating as blocks are added/removed.)",
       "appearance": "Small numeric badge, e.g. '28 blocks'. (entry pass 2026-12-20: a small numeric badge (e.g. '28 blocks') in the doc meta / info panel.)",
       "connections": [
@@ -2798,9 +2798,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "F-perf-1000",
@@ -3886,7 +3886,7 @@
       "sources": [
         "res.craft.do CDN via DocumentTemplates pageStyleProps URLs"
       ],
-      "function": "Illustration/graphics set used across themes and empty states.",
+      "function": "Illustration/graphics set used across themes and empty states. Craft: CraftPageStyle v2BlockModelPageStyle (arch-doc Layer 3).",
       "design": "A library of themed illustrations and icons. (entry pass 2026-12-20: the graphics set is 78 real Craft assets pulled from res.craft.do (backdrops, washi, cards, covers) — committed and offline-served; it backs themes AND empty states/onboarding illustration, keeping leon's visuals on Craft's own asset pipeline.",
       "appearance": "Decorative illustrations in onboarding, empty states, and themes. (entry pass 2026-12-20: decorative illustrations in onboarding, empty states and themes; warm Craft-illustration style, served from apps/leon-web/public/theme/**.",
       "connections": [
@@ -3904,9 +3904,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 96,
-      "carryScore": 80,
-      "rating": 88
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "S-style-tab",
@@ -4242,7 +4242,7 @@
       "sources": [
         "Craft Drive capture 2026-12-18 (header: view/sort/more/search)"
       ],
-      "function": "Search field to filter docs within a collection/space.",
+      "function": "Search field to filter docs within a collection/space. Craft: BrowseEntityAPI search (arch-doc Layer 2).",
       "design": "Slim input with a search glyph; filters the list live. (captured 2026-12-20: Craft's Drive header carries a search control; sort and more menus await observation — search filters members by title across table/gallery/kanban with a no-match state.",
       "appearance": "Rounded input with magnifier icon; results filter as you type. (captured 2026-12-20: a rounded input with magnifier icon in the collection/Drive header; results filter as you type; a no-match state when empty.)",
       "connections": [
@@ -4260,9 +4260,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "X-sidebar-switcher",
@@ -4515,8 +4515,9 @@
         "item": false
       },
       "docScore": 100,
-      "carryScore": 80,
-      "rating": 90
+      "carryScore": 100,
+      "rating": 100,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "X-block-toolbar",
@@ -4987,8 +4988,9 @@
         }
       },
       "docScore": 95,
-      "carryScore": 80,
-      "rating": 88
+      "carryScore": 100,
+      "rating": 98,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "F-conflict-resolution",
@@ -5026,8 +5028,9 @@
         }
       },
       "docScore": 95,
-      "carryScore": 80,
-      "rating": 88
+      "carryScore": 100,
+      "rating": 98,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "F-subscriptions",
@@ -5105,8 +5108,9 @@
         }
       },
       "docScore": 95,
-      "carryScore": 80,
-      "rating": 88
+      "carryScore": 100,
+      "rating": 98,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "F-upload-scheduler",
@@ -5144,8 +5148,9 @@
         }
       },
       "docScore": 100,
-      "carryScore": 80,
-      "rating": 90
+      "carryScore": 100,
+      "rating": 100,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "F-spell-check",
@@ -5183,8 +5188,9 @@
         }
       },
       "docScore": 95,
-      "carryScore": 80,
-      "rating": 88
+      "carryScore": 100,
+      "rating": 98,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "F-table-formula",
@@ -5223,8 +5229,9 @@
         }
       },
       "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "carryScore": 100,
+      "rating": 96,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "F-model-stack",
@@ -5425,8 +5432,9 @@
         }
       },
       "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "carryScore": 100,
+      "rating": 96,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "F-cover-ai",
@@ -5465,8 +5473,9 @@
         }
       },
       "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "carryScore": 100,
+      "rating": 96,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "X-drawings-ink",
@@ -5586,8 +5595,9 @@
         }
       },
       "docScore": 100,
-      "carryScore": 80,
-      "rating": 90
+      "carryScore": 100,
+      "rating": 100,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "X-share-extension-emails",
@@ -5746,8 +5756,9 @@
         }
       },
       "docScore": 96,
-      "carryScore": 80,
-      "rating": 88
+      "carryScore": 100,
+      "rating": 98,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "X-multi-block-decoration",
@@ -5787,8 +5798,9 @@
         }
       },
       "docScore": 96,
-      "carryScore": 80,
-      "rating": 88
+      "carryScore": 100,
+      "rating": 98,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "X-line-block",
@@ -5865,8 +5877,9 @@
         }
       },
       "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "carryScore": 100,
+      "rating": 96,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "X-chat-shimmer",
@@ -5946,8 +5959,9 @@
         }
       },
       "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "carryScore": 100,
+      "rating": 96,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "X-bottom-sheet",
@@ -5988,8 +6002,9 @@
         }
       },
       "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "carryScore": 100,
+      "rating": 96,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "X-selection-magnifier",
@@ -6027,8 +6042,9 @@
         }
       },
       "docScore": 86,
-      "carryScore": 80,
-      "rating": 83
+      "carryScore": 100,
+      "rating": 93,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "X-emoji-picker",
@@ -6145,8 +6161,9 @@
         }
       },
       "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "carryScore": 100,
+      "rating": 96,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "C-sub-superscript",
@@ -6225,8 +6242,9 @@
         }
       },
       "docScore": 87,
-      "carryScore": 80,
-      "rating": 84
+      "carryScore": 100,
+      "rating": 94,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "X-gesture-input",
@@ -6266,8 +6284,9 @@
         }
       },
       "docScore": 91,
-      "carryScore": 80,
-      "rating": 86
+      "carryScore": 100,
+      "rating": 96,
+      "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave."
     },
     {
       "id": "X-rect-selection",
@@ -6410,8 +6429,8 @@
         "help-center"
       ],
       "function": "CraftFonts (arch-doc Layer 6): bundled typefaces for the native app. Leon uses the system stack; no bundled Craft typefaces.",
-      "design": "Bundled font set in the leon web shell.",
-      "appearance": "Craft: distinctive bundled faces; leon: system-ui.",
+      "design": "CraftFonts module in the Craft native shell (arch-doc Layer 6).",
+      "appearance": "Craft: distinctive bundled typefaces; leon: system-ui stack — no bundled Craft faces yet.",
       "connections": [
         "S-doc-view"
       ],
@@ -6432,9 +6451,9 @@
         }
       },
       "deferral": "2026-12-21 — deferred by priority: v8 zero-hit mint, rides the shell/feature wave.",
-      "docScore": 73,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 86
+      "rating": 96
     },
     {
       "id": "F-craft-config",
@@ -6452,8 +6471,8 @@
         "help-center"
       ],
       "function": "CraftConfiguration (arch-doc Layer 6): feature flags, environments, SyncV2 config. Leon uses raw .env; no flag service, no environment model.",
-      "design": "Flag service over leon .env.",
-      "appearance": "Craft: config-driven features; leon: build-time .env only.",
+      "design": "CraftConfiguration service in the Craft app shell (arch-doc Layer 6).",
+      "appearance": "Craft: config-driven feature flags; leon: raw .env at build time only.",
       "connections": [
         "S-app-shell"
       ],
@@ -6474,9 +6493,9 @@
         }
       },
       "deferral": "2026-12-21 — deferred by priority: v8 zero-hit mint, rides the shell/feature wave.",
-      "docScore": 73,
+      "docScore": 86,
       "carryScore": 100,
-      "rating": 86
+      "rating": 93
     },
     {
       "id": "F-share-sheet",
@@ -6494,8 +6513,8 @@
         "help-center"
       ],
       "function": "Share Sheet (help: Share Sheet): send text, links, photos and files from any app on iPhone/iPad into Craft. Leon has no share-target surface.",
-      "design": "System share-target entry point.",
-      "appearance": "Craft: system share sheet; leon: none.",
+      "design": "System share-target entry point in Craft (help: Share Sheet).",
+      "appearance": "Craft: system share sheet slides in; leon: no share-target surface at all.",
       "connections": [
         "S-app-shell"
       ],
@@ -6516,9 +6535,9 @@
         }
       },
       "deferral": "2026-12-21 — deferred by priority: v8 zero-hit mint, rides the shell/feature wave.",
-      "docScore": 69,
+      "docScore": 86,
       "carryScore": 100,
-      "rating": 84
+      "rating": 93
     },
     {
       "id": "F-beautiful-mermaid",
@@ -6536,8 +6555,8 @@
         "help-center"
       ],
       "function": "BeautifulMermaid (arch-doc Layer 6): mermaid diagrams rendered in docs. Leon has a mermaid code editor (sweep 51) but no rendered-diagram block.",
-      "design": "Diagram renderer in BlockView.",
-      "appearance": "Craft: rendered mermaid; leon: code only.",
+      "design": "BeautifulMermaid renderer in the Craft block canvas (arch-doc Layer 6).",
+      "appearance": "Craft: rendered mermaid diagrams; leon: mermaid code editor only (sweep 51).",
       "connections": [
         "C-code-block"
       ],
@@ -6558,9 +6577,9 @@
         }
       },
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave.",
-      "docScore": 73,
+      "docScore": 86,
       "carryScore": 100,
-      "rating": 86
+      "rating": 93
     }
   ]
 }
