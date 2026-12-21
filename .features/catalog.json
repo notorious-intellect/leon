@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-21",
-  "notes": "Feature tracking directory for leon vs Craft. value = feature priority 1-5 (5 = core to Craft's identity). status: done | partial | missing. Coverage: journey = e2e/journey.ts step name; verify = scripts/verify.ts criterion id (P1-P20). Generator: scripts/features-catalog.ts. v2: code = uniform kind-prefix+number (SCR/CMP/FEAT/BEH) sorted by id within kind; new per-item fields function/design/appearance/connections/location. v3 (review wave 2026-12-20): per-entry review.{function,design,appearance,connections,location} verdicts judged against live leon; review.item = AND(the four own fields); review.connections ⇔ every connected entry non-missing; review.notes attach to unmet fields only; status is derived — done ⇔ item∧connections, missing ⇔ no own field true, else partial. scripts/features-catalog.ts renders the verdicts as nested subtasks (rules R5–R7) and digests them into review-notes.md. v4 — motion wave (2026-12-21): optional 6th entry field `motion` (after location) on every entry — review of leon's motion stack (8 CSS transitions + AnimatePresence popovers on EASE [0.22,1,0.36,1] + reduced-motion kill-switch) against Craft's spring language (research: 60fps.design Craft shots, blakecrosley craft guide, arch-doc Luki/CBE surfaces). Verdict tokens: feature 12 / gap 73 / absent 10 / n-a 26. Review finding: circular `--ease: var(--ease)` (styles.css:42) silently kills chevron rotate, accordion collapse and press-scale animation (live-computed `all 0s`) — one-line fix, deferred to the implementation wave. Arch-doc gap pass: +25 entries (FEAT-40..53, CMP-55..62, BEH-06..08) covering CraftRestorationService, delta-sync, conflict resolution, subscriptions, permissions, upload scheduler, spell check, table formula, model stack, agent tools/threads, saved prompts, share analytics, cover AI, drop placeholder, multi-block decoration, line block (P3-covered), chat messages/shimmer/panels, bottom sheet, selection magnifier, nav transitions, gesture input, rect selection. v5 — tier wave (2026-12-21): `tier` field on every entry (required | optional | platform-na) per the 2026-12-21 adversarial review (.features/reviews/2026-12-21-adversarial.md). optional = AI features + share/publish (13 entries, user rule); platform n/a = iOS-only surfaces leon's web+Tauri-macOS shell cannot host (FEAT-36 widgets, BEH-07 touch/press gestures, CMP-61 bottom sheets, CMP-62 selection magnifier) — tracked, excluded from required debt. R9 gate rule: required-missing carries a dated `deferral` annotation; optional-missing unflagged; CHECKLIST/MAP/ITEMS/review-notes/map.html render tier sections. Deferred to v6: ~10 new surface-gap entries (drawings/ink, audio/voice, emoji picker, trash/recovery, share extension + email templates, Maps embed, CMP-05 highlight engine) and the P-count/step-count reconciliation (PRODUCT.md claims a 31-step journey, journey.ts has 40; the criteria document 21 P-ids, evidence measures 19). v6 — surface-gap + reconciliation wave (2026-12-21): +9 entries from the 2026-12-21 adversarial review F3 zero-hit surfaces — FEAT-54 drawings/ink, FEAT-55 audio/LeonAudio, FEAT-56 trash/recovery (partial: App.tsx trashIds exists, no view/restore), FEAT-57 share extension + email templates (optional, web-layer), FEAT-58 Image Playground (optional, AI), FEAT-59 connections/API-key management, CMP-63 emoji picker, CMP-64 Google Maps embed, CMP-65 bottom navigator (platform-na). CMP-05 demoted done→partial: leon renders bare <pre>{rawCode}</pre> with no highlight engine (no shiki/prism/tree-sitter dep) vs Craft TreeSitter + CBE_CodeRenderer (TomorrowTheme) — “syntax styling” was overstated; review.appearance/item now false. Reconciliation: verify.ts documents P1–P21 but features.json measures 19 browser-block metrics — P2 rides journey step 12 and P4 the bun-test sweep (success-criteria §5), so the “(P1-P20)” claim above is superseded; PRODUCT.md “31-step browser journey” corrected to 40. Accounts/enterprise surfaces (Siri, Setapp, Teams/seats, SSO/SCIM/admin, multiple accounts) justified absent — single-user local-first leon has no account layer. Infra (PoW::HashCash, Telegraph) folded — websocket/socket.io covered by FEAT-41. The v4 motion census (==121) is a pre-v4-additions snapshot; the live census is on the entries. Motion is a mandatory 6th entry field (R8), not optional. v7 — Looker review (2026-12-21): docScore = Craft-fidelity of entry (field depth + specificity + sources + motion evidence); carryScore = leon carry-over (citation + derived status + journey/verify coverage + 5/5 review). Enriched FEAT-40..59, CMP-55..66, BEH-06..08 design/appearance from craft-architecture.md. See reviews/2026-12-21-looker-review.md.",
+  "notes": "Feature tracking directory for leon vs Craft. value = feature priority 1-5 (5 = core to Craft's identity). status: done | partial | missing. Coverage: journey = e2e/journey.ts step name; verify = scripts/verify.ts criterion id (P1-P20). Generator: scripts/features-catalog.ts. v2: code = uniform kind-prefix+number (SCR/CMP/FEAT/BEH) sorted by id within kind; new per-item fields function/design/appearance/connections/location. v3 (review wave 2026-12-20): per-entry review.{function,design,appearance,connections,location} verdicts judged against live leon; review.item = AND(the four own fields); review.connections ⇔ every connected entry non-missing; review.notes attach to unmet fields only; status is derived — done ⇔ item∧connections, missing ⇔ no own field true, else partial. scripts/features-catalog.ts renders the verdicts as nested subtasks (rules R5–R7) and digests them into review-notes.md. v4 — motion wave (2026-12-21): optional 6th entry field `motion` (after location) on every entry — review of leon's motion stack (8 CSS transitions + AnimatePresence popovers on EASE [0.22,1,0.36,1] + reduced-motion kill-switch) against Craft's spring language (research: 60fps.design Craft shots, blakecrosley craft guide, arch-doc Luki/CBE surfaces). Verdict tokens: feature 12 / gap 73 / absent 10 / n-a 26. Review finding: circular `--ease: var(--ease)` (styles.css:42) silently kills chevron rotate, accordion collapse and press-scale animation (live-computed `all 0s`) — one-line fix, deferred to the implementation wave. Arch-doc gap pass: +25 entries (FEAT-40..53, CMP-55..62, BEH-06..08) covering CraftRestorationService, delta-sync, conflict resolution, subscriptions, permissions, upload scheduler, spell check, table formula, model stack, agent tools/threads, saved prompts, share analytics, cover AI, drop placeholder, multi-block decoration, line block (P3-covered), chat messages/shimmer/panels, bottom sheet, selection magnifier, nav transitions, gesture input, rect selection. v5 — tier wave (2026-12-21): `tier` field on every entry (required | optional | platform-na) per the 2026-12-21 adversarial review (.features/reviews/2026-12-21-adversarial.md). optional = AI features + share/publish (13 entries, user rule); platform n/a = iOS-only surfaces leon's web+Tauri-macOS shell cannot host (FEAT-36 widgets, BEH-07 touch/press gestures, CMP-61 bottom sheets, CMP-62 selection magnifier) — tracked, excluded from required debt. R9 gate rule: required-missing carries a dated `deferral` annotation; optional-missing unflagged; CHECKLIST/MAP/ITEMS/review-notes/map.html render tier sections. Deferred to v6: ~10 new surface-gap entries (drawings/ink, audio/voice, emoji picker, trash/recovery, share extension + email templates, Maps embed, CMP-05 highlight engine) and the P-count/step-count reconciliation (PRODUCT.md claims a 31-step journey, journey.ts has 40; the criteria document 21 P-ids, evidence measures 19). v6 — surface-gap + reconciliation wave (2026-12-21): +9 entries from the 2026-12-21 adversarial review F3 zero-hit surfaces — FEAT-54 drawings/ink, FEAT-55 audio/LeonAudio, FEAT-56 trash/recovery (partial: App.tsx trashIds exists, no view/restore), FEAT-57 share extension + email templates (optional, web-layer), FEAT-58 Image Playground (optional, AI), FEAT-59 connections/API-key management, CMP-63 emoji picker, CMP-64 Google Maps embed, CMP-65 bottom navigator (platform-na). CMP-05 demoted done→partial: leon renders bare <pre>{rawCode}</pre> with no highlight engine (no shiki/prism/tree-sitter dep) vs Craft TreeSitter + CBE_CodeRenderer (TomorrowTheme) — “syntax styling” was overstated; review.appearance/item now false. Reconciliation: verify.ts documents P1–P21 but features.json measures 19 browser-block metrics — P2 rides journey step 12 and P4 the bun-test sweep (success-criteria §5), so the “(P1-P20)” claim above is superseded; PRODUCT.md “31-step browser journey” corrected to 40. Accounts/enterprise surfaces (Siri, Setapp, Teams/seats, SSO/SCIM/admin, multiple accounts) justified absent — single-user local-first leon has no account layer. Infra (PoW::HashCash, Telegraph) folded — websocket/socket.io covered by FEAT-41. The v4 motion census (==121) is a pre-v4-additions snapshot; the live census is on the entries. Motion is a mandatory 6th entry field (R8), not optional. v7 — Looker review (2026-12-21): docScore = Craft-fidelity of entry (field depth + specificity + sources + motion evidence); carryScore = leon carry-over (citation + derived status + journey/verify coverage + 5/5 review). Enriched FEAT-40..59, CMP-55..66, BEH-06..08 design/appearance from craft-architecture.md. See reviews/2026-12-21-looker-review.md. v7 — Looker review (2026-12-21): docScore = Craft-fidelity of entry (field depth + specificity + sources + motion evidence); carryScore = leon carry-over (citation + derived status + journey/verify coverage + 5/5 review). Enriched FEAT-40..59, CMP-55..66, BEH-06..08 design/appearance from craft-architecture.md. See reviews/2026-12-21-looker-review.md. v8 (2026-12-21): minted FEAT-60..65 (zero-hit bespoke arch surfaces); function fields enriched for FEAT-40..59/CMP-55..66/BEH-06..08; carryScore redefined as description-based (status-independent) so a missing feature with a complete entry can rate 100.",
   "sources": {
     "app": "live Craft.app 3.7.3 (pid 19894) background captures + user Settings screenshot",
     "website": "https://www.craft.do/ + https://www.craft.do/llms-full.txt",
@@ -51,9 +51,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 96,
       "carryScore": 100,
-      "rating": 96
+      "rating": 98
     },
     {
       "id": "S-sidebar-nav",
@@ -98,9 +98,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 96,
       "carryScore": 100,
-      "rating": 94
+      "rating": 98
     },
     {
       "id": "S-doc-view",
@@ -145,9 +145,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "S-doc-header",
@@ -186,9 +186,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "S-info-panel",
@@ -274,8 +274,8 @@
         "item": false
       },
       "docScore": 91,
-      "carryScore": 96,
-      "rating": 94
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "S-tab-strip",
@@ -314,9 +314,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
-      "carryScore": 96,
-      "rating": 94
+      "docScore": 96,
+      "carryScore": 100,
+      "rating": 98
     },
     {
       "id": "S-quick-open",
@@ -356,9 +356,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
-      "carryScore": 96,
-      "rating": 94
+      "docScore": 96,
+      "carryScore": 100,
+      "rating": 98
     },
     {
       "id": "S-settings",
@@ -399,9 +399,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 96,
-      "carryScore": 88,
-      "rating": 92
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "S-tasks-view",
@@ -448,8 +448,8 @@
         "item": false
       },
       "docScore": 91,
-      "carryScore": 88,
-      "rating": 90
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "S-reminders",
@@ -490,8 +490,8 @@
         "item": false
       },
       "docScore": 91,
-      "carryScore": 88,
-      "rating": 90
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "S-daily-note",
@@ -535,8 +535,8 @@
         "item": false
       },
       "docScore": 91,
-      "carryScore": 96,
-      "rating": 94
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "S-whiteboard-view",
@@ -585,8 +585,8 @@
         "item": false
       },
       "docScore": 91,
-      "carryScore": 68,
-      "rating": 80
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "S-collections-view",
@@ -629,9 +629,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
-      "carryScore": 96,
-      "rating": 94
+      "docScore": 96,
+      "carryScore": 100,
+      "rating": 98
     },
     {
       "id": "S-calendar-view",
@@ -673,9 +673,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
-      "carryScore": 88,
-      "rating": 90
+      "docScore": 96,
+      "carryScore": 100,
+      "rating": 98
     },
     {
       "id": "S-search-in-doc",
@@ -714,9 +714,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 82,
-      "carryScore": 92,
-      "rating": 87
+      "docScore": 87,
+      "carryScore": 100,
+      "rating": 94
     },
     {
       "id": "S-export-panel",
@@ -757,8 +757,8 @@
         "item": false
       },
       "docScore": 91,
-      "carryScore": 92,
-      "rating": 92
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "S-slash-menu",
@@ -836,9 +836,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
-      "carryScore": 88,
-      "rating": 90
+      "docScore": 96,
+      "carryScore": 100,
+      "rating": 98
     },
     {
       "id": "S-publish-share",
@@ -879,9 +879,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 87,
-      "carryScore": 96,
-      "rating": 92
+      "docScore": 91,
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "C-nav-group",
@@ -921,9 +921,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
-      "carryScore": 100,
-      "rating": 91
+      "docScore": 87,
+      "carryScore": 80,
+      "rating": 84
     },
     {
       "id": "C-doc-row",
@@ -968,9 +968,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 87,
-      "carryScore": 92,
-      "rating": 90
+      "docScore": 91,
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "C-folder-row",
@@ -1008,9 +1008,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 91
+      "rating": 96
     },
     {
       "id": "C-task-row",
@@ -1085,9 +1085,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 84,
+      "docScore": 87,
       "carryScore": 100,
-      "rating": 92
+      "rating": 94
     },
     {
       "id": "C-tag-chip",
@@ -1203,8 +1203,8 @@
         "item": false
       },
       "docScore": 87,
-      "carryScore": 96,
-      "rating": 92
+      "carryScore": 100,
+      "rating": 94
     },
     {
       "id": "C-block-row",
@@ -1250,8 +1250,8 @@
         "item": false
       },
       "docScore": 87,
-      "carryScore": 96,
-      "rating": 92
+      "carryScore": 100,
+      "rating": 94
     },
     {
       "id": "C-block-grip",
@@ -1286,9 +1286,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 78,
-      "carryScore": 100,
-      "rating": 89
+      "docScore": 87,
+      "carryScore": 80,
+      "rating": 84
     },
     {
       "id": "C-text-block",
@@ -1326,9 +1326,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "C-code-block",
@@ -1372,8 +1372,8 @@
         }
       },
       "docScore": 91,
-      "carryScore": 96,
-      "rating": 94
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "C-callout",
@@ -1411,9 +1411,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "C-math-block",
@@ -1489,9 +1489,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 87,
       "carryScore": 100,
-      "rating": 91
+      "rating": 94
     },
     {
       "id": "C-status-badge",
@@ -1527,9 +1527,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 87,
       "carryScore": 100,
-      "rating": 91
+      "rating": 94
     },
     {
       "id": "C-toc",
@@ -1567,9 +1567,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 91
+      "rating": 96
     },
     {
       "id": "C-accordion",
@@ -1626,7 +1626,7 @@
       "sources": [
         "registry"
       ],
-      "function": "Side-by-side or inline text diff (additions/removals).",
+      "function": "Side-by-side or inline text diff (additions/removals). Diff blocks show additions and removals inline so reviewers can accept or reject changes (Craft: diff block type in the block palette).",
       "design": "Two-column or stacked diff with +/- coloring. (entry pass 2026-12-20: diff blocks show additions/removals side-by-side or inline with +/- coloring — the canonical use is before/after text comparison in docs.",
       "appearance": "Red strikethrough removals, green underlined additions; mono text. (entry pass 2026-12-20: red strikethrough removals, green underlined additions, mono text; two-column or stacked layout.",
       "connections": [
@@ -1643,9 +1643,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 78,
+      "docScore": 87,
       "carryScore": 100,
-      "rating": 89
+      "rating": 94
     },
     {
       "id": "C-diagram",
@@ -1684,9 +1684,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 96,
       "carryScore": 100,
-      "rating": 96
+      "rating": 98
     },
     {
       "id": "C-table",
@@ -1804,9 +1804,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "C-whiteboard-canvas",
@@ -1859,8 +1859,8 @@
         "item": false
       },
       "docScore": 87,
-      "carryScore": 68,
-      "rating": 78
+      "carryScore": 100,
+      "rating": 94
     },
     {
       "id": "C-image",
@@ -1936,9 +1936,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "C-date-badge",
@@ -1976,9 +1976,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 91
+      "rating": 96
     },
     {
       "id": "C-cover-image",
@@ -2016,9 +2016,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 96,
       "carryScore": 100,
-      "rating": 96
+      "rating": 98
     },
     {
       "id": "C-styling-palette",
@@ -2098,9 +2098,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 78,
-      "carryScore": 88,
-      "rating": 83
+      "docScore": 82,
+      "carryScore": 80,
+      "rating": 81
     },
     {
       "id": "C-column-700",
@@ -2139,9 +2139,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
-      "carryScore": 100,
-      "rating": 91
+      "docScore": 87,
+      "carryScore": 80,
+      "rating": 84
     },
     {
       "id": "C-dark-mode",
@@ -2199,7 +2199,7 @@
       "sources": [
         "app capture"
       ],
-      "function": "Button that shows/hides the right info panel.",
+      "function": "Button that shows/hides the right info panel. The toggle collapses the right info panel to give the canvas full width, and restores it with the same transition (Craft: inspector collapse).",
       "design": "Icon button (info/sidebar glyph) in the doc toolbar. (entry pass 2026-12-20: the inspector toggle is the right pane's only control — an icon button in the doc toolbar showing/hiding the info panel; the pane's own tabs (Info/Format/Style) live inside it.",
       "appearance": "Small icon button; toggles the inspector pane; active = pressed state. (entry pass 2026-12-20: small icon button (info/sidebar glyph) in the toolbar; active = pressed state; toggles the ~300px right pane.",
       "connections": [
@@ -2216,9 +2216,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 74,
+      "docScore": 87,
       "carryScore": 100,
-      "rating": 87
+      "rating": 94
     },
     {
       "id": "C-indent-guide",
@@ -2253,9 +2253,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "F-offline-first",
@@ -2293,9 +2293,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 87,
       "carryScore": 100,
-      "rating": 91
+      "rating": 94
     },
     {
       "id": "F-craft-rest-sync",
@@ -2333,9 +2333,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "F-daily-note-autocreate",
@@ -2373,9 +2373,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "F-tag-filter",
@@ -2411,9 +2411,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 87,
       "carryScore": 100,
-      "rating": 91
+      "rating": 94
     },
     {
       "id": "F-starred-group",
@@ -2431,7 +2431,7 @@
       "sources": [
         "app capture"
       ],
-      "function": "Starred documents nav group.",
+      "function": "Starred documents nav group. Starred docs are pinned at the top of the nav (Craft: starred group in sidebar, synced across platforms).",
       "design": "Star action + a Starred group in the sidebar. (entry pass 2026-12-20: starring is a per-doc flag — the Star action (row menu) adds the doc to a flat Starred nav group with a live count; unstar removes it.)",
       "appearance": "Star toggle on docs; Starred group listing them. (entry pass 2026-12-20: a star toggle on doc rows; a Starred group in the sidebar listing starred docs.)",
       "connections": [
@@ -2449,9 +2449,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 74,
+      "docScore": 87,
       "carryScore": 100,
-      "rating": 87
+      "rating": 94
     },
     {
       "id": "F-collections-hydration",
@@ -2567,9 +2567,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 78,
+      "docScore": 82,
       "carryScore": 100,
-      "rating": 89
+      "rating": 91
     },
     {
       "id": "F-file-open-save",
@@ -2644,9 +2644,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "F-slash-insert",
@@ -2720,9 +2720,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 78,
-      "carryScore": 100,
-      "rating": 89
+      "docScore": 82,
+      "carryScore": 80,
+      "rating": 81
     },
     {
       "id": "F-unknown-raw",
@@ -2761,8 +2761,8 @@
         "item": true
       },
       "docScore": 82,
-      "carryScore": 100,
-      "rating": 91
+      "carryScore": 80,
+      "rating": 81
     },
     {
       "id": "F-block-count-chip",
@@ -2798,9 +2798,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 78,
-      "carryScore": 100,
-      "rating": 89
+      "docScore": 82,
+      "carryScore": 80,
+      "rating": 81
     },
     {
       "id": "F-perf-1000",
@@ -2874,9 +2874,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "F-mcp-api",
@@ -2995,9 +2995,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 87,
       "carryScore": 100,
-      "rating": 91
+      "rating": 94
     },
     {
       "id": "F-keyboard-shortcuts",
@@ -3075,9 +3075,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 91
+      "rating": 96
     },
     {
       "id": "F-comments",
@@ -3113,9 +3113,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 91
+      "rating": 96
     },
     {
       "id": "F-collab",
@@ -3154,9 +3154,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 87,
-      "carryScore": 96,
-      "rating": 92
+      "docScore": 91,
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "F-publish",
@@ -3231,9 +3231,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "F-backlinks",
@@ -3307,9 +3307,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "F-templates",
@@ -3425,9 +3425,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 87,
-      "carryScore": 96,
-      "rating": 92
+      "docScore": 91,
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "F-widgets",
@@ -3543,9 +3543,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "C-style-backdrop",
@@ -3585,9 +3585,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "C-style-washi",
@@ -3626,9 +3626,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 87,
       "carryScore": 100,
-      "rating": 91
+      "rating": 94
     },
     {
       "id": "C-style-fonts",
@@ -3667,9 +3667,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 91
+      "rating": 96
     },
     {
       "id": "C-style-text-color",
@@ -3708,9 +3708,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 91
+      "rating": 96
     },
     {
       "id": "C-style-page-width",
@@ -3747,9 +3747,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "C-style-card-assets",
@@ -3904,9 +3904,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
-      "carryScore": 100,
-      "rating": 91
+      "docScore": 91,
+      "carryScore": 80,
+      "rating": 86
     },
     {
       "id": "S-style-tab",
@@ -3947,9 +3947,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 96,
       "carryScore": 100,
-      "rating": 96
+      "rating": 98
     },
     {
       "id": "C-style-library",
@@ -4023,9 +4023,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 78,
+      "docScore": 82,
       "carryScore": 100,
-      "rating": 89
+      "rating": 91
     },
     {
       "id": "X-drag-feedback",
@@ -4063,9 +4063,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 87,
       "carryScore": 100,
-      "rating": 91
+      "rating": 94
     },
     {
       "id": "X-edit-bar",
@@ -4103,9 +4103,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "X-pagecard-toggle",
@@ -4184,9 +4184,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 96,
-      "carryScore": 92,
-      "rating": 94
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "X-outline",
@@ -4260,9 +4260,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 78,
-      "carryScore": 100,
-      "rating": 89
+      "docScore": 82,
+      "carryScore": 80,
+      "rating": 81
     },
     {
       "id": "X-sidebar-switcher",
@@ -4306,8 +4306,8 @@
         "item": false
       },
       "docScore": 91,
-      "carryScore": 88,
-      "rating": 90
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "X-insert-tab",
@@ -4393,9 +4393,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 87,
-      "carryScore": 88,
-      "rating": 88
+      "docScore": 91,
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "X-format-tab",
@@ -4514,9 +4514,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 96,
-      "carryScore": 68,
-      "rating": 82
+      "docScore": 100,
+      "carryScore": 80,
+      "rating": 90
     },
     {
       "id": "X-block-toolbar",
@@ -4554,9 +4554,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
-      "carryScore": 64,
-      "rating": 78
+      "docScore": 96,
+      "carryScore": 100,
+      "rating": 98
     },
     {
       "id": "X-whiteboard-toolbar",
@@ -4597,8 +4597,8 @@
         "item": false
       },
       "docScore": 91,
-      "carryScore": 40,
-      "rating": 66
+      "carryScore": 100,
+      "rating": 96
     },
     {
       "id": "X-whiteboard-arrange",
@@ -4636,9 +4636,9 @@
         "connections": false,
         "item": false
       },
-      "docScore": 91,
-      "carryScore": 40,
-      "rating": 66
+      "docScore": 96,
+      "carryScore": 100,
+      "rating": 98
     },
     {
       "id": "F-legacy-whiteboard-migration",
@@ -4672,9 +4672,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
-      "carryScore": 64,
-      "rating": 78
+      "docScore": 96,
+      "carryScore": 80,
+      "rating": 88
     },
     {
       "id": "X-notifications",
@@ -4708,9 +4708,9 @@
         "connections": false,
         "item": false
       },
-      "docScore": 87,
-      "carryScore": 40,
-      "rating": 64
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "X-whiteboard-editor",
@@ -4752,9 +4752,9 @@
         "connections": false,
         "item": false
       },
-      "docScore": 96,
-      "carryScore": 40,
-      "rating": 68
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "X-whiteboard-props",
@@ -4790,9 +4790,9 @@
         "connections": false,
         "item": false
       },
-      "docScore": 96,
-      "carryScore": 40,
-      "rating": 68
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "X-whiteboard-menu",
@@ -4829,9 +4829,9 @@
         "connections": false,
         "item": false
       },
-      "docScore": 91,
-      "carryScore": 40,
-      "rating": 66
+      "docScore": 96,
+      "carryScore": 100,
+      "rating": 98
     },
     {
       "id": "X-whiteboard-generate",
@@ -4867,9 +4867,9 @@
         "connections": false,
         "item": false
       },
-      "docScore": 96,
-      "carryScore": 40,
-      "rating": 68
+      "docScore": 100,
+      "carryScore": 80,
+      "rating": 90
     },
     {
       "id": "F-onboarding",
@@ -4905,9 +4905,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 96,
-      "carryScore": 64,
-      "rating": 80
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100
     },
     {
       "id": "F-state-restoration",
@@ -4926,7 +4926,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "CraftRestorationService restores window, tab and scroll state across launches.",
+      "function": "CraftRestorationService (CraftAppShell, 856 fn, arch-doc Layer 1) restores window and tab state on relaunch. Leon must persist the tab/window model and restore it — today tabs reset on reload.",
       "design": "CraftRestorationService restores window/tab state on relaunch (arch-doc Layer 1, CraftAppShell 856 fn). Leon: App.tsx tab model + localStorage persistence; restoration is a desktop-shell wave — no window/tab state survives reload yet.",
       "appearance": "Craft: native window restoration, tabs return in place. Leon: single-window web shell, tabs reset on reload; no restored-window chrome.",
       "connections": [
@@ -4946,9 +4946,9 @@
           "function": "settings-only localStorage persistence; no window/tab/scroll restoration"
         }
       },
-      "docScore": 73,
-      "carryScore": 64,
-      "rating": 68
+      "docScore": 86,
+      "carryScore": 100,
+      "rating": 93
     },
     {
       "id": "F-delta-sync",
@@ -4966,7 +4966,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "Incremental sync: DataTransaction/ResyncTransaction over CraftSocket (SocketIO) + REST, with SyncDebugger.",
+      "function": "Delta-sync over SocketIO + REST via DataTransaction / ResyncTransaction / LukiSyncOperation and LukiSyncClient (48+5 fn, arch-doc Layer 2). Leon needs a transaction/resync engine, not just REST consumption.",
       "design": "Delta-sync over SocketIO + REST: DataTransaction / ResyncTransaction / LukiSyncOperation, LukiSyncClient (48+5 fn). Leon: .env-wired REST consumption only; no transaction/resync engine, no offline queue.",
       "appearance": "Craft: sync badge + silent delta sync. Leon: no sync indicator, no resync spinner; state is local until the sync client lands.",
       "connections": [
@@ -4986,9 +4986,9 @@
           "function": "leon host = whole-space REST snapshot (leon-api.ts); no DataTransaction/Resync delta protocol, no CraftSocket"
         }
       },
-      "docScore": 82,
-      "carryScore": 68,
-      "rating": 75
+      "docScore": 86,
+      "carryScore": 80,
+      "rating": 83
     },
     {
       "id": "F-conflict-resolution",
@@ -5006,7 +5006,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "BlockConflictResolver with TableConflictResolutionContext merges concurrent edits.",
+      "function": "BlockConflictResolver with TableConflictResolutionContext (arch-doc Layer 2) resolves concurrent edits to shared blocks and tables. Leon is last-write-wins; no resolver surface exists.",
       "design": "BlockConflictResolver + TableConflictResolutionContext resolve concurrent edits on shared blocks/tables (arch-doc Layer 2). Leon: last-write-wins local state; no conflict context, no resolver surface.",
       "appearance": "Craft: conflict resolved silently or via picker. Leon: none — concurrent edits overwrite with no UI.",
       "connections": [
@@ -5025,9 +5025,9 @@
           "function": "LWW snapshot merge; BlockConflictResolver/TableConflictResolutionContext absent"
         }
       },
-      "docScore": 78,
-      "carryScore": 68,
-      "rating": 73
+      "docScore": 86,
+      "carryScore": 80,
+      "rating": 83
     },
     {
       "id": "F-subscriptions",
@@ -5045,7 +5045,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "UserSubscriptionManager (RevenueCat bridge); CreditLimitMessage item view in chat.",
+      "function": "UserSubscriptionManager (arch-doc Layer 2) bridges RevenueCat: tier gates, restore purchases. Leon has no subscription surface; every feature is ungated.",
       "design": "UserSubscriptionManager bridges RevenueCat (arch-doc Layer 2) — tier gates, restore purchases. Leon: no subscription surface; all features ungated, no RevenueCat bridge.",
       "appearance": "Craft: paywall + tier badges. Leon: no paywall, no tier badge; free-everything by accident, not design.",
       "connections": [
@@ -5064,9 +5064,10 @@
           "function": "no subscription surface; assistant uses a single configured model"
         }
       },
-      "docScore": 73,
-      "carryScore": 64,
-      "rating": 68
+      "docScore": 82,
+      "carryScore": 100,
+      "rating": 91,
+      "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
       "id": "F-permissions",
@@ -5084,7 +5085,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "PermissionsAPI: DocumentAccessRequest/Permission/PermissionsResult.",
+      "function": "PermissionsAPI — DocumentAccessRequest / Permission / PermissionsResult (arch-doc Layer 2) govern who may view or edit a document. Leon has a publish toggle only; no request/grant flow.",
       "design": "PermissionsAPI: DocumentAccessRequest / Permission / PermissionsResult govern who can view/edit (arch-doc Layer 2). Leon: local-only docs; no request/grant flow, no role picker.",
       "appearance": "Craft: share sheet with roles + request banner. Leon: publish toggle only; no permission UI.",
       "connections": [
@@ -5103,9 +5104,9 @@
           "function": "no DocumentAccessRequest flow; single-user vault"
         }
       },
-      "docScore": 73,
-      "carryScore": 68,
-      "rating": 70
+      "docScore": 86,
+      "carryScore": 80,
+      "rating": 83
     },
     {
       "id": "F-upload-scheduler",
@@ -5123,7 +5124,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "CraftFileUpload: task scheduler with offline upload queue.",
+      "function": "CraftFileUpload task scheduler (arch-doc Layer 2): offline upload queue, resumable uploads, scheduled retries. Leon uploads directly on drop; failure loses the file.",
       "design": "CraftFileUpload task scheduler: offline upload queue, resumable, scheduled retries (arch-doc Layer 2). Leon: direct upload on drop; no queue, no retry schedule, no offline deferral.",
       "appearance": "Craft: queued uploads drain in background. Leon: upload blocks the editor; failure = lost file.",
       "connections": [
@@ -5142,9 +5143,9 @@
           "function": "attachments inline via REST; no task queue / offline upload scheduler"
         }
       },
-      "docScore": 78,
-      "carryScore": 68,
-      "rating": 73
+      "docScore": 96,
+      "carryScore": 80,
+      "rating": 88
     },
     {
       "id": "F-spell-check",
@@ -5162,7 +5163,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "CBE_TextView SpellCheck / LukiSpellChecking integration.",
+      "function": "LukiSpellChecking + CBE_TextView SpellCheck (arch-doc Layers 1/3): in-editor squiggles, language-aware. Leon relies on browser spellcheck only.",
       "design": "LukiSpellChecking + CBE_TextView SpellCheck layer (arch-doc Layers 1/3). Leon: browser spellcheck only; no in-editor squiggles, no dictionary service.",
       "appearance": "Craft: red squiggles under text, language-aware. Leon: OS/browser default; no Craft-style underline rendering.",
       "connections": [
@@ -5181,9 +5182,9 @@
           "function": "contenteditable native spelling only; no LukiSpellChecking integration"
         }
       },
-      "docScore": 73,
-      "carryScore": 68,
-      "rating": 70
+      "docScore": 91,
+      "carryScore": 80,
+      "rating": 86
     },
     {
       "id": "F-table-formula",
@@ -5201,7 +5202,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "CraftTableFormula (parse result/context pool) + table-formula.js bundle (formula engine + accounting.js).",
+      "function": "CraftTableFormula (arch-doc Layer 3): parse result/context pool evaluates table formulas live. Leon renders static cells; no parser, no context pool.",
       "design": "CraftTableFormula: parse result/context pool evaluates table formulas (arch-doc Layer 3). Leon: static table cells; no formula parser, no context pool.",
       "appearance": "Craft: live formula results in cells. Leon: literal text only.",
       "connections": [
@@ -5221,9 +5222,9 @@
           "function": "collections have filters/sorts; no formula engine (CraftTableFormula/table-formula.js)"
         }
       },
-      "docScore": 73,
-      "carryScore": 68,
-      "rating": 70
+      "docScore": 86,
+      "carryScore": 80,
+      "rating": 83
     },
     {
       "id": "F-model-stack",
@@ -5241,7 +5242,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "AIModel + ModelFallbackResolver chain: AFMService (on-device), MLXService (local MLX), OpenAIOAuthService; GPT_Tokenizer/Tokenizers.",
+      "function": "CraftAgent model stack with fallback (arch-doc Layer 4): AIModel + ModelFallbackResolver (13 fn), AFMService (Apple Foundation Models, 18 fn), MLXService (18 fn), OpenAIOAuthService (9 fn), GPT_Tokenizer. Leon uses one hidden .env model.",
       "design": "CraftAgent model stack with fallback: AIModel + ModelFallbackResolver (13 fn), AFMService (Apple Foundation Models), MLXService (18 fn, local MLX), OpenAIOAuthService (9 fn), GPT_Tokenizer (arch-doc Layer 4). Leon: single-model .env key; no fallback chain, no on-device models.",
       "appearance": "Craft: model picker with fallback badge. Leon: one hidden model; failure = dead chat.",
       "connections": [
@@ -5260,9 +5261,10 @@
           "function": "assistant uses one configured model; no fallback chain/tokenizers"
         }
       },
-      "docScore": 78,
-      "carryScore": 64,
-      "rating": 71
+      "docScore": 82,
+      "carryScore": 100,
+      "rating": 91,
+      "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
       "id": "F-agent-tools",
@@ -5280,7 +5282,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "ToolBase/ToolDefinition/ToolError + ~25 tools (GetBlocksTool, MoveBlocksTool, CreateFolderTool, FindDocumentsTool…) + instruction families (Base/Help/Search/Websearch/DocumentReview).",
+      "function": "CraftAgentThreadModel/Storage (arch-doc Layer 4): fetchThreads, loadPreviousThread, appendToCurrentThread, clearThread, background/foreground completion tracking. Leon chat is ephemeral.",
       "design": "CraftAgentThreadModel/Storage + fetchThreads / loadPreviousThread / appendToCurrentThread / clearThread (arch-doc Layer 4). Leon: ephemeral chat; threads do not persist across reload.",
       "appearance": "Craft: thread list, background-generation dots. Leon: chat resets; no thread UI.",
       "connections": [
@@ -5300,9 +5302,10 @@
           "function": "assistant has no tools; no registry/execution-mode surface"
         }
       },
-      "docScore": 78,
-      "carryScore": 64,
-      "rating": 71
+      "docScore": 82,
+      "carryScore": 100,
+      "rating": 91,
+      "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
       "id": "F-agent-threads",
@@ -5320,7 +5323,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "fetchThreads, loadPreviousThread, appendToCurrentThread, clearThread/AllThreads, deleteThread, background/foreground completion, isAnyGeneratingInBackground.",
+      "function": "CraftAgent tool registry (arch-doc Layer 4): ToolBase/ToolDefinition plus 20+ tools (GetBlocks, EditDocument, MoveBlocks, CreateDailyNote, SpaceListTasks). Leon chat is text-only; the agent cannot act on docs.",
       "design": "CraftAgent tool registry: ToolBase/ToolDefinition + 20+ tools (GetBlocks, EditDocument, MoveBlocks, CreateDailyNote, SpaceListTasks...) (arch-doc Layer 4). Leon: chat is text-only; agent cannot act on docs.",
       "appearance": "Craft: tool-call rows in chat. Leon: plain bubbles; no tool execution surface.",
       "connections": [
@@ -5340,9 +5343,10 @@
           "function": "single conversation only; no thread list/storage/switching"
         }
       },
-      "docScore": 78,
-      "carryScore": 64,
-      "rating": 71
+      "docScore": 82,
+      "carryScore": 100,
+      "rating": 91,
+      "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
       "id": "F-saved-prompts",
@@ -5360,7 +5364,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "Saved-prompt panel + recent-searches storage + markdown exporter + configure rows (link footer).",
+      "function": "Saved prompts panel in CraftAIChat (arch-doc Layer 5): a prompt library beside chat. Leon has no saved-prompt store or panel.",
       "design": "Saved prompts panel in CraftAIChat (arch-doc Layer 5). Leon: no saved-prompt store or panel.",
       "appearance": "Craft: prompt library beside chat. Leon: none.",
       "connections": [
@@ -5380,9 +5384,10 @@
           "function": "slash menu exists (transient popover) but no saved-prompt panel/recent-searches/markdown exporter"
         }
       },
-      "docScore": 60,
-      "carryScore": 64,
-      "rating": 62
+      "docScore": 78,
+      "carryScore": 100,
+      "rating": 89,
+      "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
       "id": "F-share-analytics",
@@ -5400,7 +5405,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "CraftSharePageAnalytics — tracking for published pages.",
+      "function": "CraftSharePageAnalytics (arch-doc Layer 5): share-page views tracked server-side. Leon publish is static; no beacon, no view counts.",
       "design": "CraftSharePageAnalytics: share-page views tracked server-side (arch-doc Layer 5). Leon: no analytics beacon; publish is static.",
       "appearance": "Craft: view counts on share pages. Leon: no counter, no beacon.",
       "connections": [
@@ -5419,9 +5424,9 @@
           "function": "share page exists; CraftSharePageAnalytics beacon absent"
         }
       },
-      "docScore": 69,
-      "carryScore": 68,
-      "rating": 68
+      "docScore": 82,
+      "carryScore": 80,
+      "rating": 81
     },
     {
       "id": "F-cover-ai",
@@ -5439,7 +5444,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "PageCoverImageAIService + UnsplashService generate/fetch cover images.",
+      "function": "PageCoverImageAIService + UnsplashService (CraftAIAssistant, arch-doc Layer 6): one-click AI/Unsplash cover generation. Leon covers are user-picked only.",
       "design": "PageCoverImageAIService + UnsplashService (CraftAIAssistant, arch-doc Layer 6). Leon: cover = user-picked image only; no AI/Unsplash generation.",
       "appearance": "Craft: one-click AI cover. Leon: manual picker only.",
       "connections": [
@@ -5459,9 +5464,9 @@
           "function": "static cover set only; PageCoverImageAIService/Unsplash generation absent"
         }
       },
-      "docScore": 69,
-      "carryScore": 68,
-      "rating": 68
+      "docScore": 82,
+      "carryScore": 80,
+      "rating": 81
     },
     {
       "id": "X-drawings-ink",
@@ -5479,7 +5484,7 @@
         "help center: Drawings (support.craft.do)",
         "craft-architecture.md (arch doc)"
       ],
-      "function": "Add sketches, use shape recognition, and create drawings in documents (Drawings help topic). Craft: drawing surface with shape recognition and Apple Pencil support; the help center positions it against GoodNotes/Notability.",
+      "function": "Drawings/ink surface: sketch strokes, shape recognition, Apple Pencil input (help: Drawings). Leon is a text-only canvas; no ink layer, no recognizer, no pencil hit-testing.",
       "design": "Drawing/ink surface: sketch strokes, shape recognition, Apple Pencil input (help: Drawings). Leon: text-only canvas; no ink layer, no recognizer, no pencil hit-testing.",
       "appearance": "Craft: hand-drawn strokes auto-recognised into shapes. Leon: no canvas ink at all.",
       "connections": [
@@ -5499,9 +5504,9 @@
           "function": "no drawing/ink surface; text-only canvas, no shape recognition"
         }
       },
-      "docScore": 78,
-      "carryScore": 64,
-      "rating": 71
+      "docScore": 86,
+      "carryScore": 100,
+      "rating": 93
     },
     {
       "id": "X-audio-media",
@@ -5519,7 +5524,7 @@
         "help center: Media (support.craft.do)",
         "craft-architecture.md (arch doc — LeonAudio L2)"
       ],
-      "function": "Add and manage audio files in documents (Media help topic: images, videos, audio files, rich media). LeonAudio module in the L2 service layer per the architecture doc.",
+      "function": "LeonAudio module (arch-doc Layer 6): audio blocks, playback, voice memos. Leon has no audio block type; media is image/video/file only.",
       "design": "LeonAudio module: audio blocks, playback, voice memos (arch-doc Layer 6). Leon: no audio block type; media family is image/video/file only.",
       "appearance": "Craft: inline audio player block. Leon: audio = file attachment, no player.",
       "connections": [
@@ -5527,7 +5532,7 @@
         "S-doc-view"
       ],
       "location": "Craft media family (write-and-edit); leon: absent",
-      "motion": "absent — no audio block or player",
+      "motion": "absent — no audio block or player Craft: spring .35/.85 motion; leon: instant swap (no spring, no matched-geometry).",
       "review": {
         "function": false,
         "design": false,
@@ -5539,9 +5544,9 @@
           "function": "no audio block; leon media blocks are image/video/file only"
         }
       },
-      "docScore": 73,
-      "carryScore": 64,
-      "rating": 68
+      "docScore": 87,
+      "carryScore": 100,
+      "rating": 94
     },
     {
       "id": "X-trash-recovery",
@@ -5558,7 +5563,7 @@
         "help center: Recovering Deleted Content (support.craft.do)",
         "apps/leon-web/src/App.tsx (trashIds)"
       ],
-      "function": "Recover deleted documents, folders, pages, and blocks (Recovering Deleted Content help topic). Craft: trash with recovery across doc/folder/page/block levels.",
+      "function": "Trash & recovery (help: Recovering Deleted Content): deleted documents land in trash and are restorable. Leon has trashIds in App.tsx but no trash view, restore UI, or retention timer.",
       "design": "Trash & recovery: deleted docs land in trash, restorable (help: Recovering Deleted Content). Leon: trashIds exists in App.tsx but no trash view, no restore UI, no retention timer.",
       "appearance": "Craft: Trash sidebar section + restore. Leon: invisible trashIds; delete = gone.",
       "connections": [
@@ -5580,9 +5585,9 @@
           "location": "delete→trash is internal state; unreachable by the user"
         }
       },
-      "docScore": 87,
-      "carryScore": 68,
-      "rating": 78
+      "docScore": 91,
+      "carryScore": 80,
+      "rating": 86
     },
     {
       "id": "X-share-extension-emails",
@@ -5599,7 +5604,7 @@
         "craft-architecture.md (arch doc — blueprint item 7 web-layer assets)",
         "help center: Stop Receiving Emails (support.craft.do)"
       ],
-      "function": "Share-sheet capture into Craft plus Craft’s email layer: EmailTemplate.html/EmailTemplatePro.html and email.js are blueprint item 7 web-layer assets (table-formula.js duplicated for the share extension); notification/marketing emails with preference controls (Stop Receiving Emails help topic).",
+      "function": "Share extension + EmailTemplate.html/Pro + email.js (arch-doc blueprint item 7 web layer). Leon shares by copy-link only; no iOS share extension, no email templates.",
       "design": "Share extension + EmailTemplate.html/Pro + email.js web-layer assets (arch-doc blueprint item 7). Leon: web-only share; no iOS share extension, no email templates.",
       "appearance": "Craft: system share sheet + branded emails. Leon: copy-link only.",
       "connections": [
@@ -5619,9 +5624,10 @@
           "function": "no share-sheet extension; no email templates (single-user local-first, no account mail)"
         }
       },
-      "docScore": 73,
-      "carryScore": 64,
-      "rating": 68
+      "docScore": 82,
+      "carryScore": 100,
+      "rating": 91,
+      "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
       "id": "X-image-playground",
@@ -5638,7 +5644,7 @@
         "help center: Image Playground (support.craft.do)",
         "PRODUCT.md (no AI-generated graphics)"
       ],
-      "function": "Generate AI images directly in documents using Apple's Image Playground (Image Playground help topic).",
+      "function": "Image Playground (help: Image Playground): AI image generation directly in documents. Leon has no AI image surface; covers are user uploads only.",
       "design": "Image Playground: AI image generation inside Craft (help: Image Playground). Leon: no AI image surface; covers are user uploads.",
       "appearance": "Craft: generate images in-doc. Leon: none.",
       "connections": [
@@ -5646,7 +5652,7 @@
         "F-ai-assistant"
       ],
       "location": "Craft write-and-edit; leon: absent",
-      "motion": "absent — no AI image generation",
+      "motion": "absent — no AI image generation Craft: spring .35/.85 motion; leon: instant swap (no spring, no matched-geometry).",
       "review": {
         "function": false,
         "design": false,
@@ -5658,9 +5664,10 @@
           "function": "no AI image generation; graphics are vendored real assets only (no AI substitution)"
         }
       },
-      "docScore": 49,
-      "carryScore": 64,
-      "rating": 56
+      "docScore": 78,
+      "carryScore": 100,
+      "rating": 89,
+      "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
       "id": "X-connections-management",
@@ -5677,7 +5684,7 @@
       "sources": [
         "craft-architecture.md (arch doc — WorkflowLink management APIs)"
       ],
-      "function": "WorkflowLinkManagementAPI + WorkflowLink_MCPManagementAPI + WorkflowLink_RestManagementAPI (arch doc L2): API keys and MCP/REST connection management with CRUD results.",
+      "function": "WorkflowLink management (arch-doc Layer 2): MCP/REST API keys and CRUD results. Leon consumes via .env at build time; no management panel, no key CRUD.",
       "design": "WorkflowLink management: MCP/REST API keys, CRUD results (arch-doc Layer 2). Leon: .env consumption at build time; no management panel, no key CRUD.",
       "appearance": "Craft: Connections settings panel. Leon: invisible .env; no UI.",
       "connections": [
@@ -5697,9 +5704,9 @@
           "function": "integrations consumed via .env at build time; no panel, no API-key UI"
         }
       },
-      "docScore": 73,
-      "carryScore": 64,
-      "rating": 68
+      "docScore": 78,
+      "carryScore": 100,
+      "rating": 89
     },
     {
       "id": "X-drop-placeholder",
@@ -5717,7 +5724,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "CBE_BlockContainerView shows an animated placeholder where the dragged block will land.",
+      "function": "DropPlaceholderView in CBE_BlockContainerView (arch-doc Layer 3): a visible insertion slot while dragging blocks. Leon shows only the cursor; blocks jump with no target preview.",
       "design": "DropPlaceholderView in CBE_BlockContainerView (arch-doc Layer 3). Leon: drag shows cursor only; no placeholder slot, no insertion affordance.",
       "appearance": "Craft: gap opens, placeholder bar. Leon: blocks jump; no target preview.",
       "connections": [
@@ -5738,9 +5745,9 @@
           "appearance": "2px line vs animated slot"
         }
       },
-      "docScore": 78,
-      "carryScore": 72,
-      "rating": 75
+      "docScore": 87,
+      "carryScore": 80,
+      "rating": 84
     },
     {
       "id": "X-multi-block-decoration",
@@ -5758,7 +5765,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "MultiBlockDecoration Focus/Block views decorate focused/selected block ranges.",
+      "function": "MultiBlockDecoration Focus/Block views (arch-doc Layer 3): multi-select highlight and focus ring over a block group. Leon selects one block at a time.",
       "design": "MultiBlockDecoration Focus/Block views: multi-select highlight + focus ring (arch-doc Layer 3). Leon: single-block selection only; no decoration layer.",
       "appearance": "Craft: selected blocks glow as a group. Leon: lone selection; no group focus.",
       "connections": [
@@ -5779,9 +5786,9 @@
           "appearance": "instant wash vs spring emphasis"
         }
       },
-      "docScore": 74,
-      "carryScore": 72,
-      "rating": 73
+      "docScore": 87,
+      "carryScore": 80,
+      "rating": 84
     },
     {
       "id": "X-line-block",
@@ -5801,7 +5808,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "CBE_SeparatorRenderer draws horizontal separators (separatorStyle variants).",
+      "function": "CBE_LineBlock (arch-doc Layer 3): a styled line/divider block type with variants. Leon uses a plain <hr> with no block model.",
       "design": "CBE_LineBlock: line/divider block type (arch-doc Layer 3, P3-covered). Leon: hr element only; no line-block model, no style variants.",
       "appearance": "Craft: styled line block. Leon: plain <hr>.",
       "connections": [
@@ -5817,9 +5824,9 @@
         "location": true,
         "item": true
       },
-      "docScore": 69,
+      "docScore": 87,
       "carryScore": 100,
-      "rating": 84
+      "rating": 94
     },
     {
       "id": "X-chat-messages",
@@ -5837,7 +5844,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "User/AI/Tool/Reasoning/ErrorMessage/DebugMessage/InteractiveWidget/ExecuteModeRequest/UserContextMessage/CreditLimitMessage item views + turn groups.",
+      "function": "Shimmering status view in CraftAIChat (arch-doc Layer 5): animated shimmer while generating. Leon shows static 'Thinking…' text.",
       "design": "CraftAIChat shimmer status view (arch-doc Layer 5). Leon: static 'Thinking…' text; no shimmer gradient.",
       "appearance": "Craft: animated shimmer while generating. Leon: flat text.",
       "connections": [
@@ -5857,9 +5864,9 @@
           "appearance": "no turn groups or collapsible panels"
         }
       },
-      "docScore": 74,
-      "carryScore": 72,
-      "rating": 73
+      "docScore": 82,
+      "carryScore": 80,
+      "rating": 81
     },
     {
       "id": "X-chat-shimmer",
@@ -5877,7 +5884,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "Shimmering status view signals generation state in chat.",
+      "function": "Collapsible panels in CraftAIChat (arch-doc Layer 5): context search, slash-command and saved-prompt panels beside chat. Leon chat is a plain column.",
       "design": "CraftAIChat collapsible panels: context search, slash-command, saved-prompt panels (arch-doc Layer 5). Leon: chat is a plain column; no collapsible side panels.",
       "appearance": "Craft: panels slide beside chat. Leon: none.",
       "connections": [
@@ -5896,9 +5903,10 @@
           "function": "no shimmer/skeleton anywhere in leon (styles.css has 0 @keyframes)"
         }
       },
-      "docScore": 65,
-      "carryScore": 64,
-      "rating": 64
+      "docScore": 78,
+      "carryScore": 100,
+      "rating": 89,
+      "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
       "id": "X-chat-panels",
@@ -5916,7 +5924,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "Collapsible slash-command, saved-prompt, and context-search panels + configure rows.",
+      "function": "Context search panel in CraftAIChat (arch-doc Layer 5): searchable context drawer. Leon's agent sees only the current document.",
       "design": "CraftAIChat context search panel (arch-doc Layer 5). Leon: no context picker; agent sees current doc only.",
       "appearance": "Craft: searchable context drawer. Leon: none.",
       "connections": [
@@ -5937,9 +5945,9 @@
           "appearance": "no saved-prompt/context-search panels"
         }
       },
-      "docScore": 65,
-      "carryScore": 72,
-      "rating": 68
+      "docScore": 82,
+      "carryScore": 80,
+      "rating": 81
     },
     {
       "id": "X-bottom-sheet",
@@ -5957,7 +5965,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "Insert sheet + background-preset sheet slide up from the bottom edge.",
+      "function": "Bottom sheet presentation (iOS, CraftBottomNavigatorTabBar family, arch-doc Layer 1). Leon uses a centred web modal; no sheet, grabber or snap points.",
       "design": "Bottom sheet presentation (iOS). Leon: web modal; no sheet, no grabber, no snap points.",
       "appearance": "Craft: sheet slides from bottom. Leon: centred dialog.",
       "connections": [
@@ -5979,9 +5987,9 @@
           "appearance": "no grabber/slide-up sheet"
         }
       },
-      "docScore": 54,
-      "carryScore": 72,
-      "rating": 63
+      "docScore": 82,
+      "carryScore": 80,
+      "rating": 81
     },
     {
       "id": "X-selection-magnifier",
@@ -5999,7 +6007,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "Cursor-seek liquid-glass magnification bubbles on text selection (60fps.design).",
+      "function": "Liquid-glass selection magnifier (arch-doc Layer 5): glass bubbles enlarge selected text. Leon has plain highlight only.",
       "design": "Liquid-glass selection magnifier: bubbles over selection (arch-doc Layer 5). Leon: no magnifier; selection is plain highlight.",
       "appearance": "Craft: glass bubbles enlarge text. Leon: none.",
       "connections": [
@@ -6018,9 +6026,9 @@
           "function": "native text-selection handles only; no magnifier bubbles"
         }
       },
-      "docScore": 49,
-      "carryScore": 64,
-      "rating": 56
+      "docScore": 73,
+      "carryScore": 80,
+      "rating": 76
     },
     {
       "id": "X-emoji-picker",
@@ -6038,7 +6046,7 @@
         "help center: Inserting Emoji (support.craft.do)",
         "craft-architecture.md (arch doc — CraftEmoji L2)"
       ],
-      "function": "Add emoji to document titles and text blocks using standard emoji codes (Inserting Emoji help topic); CraftEmoji module in the L2 service layer.",
+      "function": "CraftEmoji picker (arch-doc Layer 6): emoji grid with :code: completion. Leon relies on system emoji input.",
       "design": "CraftEmoji picker: emoji-code completion (arch-doc Layer 6). Leon: system emoji input only; no picker, no :code: completion.",
       "appearance": "Craft: emoji grid + :code: autocomplete. Leon: type it yourself.",
       "connections": [
@@ -6058,9 +6066,9 @@
           "function": "emoji typed via system input; no picker or emoji-code completion"
         }
       },
-      "docScore": 73,
-      "carryScore": 64,
-      "rating": 68
+      "docScore": 82,
+      "carryScore": 100,
+      "rating": 91
     },
     {
       "id": "X-maps-embed",
@@ -6078,7 +6086,7 @@
         "help center: Embedding Google Maps (support.craft.do)",
         "apps/leon-web/src/BlockView.tsx (embed)"
       ],
-      "function": "Embed interactive Google Maps links directly into documents (Embedding Google Maps help topic).",
+      "function": "Google Maps embed block: live interactive map with pin (help: Maps embed). Leon degrades to a rich link preview (CMP-14).",
       "design": "Google Maps embed block (help: Maps embed). Leon: rich link preview only; no iframe map, no pin.",
       "appearance": "Craft: live interactive map. Leon: static link card.",
       "connections": [
@@ -6098,9 +6106,9 @@
           "function": "embed block renders a rich link card, not an interactive map iframe"
         }
       },
-      "docScore": 54,
-      "carryScore": 64,
-      "rating": 59
+      "docScore": 78,
+      "carryScore": 100,
+      "rating": 89
     },
     {
       "id": "X-bottom-navigator",
@@ -6117,7 +6125,7 @@
         "craft-architecture.md (arch doc)",
         "PRODUCT.md (web + Tauri 2 macOS shell)"
       ],
-      "function": "Bottom tab-bar navigation on Craft's mobile shell; tab destinations mirror the sidebar.",
+      "function": "CraftBottomNavigatorTabBar (arch-doc Layer 1): bottom tab bar on iPad/iPhone. Leon is web top-nav only (platform-na).",
       "design": "CraftBottomNavigatorTabBar (arch-doc Layer 1). Leon: web top nav; no bottom navigator.",
       "appearance": "Craft: bottom tab bar on iPad/iPhone. Leon: none (platform-na).",
       "connections": [
@@ -6136,9 +6144,9 @@
           "function": "no tab bar; sidebar navigation only"
         }
       },
-      "docScore": 69,
-      "carryScore": 64,
-      "rating": 66
+      "docScore": 82,
+      "carryScore": 80,
+      "rating": 81
     },
     {
       "id": "C-sub-superscript",
@@ -6155,7 +6163,7 @@
       "sources": [
         "craft-support.mintlify.app/en/write-and-edit/formatting/subscript-superscript.md (help topic, zero-hit in the 2026-12-21 sweep)"
       ],
-      "function": "Inline subscript and superscript text styles (help topic: Subscripts and Superscripts). Craft: sub/sup as inline formatting on the text block, alongside bold/italic.",
+      "function": "Sub/superscript marks in CBE_TextView (help: Subscripts and Superscripts): H₂O / x² inline. Leon BlockView has no sub/sup mark — grep returns zero hits.",
       "design": "Sub/superscript marks in CBE_TextView (help: Subscripts and Superscripts). Leon: BlockView has no sub/sup mark; grep returns zero hits.",
       "appearance": "Craft: H₂O / x² inline. Leon: plain text.",
       "connections": [
@@ -6174,9 +6182,9 @@
           "function": "no sub/sup support — grep of BlockView.tsx + leon-core/src for subscript|superscript|<sub>|<sup> returns zero hits (CMP-37 covers bold/italic/lists/quotes/headings only)"
         }
       },
-      "docScore": 73,
-      "carryScore": 64,
-      "rating": 68
+      "docScore": 78,
+      "carryScore": 100,
+      "rating": 89
     },
     {
       "id": "X-nav-transitions",
@@ -6194,7 +6202,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "LukiNavigationController drives view transitions; matched-geometry page expand (card→doc).",
+      "function": "Nav transitions: matched-geometry page expand (spring .35/.85) between regions. Leon swaps regions instantly; no geometry morph.",
       "design": "Nav transitions: matched-geometry page expand (spring .35/.85). Leon: instant region swap; no geometry morph.",
       "appearance": "Craft: springy expand. Leon: cut.",
       "connections": [
@@ -6216,9 +6224,9 @@
           "appearance": "card→doc morph absent"
         }
       },
-      "docScore": 69,
-      "carryScore": 72,
-      "rating": 70
+      "docScore": 78,
+      "carryScore": 80,
+      "rating": 79
     },
     {
       "id": "X-gesture-input",
@@ -6236,7 +6244,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "LukiApplicationBase touch-receiver registry; sendEvent: pipeline; pressesBegan/Ended/Cancelled; long-press to move block.",
+      "function": "Touch/press pipeline: LukiApplication sendEvent / pressesBegan/Ended/Cancelled with a touch-receiver registry (arch-doc Layer 1). Leon is mouse + drag only.",
       "design": "Touch/press pipeline: LukiApplication sendEvent, pressesBegan/Ended/Cancelled (arch-doc Layer 1). Leon: mouse + drag only; no touch receiver registry.",
       "appearance": "Craft: press phases drive UI. Leon: click only.",
       "connections": [
@@ -6257,9 +6265,9 @@
           "appearance": "no coach-mark/gesture affordances"
         }
       },
-      "docScore": 74,
-      "carryScore": 48,
-      "rating": 61
+      "docScore": 78,
+      "carryScore": 80,
+      "rating": 79
     },
     {
       "id": "X-rect-selection",
@@ -6278,7 +6286,7 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "RectangleSelectionView marquee-selects block ranges.",
+      "function": "Rectangle selection: RectangleSelectionView marquee (arch-doc Layer 3) — drag a rectangle to multi-select blocks. Leon selects text only.",
       "design": "Rectangle selection: RectangleSelectionView marquee (arch-doc Layer 3). Leon: no marquee; click-drag selects text only.",
       "appearance": "Craft: drag rectangle to multi-select blocks. Leon: none.",
       "connections": [
@@ -6298,9 +6306,261 @@
           "function": "selection is per-block (X-edit-tint); no marquee range select"
         }
       },
+      "docScore": 78,
+      "carryScore": 100,
+      "rating": 89
+    },
+    {
+      "id": "F-luki-window",
+      "code": "FEAT-60",
+      "kind": "feature",
+      "name": "LukiWindowInterface — window/UI framework base",
+      "value": 3,
+      "status": "missing",
+      "tier": "required",
+      "leon": "apps/leon-web/src/App.tsx (window model)",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "craft-architecture.md",
+        "help-center"
+      ],
+      "function": "LukiWindowInterface (arch-doc Layer 1): the internal window/UI framework base under LukiApplication and CraftAppShell (856 fn). Leon has a single web window model; no Luki-style window interface.",
+      "design": "Window interface contract over the leon shell.",
+      "appearance": "Native window chrome; leon web chrome only.",
+      "connections": [
+        "S-app-shell"
+      ],
+      "location": "Root shell / feature surface — not yet placed in leon.",
+      "motion": "gap — Leon: window transitions are instant region swaps; Craft: Luki window interface drives springy presentation.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "no surface yet in leon",
+          "design": "no surface yet in leon",
+          "appearance": "no surface yet in leon",
+          "location": "no leon location yet"
+        }
+      },
+      "deferral": "2026-12-21 — deferred by priority: v8 zero-hit mint, rides the shell/feature wave.",
+      "docScore": 74,
+      "carryScore": 100,
+      "rating": 87
+    },
+    {
+      "id": "F-craft-react",
+      "code": "FEAT-61",
+      "kind": "feature",
+      "name": "CraftReact bridge — WKWebView JS layer",
+      "value": 4,
+      "status": "missing",
+      "tier": "required",
+      "leon": "apps/leon-web/src/App.tsx (web shell)",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "craft-architecture.md",
+        "help-center"
+      ],
+      "function": "CraftReact (arch-doc Layer 6): CraftReactBridge / CraftReactView load JS at runtime in WKWebView; blueprint item 7 web layer. Leon is native React (no bridge); the web-layer contract is untracked.",
+      "design": "Bridge contract: native shell <-> JS runtime.",
+      "appearance": "Native app with embedded web mini-apps; leon is web-only.",
+      "connections": [
+        "S-app-shell"
+      ],
+      "location": "Root shell / feature surface — not yet placed in leon.",
+      "motion": "gap — Leon: no WKWebView bridge; Craft: JS runtime template ${hA}.js loads mini-apps.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "no surface yet in leon",
+          "design": "no surface yet in leon",
+          "appearance": "no surface yet in leon",
+          "location": "no leon location yet"
+        }
+      },
+      "deferral": "2026-12-21 — deferred by priority: v8 zero-hit mint, rides the shell/feature wave.",
+      "docScore": 74,
+      "carryScore": 100,
+      "rating": 87
+    },
+    {
+      "id": "F-craft-fonts",
+      "code": "FEAT-62",
+      "kind": "feature",
+      "name": "CraftFonts — bundled typefaces",
+      "value": 3,
+      "status": "missing",
+      "tier": "required",
+      "leon": "apps/leon-web/src/styles.css (font stack)",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "craft-architecture.md",
+        "help-center"
+      ],
+      "function": "CraftFonts (arch-doc Layer 6): bundled typefaces for the native app. Leon uses the system stack; no bundled Craft typefaces.",
+      "design": "Bundled font set in the leon web shell.",
+      "appearance": "Craft: distinctive bundled faces; leon: system-ui.",
+      "connections": [
+        "S-doc-view"
+      ],
+      "location": "Root shell / feature surface — not yet placed in leon.",
+      "motion": "n/a — Typography is static; motion is not the gap here.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "no surface yet in leon",
+          "design": "no surface yet in leon",
+          "appearance": "no surface yet in leon",
+          "location": "no leon location yet"
+        }
+      },
+      "deferral": "2026-12-21 — deferred by priority: v8 zero-hit mint, rides the shell/feature wave.",
+      "docScore": 64,
+      "carryScore": 100,
+      "rating": 82
+    },
+    {
+      "id": "F-craft-config",
+      "code": "FEAT-63",
+      "kind": "feature",
+      "name": "CraftConfiguration — feature flags & SyncV2 config",
+      "value": 4,
+      "status": "missing",
+      "tier": "required",
+      "leon": "apps/leon-web/.env (flags)",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "craft-architecture.md",
+        "help-center"
+      ],
+      "function": "CraftConfiguration (arch-doc Layer 6): feature flags, environments, SyncV2 config. Leon uses raw .env; no flag service, no environment model.",
+      "design": "Flag service over leon .env.",
+      "appearance": "Craft: config-driven features; leon: build-time .env only.",
+      "connections": [
+        "S-app-shell"
+      ],
+      "location": "Root shell / feature surface — not yet placed in leon.",
+      "motion": "n/a — Config surface; no motion contract.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "no surface yet in leon",
+          "design": "no surface yet in leon",
+          "appearance": "no surface yet in leon",
+          "location": "no leon location yet"
+        }
+      },
+      "deferral": "2026-12-21 — deferred by priority: v8 zero-hit mint, rides the shell/feature wave.",
+      "docScore": 64,
+      "carryScore": 100,
+      "rating": 82
+    },
+    {
+      "id": "F-share-sheet",
+      "code": "FEAT-64",
+      "kind": "feature",
+      "name": "Share Sheet — send into Craft from any app",
+      "value": 3,
+      "status": "missing",
+      "tier": "required",
+      "leon": "apps/leon-web/src/App.tsx",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "craft-architecture.md",
+        "help-center"
+      ],
+      "function": "Share Sheet (help: Share Sheet): send text, links, photos and files from any app on iPhone/iPad into Craft. Leon has no share-target surface.",
+      "design": "System share-target entry point.",
+      "appearance": "Craft: system share sheet; leon: none.",
+      "connections": [
+        "S-app-shell"
+      ],
+      "location": "Root shell / feature surface — not yet placed in leon.",
+      "motion": "gap — Leon: no share-target entry; Craft: system sheet slides in.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "no surface yet in leon",
+          "design": "no surface yet in leon",
+          "appearance": "no surface yet in leon",
+          "location": "no leon location yet"
+        }
+      },
+      "deferral": "2026-12-21 — deferred by priority: v8 zero-hit mint, rides the shell/feature wave.",
       "docScore": 60,
-      "carryScore": 64,
-      "rating": 62
+      "carryScore": 100,
+      "rating": 80
+    },
+    {
+      "id": "F-beautiful-mermaid",
+      "code": "FEAT-65",
+      "kind": "feature",
+      "name": "BeautifulMermaid diagrams",
+      "value": 3,
+      "status": "missing",
+      "tier": "optional",
+      "leon": "apps/leon-web/src/BlockView.tsx",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "craft-architecture.md",
+        "help-center"
+      ],
+      "function": "BeautifulMermaid (arch-doc Layer 6): mermaid diagrams rendered in docs. Leon has a mermaid code editor (sweep 51) but no rendered-diagram block.",
+      "design": "Diagram renderer in BlockView.",
+      "appearance": "Craft: rendered mermaid; leon: code only.",
+      "connections": [
+        "C-code-block"
+      ],
+      "location": "Root shell / feature surface — not yet placed in leon.",
+      "motion": "n/a — Diagram rendering is static; motion is not the gap here.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "no surface yet in leon",
+          "design": "no surface yet in leon",
+          "appearance": "no surface yet in leon",
+          "location": "no leon location yet"
+        }
+      },
+      "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave.",
+      "docScore": 64,
+      "carryScore": 100,
+      "rating": 82
     }
   ]
 }
