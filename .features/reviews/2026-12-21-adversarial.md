@@ -88,3 +88,23 @@ in sync). The tracker is **not yet "every aspect of Craft fully tracked"** becau
 (a) the required/optional dimension the goal names doesn't exist; (b) ~10 documented
 Craft surfaces have zero hits; (c) doc drift (dates, step/P counts) misrepresents scale.
 All three are fixable in one wave (v5) without touching the gate's core invariants.
+
+---
+
+## Resolution (2026-12-21, same day)
+
+**F1 fixed in wave v5 (commit 2691982).** `tier` field (required | optional |
+platform-na) on all 146 entries; R9 gate rule enforced by
+`scripts/features-catalog.ts` — required-missing must carry a dated `deferral`
+annotation, optional-missing stays unflagged. Tier census: required 129 /
+optional 13 / platform n/a 4; required-debt 12 (all dated 2026-12-21).
+Tier-major rendering landed in CHECKLIST.md, MAP.md, ITEMS.md, review-notes.md
+(generator) and map.html (tier-first index groups, tier badges, stats row,
+detail-meta tier + deferral rows) — map.html verified in a live browser.
+Gate `PARITY-CATALOG-OK` + `VERIFY PASS` (tested_commit 2691982).
+
+Still open, deferred to v6 by decision: the ~10 new surface-gap entries
+(drawings/ink, audio/voice, emoji picker, trash/recovery, share extension +
+email templates, Maps embed, CMP-05 highlight engine) and the P-count /
+step-count reconciliation (PRODUCT.md "31-step journey" vs journey.ts 40;
+21 documented P-ids vs 19 measured).
