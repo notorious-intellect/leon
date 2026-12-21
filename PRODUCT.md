@@ -31,7 +31,9 @@ it.
 
 bun monorepo (`packages/leon-core` + `apps/leon-web`) with a Tauri 2 desktop
 shell on macOS; idea REST/MCP sync for live space data. `bun run verify` is the
-single trigger for criteria P1–P21 and the 31-step browser journey;
+single trigger for the P-criteria (P1–P21 documented; 19 measured as features.json
+metrics — P2 rides journey step 12, P4 the bun-test sweep) and the 40-step
+browser journey;
 `.features/catalog.json` tracks element-level closure.
 
 ## Capabilities and Constraints

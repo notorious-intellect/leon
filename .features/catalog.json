@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-21",
-  "notes": "Feature tracking directory for leon vs Craft. value = feature priority 1-5 (5 = core to Craft's identity). status: done | partial | missing. Coverage: journey = e2e/journey.ts step name; verify = scripts/verify.ts criterion id (P1-P20). Generator: scripts/features-catalog.ts. v2: code = uniform kind-prefix+number (SCR/CMP/FEAT/BEH) sorted by id within kind; new per-item fields function/design/appearance/connections/location. v3 (review wave 2026-12-20): per-entry review.{function,design,appearance,connections,location} verdicts judged against live leon; review.item = AND(the four own fields); review.connections ⇔ every connected entry non-missing; review.notes attach to unmet fields only; status is derived — done ⇔ item∧connections, missing ⇔ no own field true, else partial. scripts/features-catalog.ts renders the verdicts as nested subtasks (rules R5–R7) and digests them into review-notes.md. v4 — motion wave (2026-12-21): optional 6th entry field `motion` (after location) on every entry — review of leon's motion stack (8 CSS transitions + AnimatePresence popovers on EASE [0.22,1,0.36,1] + reduced-motion kill-switch) against Craft's spring language (research: 60fps.design Craft shots, blakecrosley craft guide, arch-doc Luki/CBE surfaces). Verdict tokens: feature 12 / gap 73 / absent 10 / n-a 26. Review finding: circular `--ease: var(--ease)` (styles.css:42) silently kills chevron rotate, accordion collapse and press-scale animation (live-computed `all 0s`) — one-line fix, deferred to the implementation wave. Arch-doc gap pass: +25 entries (FEAT-40..53, CMP-55..62, BEH-06..08) covering CraftRestorationService, delta-sync, conflict resolution, subscriptions, permissions, upload scheduler, spell check, table formula, model stack, agent tools/threads, saved prompts, share analytics, cover AI, drop placeholder, multi-block decoration, line block (P3-covered), chat messages/shimmer/panels, bottom sheet, selection magnifier, nav transitions, gesture input, rect selection. v5 — tier wave (2026-12-21): `tier` field on every entry (required | optional | platform-na) per the 2026-12-21 adversarial review (.features/reviews/2026-12-21-adversarial.md). optional = AI features + share/publish (13 entries, user rule); platform n/a = iOS-only surfaces leon's web+Tauri-macOS shell cannot host (FEAT-36 widgets, BEH-07 touch/press gestures, CMP-61 bottom sheets, CMP-62 selection magnifier) — tracked, excluded from required debt. R9 gate rule: required-missing carries a dated `deferral` annotation; optional-missing unflagged; CHECKLIST/MAP/ITEMS/review-notes/map.html render tier sections. Deferred to v6: ~10 new surface-gap entries (drawings/ink, audio/voice, emoji picker, trash/recovery, share extension + email templates, Maps embed, CMP-05 highlight engine) and the P-count/step-count reconciliation (PRODUCT.md claims a 31-step journey, journey.ts has 40; the criteria document 21 P-ids, evidence measures 19).",
+  "notes": "Feature tracking directory for leon vs Craft. value = feature priority 1-5 (5 = core to Craft's identity). status: done | partial | missing. Coverage: journey = e2e/journey.ts step name; verify = scripts/verify.ts criterion id (P1-P20). Generator: scripts/features-catalog.ts. v2: code = uniform kind-prefix+number (SCR/CMP/FEAT/BEH) sorted by id within kind; new per-item fields function/design/appearance/connections/location. v3 (review wave 2026-12-20): per-entry review.{function,design,appearance,connections,location} verdicts judged against live leon; review.item = AND(the four own fields); review.connections ⇔ every connected entry non-missing; review.notes attach to unmet fields only; status is derived — done ⇔ item∧connections, missing ⇔ no own field true, else partial. scripts/features-catalog.ts renders the verdicts as nested subtasks (rules R5–R7) and digests them into review-notes.md. v4 — motion wave (2026-12-21): optional 6th entry field `motion` (after location) on every entry — review of leon's motion stack (8 CSS transitions + AnimatePresence popovers on EASE [0.22,1,0.36,1] + reduced-motion kill-switch) against Craft's spring language (research: 60fps.design Craft shots, blakecrosley craft guide, arch-doc Luki/CBE surfaces). Verdict tokens: feature 12 / gap 73 / absent 10 / n-a 26. Review finding: circular `--ease: var(--ease)` (styles.css:42) silently kills chevron rotate, accordion collapse and press-scale animation (live-computed `all 0s`) — one-line fix, deferred to the implementation wave. Arch-doc gap pass: +25 entries (FEAT-40..53, CMP-55..62, BEH-06..08) covering CraftRestorationService, delta-sync, conflict resolution, subscriptions, permissions, upload scheduler, spell check, table formula, model stack, agent tools/threads, saved prompts, share analytics, cover AI, drop placeholder, multi-block decoration, line block (P3-covered), chat messages/shimmer/panels, bottom sheet, selection magnifier, nav transitions, gesture input, rect selection. v5 — tier wave (2026-12-21): `tier` field on every entry (required | optional | platform-na) per the 2026-12-21 adversarial review (.features/reviews/2026-12-21-adversarial.md). optional = AI features + share/publish (13 entries, user rule); platform n/a = iOS-only surfaces leon's web+Tauri-macOS shell cannot host (FEAT-36 widgets, BEH-07 touch/press gestures, CMP-61 bottom sheets, CMP-62 selection magnifier) — tracked, excluded from required debt. R9 gate rule: required-missing carries a dated `deferral` annotation; optional-missing unflagged; CHECKLIST/MAP/ITEMS/review-notes/map.html render tier sections. Deferred to v6: ~10 new surface-gap entries (drawings/ink, audio/voice, emoji picker, trash/recovery, share extension + email templates, Maps embed, CMP-05 highlight engine) and the P-count/step-count reconciliation (PRODUCT.md claims a 31-step journey, journey.ts has 40; the criteria document 21 P-ids, evidence measures 19). v6 — surface-gap + reconciliation wave (2026-12-21): +9 entries from the 2026-12-21 adversarial review F3 zero-hit surfaces — FEAT-54 drawings/ink, FEAT-55 audio/LeonAudio, FEAT-56 trash/recovery (partial: App.tsx trashIds exists, no view/restore), FEAT-57 share extension + email templates (optional, web-layer), FEAT-58 Image Playground (optional, AI), FEAT-59 connections/API-key management, CMP-63 emoji picker, CMP-64 Google Maps embed, CMP-65 bottom navigator (platform-na). CMP-05 demoted done→partial: leon renders bare <pre>{rawCode}</pre> with no highlight engine (no shiki/prism/tree-sitter dep) vs Craft TreeSitter + CBE_CodeRenderer (TomorrowTheme) — “syntax styling” was overstated; review.appearance/item now false. Reconciliation: verify.ts documents P1–P21 but features.json measures 19 browser-block metrics — P2 rides journey step 12 and P4 the bun-test sweep (success-criteria §5), so the “(P1-P20)” claim above is superseded; PRODUCT.md “31-step browser journey” corrected to 40. Accounts/enterprise surfaces (Siri, Setapp, Teams/seats, SSO/SCIM/admin, multiple accounts) justified absent — single-user local-first leon has no account layer. Infra (PoW::HashCash, Telegraph) folded — websocket/socket.io covered by FEAT-41. The v4 motion census (==121) is a pre-v4-additions snapshot; the live census is on the entries. Motion is a mandatory 6th entry field (R8), not optional.",
   "sources": {
     "app": "live Craft.app 3.7.3 (pid 19894) background captures + user Settings screenshot",
     "website": "https://www.craft.do/ + https://www.craft.do/llms-full.txt",
@@ -1243,9 +1243,9 @@
       "kind": "component",
       "name": "Code block with syntax styling",
       "value": 4,
-      "status": "done",
+      "status": "partial",
       "tier": "required",
-      "leon": "BlockView.tsx code",
+      "leon": "BlockView.tsx:201-205 (bare <pre>{rawCode}</pre>; no highlight engine)",
       "journey": [
         "demo doc loaded (28 blocks)"
       ],
@@ -1270,10 +1270,13 @@
       "review": {
         "function": true,
         "design": true,
-        "appearance": true,
+        "appearance": false,
         "location": true,
         "connections": true,
-        "item": true
+        "item": false,
+        "notes": {
+          "appearance": "no highlight engine — bare <pre>{rawCode}</pre> vs Craft TreeSitter + CBE_CodeRenderer (TomorrowTheme); no shiki/prism/tree-sitter dep"
+        }
       }
     },
     {
@@ -5056,6 +5059,226 @@
       }
     },
     {
+      "id": "X-drawings-ink",
+      "code": "FEAT-54",
+      "kind": "feature",
+      "name": "Drawings & shape recognition (ink)",
+      "value": 2,
+      "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: ink/shape-recognition engine out of leon scope for now; mouse-first web surface, pencil input is iPad-centric",
+      "leon": "none — text-only canvas",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "help center: Drawings (support.craft.do)",
+        "craft-architecture.md (arch doc)"
+      ],
+      "function": "Add sketches, use shape recognition, and create drawings in documents (Drawings help topic). Craft: drawing surface with shape recognition and Apple Pencil support; the help center positions it against GoodNotes/Notability.",
+      "design": "Sketch layer inside the doc canvas; drawing blocks with pencil tools.",
+      "appearance": "Ink strokes and recognized shapes rendered over the page.",
+      "connections": [
+        "S-doc-view",
+        "C-block-row"
+      ],
+      "location": "Craft write-and-edit (Drawings); leon: absent",
+      "motion": "absent — no drawing surface; no ink layer or shape recognition",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "no drawing/ink surface; text-only canvas, no shape recognition"
+        }
+      }
+    },
+    {
+      "id": "X-audio-media",
+      "code": "FEAT-55",
+      "kind": "feature",
+      "name": "Audio media (LeonAudio)",
+      "value": 2,
+      "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: audio block + playback absent; media family (image/video/file) landed first",
+      "leon": "none — registry media types are image/video/file",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "help center: Media (support.craft.do)",
+        "craft-architecture.md (arch doc — LeonAudio L2)"
+      ],
+      "function": "Add and manage audio files in documents (Media help topic: images, videos, audio files, rich media). LeonAudio module in the L2 service layer per the architecture doc.",
+      "design": "Audio block with a player inside the doc canvas.",
+      "appearance": "Audio player card (play/scrub controls) in a block row.",
+      "connections": [
+        "C-block-row",
+        "S-doc-view"
+      ],
+      "location": "Craft media family (write-and-edit); leon: absent",
+      "motion": "absent — no audio block or player",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "no audio block; leon media blocks are image/video/file only"
+        }
+      }
+    },
+    {
+      "id": "X-trash-recovery",
+      "code": "FEAT-56",
+      "kind": "feature",
+      "name": "Trash & recovering deleted content",
+      "value": 3,
+      "status": "partial",
+      "tier": "required",
+      "leon": "App.tsx:372 trashIds + :708 delete→trash (internal state; no trash view or restore UI)",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "help center: Recovering Deleted Content (support.craft.do)",
+        "apps/leon-web/src/App.tsx (trashIds)"
+      ],
+      "function": "Recover deleted documents, folders, pages, and blocks (Recovering Deleted Content help topic). Craft: trash with recovery across doc/folder/page/block levels.",
+      "design": "Trash view + recover actions; deleted content rests in trash until purged.",
+      "appearance": "Trash section listing deleted items with restore.",
+      "connections": [
+        "S-app-shell",
+        "F-version-history"
+      ],
+      "location": "Craft storage-and-recovery; leon: internal trash state only",
+      "motion": "gap — delete removes the doc from the list instantly (App.tsx:708 setTrashIds); no trash-open or restore animation",
+      "review": {
+        "function": true,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "appearance": "no trash section or restore UI",
+          "design": "no trash view — trashed docs vanish from the list (App.tsx:457 filter)",
+          "location": "delete→trash is internal state; unreachable by the user"
+        }
+      }
+    },
+    {
+      "id": "X-share-extension-emails",
+      "code": "FEAT-57",
+      "kind": "feature",
+      "name": "Share extension & email templates",
+      "value": 1,
+      "status": "missing",
+      "tier": "optional",
+      "leon": "none — single-user, no account mail or share-sheet extension",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "craft-architecture.md (arch doc — blueprint item 7 web-layer assets)",
+        "help center: Stop Receiving Emails (support.craft.do)"
+      ],
+      "function": "Share-sheet capture into Craft plus Craft’s email layer: EmailTemplate.html/EmailTemplatePro.html and email.js are blueprint item 7 web-layer assets (table-formula.js duplicated for the share extension); notification/marketing emails with preference controls (Stop Receiving Emails help topic).",
+      "design": "macOS/iOS share extension sheet; transactional and digest email templates.",
+      "appearance": "Share sheet with Craft destinations; branded email templates.",
+      "connections": [
+        "S-app-shell",
+        "S-publish-share"
+      ],
+      "location": "Craft web-layer + OS share sheet; leon: absent",
+      "motion": "absent — no share-sheet extension or email assets",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "no share-sheet extension; no email templates (single-user local-first, no account mail)"
+        }
+      }
+    },
+    {
+      "id": "X-image-playground",
+      "code": "FEAT-58",
+      "kind": "feature",
+      "name": "Image Playground (AI images)",
+      "value": 1,
+      "status": "missing",
+      "tier": "optional",
+      "leon": "none — “No AI-generated graphics” is a leon constraint (PRODUCT.md)",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "help center: Image Playground (support.craft.do)",
+        "PRODUCT.md (no AI-generated graphics)"
+      ],
+      "function": "Generate AI images directly in documents using Apple's Image Playground (Image Playground help topic).",
+      "design": "AI image generation inside the doc canvas / insert palette.",
+      "appearance": "Generated images with Apple Playground styling.",
+      "connections": [
+        "C-image",
+        "F-ai-assistant"
+      ],
+      "location": "Craft write-and-edit; leon: absent",
+      "motion": "absent — no AI image generation",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "no AI image generation; graphics are vendored real assets only (no AI substitution)"
+        }
+      }
+    },
+    {
+      "id": "X-connections-management",
+      "code": "FEAT-59",
+      "kind": "feature",
+      "name": "Connections & API-key management",
+      "value": 2,
+      "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: .env consumption wires integrations at build time; management panel (API keys, MCP/REST CRUD) pending",
+      "leon": ".env only (build-time consumption; no management UI)",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "craft-architecture.md (arch doc — WorkflowLink management APIs)"
+      ],
+      "function": "WorkflowLinkManagementAPI + WorkflowLink_MCPManagementAPI + WorkflowLink_RestManagementAPI (arch doc L2): API keys and MCP/REST connection management with CRUD results.",
+      "design": "Connections panel: list integrations, add/remove API keys, toggle MCP/REST links.",
+      "appearance": "Settings/connections list with key fields and status chips.",
+      "connections": [
+        "S-settings",
+        "F-ai-assistant"
+      ],
+      "location": "Craft L2 (arch doc); leon: .env only",
+      "motion": "absent — no management panel; .env wiring is build-time",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "integrations consumed via .env at build time; no panel, no API-key UI"
+        }
+      }
+    },
+    {
       "id": "X-drop-placeholder",
       "code": "CMP-55",
       "kind": "component",
@@ -5349,6 +5572,115 @@
         "item": false,
         "notes": {
           "function": "native text-selection handles only; no magnifier bubbles"
+        }
+      }
+    },
+    {
+      "id": "X-emoji-picker",
+      "code": "CMP-63",
+      "kind": "component",
+      "name": "Emoji picker (CraftEmoji)",
+      "value": 2,
+      "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: system emoji input covers typing; picker with emoji-code completion pending",
+      "leon": "none — emoji typed via system input",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "help center: Inserting Emoji (support.craft.do)",
+        "craft-architecture.md (arch doc — CraftEmoji L2)"
+      ],
+      "function": "Add emoji to document titles and text blocks using standard emoji codes (Inserting Emoji help topic); CraftEmoji module in the L2 service layer.",
+      "design": "Emoji picker popover with code search; inserts at the caret.",
+      "appearance": "Grid/list of emoji with a search field.",
+      "connections": [
+        "C-text-block",
+        "S-doc-view"
+      ],
+      "location": "Craft formatting (insert palette); leon: absent",
+      "motion": "absent — no picker; no emoji-code completion popover",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "emoji typed via system input; no picker or emoji-code completion"
+        }
+      }
+    },
+    {
+      "id": "X-maps-embed",
+      "code": "CMP-64",
+      "kind": "component",
+      "name": "Google Maps embed",
+      "value": 2,
+      "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: embed block degrades to rich link preview (CMP-14); interactive iframe/map engine pending",
+      "leon": "BlockView.tsx:352-357 embed → <a> link card (no iframe)",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "help center: Embedding Google Maps (support.craft.do)",
+        "apps/leon-web/src/BlockView.tsx (embed)"
+      ],
+      "function": "Embed interactive Google Maps links directly into documents (Embedding Google Maps help topic).",
+      "design": "Map iframe inside an embed block; interactive pan/zoom in the doc.",
+      "appearance": "Live map card replacing the link preview.",
+      "connections": [
+        "C-embed-link",
+        "S-doc-view"
+      ],
+      "location": "Craft linking; leon: embed block degrades to link card",
+      "motion": "absent — embed renders a static link card; no map pan/zoom",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "embed block renders a rich link card, not an interactive map iframe"
+        }
+      }
+    },
+    {
+      "id": "X-bottom-navigator",
+      "code": "CMP-65",
+      "kind": "component",
+      "name": "Bottom navigator (iOS tab bar)",
+      "value": 2,
+      "status": "missing",
+      "tier": "platform-na",
+      "leon": "none — sidebar nav only (web + Tauri macOS shell)",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "craft-architecture.md (arch doc)",
+        "PRODUCT.md (web + Tauri 2 macOS shell)"
+      ],
+      "function": "Bottom tab-bar navigation on Craft's mobile shell; tab destinations mirror the sidebar.",
+      "design": "iOS tab bar with Craft destinations.",
+      "appearance": "Bottom navigator with tab icons.",
+      "connections": [
+        "S-app-shell"
+      ],
+      "location": "Craft iOS shell; leon: web + Tauri macOS (no tab bar)",
+      "motion": "n/a — iOS tab bar; leon has no tab bar to animate",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "connections": true,
+        "location": false,
+        "item": false,
+        "notes": {
+          "function": "no tab bar; sidebar navigation only"
         }
       }
     },

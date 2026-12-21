@@ -108,3 +108,34 @@ Still open, deferred to v6 by decision: the ~10 new surface-gap entries
 email templates, Maps embed, CMP-05 highlight engine) and the P-count /
 step-count reconciliation (PRODUCT.md "31-step journey" vs journey.ts 40;
 21 documented P-ids vs 19 measured).
+
+## v6 resolution (2026-12-21, same day)
+
+F3 landed as wave v6. Minted 9 entries from the zero-hit surfaces, each with a
+full entry (R5–R8 green): FEAT-54 drawings/ink, FEAT-55 audio/LeonAudio,
+FEAT-56 trash/recovery (**partial** — App.tsx:372/708 trashIds exists, but no
+trash view or restore UI), FEAT-57 share extension + email templates (optional,
+web-layer blueprint item 7), FEAT-58 Image Playground (optional, AI), FEAT-59
+connections/API-key management, CMP-63 emoji picker, CMP-64 Google Maps embed,
+CMP-65 bottom navigator (platform-na). Five of the new entries are
+required-missing and carry dated deferrals → required debt 12 → 17.
+
+CMP-05 demoted done → partial: leon renders bare `<pre>{rawCode}</pre>`
+(BlockView.tsx:201-205) with no highlight engine (no shiki/prism/tree-sitter
+dep) vs Craft TreeSitter + CBE_CodeRenderer (TomorrowTheme) — "syntax styling"
+was overstated; review.appearance/item now false, notes document the engine gap.
+
+F4 reconciliation: verify.ts documents P1–P21 but features.json measures 19
+browser-block metrics — P2 rides journey step 12 and P4 the bun-test sweep
+(success-criteria §5; verify.ts header agrees), so the catalog's "(P1-P20)"
+claim is superseded by the v6 note; PRODUCT.md "31-step browser journey"
+corrected to 40. Accounts/enterprise surfaces (Siri, Setapp, Teams/seats,
+SSO/SCIM/admin, multiple accounts) justified absent — single-user local-first
+leon has no account layer. Infra (PoW::HashCash, Telegraph) folded —
+websocket/socket.io is covered by FEAT-41.
+
+Gate after the wave: PARITY-CATALOG-OK — 155 entries (done 86 / partial 42 /
+missing 27); tiers required 135 · optional 15 · platform-na 5; motion census
+feature 12 · gap 84 · absent 20 · n/a 39; required-missing debt 17. map.html
+re-synced to 155 ITEMS (WF wireframes untouched; renderer tolerates missing
+codes).

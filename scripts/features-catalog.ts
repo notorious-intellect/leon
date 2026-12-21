@@ -27,7 +27,7 @@
  *       derived: missing ⇔ no own field true; done ⇔ item ∧ connections; else partial
  *   R7  review.connections ⇔ every connected entry is non-missing;
  *       every connections[] id resolves to a catalog entry
- *   R8  every `motion` field (optional 6th entry field) starts with a verdict
+ *   R8  every `motion` field (6th entry field — mandatory since v4; all entries carry it) starts with a verdict
  *       token (feature/gap/absent/n/a) — descriptive review evidence, never derived
  *   R9  every entry carries `tier` ∈ required|optional|platform-na (v5 tier
  *       wave); required-missing entries carry a dated `deferral` annotation
