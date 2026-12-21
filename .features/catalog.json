@@ -782,9 +782,9 @@
       "sources": [
         "docs export"
       ],
-      "function": "Export or send the document (Markdown, PDF, and more.). (the Export panel was not re-captured in the 2026-12-20 sweep — export traversal deferred by priority; the format/scope inventory above is from docs.) Acceptance: from a cold start, export panel (markdown/pdf/word) works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
+      "function": "Export or send the document (Markdown, PDF, Word/DocX and more). Verified live 2026-12-21 (Craft 3.7.3): Export is NOT in the right-panel Info or Actions lists (Actions has Markdown, Plain Text, Copy Deeplink, Move to new Document(s), Rename, Cut/Copy) — it lives in the File menu (dropdown not captured; verify there before shipping). Build the export panel as a modal over the doc with format buttons (Markdown/PDF/DocX) + share/save targets. Acceptance: from a cold start, export panel (markdown/pdf/word) works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
       "design": "Popover/panel with format options and destination actions. (entry pass 2026-12-20: export is format × scope — documents export to PDF/Word/Markdown/CSV, folders to Markdown/TextBundle/PDF, and a whole space likewise; the panel pairs format buttons with destination actions (save, share targets). Not re-captured live (export traversal deferred); inventory is docs-derived.)",
-      "appearance": "Modal panel over the doc; format buttons (Markdown/PDF/DocX) + share targets. (entry pass 2026-12-20: a modal panel over the doc — format buttons (Markdown/PDF/DocX) and share/save targets; no live capture to confirm the exact layout.)",
+      "appearance": "Modal panel over the doc; format buttons (Markdown/PDF/DocX) + share targets. (Verified live 2026-12-21: not in Info/Actions panels; File-menu entry unverified.)",
       "connections": [
         "S-doc-view",
         "F-export-markdown",
@@ -6812,7 +6812,7 @@
         "craft-architecture.md",
         "help-center"
       ],
-      "function": "window interface: the internal window/UI framework base under app and app shell (856 functions). Leon has a single web window model; no -style window interface. Acceptance: from a cold start, window interface — window/ui framework base works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
+      "function": "window interface: the internal window/UI framework base under the app shell (856 functions). Leon has a single web window model; no -style window interface. The window interface supplies the app's window chrome and presentation layer (the native window, its toolbar, and window-level UI); leon re-implements only the web chrome — no native window, no toolbar, no window-level presentation layer. Acceptance: from a cold start, window interface — window/ui framework base works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
       "design": "window interface contract over the leon shell: window chrome, presentation and panel windows.",
       "appearance": "Native window chrome; leon web chrome only. The window interface defines window chrome and presentation; leon has web chrome only.",
       "connections": [
