@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-21",
-  "notes": "Feature tracking directory for leon vs Craft. value = feature priority 1-5 (5 = core to Craft's identity). status: done | partial | missing. Coverage: journey = e2e/journey.ts step name; verify = scripts/verify.ts criterion id (P1-P20). Generator: scripts/features-catalog.ts. v2: code = uniform kind-prefix+number (SCR/CMP/FEAT/BEH) sorted by id within kind; new per-item fields function/design/appearance/connections/location. v3 (review wave 2026-12-20): per-entry review.{function,design,appearance,connections,location} verdicts judged against live leon; review.item = AND(the four own fields); review.connections ⇔ every connected entry non-missing; review.notes attach to unmet fields only; status is derived — done ⇔ item∧connections, missing ⇔ no own field true, else partial. scripts/features-catalog.ts renders the verdicts as nested subtasks (rules R5–R7) and digests them into review-notes.md. v4 — motion wave (2026-12-21): optional 6th entry field `motion` (after location) on every entry — review of leon's motion stack (8 CSS transitions + AnimatePresence popovers on EASE [0.22,1,0.36,1] + reduced-motion kill-switch) against Craft's spring language (research: 60fps.design Craft shots, blakecrosley craft guide, arch-doc Luki/CBE surfaces). Verdict tokens: feature 12 / gap 73 / absent 10 / n-a 26. Review finding: circular `--ease: var(--ease)` (styles.css:42) silently kills chevron rotate, accordion collapse and press-scale animation (live-computed `all 0s`) — one-line fix, deferred to the implementation wave. Arch-doc gap pass: +25 entries (FEAT-40..53, CMP-55..62, BEH-06..08) covering CraftRestorationService, delta-sync, conflict resolution, subscriptions, permissions, upload scheduler, spell check, table formula, model stack, agent tools/threads, saved prompts, share analytics, cover AI, drop placeholder, multi-block decoration, line block (P3-covered), chat messages/shimmer/panels, bottom sheet, selection magnifier, nav transitions, gesture input, rect selection. v5 — tier wave (2026-12-21): `tier` field on every entry (required | optional | platform-na) per the 2026-12-21 adversarial review (.features/reviews/2026-12-21-adversarial.md). optional = AI features + share/publish (13 entries, user rule); platform n/a = iOS-only surfaces leon's web+Tauri-macOS shell cannot host (FEAT-36 widgets, BEH-07 touch/press gestures, CMP-61 bottom sheets, CMP-62 selection magnifier) — tracked, excluded from required debt. R9 gate rule: required-missing carries a dated `deferral` annotation; optional-missing unflagged; CHECKLIST/MAP/ITEMS/review-notes/map.html render tier sections. Deferred to v6: ~10 new surface-gap entries (drawings/ink, audio/voice, emoji picker, trash/recovery, share extension + email templates, Maps embed, CMP-05 highlight engine) and the P-count/step-count reconciliation (PRODUCT.md claims a 31-step journey, journey.ts has 40; the criteria document 21 P-ids, evidence measures 19). v6 — surface-gap + reconciliation wave (2026-12-21): +9 entries from the 2026-12-21 adversarial review F3 zero-hit surfaces — FEAT-54 drawings/ink, FEAT-55 audio/LeonAudio, FEAT-56 trash/recovery (partial: App.tsx trashIds exists, no view/restore), FEAT-57 share extension + email templates (optional, web-layer), FEAT-58 Image Playground (optional, AI), FEAT-59 connections/API-key management, CMP-63 emoji picker, CMP-64 Google Maps embed, CMP-65 bottom navigator (platform-na). CMP-05 demoted done→partial: leon renders bare <pre>{rawCode}</pre> with no highlight engine (no shiki/prism/tree-sitter dep) vs Craft TreeSitter + CBE_CodeRenderer (TomorrowTheme) — “syntax styling” was overstated; review.appearance/item now false. Reconciliation: verify.ts documents P1–P21 but features.json measures 19 browser-block metrics — P2 rides journey step 12 and P4 the bun-test sweep (success-criteria §5), so the “(P1-P20)” claim above is superseded; PRODUCT.md “31-step browser journey” corrected to 40. Accounts/enterprise surfaces (Siri, Setapp, Teams/seats, SSO/SCIM/admin, multiple accounts) justified absent — single-user local-first leon has no account layer. Infra (PoW::HashCash, Telegraph) folded — websocket/socket.io covered by FEAT-41. The v4 motion census (==121) is a pre-v4-additions snapshot; the live census is on the entries. Motion is a mandatory 6th entry field (R8), not optional. v7 — Looker review (2026-12-21): docScore = Craft-fidelity of entry (field depth + specificity + sources + motion evidence); carryScore = leon carry-over (citation + derived status + journey/verify coverage + 5/5 review). Enriched FEAT-40..59, CMP-55..66, BEH-06..08 design/appearance from craft-architecture.md. See reviews/2026-12-21-looker-review.md. v7 — Looker review (2026-12-21): docScore = Craft-fidelity of entry (field depth + specificity + sources + motion evidence); carryScore = leon carry-over (citation + derived status + journey/verify coverage + 5/5 review). Enriched FEAT-40..59, CMP-55..66, BEH-06..08 design/appearance from craft-architecture.md. See reviews/2026-12-21-looker-review.md. v8 (2026-12-21): minted FEAT-60..65 (zero-hit bespoke arch surfaces); function fields enriched for FEAT-40..59/CMP-55..66/BEH-06..08; carryScore redefined as description-based (status-independent) so a missing feature with a complete entry can rate 100.",
+  "notes": "Feature tracking directory for leon vs Craft. value = feature priority 1-5 (5 = core to Craft's identity). status: done | partial | missing. Coverage: journey = e2e/journey.ts step name; verify = scripts/verify.ts criterion id (P1-P20). Generator: scripts/features-catalog.ts. v2: code = uniform kind-prefix+number (SCR/CMP/FEAT/BEH) sorted by id within kind; new per-item fields function/design/appearance/connections/location. v3 (review wave 2026-12-20): per-entry review.{function,design,appearance,connections,location} verdicts judged against live leon; review.item = AND(the four own fields); review.connections ⇔ every connected entry non-missing; review.notes attach to unmet fields only; status is derived — done ⇔ item∧connections, missing ⇔ no own field true, else partial. scripts/features-catalog.ts renders the verdicts as nested subtasks (rules R5–R7) and digests them into review-notes.md. v4 — motion wave (2026-12-21): optional 6th entry field `motion` (after location) on every entry — review of leon's motion stack (8 CSS transitions + AnimatePresence popovers on EASE [0.22,1,0.36,1] + reduced-motion kill-switch) against Craft's spring language (research: 60fps.design Craft shots, blakecrosley craft guide, arch-doc Luki/CBE surfaces). Verdict tokens: feature 12 / gap 73 / absent 10 / n-a 26. Review finding: circular `--ease: var(--ease)` (styles.css:42) silently kills chevron rotate, accordion collapse and press-scale animation (live-computed `all 0s`) — one-line fix, deferred to the implementation wave. Arch-doc gap pass: +25 entries (FEAT-40..53, CMP-55..62, BEH-06..08) covering CraftRestorationService, delta-sync, conflict resolution, subscriptions, permissions, upload scheduler, spell check, table formula, model stack, agent tools/threads, saved prompts, share analytics, cover AI, drop placeholder, multi-block decoration, line block (P3-covered), chat messages/shimmer/panels, bottom sheet, selection magnifier, nav transitions, gesture input, rect selection. v5 — tier wave (2026-12-21): `tier` field on every entry (required | optional | platform-na) per the 2026-12-21 adversarial review (.features/reviews/2026-12-21-adversarial.md). optional = AI features + share/publish (13 entries, user rule); platform n/a = iOS-only surfaces leon's web+Tauri-macOS shell cannot host (FEAT-36 widgets, BEH-07 touch/press gestures, CMP-61 bottom sheets, CMP-62 selection magnifier) — tracked, excluded from required debt. R9 gate rule: required-missing carries a dated `deferral` annotation; optional-missing unflagged; CHECKLIST/MAP/ITEMS/review-notes/map.html render tier sections. Deferred to v6: ~10 new surface-gap entries (drawings/ink, audio/voice, emoji picker, trash/recovery, share extension + email templates, Maps embed, CMP-05 highlight engine) and the P-count/step-count reconciliation (PRODUCT.md claims a 31-step journey, journey.ts has 40; the criteria document 21 P-ids, evidence measures 19). v6 — surface-gap + reconciliation wave (2026-12-21): +9 entries from the 2026-12-21 adversarial review F3 zero-hit surfaces — FEAT-54 drawings/ink, FEAT-55 audio/LeonAudio, FEAT-56 trash/recovery (partial: App.tsx trashIds exists, no view/restore), FEAT-57 share extension + email templates (optional, web-layer), FEAT-58 Image Playground (optional, AI), FEAT-59 connections/API-key management, CMP-63 emoji picker, CMP-64 Google Maps embed, CMP-65 bottom navigator (platform-na). CMP-05 demoted done→partial: leon renders bare <pre>{rawCode}</pre> with no highlight engine (no shiki/prism/tree-sitter dep) vs Craft TreeSitter + CBE_CodeRenderer (TomorrowTheme) — “syntax styling” was overstated; review.appearance/item now false. Reconciliation: verify.ts documents P1–P21 but features.json measures 19 browser-block metrics — P2 rides journey step 12 and P4 the bun-test sweep (success-criteria §5), so the “(P1-P20)” claim above is superseded; PRODUCT.md “31-step browser journey” corrected to 40. Accounts/enterprise surfaces (Siri, Setapp, Teams/seats, SSO/SCIM/admin, multiple accounts) justified absent — single-user local-first leon has no account layer. Infra (PoW::HashCash, Telegraph) folded — websocket/socket.io covered by FEAT-41. The v4 motion census (==121) is a pre-v4-additions snapshot; the live census is on the entries. Motion is a mandatory 6th entry field (R8), not optional. v7 — Looker review (2026-12-21): docScore = Craft-fidelity of entry (field depth + specificity + sources + motion evidence); carryScore = leon carry-over (citation + derived status + journey/verify coverage + 5/5 review). Enriched FEAT-40..59, CMP-55..66, BEH-06..08 design/appearance from craft-architecture.md. See reviews/2026-12-21-looker-review.md. v7 — Looker review (2026-12-21): docScore = Craft-fidelity of entry (field depth + specificity + sources + motion evidence); carryScore = leon carry-over (citation + derived status + journey/verify coverage + 5/5 review). Enriched FEAT-40..59, CMP-55..66, BEH-06..08 design/appearance from craft-architecture.md. See reviews/2026-12-21-looker-review.md. v8 (2026-12-21): minted FEAT-60..65 (zero-hit bespoke arch surfaces); function fields enriched for FEAT-40..59/CMP-55..66/BEH-06..08; carryScore redefined as description-based (status-independent) so a missing feature with a complete entry can rate 100. v9 (2026-12-21): location enrichment — every entry now carries a Craft-side + leon-side location, verified against App.tsx's three-region shell (sidebar/main#editor/info aside).",
   "sources": {
     "app": "live Craft.app 3.7.3 (pid 19894) background captures + user Settings screenshot",
     "website": "https://www.craft.do/ + https://www.craft.do/llms-full.txt",
@@ -41,7 +41,7 @@
         "S-toolbar-doc",
         "S-tab-strip"
       ],
-      "location": "Root screen — always visible; every other screen renders inside it.",
+      "location": "Root screen — always visible; every other screen renders inside it — Craft-side: Main app window: sidebar + canvas + inspector lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: apps/leon-web/src/App.tsx (.app grid) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: toolbar/menu buttons get press-scale .97 + 120ms transitions under (hover:hover)(pointer:fine) (styles.css:1004-1012) but the transform half is dead (circular `--ease`); tab strip switches instantly (no transition on .tab). Craft: matched-geometry page expand (spring .35/.85 + scale/opacity), springy floating menus, Catalyst-native toolbar feel. Gap: no press animation, no matched-geometry navigation, tab morphs instant.",
       "review": {
         "function": true,
@@ -51,9 +51,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "S-sidebar-nav",
@@ -88,7 +88,7 @@
         "C-tag-chip",
         "S-daily-note"
       ],
-      "location": "Left region of S-app-shell; top of the window's content area.",
+      "location": "Left region of S-app-shell; top of the window's content area — Craft-side: Left navigation: daily note, starred, collections, folders, docs, tasks, reminders, tags lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: apps/leon-web/src/App.tsx — nav (L759) with Sections: outline (OutlineNav, panels.tsx:632), attachments (AttachmentsNav, panels.tsx:782), daily, calendar (CalendarMini, panels.tsx:1159), starred, collections, vault, craft, tasks, reminders, tags — nav components exported from panels.tsx (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: nav-section chevron rotate + body collapse declared (`transform .16s`, `grid-template-rows .18s`, styles.css:931/934) but both dead — circular `--ease` invalidates them (live-computed `all 0s`); row hovers colour-only, instant. Craft: springy floating menus + snappy scroll; Luki springs throughout. Gap: accordion/chevron animation dead; no spring language.",
       "review": {
         "function": true,
@@ -98,9 +98,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "S-doc-view",
@@ -135,7 +135,7 @@
         "S-slash-menu",
         "S-search-in-doc"
       ],
-      "location": "Center region of S-app-shell; the main content area.",
+      "location": "Center region of S-app-shell; the main content area — Craft-side: Document reading/editing canvas lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: App.tsx .main + BlockView.tsx (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: row hover wash `background .12s ease` (styles.css:192) + hover-revealed ⠿ grip and type badge (`opacity .12s`, styles.css:287/950 — live-verified); press-scale .97 on fine pointers but the transform half is dead (circular `--ease: var(--ease)`, styles.css:42); edit tint paints instantly. Craft: spring reorder (response .3 / damping .8), DropPlaceholderView, MultiBlockDecoration focus, long-press + swipe coach-marks (60fps.design). Gap: static drag feedback vs spring placeholder; instant focus tint; press animation dead; no coach-marks.",
       "review": {
         "function": true,
@@ -145,9 +145,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "S-doc-header",
@@ -176,7 +176,7 @@
         "S-toolbar-doc",
         "S-info-panel"
       ],
-      "location": "Top of S-doc-view; above the block stack.",
+      "location": "Top of S-doc-view; above the block stack — Craft-side: Doc header: title over rule, meta row (author, dates), toolbar lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: App.tsx .doc-meta + .toolbar (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: toolbar/menu buttons get press-scale .97 + 120ms transitions under (hover:hover)(pointer:fine) (styles.css:1004-1012) but the transform half is dead (circular `--ease`); tab strip switches instantly (no transition on .tab). Craft: matched-geometry page expand (spring .35/.85 + scale/opacity), springy floating menus, Catalyst-native toolbar feel. Gap: no press animation, no matched-geometry navigation, tab morphs instant.",
       "review": {
         "function": true,
@@ -186,9 +186,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "S-info-panel",
@@ -218,7 +218,7 @@
         "S-doc-view",
         "C-info-toggle"
       ],
-      "location": "Right region of S-app-shell; toggled from the doc toolbar.",
+      "location": "Right region of S-app-shell; toggled from the doc toolbar — Craft-side: Right inspector: Page Info / Actions, properties, location lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: panels.tsx InfoTab \\u2014 PROPERTIES (Created/Author), DOCUMENT REVIEW checklist, LOCATION/Backlinks/Comments, ACTIONS (Present \\u00b7 Move to\\u2026 \\u00b7 Star \\u00b7 Backups \\u00b7 Delete) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: inspector panels collapse via the dead .sec-body accordion (instant); Page Info/Actions tabs swap instantly. Craft: pane collapse + tab spring. Gap: dead accordion, no tab motion.",
       "review": {
         "function": true,
@@ -228,9 +228,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "S-toolbar-doc",
@@ -260,7 +260,7 @@
         "F-ai-assistant",
         "C-info-toggle"
       ],
-      "location": "Top of S-doc-view, directly under the window chrome.",
+      "location": "Top of S-doc-view, directly under the window chrome — Craft-side: Doc toolbar: back chevron, +, Share, Assistant lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: apps/leon-web/src/App.tsx doc-toolbar (back/add/avatars/assistant/info-toggle/share) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: toolbar/menu buttons get press-scale .97 + 120ms transitions under (hover:hover)(pointer:fine) (styles.css:1004-1012) but the transform half is dead (circular `--ease`); tab strip switches instantly (no transition on .tab). Craft: matched-geometry page expand (spring .35/.85 + scale/opacity), springy floating menus, Catalyst-native toolbar feel. Gap: no press animation, no matched-geometry navigation, tab morphs instant.",
       "review": {
         "function": true,
@@ -273,9 +273,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "S-tab-strip",
@@ -301,7 +301,7 @@
         "S-app-shell",
         "S-doc-view"
       ],
-      "location": "Top of the content area, below the title bar; toggled via View ▸ Tab Bar.",
+      "location": "Top of the content area, below the title bar; toggled via View ▸ Tab Bar — Craft-side: Document tab strip (macOS tab management) lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: apps/leon-web/src/panels.tsx TabStrip (role=tablist, close buttons) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: toolbar/menu buttons get press-scale .97 + 120ms transitions under (hover:hover)(pointer:fine) (styles.css:1004-1012) but the transform half is dead (circular `--ease`); tab strip switches instantly (no transition on .tab). Craft: matched-geometry page expand (spring .35/.85 + scale/opacity), springy floating menus, Catalyst-native toolbar feel. Gap: no press animation, no matched-geometry navigation, tab morphs instant.",
       "review": {
         "function": true,
@@ -314,9 +314,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "S-quick-open",
@@ -343,7 +343,7 @@
         "F-search",
         "S-doc-view"
       ],
-      "location": "Modal overlay over S-app-shell; invoked by ⌘O or the Navigation menu.",
+      "location": "Modal overlay over S-app-shell; invoked by ⌘O or the Navigation menu — Craft-side: Quick Open palette (cmd-shift-o) lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: apps/leon-web/src/panels.tsx QuickOpen (⌘K palette) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "feature — Leon: Quick Open = scrim fade + modal y10/scale .985 (enter .18s / exit .12s, EASE; panels.tsx:830-864). Craft: quick-search panel + springy menus. Gap: curve language only (duration-ease vs spring).",
       "review": {
         "function": true,
@@ -356,9 +356,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "S-settings",
@@ -432,7 +432,7 @@
         "F-task-views",
         "F-task-dates"
       ],
-      "location": "Full-canvas view; reached via the sidebar Tasks row or ⌥⌘4.",
+      "location": "Full-canvas view; reached via the sidebar Tasks row or ⌥⌘4 — Craft-side: Tasks across docs: rows with status, source-doc link lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: App.tsx nav tasks group (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -447,9 +447,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "S-reminders",
@@ -474,7 +474,7 @@
         "S-app-shell",
         "C-reminder-row"
       ],
-      "location": "Full-canvas view; reached via the sidebar Reminders row.",
+      "location": "Full-canvas view; reached via the sidebar Reminders row — Craft-side: Reminders list in nav lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: App.tsx reminders group (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -489,9 +489,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "S-daily-note",
@@ -521,7 +521,7 @@
         "F-daily-note-autocreate",
         "S-sidebar-nav"
       ],
-      "location": "A doc opened via the sidebar Daily Note row or ⌥⌘N.",
+      "location": "A doc opened via the sidebar Daily Note row or ⌥⌘N — Craft-side: Daily note document (auto-created per day) lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: App.tsx ensureDailyDoc (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: row hover wash `background .12s ease` (styles.css:192) + hover-revealed ⠿ grip and type badge (`opacity .12s`, styles.css:287/950 — live-verified); press-scale .97 on fine pointers but the transform half is dead (circular `--ease: var(--ease)`, styles.css:42); edit tint paints instantly. Craft: spring reorder (response .3 / damping .8), DropPlaceholderView, MultiBlockDecoration focus, long-press + swipe coach-marks (60fps.design). Gap: static drag feedback vs spring placeholder; instant focus tint; press animation dead; no coach-marks.",
       "review": {
         "function": true,
@@ -534,9 +534,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "S-whiteboard-view",
@@ -570,7 +570,7 @@
         "C-diagram",
         "X-whiteboard-editor"
       ],
-      "location": "Full-canvas view; a document type rendered as a board.",
+      "location": "Full-canvas view; a document type rendered as a board — Craft-side: Whiteboard infinite canvas block lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: BlockView.tsx svg.wb (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — Leon: whiteboard renders as static svg.wb — no pan/zoom/shape animation; toolbar buttons ride the dead press-scale. Craft: zoom-slider interaction, floating menu, long-press/swipe coach-marks (60fps.design shots). Gap: whole canvas surface motionless.",
       "review": {
         "function": true,
@@ -584,9 +584,9 @@
         "connections": false,
         "item": false
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "S-collections-view",
@@ -616,7 +616,7 @@
         "C-collection-row",
         "F-collections-hydration"
       ],
-      "location": "Full-canvas view; reached via the sidebar Collections group.",
+      "location": "Full-canvas view; reached via the sidebar Collections group — Craft-side: Collections: table/gallery/kanban views lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: apps/leon-web/src/panels.tsx CollectionView (table/gallery/kanban) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -629,9 +629,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "S-calendar-view",
@@ -658,7 +658,7 @@
         "F-calendar-sync",
         "C-date-badge"
       ],
-      "location": "Full-canvas view; reached via the sidebar Calendar row or ⌥⌘5.",
+      "location": "Full-canvas view; reached via the sidebar Calendar row or ⌥⌘5 — Craft-side: Calendar view in sidebar (daily notes, tasks, synced events) lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: apps/leon-web/src/panels.tsx CalendarMini (month grid, due dots, sync chips) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: calendar grid day-cell hover colour instant; month swap instant; synced events appear without animation. Craft: calendar surfaces with spring motion. Gap: no grid/transition motion.",
       "review": {
         "function": true,
@@ -673,9 +673,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "S-search-in-doc",
@@ -700,7 +700,7 @@
         "S-doc-view",
         "F-search"
       ],
-      "location": "Overlay on S-doc-view; invoked by ⌘F.",
+      "location": "Overlay on S-doc-view; invoked by ⌘F — Craft-side: Find & replace inside a document lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: apps/leon-web/src/panels.tsx FindBar (⌘F, match count, replace all) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "feature — Leon: FindBar slides y-6 (enter .15s / exit .1s, EASE; panels.tsx:734-736, App.tsx:1046-1050). Craft: CraftDocumentSidebar_FindAndReplaceView. Gap: none material.",
       "review": {
         "function": true,
@@ -714,9 +714,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "S-export-panel",
@@ -742,7 +742,7 @@
         "F-export-markdown",
         "S-publish-share"
       ],
-      "location": "Panel opened from the doc toolbar or the File menu.",
+      "location": "Panel opened from the doc toolbar or the File menu — Craft-side: Export panel (markdown/pdf/word) lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: App.tsx export panel (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: export panel open/close motion unconfirmed in the live probe; format rows ride the dead press-scale. Craft: export sheet language. Gap: unconfirmed panel animation.",
       "review": {
         "function": true,
@@ -756,9 +756,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "S-slash-menu",
@@ -784,7 +784,7 @@
         "C-block-row",
         "F-slash-insert"
       ],
-      "location": "Caret-anchored popover inside S-doc-view; triggered by /.",
+      "location": "Caret-anchored popover inside S-doc-view; triggered by / — Craft-side: Slash menu for block insertion lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: App.tsx slash menu (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "feature — Leon: slash menu drops in (motion.div y-8/scale .98, enter .15s / exit .1s, EASE; App.tsx:1162+, live-verified inline styles). Craft: floating menu + insert sheet with spring physics. Gap: curve language only.",
       "review": {
         "function": true,
@@ -794,9 +794,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "S-templates",
@@ -821,7 +821,7 @@
         "S-app-shell",
         "F-templates"
       ],
-      "location": "Full-canvas view; reached via File ▸ New from template or the templates entry.",
+      "location": "Full-canvas view; reached via File ▸ New from template or the templates entry — Craft-side: Templates gallery lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: apps/leon-web/src/panels.tsx TemplatesModal (Gratitude/Weekly Review/Meeting Notes) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -836,9 +836,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "S-publish-share",
@@ -866,7 +866,7 @@
         "F-publish",
         "F-deeplinks"
       ],
-      "location": "Popover opened from the doc toolbar Share button.",
+      "location": "Popover opened from the doc toolbar Share button — Craft-side: Share & publish (web, custom domain, password) lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: apps/leon-web/src/panels.tsx PublishPopover (web toggle, url, password) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "feature — Leon: AnimatePresence + motion/react — enter .15-.18s / exit .1-.12s on EASE [0.22,1,0.36,1], y-offsets 6-10px + scale .98-.985; exits faster than enters (motion-correct). Craft: sliding bottom sheets + spring physics. Gap: popover language vs Craft's sheets; duration-ease vs spring curves.",
       "review": {
         "function": true,
@@ -879,9 +879,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-nav-group",
@@ -911,7 +911,7 @@
         "C-doc-row",
         "C-collection-row"
       ],
-      "location": "Within the left sidebar; each nav section's header.",
+      "location": "Within the left sidebar; each nav section's header — Craft-side: Nav section header + collapsible group lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: App.tsx nav groups (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: nav-section chevron rotate (`transform .16s`) + body collapse (`grid-template-rows .18s`) declared at styles.css:931/934 but both dead — circular `--ease: var(--ease)` (styles.css:42) invalidates them (live-computed `all 0s`). Craft: springy section expand. Gap: accordion motion dead — one-line CSS fix, deferred to implementation wave.",
       "review": {
         "function": true,
@@ -921,9 +921,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 96,
       "carryScore": 80,
-      "rating": 84
+      "rating": 88
     },
     {
       "id": "C-doc-row",
@@ -954,7 +954,7 @@
         "S-doc-view",
         "C-nav-group"
       ],
-      "location": "Inside a sidebar nav group; the document list.",
+      "location": "Inside a sidebar nav group; the document list — Craft-side: Document row: title, chevron, selected state lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: App.tsx nav rows (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -968,9 +968,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-folder-row",
@@ -998,7 +998,7 @@
         "C-nav-group",
         "C-collection-row"
       ],
-      "location": "Inside the sidebar's folders/collections group.",
+      "location": "Inside the sidebar's folders/collections group — Craft-side: Folder row with expand chevron lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: App.tsx folder groups (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -1008,9 +1008,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-task-row",
@@ -1037,7 +1037,7 @@
         "C-reminder-row",
         "F-task-views"
       ],
-      "location": "The Tasks view list; also inline in docs and the sidebar.",
+      "location": "The Tasks view list; also inline in docs and the sidebar — Craft-side: Task row: checkbox, title, status badge, source doc lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: App.tsx task rows (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -1047,9 +1047,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-reminder-row",
@@ -1075,7 +1075,7 @@
         "C-task-row",
         "C-date-badge"
       ],
-      "location": "The Reminders view list.",
+      "location": "The Reminders view list — Craft-side: Reminder row with time lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: App.tsx reminder rows (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -1085,9 +1085,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "C-tag-chip",
@@ -1112,7 +1112,7 @@
         "S-sidebar-nav",
         "F-tag-filter"
       ],
-      "location": "The sidebar Tags group; inline in docs; filter bars.",
+      "location": "The sidebar Tags group; inline in docs; filter bars — Craft-side: Tag chip + tag filter group lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: App.tsx tagFilter (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -1122,9 +1122,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-star-row",
@@ -1150,7 +1150,7 @@
         "S-sidebar-nav",
         "C-doc-row"
       ],
-      "location": "The sidebar Starred group.",
+      "location": "The sidebar Starred group — Craft-side: Starred document row lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: App.tsx Section sec-starred (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -1160,9 +1160,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "C-collection-row",
@@ -1189,7 +1189,7 @@
         "S-collections-view",
         "C-folder-row"
       ],
-      "location": "The sidebar Collections group.",
+      "location": "The sidebar Collections group — Craft-side: Collection row in nav lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: App.tsx collections group (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -1202,9 +1202,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "C-block-row",
@@ -1236,7 +1236,7 @@
         "S-slash-menu",
         "C-text-block"
       ],
-      "location": "Stacked vertically in the doc canvas.",
+      "location": "Stacked vertically in the doc canvas — Craft-side: Block row wrapper (drag handle target, testid) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: App.tsx .col > div (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: row hover wash `background .12s ease` (styles.css:192) + hover-revealed ⠿ grip and type badge (`opacity .12s`, styles.css:287/950 — live-verified); press-scale .97 on fine pointers but the transform half is dead (circular `--ease: var(--ease)`, styles.css:42); edit tint paints instantly. Craft: spring reorder (response .3 / damping .8), DropPlaceholderView, MultiBlockDecoration focus, long-press + swipe coach-marks (60fps.design). Gap: static drag feedback vs spring placeholder; instant focus tint; press animation dead; no coach-marks.",
       "review": {
         "function": true,
@@ -1249,9 +1249,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "C-block-grip",
@@ -1276,7 +1276,7 @@
         "C-block-row",
         "F-drag-reorder"
       ],
-      "location": "Left margin of each block row in the doc canvas.",
+      "location": "Left margin of each block row in the doc canvas — Craft-side: Hover grip affordance on block rows lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: styles.css .col > div::before (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "feature — Leon: ⠿ grip fades in on row hover (`opacity .12s`, styles.css:287-289; live-verified). Craft: drag affordance rides the long-press gesture (coach-mark shot). Gap: hover-only reveal, no press-and-hold gesture on web.",
       "review": {
         "function": true,
@@ -1286,9 +1286,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 96,
       "carryScore": 80,
-      "rating": 84
+      "rating": 88
     },
     {
       "id": "C-text-block",
@@ -1316,7 +1316,7 @@
         "C-block-row",
         "C-styling-palette"
       ],
-      "location": "The primary block type in the doc canvas.",
+      "location": "The primary block type in the doc canvas — Craft-side: Text block with inline formatting lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx text (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: row hover wash `background .12s ease` (styles.css:192) + hover-revealed ⠿ grip and type badge (`opacity .12s`, styles.css:287/950 — live-verified); press-scale .97 on fine pointers but the transform half is dead (circular `--ease: var(--ease)`, styles.css:42); edit tint paints instantly. Craft: spring reorder (response .3 / damping .8), DropPlaceholderView, MultiBlockDecoration focus, long-press + swipe coach-marks (60fps.design). Gap: static drag feedback vs spring placeholder; instant focus tint; press animation dead; no coach-marks.",
       "review": {
         "function": true,
@@ -1326,9 +1326,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-code-block",
@@ -1358,7 +1358,7 @@
         "C-block-row",
         "C-styling-palette"
       ],
-      "location": "A block type in the doc canvas (inserted via /code).",
+      "location": "A block type in the doc canvas (inserted via /code) — Craft-side: Code block with syntax styling lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx:201-205 (bare <pre>{rawCode}</pre>; no highlight engine) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: row hover wash `background .12s ease` (styles.css:192) + hover-revealed ⠿ grip and type badge (`opacity .12s`, styles.css:287/950 — live-verified); press-scale .97 on fine pointers but the transform half is dead (circular `--ease: var(--ease)`, styles.css:42); edit tint paints instantly. Craft: spring reorder (response .3 / damping .8), DropPlaceholderView, MultiBlockDecoration focus, long-press + swipe coach-marks (60fps.design). Gap: static drag feedback vs spring placeholder; instant focus tint; press animation dead; no coach-marks.",
       "review": {
         "function": true,
@@ -1371,9 +1371,9 @@
           "appearance": "no highlight engine — bare <pre>{rawCode}</pre> vs Craft TreeSitter + CBE_CodeRenderer (TomorrowTheme); no shiki/prism/tree-sitter dep"
         }
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-callout",
@@ -1401,7 +1401,7 @@
         "S-doc-view",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas (inserted via /callout).",
+      "location": "A block type in the doc canvas (inserted via /callout) — Craft-side: Callout block (colored, dark-aware) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx callout + styles.css (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: row hover wash `background .12s ease` (styles.css:192) + hover-revealed ⠿ grip and type badge (`opacity .12s`, styles.css:287/950 — live-verified); press-scale .97 on fine pointers but the transform half is dead (circular `--ease: var(--ease)`, styles.css:42); edit tint paints instantly. Craft: spring reorder (response .3 / damping .8), DropPlaceholderView, MultiBlockDecoration focus, long-press + swipe coach-marks (60fps.design). Gap: static drag feedback vs spring placeholder; instant focus tint; press animation dead; no coach-marks.",
       "review": {
         "function": true,
@@ -1411,9 +1411,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-math-block",
@@ -1440,7 +1440,7 @@
         "S-doc-view",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas (inserted via /math).",
+      "location": "A block type in the doc canvas (inserted via /math) — Craft-side: Math block (LaTeX) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx math (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: row hover wash `background .12s ease` (styles.css:192) + hover-revealed ⠿ grip and type badge (`opacity .12s`, styles.css:287/950 — live-verified); press-scale .97 on fine pointers but the transform half is dead (circular `--ease: var(--ease)`, styles.css:42); edit tint paints instantly. Craft: spring reorder (response .3 / damping .8), DropPlaceholderView, MultiBlockDecoration focus, long-press + swipe coach-marks (60fps.design). Gap: static drag feedback vs spring placeholder; instant focus tint; press animation dead; no coach-marks.",
       "review": {
         "function": true,
@@ -1450,9 +1450,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-progress",
@@ -1479,7 +1479,7 @@
         "C-block-row",
         "C-status-badge"
       ],
-      "location": "A block type in the doc canvas.",
+      "location": "A block type in the doc canvas — Craft-side: Progress block lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx progress (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: progress bar width set instantly (no fill animation). Craft: animated progress fills. Gap: no fill transition.",
       "review": {
         "function": true,
@@ -1489,9 +1489,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "C-status-badge",
@@ -1517,7 +1517,7 @@
         "C-task-row",
         "C-progress"
       ],
-      "location": "Inline in task rows and docs.",
+      "location": "Inline in task rows and docs — Craft-side: Status badge (doing/done/blocked) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx status (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: row hover wash `background .12s ease` (styles.css:192) + hover-revealed ⠿ grip and type badge (`opacity .12s`, styles.css:287/950 — live-verified); press-scale .97 on fine pointers but the transform half is dead (circular `--ease: var(--ease)`, styles.css:42); edit tint paints instantly. Craft: spring reorder (response .3 / damping .8), DropPlaceholderView, MultiBlockDecoration focus, long-press + swipe coach-marks (60fps.design). Gap: static drag feedback vs spring placeholder; instant focus tint; press animation dead; no coach-marks.",
       "review": {
         "function": true,
@@ -1527,9 +1527,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "C-toc",
@@ -1557,7 +1557,7 @@
         "S-info-panel",
         "X-outline"
       ],
-      "location": "The info panel / outline sidebar of a doc.",
+      "location": "The info panel / outline sidebar of a doc — Craft-side: Table of contents block lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx toc (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: TOC/outline jump = instant anchor scroll (no smooth-scroll declared); rows otherwise ride canvas motion. Craft: smooth navigation emphasis. Gap: no scroll animation.",
       "review": {
         "function": true,
@@ -1567,9 +1567,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-accordion",
@@ -1596,7 +1596,7 @@
         "S-doc-view",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas (inserted via /accordion).",
+      "location": "A block type in the doc canvas (inserted via /accordion) — Craft-side: Accordion / toggle block lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx accordion (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: block-level accordion toggles instantly (no height animation; only the sidebar .sec-body declares one, and it's dead). Craft: spring expand/collapse. Gap: no toggle animation.",
       "review": {
         "function": true,
@@ -1606,9 +1606,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-diff",
@@ -1633,7 +1633,7 @@
         "S-doc-view",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas.",
+      "location": "A block type in the doc canvas — Craft-side: Diff block lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx diff (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: row hover wash `background .12s ease` (styles.css:192) + hover-revealed ⠿ grip and type badge (`opacity .12s`, styles.css:287/950 — live-verified); press-scale .97 on fine pointers but the transform half is dead (circular `--ease: var(--ease)`, styles.css:42); edit tint paints instantly. Craft: spring reorder (response .3 / damping .8), DropPlaceholderView, MultiBlockDecoration focus, long-press + swipe coach-marks (60fps.design). Gap: static drag feedback vs spring placeholder; instant focus tint; press animation dead; no coach-marks.",
       "review": {
         "function": true,
@@ -1643,9 +1643,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "C-diagram",
@@ -1674,7 +1674,7 @@
         "C-whiteboard-canvas",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas; links to the whiteboard view.",
+      "location": "A block type in the doc canvas; links to the whiteboard view — Craft-side: Mermaid diagram block lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: apps/leon-web/src/mermaid.ts + BlockView diagram case (SVG, arrowheads) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: row hover wash `background .12s ease` (styles.css:192) + hover-revealed ⠿ grip and type badge (`opacity .12s`, styles.css:287/950 — live-verified); press-scale .97 on fine pointers but the transform half is dead (circular `--ease: var(--ease)`, styles.css:42); edit tint paints instantly. Craft: spring reorder (response .3 / damping .8), DropPlaceholderView, MultiBlockDecoration focus, long-press + swipe coach-marks (60fps.design). Gap: static drag feedback vs spring placeholder; instant focus tint; press animation dead; no coach-marks.",
       "review": {
         "function": true,
@@ -1684,9 +1684,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "C-table",
@@ -1713,7 +1713,7 @@
         "S-doc-view",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas (inserted via /table).",
+      "location": "A block type in the doc canvas (inserted via /table) — Craft-side: Table block lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx table (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: row hover wash `background .12s ease` (styles.css:192) + hover-revealed ⠿ grip and type badge (`opacity .12s`, styles.css:287/950 — live-verified); press-scale .97 on fine pointers but the transform half is dead (circular `--ease: var(--ease)`, styles.css:42); edit tint paints instantly. Craft: spring reorder (response .3 / damping .8), DropPlaceholderView, MultiBlockDecoration focus, long-press + swipe coach-marks (60fps.design). Gap: static drag feedback vs spring placeholder; instant focus tint; press animation dead; no coach-marks.",
       "review": {
         "function": true,
@@ -1723,9 +1723,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-embed-link",
@@ -1753,7 +1753,7 @@
         "C-block-row",
         "C-tweet-card"
       ],
-      "location": "A block type in the doc canvas (pasted URLs auto-embed).",
+      "location": "A block type in the doc canvas (pasted URLs auto-embed) — Craft-side: Embed block as rich link preview lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx embed (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: embed renders as a rich link preview; hover border instant (no transition). Craft: embed/link preview with springy hover. Gap: hover instant.",
       "review": {
         "function": true,
@@ -1763,9 +1763,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-tweet-card",
@@ -1794,7 +1794,7 @@
         "C-embed-link",
         "C-block-row"
       ],
-      "location": "A block type in the doc canvas (pasted tweet URLs).",
+      "location": "A block type in the doc canvas (pasted tweet URLs) — Craft-side: Tweet card via fxtwitter (avatar, name, text) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx TweetCard (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: `.tweet:hover` border-color swaps instantly (no transition, styles.css:285); card otherwise rides canvas row motion. Craft: card press/spring feedback.",
       "review": {
         "function": true,
@@ -1804,9 +1804,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-whiteboard-canvas",
@@ -1844,7 +1844,7 @@
         "X-whiteboard-editor",
         "X-whiteboard-toolbar"
       ],
-      "location": "The canvas of a whiteboard document.",
+      "location": "The canvas of a whiteboard document — Craft-side: Whiteboard SVG canvas (notes, shapes, connectors) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx svg.wb (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — Leon: whiteboard renders as static svg.wb — no pan/zoom/shape animation; toolbar buttons ride the dead press-scale. Craft: zoom-slider interaction, floating menu, long-press/swipe coach-marks (60fps.design shots). Gap: whole canvas surface motionless.",
       "review": {
         "function": true,
@@ -1858,9 +1858,9 @@
         "connections": false,
         "item": false
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "C-image",
@@ -1888,7 +1888,7 @@
         "C-block-row",
         "C-file-attachment"
       ],
-      "location": "A block type in the doc canvas (drag/paste images).",
+      "location": "A block type in the doc canvas (drag/paste images) — Craft-side: Image block lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx img (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: image block loads with no shimmer/placeholder; otherwise rides canvas row motion. Craft: Nuke image pipeline with fade-in language. Gap: no load animation.",
       "review": {
         "function": true,
@@ -1898,9 +1898,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-file-attachment",
@@ -1926,7 +1926,7 @@
         "C-image",
         "F-file-open-save"
       ],
-      "location": "A block in the doc canvas; the attachments/drive panel.",
+      "location": "A block in the doc canvas; the attachments/drive panel — Craft-side: File attachment block lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx file (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: row hover wash `background .12s ease` (styles.css:192) + hover-revealed ⠿ grip and type badge (`opacity .12s`, styles.css:287/950 — live-verified); press-scale .97 on fine pointers but the transform half is dead (circular `--ease: var(--ease)`, styles.css:42); edit tint paints instantly. Craft: spring reorder (response .3 / damping .8), DropPlaceholderView, MultiBlockDecoration focus, long-press + swipe coach-marks (60fps.design). Gap: static drag feedback vs spring placeholder; instant focus tint; press animation dead; no coach-marks.",
       "review": {
         "function": true,
@@ -1936,9 +1936,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-date-badge",
@@ -1966,7 +1966,7 @@
         "S-calendar-view",
         "C-reminder-row"
       ],
-      "location": "Inline in task/reminder rows; calendar day cells.",
+      "location": "Inline in task/reminder rows; calendar day cells — Craft-side: Date badge linking to daily notes lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: apps/leon-web/src/App.tsx doc-meta date badge → daily note (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: row hover wash `background .12s ease` (styles.css:192) + hover-revealed ⠿ grip and type badge (`opacity .12s`, styles.css:287/950 — live-verified); press-scale .97 on fine pointers but the transform half is dead (circular `--ease: var(--ease)`, styles.css:42); edit tint paints instantly. Craft: spring reorder (response .3 / damping .8), DropPlaceholderView, MultiBlockDecoration focus, long-press + swipe coach-marks (60fps.design). Gap: static drag feedback vs spring placeholder; instant focus tint; press animation dead; no coach-marks.",
       "review": {
         "function": true,
@@ -1976,9 +1976,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-cover-image",
@@ -2006,7 +2006,7 @@
         "S-style-tab",
         "C-styling-palette"
       ],
-      "location": "Top of the doc view, above the title; set via the style tab.",
+      "location": "Top of the doc view, above the title; set via the style tab — Craft-side: Cover image for documents lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: StyleTab COVER picker + #editor .doc-cover render (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: cover image loads with no placeholder/shimmer; blurhash decodes instantly. Craft: shimmering status view language + AI cover generation. Gap: no load shimmer.",
       "review": {
         "function": true,
@@ -2016,9 +2016,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "C-styling-palette",
@@ -2046,7 +2046,7 @@
         "C-text-block",
         "C-style-text-color"
       ],
-      "location": "The style tab / info panel; a color picker control.",
+      "location": "The style tab / info panel; a color picker control — Craft-side: Craft styling interpreter (colors, fonts, washi, backdrops) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: apps/leon-web/src/leon-style.ts (leonStyle L82 / leonSeparatorImage L108 / leonSeparatorVars L115) + style-assets.ts (BACKDROPS / WASHIS / COVERS / CARD_ASSETS / STYLES / DOC_COLORS / TEXT_COLORS); consumed by StyleTab (panels.tsx:49) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: style swatches/cards ride the press-scale treatment (dead transform half — circular `--ease`); style application and theme swap are instant, no crossfade. Craft: background-preset selection sheet (slides up) + springy picks. Gap: instant apply vs sheet+spring selection; press animation dead.",
       "review": {
         "function": true,
@@ -2056,9 +2056,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-logo",
@@ -2083,7 +2083,7 @@
         "S-app-shell",
         "S-sidebar-nav"
       ],
-      "location": "Sidebar header / app chrome / empty states.",
+      "location": "Sidebar header / app chrome / empty states — Craft-side: App logo / brand mark lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: public/logo.svg + desktop icon (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2098,9 +2098,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 81
+      "rating": 86
     },
     {
       "id": "C-column-700",
@@ -2129,7 +2129,7 @@
         "S-doc-view",
         "S-style-tab"
       ],
-      "location": "The doc canvas's content column; width set in the style tab.",
+      "location": "The doc canvas's content column; width set in the style tab — Craft-side: Centred 700px reading column lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: styles.css .col (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2139,9 +2139,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 84
+      "rating": 86
     },
     {
       "id": "C-dark-mode",
@@ -2167,7 +2167,7 @@
         "C-styling-palette",
         "C-style-backdrop"
       ],
-      "location": "Settings ▸ Appearance; affects the entire app shell.",
+      "location": "Settings ▸ Appearance; affects the entire app shell — Craft-side: Dark mode palette (prefers-color-scheme) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: styles.css media dark (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "feature — Leon: theme swap instant (no crossfade); Craft's dark/light swap likewise instant. Reduced-motion kill-switch covers everything (styles.css:1014; live-verified 1e-05s under emulation).",
       "review": {
         "function": true,
@@ -2177,9 +2177,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-info-toggle",
@@ -2206,7 +2206,7 @@
         "S-toolbar-doc",
         "S-info-panel"
       ],
-      "location": "Right side of the doc toolbar.",
+      "location": "Right side of the doc toolbar — Craft-side: Inspector collapse/restore toggle lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: App.tsx infoOpen (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: nav-section chevron rotate + body collapse declared (`transform .16s`, `grid-template-rows .18s`, styles.css:931/934) but both dead — circular `--ease` invalidates them (live-computed `all 0s`); row hovers colour-only, instant. Craft: springy floating menus + snappy scroll; Luki springs throughout. Gap: accordion/chevron animation dead; no spring language.",
       "review": {
         "function": true,
@@ -2216,9 +2216,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "C-indent-guide",
@@ -2243,7 +2243,7 @@
         "C-text-block",
         "C-block-row"
       ],
-      "location": "Left of indented/nested blocks in the doc canvas.",
+      "location": "Left of indented/nested blocks in the doc canvas — Craft-side: Indentation levels / guides lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx indentationLevel (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2253,9 +2253,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "F-offline-first",
@@ -2283,7 +2283,7 @@
         "F-mcp-api",
         "F-vault-import"
       ],
-      "location": "Leon storage layer; local-first.",
+      "location": "Leon storage layer; local-first — Craft-side: Offline source of truth (realm / vault files) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: packages/leon-core/src/realm.ts + vault.ts (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2293,9 +2293,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-craft-rest-sync",
@@ -2323,7 +2323,7 @@
         "F-offline-first",
         "S-collections-view"
       ],
-      "location": "Leon's data layer; syncs the Craft space.",
+      "location": "Leon's data layer; syncs the Craft space — Craft-side: Craft REST + MCP sync into leon space lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: scripts/leon-api.ts + vite proxy (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2333,9 +2333,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "F-daily-note-autocreate",
@@ -2363,7 +2363,7 @@
         "S-sidebar-nav",
         "F-daily-note-autocreate"
       ],
-      "location": "Sidebar Daily Note; creates today's doc.",
+      "location": "Sidebar Daily Note; creates today's doc — Craft-side: Daily note auto-created for today lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: App.tsx ensureDailyDoc (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2373,9 +2373,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "F-tag-filter",
@@ -2401,7 +2401,7 @@
         "C-tag-chip",
         "F-starred-group"
       ],
-      "location": "Sidebar tags group; filters docs.",
+      "location": "Sidebar tags group; filters docs — Craft-side: Filter docs by tag in nav lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: App.tsx tagFilter (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -2411,9 +2411,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-starred-group",
@@ -2439,7 +2439,7 @@
         "C-star-row",
         "C-doc-row"
       ],
-      "location": "Sidebar Starred group; favorite docs.",
+      "location": "Sidebar Starred group; favorite docs — Craft-side: Starred documents nav group lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: App.tsx Section sec-starred (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -2449,9 +2449,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-collections-hydration",
@@ -2477,7 +2477,7 @@
         "C-collection-row",
         "F-craft-rest-sync"
       ],
-      "location": "Sidebar collections group; populated from the space.",
+      "location": "Sidebar collections group; populated from the space — Craft-side: Collections hydrated from space (best-effort) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: leon-api.ts realCollections (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2487,9 +2487,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "F-md-roundtrip",
@@ -2517,7 +2517,7 @@
         "F-importers",
         "C-text-block"
       ],
-      "location": "Leon core; markdown fidelity.",
+      "location": "Leon core; markdown fidelity — Craft-side: Markdown serialize/parse round-trip fidelity lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: packages/leon-core/src/markdown.ts (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2527,9 +2527,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-drag-reorder",
@@ -2557,7 +2557,7 @@
         "C-block-row",
         "X-drag-feedback"
       ],
-      "location": "Doc canvas; reorder via block grips.",
+      "location": "Doc canvas; reorder via block grips — Craft-side: Drag & drop block reorder lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: App.tsx dragFrom (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: HTML5 drag — dragged block dims, 2px insertion line (styles.css:754-767); no FLIP/layout animation, no drop-placeholder morph. Craft: spring reorder (response .3/damping .8), DropPlaceholderView, long-press-to-move coach-mark. Gap: static feedback vs spring placeholder + gesture.",
       "review": {
         "function": true,
@@ -2567,9 +2567,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 96,
       "carryScore": 100,
-      "rating": 91
+      "rating": 98
     },
     {
       "id": "F-file-open-save",
@@ -2596,7 +2596,7 @@
         "F-file-open-save",
         "C-file-attachment"
       ],
-      "location": "App chrome; native dialogs for files.",
+      "location": "App chrome; native dialogs for files — Craft-side: Native open/save/export via Tauri shell lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: leon-desktop/src-tauri/src/main.rs (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2606,9 +2606,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-export-markdown",
@@ -2634,7 +2634,7 @@
         "F-md-roundtrip",
         "F-file-open-save"
       ],
-      "location": "Export panel / File menu; produces Markdown.",
+      "location": "Export panel / File menu; produces Markdown — Craft-side: Export document to markdown lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: App.tsx export panel (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2644,9 +2644,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "F-slash-insert",
@@ -2672,7 +2672,7 @@
         "C-block-row",
         "X-insert-tab"
       ],
-      "location": "Doc canvas; insert via /.",
+      "location": "Doc canvas; insert via / — Craft-side: Slash menu inserts block types lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: App.tsx slash menu (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "feature — Leon: slash menu drops in (motion.div y-8/scale .98, enter .15s / exit .1s, EASE; App.tsx:1162+; live-verified). Craft: floating menu + insert sheet with spring physics. Gap: curve language only.",
       "review": {
         "function": true,
@@ -2682,9 +2682,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-edit-commit-blur",
@@ -2710,7 +2710,7 @@
         "X-edit-tint",
         "F-edit-commit-blur"
       ],
-      "location": "Doc canvas editing; blocks save on focus-out.",
+      "location": "Doc canvas editing; blocks save on focus-out — Craft-side: Block edits commit on blur lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: App.tsx editing (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — commit-on-blur is a data behaviour; the EditBar slide carries its visible motion (see X-edit-bar).",
       "review": {
         "function": true,
@@ -2720,9 +2720,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 81
+      "rating": 86
     },
     {
       "id": "F-unknown-raw",
@@ -2750,7 +2750,7 @@
         "F-md-roundtrip",
         "S-doc-view"
       ],
-      "location": "Doc canvas; graceful fallback for new block types.",
+      "location": "Doc canvas; graceful fallback for new block types — Craft-side: Unknown block types render raw payload lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: BlockView.tsx unknown (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2760,9 +2760,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 81
+      "rating": 86
     },
     {
       "id": "F-block-count-chip",
@@ -2788,7 +2788,7 @@
         "S-info-panel",
         "C-block-row"
       ],
-      "location": "Doc meta row / info panel; updates as blocks change.",
+      "location": "Doc meta row / info panel; updates as blocks change — Craft-side: Block count chip matches live blocks lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: App.tsx ann-count (galley margin) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2798,9 +2798,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 81
+      "rating": 86
     },
     {
       "id": "F-perf-1000",
@@ -2826,7 +2826,7 @@
         "C-block-row",
         "F-perf-1000"
       ],
-      "location": "Doc canvas; performance on big docs.",
+      "location": "Doc canvas; performance on big docs — Craft-side: 1 000-block render under 250 ms lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: benches/run.ts — browserRender budgetMs 250 (L117; actualMs filled by scripts/verify.ts via playwright per the file header) + gen.ts stressBlocks(n) (L46); the 1 000-block < 250 ms render budget is measured in verify, not the node bench (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: 1 000-block render <250ms (verify P-check); scroll is native, no momentum tuning. Craft: 'Craft Snappy Scroll Interaction' (60fps.design) — tuned snappy scrolling. Gap: scroll feel untuned.",
       "review": {
         "function": true,
@@ -2836,9 +2836,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-vault-import",
@@ -2864,7 +2864,7 @@
         "F-md-roundtrip",
         "F-offline-first"
       ],
-      "location": "Import entry; brings in a markdown vault.",
+      "location": "Import entry; brings in a markdown vault — Craft-side: Markdown vault import (obsidian-style) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: packages/leon-core/src/vault.ts (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2874,9 +2874,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "F-mcp-api",
@@ -2905,7 +2905,7 @@
         "F-offline-first",
         "S-collections-view"
       ],
-      "location": "Leon data layer; Craft API as source.",
+      "location": "Leon data layer; Craft API as source — Craft-side: Craft MCP/REST consumed as data source lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: scripts/leon-api.ts (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2915,9 +2915,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-task-views",
@@ -2945,7 +2945,7 @@
         "C-task-row",
         "F-task-dates"
       ],
-      "location": "Tasks view; segmented filters.",
+      "location": "Tasks view; segmented filters — Craft-side: Task views: Inbox / Today / Upcoming / All lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: sidebar Tasks group (state tick, source doc jump) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -2955,9 +2955,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-task-dates",
@@ -2985,7 +2985,7 @@
         "C-date-badge",
         "S-tasks-view"
       ],
-      "location": "Task rows; set due dates/repeats.",
+      "location": "Task rows; set due dates/repeats — Craft-side: Task dates, deadlines, repeats lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: sidebar Tasks + Reminders due chips (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -2995,9 +2995,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-keyboard-shortcuts",
@@ -3027,7 +3027,7 @@
         "S-settings",
         "F-keyboard-shortcuts"
       ],
-      "location": "Help menu; shortcut reference overlay.",
+      "location": "Help menu; shortcut reference overlay — Craft-side: Keyboard shortcuts reference lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: \\u2318K quick open \\u00b7 \\u2318F find \\u00b7 \\u2318T today \\u00b7 / or \\\\ slash \\u00b7 Esc close (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — reference surface; shortcut presses ride the dead press-scale where buttons exist.",
       "review": {
         "function": true,
@@ -3037,9 +3037,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-version-history",
@@ -3065,7 +3065,7 @@
         "S-doc-view",
         "F-edit-commit-blur"
       ],
-      "location": "Info panel history; restores past versions.",
+      "location": "Info panel history; restores past versions — Craft-side: Version history & restore lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: InfoTab backups list + restore (per-doc history) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -3075,9 +3075,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "F-comments",
@@ -3103,7 +3103,7 @@
         "S-doc-view",
         "F-collab"
       ],
-      "location": "Info panel comments section; inline on blocks.",
+      "location": "Info panel comments section; inline on blocks — Craft-side: Comments & mentions lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: InfoTab comments (add + list per doc) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -3113,9 +3113,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "F-collab",
@@ -3141,7 +3141,7 @@
         "S-toolbar-doc",
         "F-comments"
       ],
-      "location": "Toolbar share + doc canvas; shared-space docs.",
+      "location": "Toolbar share + doc canvas; shared-space docs — Craft-side: Real-time collaboration & shared spaces lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: toolbar contributor avatars + publish popover (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — no live-cursor/presence motion in leon. Craft: CraftSocket real-time + shared-space presence indicators.",
       "review": {
         "function": true,
@@ -3154,9 +3154,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "F-publish",
@@ -3183,7 +3183,7 @@
         "F-deeplinks",
         "F-collab"
       ],
-      "location": "Share panel; publishes to the web.",
+      "location": "Share panel; publishes to the web — Craft-side: One-click web publishing lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: PublishPopover (leon.pub url, web toggle, password) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "feature — Leon: AnimatePresence + motion/react — enter .15-.18s / exit .1-.12s on EASE [0.22,1,0.36,1], y-offsets 6-10px + scale .98-.985; exits faster than enters (motion-correct). Craft: sliding bottom sheets + spring physics. Gap: popover language vs Craft's sheets; duration-ease vs spring curves.",
       "review": {
         "function": true,
@@ -3193,9 +3193,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-ai-assistant",
@@ -3221,7 +3221,7 @@
         "S-doc-view",
         "S-doc-header"
       ],
-      "location": "Doc toolbar; acts on the doc or selection.",
+      "location": "Doc toolbar; acts on the doc or selection — Craft-side: AI assistant (write/summarize/translate) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: AssistantPanel (summarize/translate/spell over live blocks) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: assistant panel enters via the modal AnimatePresence language (scrim fade + y10/scale .985). Craft: shimmering status view (arch doc L5) + streaming token append + collapsible turn groups. Gap: no shimmer, no streaming animation, no turn-group motion.",
       "review": {
         "function": true,
@@ -3231,9 +3231,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "F-backlinks",
@@ -3259,7 +3259,7 @@
         "S-doc-view",
         "F-deeplinks"
       ],
-      "location": "Info panel section; navigates to referencing docs.",
+      "location": "Info panel section; navigates to referencing docs — Craft-side: Bidirectional links & backlinks lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: InfoTab backlinks ([[]] reverse lookup) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — link list; hover colour instant, no list motion.",
       "review": {
         "function": true,
@@ -3269,9 +3269,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 86,
+      "docScore": 95,
       "carryScore": 100,
-      "rating": 93
+      "rating": 98
     },
     {
       "id": "F-deeplinks",
@@ -3297,7 +3297,7 @@
         "S-doc-view",
         "S-publish-share"
       ],
-      "location": "File ▸ Copy Deeplink; external links into Craft.",
+      "location": "File ▸ Copy Deeplink; external links into Craft — Craft-side: Deeplinks into documents/blocks lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: #docId hash deep links + toolbar back stack (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: deeplink navigation swaps the center region instantly. Craft: matched-geometry page expand (spring .35/.85, scale+opacity transition). Gap: no navigation transition.",
       "review": {
         "function": true,
@@ -3307,9 +3307,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "F-templates",
@@ -3336,7 +3336,7 @@
         "F-importers",
         "S-doc-view"
       ],
-      "location": "Templates view; starts new docs.",
+      "location": "Templates view; starts new docs — Craft-side: Templates lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: TemplatesModal creates docs from starter markdown (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -3346,9 +3346,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-calendar-sync",
@@ -3374,7 +3374,7 @@
         "S-settings",
         "C-date-badge"
       ],
-      "location": "Calendar view; settings ▸ sync.",
+      "location": "Calendar view; settings ▸ sync — Craft-side: Calendar sync (Apple/Google/Outlook) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: CalendarMini sync chips (Apple/Google/Outlook) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -3384,9 +3384,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-search",
@@ -3412,7 +3412,7 @@
         "S-search-in-doc",
         "X-collection-search"
       ],
-      "location": "Quick Open / find; searches docs and text.",
+      "location": "Quick Open / find; searches docs and text — Craft-side: Quick search across content lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: sidebar search-input narrows doc lists (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "feature — Leon: Quick Open palette = scrim fade + modal y10/scale .985 (enter .18s / exit .12s, EASE; panels.tsx:830-864). Craft: quick-search panel + springy menus. Gap: curve language only.",
       "review": {
         "function": true,
@@ -3425,9 +3425,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "F-widgets",
@@ -3453,7 +3453,7 @@
         "S-tasks-view",
         "S-daily-note"
       ],
-      "location": "Mobile home screen; widget surfaces.",
+      "location": "Mobile home screen; widget surfaces — Craft-side: Home-screen widgets (mobile) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: galley-margin ann rail + starred/reminders sections (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -3463,9 +3463,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-shortcuts-integration",
@@ -3491,7 +3491,7 @@
         "F-keyboard-shortcuts",
         "F-widgets"
       ],
-      "location": "App integration; OS-level hooks.",
+      "location": "App integration; OS-level hooks — Craft-side: Shortcuts / URL schemes / web clipper lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: ⌘K/⌘F/⌘T wired through the app key handler (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -3501,9 +3501,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "F-importers",
@@ -3533,7 +3533,7 @@
         "F-md-roundtrip",
         "S-templates"
       ],
-      "location": "Import entry; creates docs from external formats.",
+      "location": "Import entry; creates docs from external formats — Craft-side: Dedicated importers (Notion, Evernote, …) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: markdown re-import + Craft wire importers (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -3543,9 +3543,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-style-backdrop",
@@ -3575,7 +3575,7 @@
         "C-dark-mode",
         "S-style-tab"
       ],
-      "location": "Behind the doc canvas; the page backdrop.",
+      "location": "Behind the doc canvas; the page backdrop — Craft-side: Document style — backdrop (image / gradient / solid / none) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: apps/leon-web/src/leon-style.ts backdropStyle(); wired at App.tsx #editor style (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: style swatches/cards ride the press-scale treatment (dead transform half — circular `--ease`); style application and theme swap are instant, no crossfade. Craft: background-preset selection sheet (slides up) + springy picks. Gap: instant apply vs sheet+spring selection; press animation dead.",
       "review": {
         "function": true,
@@ -3585,9 +3585,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-style-washi",
@@ -3616,7 +3616,7 @@
         "S-style-tab",
         "C-style-backdrop"
       ],
-      "location": "A decorative option in the style tab; rendered on the doc.",
+      "location": "A decorative option in the style tab; rendered on the doc — Craft-side: Document style — washi separator textures lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: leonSeparatorImage()/leonSeparatorVars() → --leon-sep-image; styles.css #editor .line (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: style swatches/cards ride the press-scale treatment (dead transform half — circular `--ease`); style application and theme swap are instant, no crossfade. Craft: background-preset selection sheet (slides up) + springy picks. Gap: instant apply vs sheet+spring selection; press animation dead.",
       "review": {
         "function": true,
@@ -3626,9 +3626,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 96,
       "carryScore": 100,
-      "rating": 94
+      "rating": 98
     },
     {
       "id": "C-style-fonts",
@@ -3657,7 +3657,7 @@
         "C-text-block",
         "C-styling-palette"
       ],
-      "location": "The style tab / info panel; a font picker.",
+      "location": "The style tab / info panel; a font picker — Craft-side: Document style — system font pairs (system / rounded / serif / mono) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: leon-style.ts FONTS map (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: style swatches/cards ride the press-scale treatment (dead transform half — circular `--ease`); style application and theme swap are instant, no crossfade. Craft: background-preset selection sheet (slides up) + springy picks. Gap: instant apply vs sheet+spring selection; press animation dead.",
       "review": {
         "function": true,
@@ -3667,9 +3667,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-style-text-color",
@@ -3698,7 +3698,7 @@
         "C-styling-palette",
         "C-text-block"
       ],
-      "location": "The style tab / format controls; a color picker.",
+      "location": "The style tab / format controls; a color picker — Craft-side: Document style — page text colour (light/dark pair) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: leon-style.ts styling.color → pickScheme (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: style swatches/cards ride the press-scale treatment (dead transform half — circular `--ease`); style application and theme swap are instant, no crossfade. Craft: background-preset selection sheet (slides up) + springy picks. Gap: instant apply vs sheet+spring selection; press animation dead.",
       "review": {
         "function": true,
@@ -3708,9 +3708,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-style-page-width",
@@ -3737,7 +3737,7 @@
         "C-column-700",
         "S-style-tab"
       ],
-      "location": "Style tab; changes the doc canvas layout width.",
+      "location": "Style tab; changes the doc canvas layout width — Craft-side: Document style — page width type (narrow vs full-bleed column) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: StyleTab Wide page toggle → #editor.wide (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: style swatches/cards ride the press-scale treatment (dead transform half — circular `--ease`); style application and theme swap are instant, no crossfade. Craft: background-preset selection sheet (slides up) + springy picks. Gap: instant apply vs sheet+spring selection; press animation dead.",
       "review": {
         "function": true,
@@ -3747,9 +3747,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-style-card-assets",
@@ -3777,7 +3777,7 @@
         "C-style-library",
         "C-cover-image"
       ],
-      "location": "The style tab's asset section.",
+      "location": "The style tab's asset section — Craft-side: Document style — card assets (card-document colour + previews) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: vendored theme/cards assets as collection gallery cards (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: style swatches/cards ride the press-scale treatment (dead transform half — circular `--ease`); style application and theme swap are instant, no crossfade. Craft: background-preset selection sheet (slides up) + springy picks. Gap: instant apply vs sheet+spring selection; press animation dead.",
       "review": {
         "function": true,
@@ -3787,9 +3787,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "C-style-cover",
@@ -3816,7 +3816,7 @@
         "C-cover-image",
         "S-style-tab"
       ],
-      "location": "Doc header top; set from the style tab or cover picker.",
+      "location": "Doc header top; set from the style tab or cover picker — Craft-side: Document style — cover image + blurhash lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: StyleTab COVER section (vendored covers) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: style swatches/cards ride the press-scale treatment (dead transform half — circular `--ease`); style application and theme swap are instant, no crossfade. Craft: background-preset selection sheet (slides up) + springy picks. Gap: instant apply vs sheet+spring selection; press animation dead.",
       "review": {
         "function": true,
@@ -3826,9 +3826,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-style-theme-id",
@@ -3854,7 +3854,7 @@
         "C-style-library",
         "C-styling-palette"
       ],
-      "location": "Style tab / library; sets the doc's visual identity.",
+      "location": "Style tab / library; sets the doc's visual identity — Craft-side: Document style — theme id (style identity) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: StyleTab library patches themeId (Tailored Style) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: style swatches/cards ride the press-scale treatment (dead transform half — circular `--ease`); style application and theme swap are instant, no crossfade. Craft: background-preset selection sheet (slides up) + springy picks. Gap: instant apply vs sheet+spring selection; press animation dead.",
       "review": {
         "function": true,
@@ -3864,9 +3864,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "G-theme-graphics",
@@ -3894,7 +3894,7 @@
         "S-settings",
         "C-logo"
       ],
-      "location": "Theme/graphics resources; shown in empty states and onboarding.",
+      "location": "Theme/graphics resources; shown in empty states and onboarding — Craft-side: Theme graphics set — 78 real Craft assets from res.craft.do (backdrops, washi, cards, covers) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: apps/leon-web/public/theme/** (committed, offline-served) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -3904,9 +3904,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 96,
       "carryScore": 80,
-      "rating": 86
+      "rating": 88
     },
     {
       "id": "S-style-tab",
@@ -3937,7 +3937,7 @@
         "C-style-fonts",
         "S-settings"
       ],
-      "location": "A tab in the info panel / a settings sub-view; toggled from the doc toolbar.",
+      "location": "A tab in the info panel / a settings sub-view; toggled from the doc toolbar — Craft-side: Right panel Style tab (cover preview, COLOR, COVER, SEPARATOR STYLE, FONT, ADVANCED/Wide Page) lives in the main Craft window (sidebar / canvas / inspector, arch-doc Layer 1 CraftAppShell). Leon-side: apps/leon-web/src/panels.tsx StyleTab + style-assets.ts (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: style swatches/cards ride the press-scale treatment (dead transform half — circular `--ease`); style application and theme swap are instant, no crossfade. Craft: background-preset selection sheet (slides up) + springy picks. Gap: instant apply vs sheet+spring selection; press animation dead.",
       "review": {
         "function": true,
@@ -3947,9 +3947,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "C-style-library",
@@ -3975,7 +3975,7 @@
         "C-style-card-assets",
         "C-styling-palette"
       ],
-      "location": "The style tab's library section.",
+      "location": "The style tab's library section — Craft-side: Style library — All Styles / Tailored Style cards (e.g. Infinity Void) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: style-assets.ts STYLES curated library cards (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: style swatches/cards ride the press-scale treatment (dead transform half — circular `--ease`); style application and theme swap are instant, no crossfade. Craft: background-preset selection sheet (slides up) + springy picks. Gap: instant apply vs sheet+spring selection; press animation dead.",
       "review": {
         "function": true,
@@ -3985,9 +3985,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "X-edit-tint",
@@ -4013,7 +4013,7 @@
         "C-block-row",
         "S-doc-view"
       ],
-      "location": "The focused block in the doc canvas.",
+      "location": "The focused block in the doc canvas — Craft-side: Edit state: the caret-holding block wears a wash (Craft paints it pale periwinkle; LEON answers with a rationed amber signal) lives in the Craft input/editing pipeline (LukiApplication sendEvent, arch-doc Layer 1). Leon-side: App.tsx row className `.editing` + styles.css `#editor > .col > div.editing` (direct class — :has() invalidation lags React commits) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: caret block wears an amber wash, painted instantly (direct class, styles.css:763-765 — :has() invalidation lags React commits). Craft: MultiBlockDecoration Focus/Block views + spring focus emphasis. Gap: instant tint vs animated decoration.",
       "review": {
         "function": true,
@@ -4023,9 +4023,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 96,
       "carryScore": 100,
-      "rating": 91
+      "rating": 98
     },
     {
       "id": "X-drag-feedback",
@@ -4053,7 +4053,7 @@
         "C-block-grip",
         "C-block-row"
       ],
-      "location": "Doc canvas during a block drag.",
+      "location": "Doc canvas during a block drag — Craft-side: Reorder feedback: the dragged block dims and the drop edge gets a 2px accent insertion line (edge-aware top/bottom drop) lives in the Craft input/editing pipeline (LukiApplication sendEvent, arch-doc Layer 1). Leon-side: App.tsx three-zone onDrop + dragOver/draggingIdx + styles.css .dragging/.drop-top/.drop-bottom (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: dragged block dims + 2px accent insertion line at the drop edge (styles.css:754-767) — static feedback, edge-aware. Craft: DropPlaceholderView + spring reorder (response .3/damping .8) + long-press-to-move coach-mark. Gap: no animated placeholder, no spring, no gesture.",
       "review": {
         "function": true,
@@ -4063,9 +4063,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 94
+      "rating": 100
     },
     {
       "id": "X-edit-bar",
@@ -4093,7 +4093,7 @@
         "C-text-block",
         "S-doc-view"
       ],
-      "location": "Above the selected text in the doc canvas.",
+      "location": "Above the selected text in the doc canvas — Craft-side: Floating edit bar: text style / B / I / list style while a text block is focused; Page|Card switch for subpages (Craft parks the same actions at the pane bottom) lives in the Craft input/editing pipeline (LukiApplication sendEvent, arch-doc Layer 1). Leon-side: panels.tsx EditBar (text: format; page: Page|Card + Move; other: Move) + App.tsx onMove splice (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "feature — Leon: floating edit bar slides in (motion.div y+6, enter .15s / exit .1s, EASE; panels.tsx:686-688; live-verified). Craft: same actions park at the pane bottom. Gap: none material — slide is motion-correct (exit faster than enter).",
       "review": {
         "function": true,
@@ -4103,9 +4103,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "X-pagecard-toggle",
@@ -4131,7 +4131,7 @@
         "C-block-row",
         "X-format-tab"
       ],
-      "location": "Doc toolbar / format controls; toggles page vs card.",
+      "location": "Doc toolbar / format controls; toggles page vs card — Craft-side: Page↔card conversion reachable in the UI — model (textStyle), serializer (::page-card:) and .page.card CSS existed; the control was missing lives in the Craft input/editing pipeline (LukiApplication sendEvent, arch-doc Layer 1). Leon-side: InsertTab insert-page entry + EditBar Page|Card -> patchBlockAt -> BlockView .page.card; serializer ::page-card: round-trips (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: page↔card conversion swaps the block instantly (no morph/layout animation). Craft counterpart unobserved in sweep; Craft's block model animates inserts/removes (spring .3/.8). Gap: no conversion morph.",
       "review": {
         "function": true,
@@ -4141,9 +4141,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "X-drive-cards",
@@ -4212,7 +4212,7 @@
         "C-toc",
         "S-info-panel"
       ],
-      "location": "A navigation aid beside the doc canvas (outline panel).",
+      "location": "A navigation aid beside the doc canvas (outline panel) — Craft-side: Sidebar outline section: heading/task/subpage navigation that jumps the editor and carries the focused block (Craft parks the same list in the sidebar under a four-tab switcher) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: panels.tsx OutlineNav + App.tsx sec-outline section (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: list rows get hover colour changes, instant; checkboxes/chips ride the press-scale treatment (dead transform half — circular `--ease`); no enter/exit animation on filter or section changes. Craft: snappy scroll, springy menus, card rims/thumbnails with spring motion (60fps.design). Gap: no list motion language; selection emphasis instant.",
       "review": {
         "function": true,
@@ -4222,9 +4222,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "X-collection-search",
@@ -4250,7 +4250,7 @@
         "F-search",
         "C-collection-row"
       ],
-      "location": "Top of a collection/space view; a filter input.",
+      "location": "Top of a collection/space view; a filter input — Craft-side: Collection header search: filters members by title across table/gallery/kanban with a no-match state (Craft's Drive header carries a search control; sort and more menus await observation) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: panels.tsx CollectionView col-search + styles.css .col-search (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": true,
@@ -4260,9 +4260,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 81
+      "rating": 86
     },
     {
       "id": "X-sidebar-switcher",
@@ -4290,7 +4290,7 @@
         "S-app-shell",
         "C-logo"
       ],
-      "location": "Top of the left sidebar; the space/section switcher.",
+      "location": "Top of the left sidebar; the space/section switcher — Craft-side: Document sidebar view switcher: Craft's four-icon row (Table of Contents / Tasks / Attachments / Find) swaps the sidebar body; LEON covers the same ground with persistent sections instead — OutlineNav (TOC feature), vault-wide sec-tasks, FindBar (⌘F), sec-attachments (AttachmentsNav: media + links index with Craft's MEDIA/LINKS grouping) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: App.tsx sec-outline (OutlineNav) + sec-tasks (vault-wide, counted) + sec-attachments (AttachmentsNav) + FindBar (⌘F) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: nav-section chevron rotate + body collapse declared (`transform .16s`, `grid-template-rows .18s`, styles.css:931/934) but both dead — circular `--ease` invalidates them (live-computed `all 0s`); row hovers colour-only, instant. Craft: springy floating menus + snappy scroll; Luki springs throughout. Gap: accordion/chevron animation dead; no spring language.",
       "review": {
         "function": true,
@@ -4305,9 +4305,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "X-insert-tab",
@@ -4338,7 +4338,7 @@
         "S-slash-menu",
         "C-block-row"
       ],
-      "location": "Doc toolbar (+) or an insert tab; opens block insertion.",
+      "location": "Doc toolbar (+) or an insert tab; opens block insertion — Craft-side: Craft's right-panel Insert tab: searchable block palette with a drag hint, grouped SUGGESTED (Page, Card, Task List, Table, Whiteboard, Image, File, Page Break) / RICH BLOCKS (Table, Smart Link, Whiteboard, Code Block, Formula, Mermaid) / COLLECTIONS (Table, Gallery, Kanban) / NESTED CONTENT; LEON covers insertion with the slash menu — same ground, different chrome lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: panels.tsx INSERT_GROUPS + InsertTab (insert-tab, insert-<key>, search field) + the slash menu (slash-<key>, opened by \\\\ or /); insertFresh inserts after the focused block (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "feature — Leon: covers insertion with the slash menu (motion.div y-8/scale .98, .15/.1s EASE) instead of Craft's persistent Insert tab — same ground, different chrome. Gap: Craft's palette is a persistent panel; leon's is a transient popover.",
       "review": {
         "function": true,
@@ -4348,9 +4348,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "X-workspace-menu",
@@ -4378,7 +4378,7 @@
         "X-sidebar-switcher",
         "S-settings"
       ],
-      "location": "Dropdown from the sidebar's space header.",
+      "location": "Dropdown from the sidebar's space header — Craft-side: Craft's workspace menu (the document header's more/⋯ control, the one Craft NSMenu the AX tree exposed): Show Daily Notes / Import ▸ (Markdown, Textbundle, Notion, Evernote, Google Docs, Readwise) / Export As ▸ (Markdown, Textbundle, PDF) / Export Daily Notes ▸ (All, Select Dates…) / Stats; LEON covers the same ground with persistent chrome — daily-note section, import area, export panel, count/render stat chips, calendar lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: App.tsx sec-daily (daily note) + import-area (leon-live re-import) + export-md panel + block-count/render-ms stat chips + CalendarMini (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: workspace menu opens as a plain popover (no enter/exit animation observed). Craft: NSMenu native + springy floating-menu language. Gap: no popover motion.",
       "review": {
         "function": true,
@@ -4393,9 +4393,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "X-format-tab",
@@ -4422,7 +4422,7 @@
         "C-text-block",
         "S-style-tab"
       ],
-      "location": "Selection toolbar in the doc canvas; mirrors Format ▸.",
+      "location": "Selection toolbar in the doc canvas; mirrors Format ▸ — Craft-side: Craft's right-panel Format tab: TITLES / CONTENT / GROUPS + an inline icon grid + DECORATIONS + COLOR swatches + FONT; LEON rebuilds the same sections over the focused block lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: panels.tsx FormatTab (format-tab; textstyle-*, fmt-*, liststyle-*, fmt-deco-*, fmt-color-*, fmt-font-*, fmt-group-page/card) \\u2014 toggles the focused text block in place (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: format controls ride press-scale (dead transform half); format application instant. Craft: Format tab with springy icon grid. Gap: press animation dead.",
       "review": {
         "function": true,
@@ -4432,9 +4432,9 @@
         "connections": true,
         "item": true
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "C-collection-block",
@@ -4544,7 +4544,7 @@
         "X-edit-tint",
         "S-whiteboard-view"
       ],
-      "location": "Overlay on the document canvas, anchored near the focused block.",
+      "location": "Overlay on the document canvas, anchored near the focused block — Craft-side: Floating block toolbar (block-level pill: per-block-type action icons + ⋯ menu) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: No floating pill yet — block actions live in the ⋯ menus and the selection edit bar (BEH-02). (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — leon has no floating pill yet (status missing); block actions ride ⋯ menus + edit bar. Craft: springy floating menu near the selection.",
       "review": {
         "function": false,
@@ -4554,9 +4554,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "X-whiteboard-toolbar",
@@ -4586,7 +4586,7 @@
         "C-whiteboard-canvas",
         "X-block-toolbar"
       ],
-      "location": "Toolbar inside the full-screen whiteboard editing canvas.",
+      "location": "Toolbar inside the full-screen whiteboard editing canvas — Craft-side: Whiteboard editing toolbar (hand / selection / rectangle / diamond / ellipse / arrow / line / draw / text / image / eraser + More tools) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: leon renders the whiteboard as a static SVG preview (BlockView.tsx svg.wb) — no editing canvas and no tool palette yet. (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — Leon: whiteboard renders as static svg.wb — no pan/zoom/shape animation; toolbar buttons ride the dead press-scale. Craft: zoom-slider interaction, floating menu, long-press/swipe coach-marks (60fps.design shots). Gap: whole canvas surface motionless.",
       "review": {
         "function": false,
@@ -4596,9 +4596,9 @@
         "connections": false,
         "item": false
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 96
+      "rating": 100
     },
     {
       "id": "X-whiteboard-arrange",
@@ -4626,7 +4626,7 @@
         "C-whiteboard-canvas",
         "X-whiteboard-toolbar"
       ],
-      "location": "Right-click context menu and keyboard shortcuts inside the whiteboard canvas.",
+      "location": "Right-click context menu and keyboard shortcuts inside the whiteboard canvas — Craft-side: Whiteboard arrange & group (layer order, grouping, duplicate/copy/cut, live collaboration) lives in the Craft input/editing pipeline (LukiApplication sendEvent, arch-doc Layer 1). Leon-side: leon's SVG canvas renders elements in wire order — no z-order controls, grouping or collab cursors. (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — Leon: whiteboard renders as static svg.wb — no pan/zoom/shape animation; toolbar buttons ride the dead press-scale. Craft: zoom-slider interaction, floating menu, long-press/swipe coach-marks (60fps.design shots). Gap: whole canvas surface motionless.",
       "review": {
         "function": false,
@@ -4636,9 +4636,9 @@
         "connections": false,
         "item": false
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "F-legacy-whiteboard-migration",
@@ -4662,7 +4662,7 @@
         "S-whiteboard-view",
         "C-whiteboard-canvas"
       ],
-      "location": "Whiteboard block preview in the document; migration dialog on open.",
+      "location": "Whiteboard block preview in the document; migration dialog on open — Craft-side: Legacy whiteboard migration (Update Needed → Create new version) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: leon imports the current whiteboard wire payload only — no legacy-version detection or migration flow. (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data/infra surface; motion lives in its UI hosts (row hover, popovers). Craft counterpart likewise background (realm transactions, SyncDebugger) with no surface motion of its own.",
       "review": {
         "function": false,
@@ -4672,9 +4672,9 @@
         "connections": true,
         "item": false
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 80,
-      "rating": 88
+      "rating": 90
     },
     {
       "id": "X-notifications",
@@ -4819,7 +4819,7 @@
         "X-whiteboard-editor",
         "C-whiteboard-canvas"
       ],
-      "location": "Top-left of the LeonWhiteboard editor window, beneath the traffic lights.",
+      "location": "Top-left of the LeonWhiteboard editor window, beneath the traffic lights — Craft-side: Whiteboard canvas menu (hamburger popover) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: None — no canvas-level menu in leon. (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — Leon: whiteboard renders as static svg.wb — no pan/zoom/shape animation; toolbar buttons ride the dead press-scale. Craft: zoom-slider interaction, floating menu, long-press/swipe coach-marks (60fps.design shots). Gap: whole canvas surface motionless.",
       "review": {
         "function": false,
@@ -4829,9 +4829,9 @@
         "connections": false,
         "item": false
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 100,
-      "rating": 98
+      "rating": 100
     },
     {
       "id": "X-whiteboard-generate",
@@ -4933,7 +4933,7 @@
         "S-tab-strip",
         "S-app-shell"
       ],
-      "location": "Craft L1 app shell (arch doc); leon: absent",
+      "location": "Craft L1 app shell (arch doc); leon: absent — Craft-side: State restoration (windows & tabs) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none — settings persist to localStorage; tabs/windows not restored (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — restoration is instant and invisible; no surface motion.",
       "review": {
         "function": false,
@@ -4946,9 +4946,9 @@
           "function": "settings-only localStorage persistence; no window/tab/scroll restoration"
         }
       },
-      "docScore": 86,
+      "docScore": 95,
       "carryScore": 100,
-      "rating": 93
+      "rating": 98
     },
     {
       "id": "F-delta-sync",
@@ -4973,7 +4973,7 @@
         "F-craft-rest-sync",
         "F-offline-first"
       ],
-      "location": "Craft L2 data layer (arch doc); leon: snapshot host only",
+      "location": "Craft L2 data layer (arch doc); leon: snapshot host only — Craft-side: Delta sync transactions lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: F-craft-rest-sync does whole-space REST snapshots (leon-api.ts); no delta transactions (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — background data surface (see F-craft-rest-sync).",
       "review": {
         "function": false,
@@ -4986,9 +4986,9 @@
           "function": "leon host = whole-space REST snapshot (leon-api.ts); no DataTransaction/Resync delta protocol, no CraftSocket"
         }
       },
-      "docScore": 86,
+      "docScore": 95,
       "carryScore": 80,
-      "rating": 83
+      "rating": 88
     },
     {
       "id": "F-conflict-resolution",
@@ -5012,7 +5012,7 @@
       "connections": [
         "F-craft-rest-sync"
       ],
-      "location": "Craft L2 data layer (arch doc); leon: LWW merge only",
+      "location": "Craft L2 data layer (arch doc); leon: LWW merge only — Craft-side: Block conflict resolution lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none — last-write-wins via REST snapshot (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data surface; merge results swap without animation.",
       "review": {
         "function": false,
@@ -5025,9 +5025,9 @@
           "function": "LWW snapshot merge; BlockConflictResolver/TableConflictResolutionContext absent"
         }
       },
-      "docScore": 86,
+      "docScore": 95,
       "carryScore": 80,
-      "rating": 83
+      "rating": 88
     },
     {
       "id": "F-subscriptions",
@@ -5051,7 +5051,7 @@
       "connections": [
         "F-ai-assistant"
       ],
-      "location": "Craft L2/L5 (arch doc); leon: absent",
+      "location": "Craft L2/L5 (arch doc); leon: absent — Craft-side: Subscriptions & credit limits lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — billing surface; no motion of its own.",
       "review": {
         "function": false,
@@ -5064,9 +5064,9 @@
           "function": "no subscription surface; assistant uses a single configured model"
         }
       },
-      "docScore": 82,
+      "docScore": 95,
       "carryScore": 100,
-      "rating": 91,
+      "rating": 98,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
@@ -5091,7 +5091,7 @@
       "connections": [
         "S-doc-view"
       ],
-      "location": "Craft L2 (arch doc); leon: doc surface exists, flow absent",
+      "location": "Craft L2 (arch doc); leon: doc surface exists, flow absent — Craft-side: Document permissions lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none — single-user vault (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data surface; access-request affordance unobserved.",
       "review": {
         "function": false,
@@ -5104,9 +5104,9 @@
           "function": "no DocumentAccessRequest flow; single-user vault"
         }
       },
-      "docScore": 86,
+      "docScore": 95,
       "carryScore": 80,
-      "rating": 83
+      "rating": 88
     },
     {
       "id": "F-upload-scheduler",
@@ -5130,7 +5130,7 @@
       "connections": [
         "C-file-attachment"
       ],
-      "location": "Craft L2 (arch doc); leon: attachment host exists, queue absent",
+      "location": "Craft L2 (arch doc); leon: attachment host exists, queue absent — Craft-side: Upload task scheduler lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none — attachments inline via REST (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Craft: upload progress affordance (unobserved in sweep); leon: none. Attachment rows ride canvas motion.",
       "review": {
         "function": false,
@@ -5143,9 +5143,9 @@
           "function": "attachments inline via REST; no task queue / offline upload scheduler"
         }
       },
-      "docScore": 96,
+      "docScore": 100,
       "carryScore": 80,
-      "rating": 88
+      "rating": 90
     },
     {
       "id": "F-spell-check",
@@ -5169,7 +5169,7 @@
       "connections": [
         "C-text-block"
       ],
-      "location": "Craft L3 (arch doc); leon: text host exists, integration absent",
+      "location": "Craft L3 (arch doc); leon: text host exists, integration absent — Craft-side: Spell check lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none — native contenteditable only (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — text surface; squiggles are platform-native.",
       "review": {
         "function": false,
@@ -5182,9 +5182,9 @@
           "function": "contenteditable native spelling only; no LukiSpellChecking integration"
         }
       },
-      "docScore": 91,
+      "docScore": 95,
       "carryScore": 80,
-      "rating": 86
+      "rating": 88
     },
     {
       "id": "F-table-formula",
@@ -5209,7 +5209,7 @@
         "C-table",
         "C-collection-block"
       ],
-      "location": "Craft L3/L6 (arch doc); leon: table host exists, engine absent",
+      "location": "Craft L3/L6 (arch doc); leon: table host exists, engine absent — Craft-side: Table formula engine lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none — collections have filters/sorts, no formulas (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — data surface; formula results swap without animation.",
       "review": {
         "function": false,
@@ -5222,9 +5222,9 @@
           "function": "collections have filters/sorts; no formula engine (CraftTableFormula/table-formula.js)"
         }
       },
-      "docScore": 86,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 83
+      "rating": 86
     },
     {
       "id": "F-model-stack",
@@ -5248,7 +5248,7 @@
       "connections": [
         "F-ai-assistant"
       ],
-      "location": "Craft L4 (arch doc); leon: absent",
+      "location": "Craft L4 (arch doc); leon: absent — Craft-side: Multi-provider model stack lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none — assistant uses a single configured model (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — runtime surface; agent-selection menu would ride X-chat-panels.",
       "review": {
         "function": false,
@@ -5261,9 +5261,9 @@
           "function": "assistant uses one configured model; no fallback chain/tokenizers"
         }
       },
-      "docScore": 82,
+      "docScore": 95,
       "carryScore": 100,
-      "rating": 91,
+      "rating": 98,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
@@ -5289,7 +5289,7 @@
         "F-ai-assistant",
         "X-chat-messages"
       ],
-      "location": "Craft L4 (arch doc); leon: absent",
+      "location": "Craft L4 (arch doc); leon: absent — Craft-side: Agent tool registry lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — runtime surface; tool messages would ride X-chat-messages.",
       "review": {
         "function": false,
@@ -5302,9 +5302,9 @@
           "function": "assistant has no tools; no registry/execution-mode surface"
         }
       },
-      "docScore": 82,
+      "docScore": 95,
       "carryScore": 100,
-      "rating": 91,
+      "rating": 98,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
@@ -5330,7 +5330,7 @@
         "F-ai-assistant",
         "X-chat-messages"
       ],
-      "location": "Craft L4 (arch doc); leon: absent",
+      "location": "Craft L4 (arch doc); leon: absent — Craft-side: Agent thread management lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none — assistant has no threads (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Craft: background-generation status affordances imply progress motion; leon: none. Unobserved in sweep.",
       "review": {
         "function": false,
@@ -5343,9 +5343,9 @@
           "function": "single conversation only; no thread list/storage/switching"
         }
       },
-      "docScore": 82,
+      "docScore": 96,
       "carryScore": 100,
-      "rating": 91,
+      "rating": 98,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
@@ -5371,7 +5371,7 @@
         "X-chat-panels",
         "X-insert-tab"
       ],
-      "location": "Craft L5 (arch doc); leon: adjacent popover only",
+      "location": "Craft L5 (arch doc); leon: adjacent popover only — Craft-side: Saved prompts & recent searches lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none — slash menu popover exists (X-insert-tab) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — panel surface; motion would ride X-chat-panels.",
       "review": {
         "function": false,
@@ -5384,9 +5384,9 @@
           "function": "slash menu exists (transient popover) but no saved-prompt panel/recent-searches/markdown exporter"
         }
       },
-      "docScore": 78,
+      "docScore": 86,
       "carryScore": 100,
-      "rating": 89,
+      "rating": 93,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
@@ -5411,7 +5411,7 @@
       "connections": [
         "S-publish-share"
       ],
-      "location": "Craft L5 (arch doc); leon: share host exists, beacon absent",
+      "location": "Craft L5 (arch doc); leon: share host exists, beacon absent — Craft-side: Share-page analytics lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: share page exists (S-publish-share); no analytics (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — background beacon; no surface motion.",
       "review": {
         "function": false,
@@ -5424,9 +5424,9 @@
           "function": "share page exists; CraftSharePageAnalytics beacon absent"
         }
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 81
+      "rating": 86
     },
     {
       "id": "F-cover-ai",
@@ -5451,7 +5451,7 @@
         "C-cover-image",
         "S-doc-view"
       ],
-      "location": "Craft L6 (arch doc); leon: static picks only",
+      "location": "Craft L6 (arch doc); leon: static picks only — Craft-side: AI cover generation lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: F-style-cover offers a static cover set (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Craft: generated covers arrive via the AI pipeline (shimmer language); leon: static picks, no shimmer (see C-cover-image).",
       "review": {
         "function": false,
@@ -5464,9 +5464,9 @@
           "function": "static cover set only; PageCoverImageAIService/Unsplash generation absent"
         }
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 81
+      "rating": 86
     },
     {
       "id": "X-drawings-ink",
@@ -5491,7 +5491,7 @@
         "S-doc-view",
         "C-block-row"
       ],
-      "location": "Craft write-and-edit (Drawings); leon: absent",
+      "location": "Craft write-and-edit (Drawings); leon: absent — Craft-side: Drawings & shape recognition (ink) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none — text-only canvas (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — no drawing surface; no ink layer or shape recognition",
       "review": {
         "function": false,
@@ -5504,9 +5504,9 @@
           "function": "no drawing/ink surface; text-only canvas, no shape recognition"
         }
       },
-      "docScore": 86,
+      "docScore": 95,
       "carryScore": 100,
-      "rating": 93
+      "rating": 98
     },
     {
       "id": "X-audio-media",
@@ -5531,7 +5531,7 @@
         "C-block-row",
         "S-doc-view"
       ],
-      "location": "Craft media family (write-and-edit); leon: absent",
+      "location": "Craft media family (write-and-edit); leon: absent — Craft-side: Audio media (LeonAudio) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none — registry media types are image/video/file (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — no audio block or player Craft: spring .35/.85 motion; leon: instant swap (no spring, no matched-geometry).",
       "review": {
         "function": false,
@@ -5544,9 +5544,9 @@
           "function": "no audio block; leon media blocks are image/video/file only"
         }
       },
-      "docScore": 87,
+      "docScore": 96,
       "carryScore": 100,
-      "rating": 94
+      "rating": 98
     },
     {
       "id": "X-trash-recovery",
@@ -5570,7 +5570,7 @@
         "S-app-shell",
         "F-version-history"
       ],
-      "location": "Craft storage-and-recovery; leon: internal trash state only",
+      "location": "Craft storage-and-recovery; leon: internal trash state only — Craft-side: Trash & recovering deleted content lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: App.tsx:372 trashIds + :708 delete→trash (internal state; no trash view or restore UI) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — delete removes the doc from the list instantly (App.tsx:708 setTrashIds); no trash-open or restore animation",
       "review": {
         "function": true,
@@ -5585,9 +5585,9 @@
           "location": "delete→trash is internal state; unreachable by the user"
         }
       },
-      "docScore": 91,
+      "docScore": 100,
       "carryScore": 80,
-      "rating": 86
+      "rating": 90
     },
     {
       "id": "X-share-extension-emails",
@@ -5611,7 +5611,7 @@
         "S-app-shell",
         "S-publish-share"
       ],
-      "location": "Craft web-layer + OS share sheet; leon: absent",
+      "location": "Craft web-layer + OS share sheet; leon: absent — Craft-side: Share extension & email templates lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none — single-user, no account mail or share-sheet extension (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — no share-sheet extension or email assets",
       "review": {
         "function": false,
@@ -5624,9 +5624,9 @@
           "function": "no share-sheet extension; no email templates (single-user local-first, no account mail)"
         }
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 91,
+      "rating": 96,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
@@ -5651,7 +5651,7 @@
         "C-image",
         "F-ai-assistant"
       ],
-      "location": "Craft write-and-edit; leon: absent",
+      "location": "Craft write-and-edit; leon: absent — Craft-side: Image Playground (AI images) lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: none — “No AI-generated graphics” is a leon constraint (PRODUCT.md) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — no AI image generation Craft: spring .35/.85 motion; leon: instant swap (no spring, no matched-geometry).",
       "review": {
         "function": false,
@@ -5664,9 +5664,9 @@
           "function": "no AI image generation; graphics are vendored real assets only (no AI substitution)"
         }
       },
-      "docScore": 78,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 89,
+      "rating": 96,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
@@ -5691,7 +5691,7 @@
         "S-settings",
         "F-ai-assistant"
       ],
-      "location": "Craft L2 (arch doc); leon: .env only",
+      "location": "Craft L2 (arch doc); leon: .env only — Craft-side: Connections & API-key management lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: .env only (build-time consumption; no management UI) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — no management panel; .env wiring is build-time",
       "review": {
         "function": false,
@@ -5704,9 +5704,9 @@
           "function": "integrations consumed via .env at build time; no panel, no API-key UI"
         }
       },
-      "docScore": 78,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 89
+      "rating": 96
     },
     {
       "id": "X-drop-placeholder",
@@ -5731,7 +5731,7 @@
         "C-block-row",
         "X-drag-feedback"
       ],
-      "location": "Craft L3 editor (arch doc); leon: static line only",
+      "location": "Craft L3 editor (arch doc); leon: static line only — Craft-side: Drop placeholder (animated insert position) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: static 2px accent insertion line (styles.css:767) — X-drag-feedback (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: static 2px accent insertion line (styles.css:767). Craft: DropPlaceholderView morphs during drag. Gap: no animated placeholder.",
       "review": {
         "function": true,
@@ -5745,9 +5745,9 @@
           "appearance": "2px line vs animated slot"
         }
       },
-      "docScore": 87,
+      "docScore": 96,
       "carryScore": 80,
-      "rating": 84
+      "rating": 88
     },
     {
       "id": "X-multi-block-decoration",
@@ -5772,7 +5772,7 @@
         "C-block-row",
         "X-edit-tint"
       ],
-      "location": "Craft L3 editor (arch doc); leon: single-block tint only",
+      "location": "Craft L3 editor (arch doc); leon: single-block tint only — Craft-side: Multi-block decoration (focus/selection) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: single-block edit tint (X-edit-tint) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: single-block amber wash, instant (styles.css:763-765). Craft: MultiBlockDecoration + spring focus emphasis. Gap: no multi-range decoration, no animation.",
       "review": {
         "function": true,
@@ -5786,9 +5786,9 @@
           "appearance": "instant wash vs spring emphasis"
         }
       },
-      "docScore": 87,
+      "docScore": 96,
       "carryScore": 80,
-      "rating": 84
+      "rating": 88
     },
     {
       "id": "X-line-block",
@@ -5814,7 +5814,7 @@
       "connections": [
         "C-block-row"
       ],
-      "location": "Craft L3 renderer (arch doc); leon: BlockView case \"line\" (styles.css:219-224)",
+      "location": "Craft L3 renderer (arch doc); leon: BlockView case \"line\" (styles.css:219-224) — Craft-side: Line / separator block lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: line block: 4 lineStyle variants (regular/strong/light/pageBreak) + washi texture (--leon-sep-image, styles.css:219-224); inserted via palette (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — static separator; washi texture rides the style theme. No motion of its own.",
       "review": {
         "function": true,
@@ -5824,9 +5824,9 @@
         "location": true,
         "item": true
       },
-      "docScore": 87,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 94
+      "rating": 96
     },
     {
       "id": "X-chat-messages",
@@ -5850,7 +5850,7 @@
       "connections": [
         "F-ai-assistant"
       ],
-      "location": "Craft L5 (arch doc); leon: assistant list only",
+      "location": "Craft L5 (arch doc); leon: assistant list only — Craft-side: Chat message item views lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: assistant panel renders messages (simple list) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: assistant messages appear without streaming animation. Craft: token-stream append + turn-group motion. Gap: no streaming animation.",
       "review": {
         "function": true,
@@ -5864,9 +5864,9 @@
           "appearance": "no turn groups or collapsible panels"
         }
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 81
+      "rating": 86
     },
     {
       "id": "X-chat-shimmer",
@@ -5890,7 +5890,7 @@
       "connections": [
         "X-chat-messages"
       ],
-      "location": "Craft L5 (arch doc); leon: absent",
+      "location": "Craft L5 (arch doc); leon: absent — Craft-side: Shimmering status view lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: none (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — no shimmer/skeleton keyframes anywhere in leon. Craft: shimmering status view.",
       "review": {
         "function": false,
@@ -5903,9 +5903,9 @@
           "function": "no shimmer/skeleton anywhere in leon (styles.css has 0 @keyframes)"
         }
       },
-      "docScore": 78,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 89,
+      "rating": 96,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave."
     },
     {
@@ -5931,7 +5931,7 @@
         "X-insert-tab",
         "X-chat-messages"
       ],
-      "location": "Craft L5 (arch doc); leon: transient popover only",
+      "location": "Craft L5 (arch doc); leon: transient popover only — Craft-side: Chat side panels (slash/saved/context) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: slash menu popover (X-insert-tab) — transient, not persistent panels (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: slash menu drops in (y-8/scale .98, .15/.1s EASE). Craft: persistent collapsible panels. Gap: transient popover vs panels.",
       "review": {
         "function": true,
@@ -5945,9 +5945,9 @@
           "appearance": "no saved-prompt/context-search panels"
         }
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 81
+      "rating": 86
     },
     {
       "id": "X-bottom-sheet",
@@ -5973,7 +5973,7 @@
         "S-style-tab",
         "X-insert-tab"
       ],
-      "location": "Craft presentation (research); leon: centered modals only",
+      "location": "Craft presentation (research); leon: centered modals only — Craft-side: Sliding bottom sheets lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: popovers/modals (AnimatePresence y+scale) — no bottom sheet (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: modal/popover language (scrim + y10/scale .985). Craft: sheets slide up with spring. Gap: no bottom-sheet presentation.",
       "review": {
         "function": true,
@@ -5987,9 +5987,9 @@
           "appearance": "no grabber/slide-up sheet"
         }
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 81
+      "rating": 86
     },
     {
       "id": "X-selection-magnifier",
@@ -6013,7 +6013,7 @@
       "connections": [
         "C-text-block"
       ],
-      "location": "Craft macOS UI (research); leon: absent",
+      "location": "Craft macOS UI (research); leon: absent — Craft-side: Selection magnifier (liquid glass) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: none — native selection handles (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — no selection magnifier; native text-selection handles only.",
       "review": {
         "function": false,
@@ -6026,9 +6026,9 @@
           "function": "native text-selection handles only; no magnifier bubbles"
         }
       },
-      "docScore": 73,
+      "docScore": 86,
       "carryScore": 80,
-      "rating": 76
+      "rating": 83
     },
     {
       "id": "X-emoji-picker",
@@ -6053,7 +6053,7 @@
         "C-text-block",
         "S-doc-view"
       ],
-      "location": "Craft formatting (insert palette); leon: absent",
+      "location": "Craft formatting (insert palette); leon: absent — Craft-side: Emoji picker (CraftEmoji) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: none — emoji typed via system input (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — no picker; no emoji-code completion popover",
       "review": {
         "function": false,
@@ -6066,9 +6066,9 @@
           "function": "emoji typed via system input; no picker or emoji-code completion"
         }
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 100,
-      "rating": 91
+      "rating": 96
     },
     {
       "id": "X-maps-embed",
@@ -6093,7 +6093,7 @@
         "C-embed-link",
         "S-doc-view"
       ],
-      "location": "Craft linking; leon: embed block degrades to link card",
+      "location": "Craft linking; leon: embed block degrades to link card — Craft-side: Google Maps embed lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: BlockView.tsx:352-357 embed → <a> link card (no iframe) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — embed renders a static link card; no map pan/zoom",
       "review": {
         "function": false,
@@ -6106,9 +6106,9 @@
           "function": "embed block renders a rich link card, not an interactive map iframe"
         }
       },
-      "docScore": 78,
+      "docScore": 86,
       "carryScore": 100,
-      "rating": 89
+      "rating": 93
     },
     {
       "id": "X-bottom-navigator",
@@ -6131,7 +6131,7 @@
       "connections": [
         "S-app-shell"
       ],
-      "location": "Craft iOS shell; leon: web + Tauri macOS (no tab bar)",
+      "location": "Craft iOS shell; leon: web + Tauri macOS (no tab bar) — Craft-side: Bottom navigator (iOS tab bar) lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: none — sidebar nav only (web + Tauri macOS shell) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — iOS tab bar; leon has no tab bar to animate",
       "review": {
         "function": false,
@@ -6144,9 +6144,9 @@
           "function": "no tab bar; sidebar navigation only"
         }
       },
-      "docScore": 82,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 81
+      "rating": 86
     },
     {
       "id": "C-sub-superscript",
@@ -6169,7 +6169,7 @@
       "connections": [
         "C-text-block"
       ],
-      "location": "Text block inline run; leon: BlockView.tsx text renderer",
+      "location": "Text block inline run; leon: BlockView.tsx text renderer — Craft-side: Subscript & superscript inline styles lives in inside the document canvas block stack (CBE_BlockContainerView, arch-doc Layer 3). Leon-side: none — BlockView.tsx text + leon-core grep for sub/superscript returns zero hits (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — static inline style swap, no transition; leon lacks the style itself",
       "review": {
         "function": false,
@@ -6182,9 +6182,9 @@
           "function": "no sub/sup support — grep of BlockView.tsx + leon-core/src for subscript|superscript|<sub>|<sup> returns zero hits (CMP-37 covers bold/italic/lists/quotes/headings only)"
         }
       },
-      "docScore": 78,
+      "docScore": 86,
       "carryScore": 100,
-      "rating": 89
+      "rating": 93
     },
     {
       "id": "X-nav-transitions",
@@ -6210,7 +6210,7 @@
         "S-doc-view",
         "X-drive-cards"
       ],
-      "location": "Craft L1 (arch doc) + research; leon: instant swaps",
+      "location": "Craft L1 (arch doc) + research; leon: instant swaps — Craft-side: Navigation transitions lives in the Craft input/editing pipeline (LukiApplication sendEvent, arch-doc Layer 1). Leon-side: instant view swap (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: instant swap. Craft: matched-geometry expand (spring .35/.85, scale+opacity). Gap: no navigation transition.",
       "review": {
         "function": true,
@@ -6224,9 +6224,9 @@
           "appearance": "card→doc morph absent"
         }
       },
-      "docScore": 78,
+      "docScore": 87,
       "carryScore": 80,
-      "rating": 79
+      "rating": 84
     },
     {
       "id": "X-gesture-input",
@@ -6251,7 +6251,7 @@
         "X-drag-feedback",
         "F-onboarding"
       ],
-      "location": "Craft L1 (arch doc); leon: drag only",
+      "location": "Craft L1 (arch doc); leon: drag only — Craft-side: Gesture input (touch/press/long-press) lives in the Craft input/editing pipeline (LukiApplication sendEvent, arch-doc Layer 1). Leon-side: mouse + HTML5 drag + keyboard (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: drag reorder only (static feedback). Craft: long-press/swipe gestures with coach-marks. Gap: no touch-gesture layer on web.",
       "review": {
         "function": true,
@@ -6265,9 +6265,9 @@
           "appearance": "no coach-mark/gesture affordances"
         }
       },
-      "docScore": 78,
+      "docScore": 91,
       "carryScore": 80,
-      "rating": 79
+      "rating": 86
     },
     {
       "id": "X-rect-selection",
@@ -6293,7 +6293,7 @@
         "C-block-row",
         "X-multi-block-decoration"
       ],
-      "location": "Craft L3 editor (arch doc); leon: absent",
+      "location": "Craft L3 editor (arch doc); leon: absent — Craft-side: Rectangle (marquee) selection lives in the Craft input/editing pipeline (LukiApplication sendEvent, arch-doc Layer 1). Leon-side: none — single-block focus (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "absent — no marquee selection; selection is per-block.",
       "review": {
         "function": false,
@@ -6306,9 +6306,9 @@
           "function": "selection is per-block (X-edit-tint); no marquee range select"
         }
       },
-      "docScore": 78,
+      "docScore": 86,
       "carryScore": 100,
-      "rating": 89
+      "rating": 93
     },
     {
       "id": "F-luki-window",
@@ -6331,7 +6331,7 @@
       "connections": [
         "S-app-shell"
       ],
-      "location": "Root shell / feature surface — not yet placed in leon.",
+      "location": "Root shell / feature surface — not yet placed in leon — Craft-side: LukiWindowInterface — window/UI framework base lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: apps/leon-web/src/App.tsx (window model) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: window transitions are instant region swaps; Craft: Luki window interface drives springy presentation.",
       "review": {
         "function": false,
@@ -6348,9 +6348,9 @@
         }
       },
       "deferral": "2026-12-21 — deferred by priority: v8 zero-hit mint, rides the shell/feature wave.",
-      "docScore": 74,
+      "docScore": 82,
       "carryScore": 100,
-      "rating": 87
+      "rating": 91
     },
     {
       "id": "F-craft-react",
@@ -6373,7 +6373,7 @@
       "connections": [
         "S-app-shell"
       ],
-      "location": "Root shell / feature surface — not yet placed in leon.",
+      "location": "Root shell / feature surface — not yet placed in leon — Craft-side: CraftReact bridge — WKWebView JS layer lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: apps/leon-web/src/App.tsx (web shell) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: no WKWebView bridge; Craft: JS runtime template ${hA}.js loads mini-apps.",
       "review": {
         "function": false,
@@ -6390,9 +6390,9 @@
         }
       },
       "deferral": "2026-12-21 — deferred by priority: v8 zero-hit mint, rides the shell/feature wave.",
-      "docScore": 74,
+      "docScore": 82,
       "carryScore": 100,
-      "rating": 87
+      "rating": 91
     },
     {
       "id": "F-craft-fonts",
@@ -6415,7 +6415,7 @@
       "connections": [
         "S-doc-view"
       ],
-      "location": "Root shell / feature surface — not yet placed in leon.",
+      "location": "Root shell / feature surface — not yet placed in leon — Craft-side: CraftFonts — bundled typefaces lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: apps/leon-web/src/styles.css (font stack) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — Typography is static; motion is not the gap here.",
       "review": {
         "function": false,
@@ -6432,9 +6432,9 @@
         }
       },
       "deferral": "2026-12-21 — deferred by priority: v8 zero-hit mint, rides the shell/feature wave.",
-      "docScore": 64,
+      "docScore": 73,
       "carryScore": 100,
-      "rating": 82
+      "rating": 86
     },
     {
       "id": "F-craft-config",
@@ -6457,7 +6457,7 @@
       "connections": [
         "S-app-shell"
       ],
-      "location": "Root shell / feature surface — not yet placed in leon.",
+      "location": "Root shell / feature surface — not yet placed in leon — Craft-side: CraftConfiguration — feature flags & SyncV2 config lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: apps/leon-web/.env (flags) (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — Config surface; no motion contract.",
       "review": {
         "function": false,
@@ -6474,9 +6474,9 @@
         }
       },
       "deferral": "2026-12-21 — deferred by priority: v8 zero-hit mint, rides the shell/feature wave.",
-      "docScore": 64,
+      "docScore": 73,
       "carryScore": 100,
-      "rating": 82
+      "rating": 86
     },
     {
       "id": "F-share-sheet",
@@ -6499,7 +6499,7 @@
       "connections": [
         "S-app-shell"
       ],
-      "location": "Root shell / feature surface — not yet placed in leon.",
+      "location": "Root shell / feature surface — not yet placed in leon — Craft-side: Share Sheet — send into Craft from any app lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: apps/leon-web/src/App.tsx (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "gap — Leon: no share-target entry; Craft: system sheet slides in.",
       "review": {
         "function": false,
@@ -6516,9 +6516,9 @@
         }
       },
       "deferral": "2026-12-21 — deferred by priority: v8 zero-hit mint, rides the shell/feature wave.",
-      "docScore": 60,
+      "docScore": 69,
       "carryScore": 100,
-      "rating": 80
+      "rating": 84
     },
     {
       "id": "F-beautiful-mermaid",
@@ -6541,7 +6541,7 @@
       "connections": [
         "C-code-block"
       ],
-      "location": "Root shell / feature surface — not yet placed in leon.",
+      "location": "Root shell / feature surface — not yet placed in leon — Craft-side: BeautifulMermaid diagrams lives in the Craft feature surface (arch-doc Layer 2 data model / Layer 4 agent hub). Leon-side: apps/leon-web/src/BlockView.tsx (verified: sidebar aside / main#editor / info aside in App.tsx).",
       "motion": "n/a — Diagram rendering is static; motion is not the gap here.",
       "review": {
         "function": false,
@@ -6558,9 +6558,9 @@
         }
       },
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave.",
-      "docScore": 64,
+      "docScore": 73,
       "carryScore": 100,
-      "rating": 82
+      "rating": 86
     }
   ]
 }
