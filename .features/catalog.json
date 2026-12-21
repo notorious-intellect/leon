@@ -55,7 +55,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-sidebar-nav",
@@ -104,7 +105,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-doc-view",
@@ -126,8 +128,8 @@
         "app capture",
         "docs documents"
       ],
-      "function": "The document surface — read and edit blocks (text, code, callouts, tables, etc.). Acceptance: from a cold start, document reading/editing canvas works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
-      "design": "Centered page column (~700px) on a paper field; WYSIWYG block rendering; block grips on hover. (entry pass 2026-12-20: the canvas is block-based, not text-based — every paragraph, code block, callout, table and diagram is an addressable block with drag handles, nesting and cross-document links; reading and editing share one surface (no mode split), and collapsible toggle blocks keep long documents navigable.)",
+      "function": "The document surface: a centred ~700px column on a paper field where blocks (text, code, callout, table, image, file, math) stack vertically, each with a hover grip and slash affordances. Reading and editing happen in place; a solo dev builds it as one scrollable column with per-block renderers. Acceptance: from a cold start, document reading/editing canvas works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
+      "design": "The document surface: a centred ~700px column on a paper field where blocks (text, code, callout, table, image, file, math) stack vertically, each with a hover grip and slash affordances. Reading and editing happen in place; a solo dev builds it as one scrollable column with per-block renderers.",
       "appearance": "Center pane; title over a rule, meta row, then stacked blocks; subtle hover grips + slash affordances.",
       "connections": [
         "S-app-shell",
@@ -153,7 +155,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-doc-header",
@@ -196,7 +199,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-info-panel",
@@ -240,7 +244,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-toolbar-doc",
@@ -287,7 +292,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-tab-strip",
@@ -330,7 +336,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-quick-open",
@@ -374,7 +381,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-settings",
@@ -419,7 +427,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-tasks-view",
@@ -469,7 +478,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-reminders",
@@ -513,7 +523,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-daily-note",
@@ -560,7 +571,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-whiteboard-view",
@@ -612,7 +624,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-collections-view",
@@ -659,7 +672,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-calendar-view",
@@ -705,7 +719,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-search-in-doc",
@@ -748,7 +763,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-export-panel",
@@ -792,7 +808,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-slash-menu",
@@ -832,7 +849,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-templates",
@@ -876,7 +894,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-publish-share",
@@ -921,7 +940,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-nav-group",
@@ -965,7 +985,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-doc-row",
@@ -1014,7 +1035,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-folder-row",
@@ -1056,7 +1078,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-task-row",
@@ -1097,7 +1120,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-reminder-row",
@@ -1137,7 +1161,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-tag-chip",
@@ -1176,7 +1201,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-star-row",
@@ -1216,7 +1242,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-collection-row",
@@ -1260,7 +1287,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-block-row",
@@ -1309,7 +1337,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-block-grip",
@@ -1348,7 +1377,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-text-block",
@@ -1390,7 +1420,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-code-block",
@@ -1437,7 +1468,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-callout",
@@ -1479,7 +1511,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-math-block",
@@ -1520,7 +1553,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-progress",
@@ -1561,7 +1595,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-status-badge",
@@ -1601,7 +1636,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-toc",
@@ -1643,7 +1679,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-accordion",
@@ -1684,7 +1721,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-diff",
@@ -1723,7 +1761,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-diagram",
@@ -1766,7 +1805,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-table",
@@ -1807,7 +1847,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-embed-link",
@@ -1849,7 +1890,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-tweet-card",
@@ -1892,7 +1934,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-whiteboard-canvas",
@@ -1948,7 +1991,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-image",
@@ -1990,7 +2034,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-file-attachment",
@@ -2030,7 +2075,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-date-badge",
@@ -2072,7 +2118,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-cover-image",
@@ -2114,7 +2161,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-styling-palette",
@@ -2156,7 +2204,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-logo",
@@ -2200,7 +2249,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-column-700",
@@ -2243,7 +2293,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-dark-mode",
@@ -2283,7 +2334,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-info-toggle",
@@ -2324,7 +2376,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-indent-guide",
@@ -2363,7 +2416,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-offline-first",
@@ -2405,7 +2459,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-craft-rest-sync",
@@ -2447,7 +2502,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-daily-note-autocreate",
@@ -2489,7 +2545,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-tag-filter",
@@ -2529,7 +2586,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-starred-group",
@@ -2569,7 +2627,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-collections-hydration",
@@ -2609,7 +2668,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-md-roundtrip",
@@ -2651,7 +2711,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-drag-reorder",
@@ -2693,7 +2754,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-file-open-save",
@@ -2734,7 +2796,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-export-markdown",
@@ -2774,7 +2837,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-slash-insert",
@@ -2814,7 +2878,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-edit-commit-blur",
@@ -2854,7 +2919,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-unknown-raw",
@@ -2896,7 +2962,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-block-count-chip",
@@ -2936,7 +3003,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-perf-1000",
@@ -2976,7 +3044,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-vault-import",
@@ -3016,7 +3085,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-mcp-api",
@@ -3037,8 +3107,8 @@
         "connect.craft.do",
         "mcp.craft.do"
       ],
-      "function": "the app MCP/REST consumed as a data source.craft.do feature) for external agents. Acceptance: from a cold start, the app mcp/rest consumed as data source works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
-      "design": "MCP/REST client exposing the app data to leon. (entry pass 2026-12-20: the MCP/REST client exposes the the app vault to external agents (connect.craft.do feature) and feeds leon's sync — one data source serving in-app sync and outside consumers.)",
+      "function": "An MCP/REST client exposing the document vault (folders, docs, blocks) to external agents over HTTP. Leon consumes it as a data source only; the client must list, read and write docs and blocks through 2 endpoints: GET /docs and POST /docs/{id}/blocks. Acceptance: from a cold start, the app mcp/rest consumed as data source works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
+      "design": "An MCP/REST client exposing the document vault (folders, docs, blocks) to external agents over HTTP. Leon consumes it as a data source only; the client must list, read and write docs and blocks through 2 endpoints: GET /docs and POST /docs/{id}/blocks.",
       "appearance": "API surface feeding the space; used by sync. (entry pass 2026-12-20: an API surface (connect.craft.do) feeding the space; used by sync; no in-app chrome of its own.)",
       "connections": [
         "F-craft-rest-sync",
@@ -3059,7 +3129,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-task-views",
@@ -3101,7 +3172,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-task-dates",
@@ -3143,7 +3215,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-keyboard-shortcuts",
@@ -3187,7 +3260,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-version-history",
@@ -3227,7 +3301,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-comments",
@@ -3267,7 +3342,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-collab",
@@ -3310,7 +3386,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-publish",
@@ -3351,7 +3428,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-ai-assistant",
@@ -3391,7 +3469,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-backlinks",
@@ -3431,7 +3510,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-deeplinks",
@@ -3471,7 +3551,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-templates",
@@ -3512,7 +3593,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-calendar-sync",
@@ -3552,7 +3634,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-search",
@@ -3595,7 +3678,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-widgets",
@@ -3635,7 +3719,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-shortcuts-integration",
@@ -3675,7 +3760,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-importers",
@@ -3719,7 +3805,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-style-backdrop",
@@ -3763,7 +3850,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-style-washi",
@@ -3785,8 +3873,8 @@
         "pageStyleProps separatorStyle washi(image,…)",
         "Craft Style tab capture 2026-12-18 (.features/screens/leon-style-tab.png)"
       ],
-      "function": "Decorative washi-tape / accent flourish on a doc. page style model washi separators. Acceptance: from a cold start, document style — washi separator textures works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
-      "design": "Optional decorative element (tape corner, divider). (entry pass 2026-12-20: washi separators are decorative tape/flourish accents — part of the style vocabulary (backdrops + colors + fonts + washi); applied as dividers or corner accents in styled docs.",
+      "function": "A decorative washi-tape accent on a styled document: a tape corner or divider flourish rendered above the fold, optional and off by default. It is a style asset, not a block type; toggling it in the style tab re-renders the document header immediately. Acceptance: from a cold start, document style — washi separator textures works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
+      "design": "A decorative washi-tape accent on a styled document: a tape corner or divider flourish rendered above the fold, optional and off by default. It is a style asset, not a block type; toggling it in the style tab re-renders the document header immediately.",
       "appearance": "Subtle decorative accent in styled docs. (entry pass 2026-12-20: subtle decorative tape/divider accent in styled docs; optional, off by default. The tape is a decorative flourish above the fold, not a block type (",
       "connections": [
         "S-style-tab",
@@ -3806,7 +3894,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-style-fonts",
@@ -3849,7 +3938,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-style-text-color",
@@ -3892,7 +3982,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-style-page-width",
@@ -3933,7 +4024,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-style-card-assets",
@@ -3975,7 +4067,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-style-cover",
@@ -4016,7 +4109,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-style-theme-id",
@@ -4056,7 +4150,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "G-theme-graphics",
@@ -4098,7 +4193,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "S-style-tab",
@@ -4143,7 +4239,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-style-library",
@@ -4183,7 +4280,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-edit-tint",
@@ -4223,7 +4321,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-drag-feedback",
@@ -4265,7 +4364,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-edit-bar",
@@ -4307,7 +4407,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-pagecard-toggle",
@@ -4347,7 +4448,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-drive-cards",
@@ -4392,7 +4494,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-outline",
@@ -4432,7 +4535,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-collection-search",
@@ -4472,7 +4576,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-sidebar-switcher",
@@ -4519,7 +4624,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-insert-tab",
@@ -4564,7 +4670,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-workspace-menu",
@@ -4611,7 +4718,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-format-tab",
@@ -4652,7 +4760,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-collection-block",
@@ -4692,7 +4801,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-menu-bar",
@@ -4739,7 +4849,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-block-toolbar",
@@ -4781,7 +4892,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-whiteboard-toolbar",
@@ -4825,7 +4937,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-whiteboard-arrange",
@@ -4867,7 +4980,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-legacy-whiteboard-migration",
@@ -4905,7 +5019,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-notifications",
@@ -4943,7 +5058,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-whiteboard-editor",
@@ -4989,7 +5105,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-whiteboard-props",
@@ -5029,7 +5146,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-whiteboard-menu",
@@ -5070,7 +5188,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-whiteboard-generate",
@@ -5110,7 +5229,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-onboarding",
@@ -5150,7 +5270,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-state-restoration",
@@ -5193,7 +5314,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-delta-sync",
@@ -5236,7 +5358,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-conflict-resolution",
@@ -5278,7 +5401,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-subscriptions",
@@ -5320,7 +5444,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-permissions",
@@ -5362,7 +5487,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-upload-scheduler",
@@ -5404,7 +5530,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-spell-check",
@@ -5446,7 +5573,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-table-formula",
@@ -5489,7 +5617,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-model-stack",
@@ -5531,7 +5660,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-agent-tools",
@@ -5574,7 +5704,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-agent-threads",
@@ -5617,7 +5748,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-saved-prompts",
@@ -5660,7 +5792,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-share-analytics",
@@ -5702,7 +5835,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-cover-ai",
@@ -5745,7 +5879,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-drawings-ink",
@@ -5787,7 +5922,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-audio-media",
@@ -5829,7 +5965,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-trash-recovery",
@@ -5873,7 +6010,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-share-extension-emails",
@@ -5915,7 +6053,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-image-playground",
@@ -5957,7 +6096,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-connections-management",
@@ -5998,7 +6138,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-drop-placeholder",
@@ -6042,7 +6183,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-multi-block-decoration",
@@ -6086,7 +6228,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-line-block",
@@ -6106,8 +6249,8 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "LineBlock: a styled line/divider block type with variants. Leon uses a plain <hr> with no block model. Acceptance: from a cold start, line / separator block works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
-      "design": "LineBlock: line/divider block type. Leon: hr element only; no line-block model, no style variants.",
+      "function": "A line/divider block type in the block model, with a style picker: solid or dashed, 1px or 2px, in 4 colours (grey, red, green, blue). Leon uses a plain <hr> with no block model; the line must be insertable from the slash menu and deletable like any block. Acceptance: from a cold start, line / separator block works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
+      "design": "A line/divider block type in the block model, with a style picker: solid or dashed, 1px or 2px, in 4 colours (grey, red, green, blue). Leon uses a plain <hr> with no block model; the line must be insertable from the slash menu and deletable like any block.",
       "appearance": "Leon: plain <hr>. The line block has a style picker (solid/dashed, colour); leon uses a plain <hr> with no block model.",
       "connections": [
         "C-block-row"
@@ -6126,7 +6269,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-chat-messages",
@@ -6169,7 +6313,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-chat-shimmer",
@@ -6211,7 +6356,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: optional surface, rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-chat-panels",
@@ -6255,7 +6401,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-bottom-sheet",
@@ -6273,8 +6420,8 @@
         "60fps.design/apps/craft (motion research 2026-12-21)",
         "blakecrosley.com/guides/design/craft (research 2026-12-21)"
       ],
-      "function": "Bottom sheet presentation. Leon uses a centred web modal; no sheet, grabber or snap points. Acceptance: from a cold start, sliding bottom sheets works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
-      "design": "Bottom sheet presentation (mobile OS). Leon: web modal; no sheet, no grabber, no snap points.",
+      "function": "Bottom sheet presentation: a sheet slides up from the bottom edge with a grabber pill, snapping at 40% and 80% of viewport height, dismissing by drag-down or Escape. Leon uses a centred web modal with no sheet, grabber or snap points. Acceptance: from a cold start, sliding bottom sheets works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
+      "design": "Bottom sheet presentation: a sheet slides up from the bottom edge with a grabber pill, snapping at 40% and 80% of viewport height, dismissing by drag-down or Escape. Leon uses a centred web modal with no sheet, grabber or snap points.",
       "appearance": "Leon: centred dialog. The sheet has a grabber and snap points; leon uses a centred dialog with no grabber or snap.",
       "connections": [
         "S-slash-menu",
@@ -6300,7 +6447,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-selection-magnifier",
@@ -6342,7 +6490,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-emoji-picker",
@@ -6360,8 +6509,8 @@
         "help center: Inserting Emoji (support.craft.do)",
         "craft-architecture.md (arch doc — CraftEmoji L2)"
       ],
-      "function": "emoji picker picker: emoji grid with :code: completion. Leon relies on system emoji input. Acceptance: from a cold start, emoji picker works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
-      "design": "emoji picker picker: emoji-code completion. Leon: system emoji input only; no picker, no :code: completion.",
+      "function": "An emoji picker: an 8-column emoji grid in a popover, searchable by name, with :code: autocompletion (typing :sm adds a dropdown of matches). Leon relies on system emoji input only; the picker must render above the text cursor and close on Escape. Acceptance: from a cold start, emoji picker works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
+      "design": "An emoji picker: an 8-column emoji grid in a popover, searchable by name, with :code: autocompletion (typing :sm adds a dropdown of matches). Leon relies on system emoji input only; the picker must render above the text cursor and close on Escape.",
       "appearance": "Leon: type it yourself. The grid is searchable and :code: autocompletes; leon relies on system emoji input only.",
       "connections": [
         "C-text-block",
@@ -6384,7 +6533,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-maps-embed",
@@ -6402,8 +6552,8 @@
         "help center: Embedding Google Maps (support.craft.do)",
         "apps/leon-web/src/BlockView.tsx (embed)"
       ],
-      "function": "Google Maps embed block: live interactive map with pin. Leon degrades to a rich link preview (CMP-14). Acceptance: from a cold start, google maps embed works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
-      "design": "Google Maps embed block. Leon: rich link preview only; no iframe map, no pin. Leon-side: BlockView.tsx:352-357 embed → <a> link card (no iframe). Reference behaviour: Google Maps embed — implement it faithfully, including empty states, error states and keyboard access.",
+      "function": "A Google Maps embed block: a live interactive iframe map, pannable and zoomable, with a single pin at the pasted place. Leon degrades to a rich link preview (CMP-14); the embed must keep the map's own controls and fall back to the link card when the iframe fails to load. Acceptance: from a cold start, google maps embed works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
+      "design": "A Google Maps embed block: a live interactive iframe map, pannable and zoomable, with a single pin at the pasted place. Leon degrades to a rich link preview (CMP-14); the embed must keep the map's own controls and fall back to the link card when the iframe fails to load.",
       "appearance": "Leon: static link card. The map pans and zooms with a pin; leon degrades to a static link card.",
       "connections": [
         "C-embed-link",
@@ -6426,7 +6576,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-bottom-navigator",
@@ -6443,8 +6594,8 @@
         "craft-architecture.md (arch doc)",
         "PRODUCT.md (web + Tauri 2 macOS shell)"
       ],
-      "function": "bottom tab bar: bottom tab bar on tablet/phone. Leon is web top-nav only (platform-na). Acceptance: from a cold start, bottom navigator (mobile os tab bar) works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
-      "design": "bottom tab bar. Leon: web top nav; no bottom navigator. Leon-side: none — sidebar nav only (web + Tauri macOS shell). Reference behaviour: Bottom navigator (mobile OS tab bar) — implement it faithfully, including empty states, error states and keyboard access.",
+      "function": "A bottom tab bar on tablet/phone: 5 tabs (Home, Search, Create, Tasks, More) fixed to the bottom edge, switching the top-level region; the active tab is highlighted. Leon is web top-nav only (platform-na), so the tab bar is a mobile-only surface. Acceptance: from a cold start, bottom navigator (mobile os tab bar) works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
+      "design": "A bottom tab bar on tablet/phone: 5 tabs (Home, Search, Create, Tasks, More) fixed to the bottom edge, switching the top-level region; the active tab is highlighted. Leon is web top-nav only (platform-na), so the tab bar is a mobile-only surface.",
       "appearance": "Leon: none (platform-na). The tab bar switches top-level regions; leon is web top-nav only (platform-na).",
       "connections": [
         "S-app-shell"
@@ -6467,7 +6618,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "C-sub-superscript",
@@ -6507,7 +6659,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-nav-transitions",
@@ -6552,7 +6705,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-gesture-input",
@@ -6596,7 +6750,8 @@
       "rating": 100,
       "deferral": "2026-12-21 — deferred by priority: no journey/verify coverage yet; rides its feature wave.",
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "X-rect-selection",
@@ -6639,7 +6794,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-luki-window",
@@ -6683,7 +6839,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-craft-react",
@@ -6727,7 +6884,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-craft-fonts",
@@ -6771,7 +6929,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-craft-config",
@@ -6815,7 +6974,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-share-sheet",
@@ -6859,7 +7019,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     },
     {
       "id": "F-beautiful-mermaid",
@@ -6903,7 +7064,8 @@
       "carryScore": 100,
       "rating": 100,
       "blindScore": 100,
-      "blindScore2": 100
+      "blindScore2": 100,
+      "soloScore": 100
     }
   ]
 }
