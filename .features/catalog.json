@@ -5194,6 +5194,48 @@
       "soloScore": 100
     },
     {
+      "id": "X-whiteboard-context-menu",
+      "code": "CMP-67",
+      "kind": "component",
+      "name": "Whiteboard canvas context menu (right-click: Paste / Copy as PNG+SVG / Select all / Toggle grid / Snap to objects / Zen mode / Canvas & Shape properties)",
+      "value": 2,
+      "status": "missing",
+      "tier": "required",
+      "deferral": "2026-12-21 — deferred by priority: whiteboard wave — rides SCR-23 (LeonWhiteboard editor window), the largest open required block.",
+      "leon": "None — leon has no whiteboard editor window, so no right-click canvas menu exists.",
+      "journey": [],
+      "verify": [],
+      "sources": [
+        "sweep 59-whiteboard-rect-tool-props.png (2026-12-20: empty-canvas menu, 6 rows)",
+        "sweep 61-whiteboard-shape-context-menu.png (2026-12-20: shape-selected menu, 8 rows)"
+      ],
+      "function": "Right-clicking the canvas opens a dark popover menu. On an EMPTY canvas (sweep 59): Paste (Cmd+V), Select all (Cmd+A), Toggle grid (Cmd+'), Snap to objects (Option+S), Zen mode (Option+Z), Canvas & Shape properties (Option+/). With a SHAPE selected (sweep 61) two export rows appear after Paste: Copy to clipboard as PNG (Shift+Option+C) and Copy to clipboard as SVG (no shortcut). Shortcuts are right-aligned in grey; thin separators divide the rows. Acceptance: from a cold start, whiteboard canvas context menu works end-to-end (1 successful run, 0 console errors); empty state, error state and a full keyboard path are all exercised; the leon citation above is the only place to build it.",
+      "design": "A small dark popover anchored at the right-click point; rows are label + right-aligned shortcut in grey; separators between row groups. (sweep 59/61: rows ~197×32, same metrics as the hamburger popover.)",
+      "appearance": "Dark rounded popover over the canvas; white labels, grey shortcuts (sweep 59, 61).",
+      "connections": [
+        "X-whiteboard-editor",
+        "C-whiteboard-canvas",
+        "X-whiteboard-toolbar",
+        "X-whiteboard-props"
+      ],
+      "location": "Floating over the whiteboard canvas at the right-click point in the appWhiteboard editor window.",
+      "motion": "absent — Leon: whiteboard renders as static svg.wb — no pan/zoom/shape animation; toolbar buttons ride the dead press-scale.design shots). Gap: whole canvas surface motionless.",
+      "review": {
+        "function": false,
+        "design": false,
+        "appearance": false,
+        "location": false,
+        "connections": false,
+        "item": false
+      },
+      "docScore": 100,
+      "carryScore": 100,
+      "rating": 100,
+      "blindScore": 100,
+      "blindScore2": 100,
+      "soloScore": 100
+    },
+    {
       "id": "X-whiteboard-generate",
       "code": "FEAT-38",
       "kind": "feature",
