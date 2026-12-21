@@ -11,8 +11,10 @@
  *                             review verdicts as nested subtasks + gap notes
  *   .features/MAP.md          — value-ranked map: value → leon location → coverage
  *   .features/ITEMS.md        — per-item docs: name, five-field entry with
- *                             verdict glyphs, connections, relative location
- *   .features/review-notes.md — review digest: census, broken connections, gaps
+ *                             verdict glyphs, connections, relative location,
+ *                             and the optional 6th `motion` review field
+ *   .features/review-notes.md — review digest: census, broken connections, gaps,
+ *                             motion census
  *
  * Machine rules (exit 1 on violation):
  *   R1  every entry with status "done" has ≥1 coverage (journey step or verify id)
@@ -25,6 +27,8 @@
  *       derived: missing ⇔ no own field true; done ⇔ item ∧ connections; else partial
  *   R7  review.connections ⇔ every connected entry is non-missing;
  *       every connections[] id resolves to a catalog entry
+ *   R8  every `motion` field (optional 6th entry field) starts with a verdict
+ *       token (feature/gap/absent/n/a) — descriptive review evidence, never derived
  *
  * Usage: bun run features-catalog   (from repo root)
  */
@@ -60,6 +64,7 @@ interface Entry {
   id: string; code?: string; kind: string; name: string; value: number; status: string;
   sources: string[]; leon: string | null; journey: string[]; verify: string[];
   function?: string; design?: string; appearance?: string; connections: string[]; location?: string;
+  motion?: string;
   review?: Review;
 }
 const OWN = ["function", "design", "appearance", "location"] as const;
@@ -98,6 +103,9 @@ for (const e of entries) {
   if (unresolved.length) errors.push(`R7 ${e.id}: unresolved connections: ${unresolved.join(", ")}`);
   const cd = e.connections.every((c) => byId.get(c)!.status !== "missing");
   if (r.connections !== cd) errors.push(`R7 ${e.id}: review.connections ${r.connections} ≠ derived ${cd} (neighbour missing)`);
+  if (e.motion !== undefined && !/^(feature|gap|absent|n\/a) — /.test(e.motion)) {
+    errors.push(`R8 ${e.id}: motion field lacks a verdict token (feature/gap/absent/n/a)`);
+  }
 }
 
 const chip = (e: Entry) =>
@@ -153,7 +161,7 @@ if (journeyGaps.length) {
 
 // ---- ITEMS.md (catalog v2 per-item docs, verdict-aware) -------------------
 const itemKinds: Array<[string, string]> = [["screen", "Screens"], ["component", "Components"], ["feature", "Features"], ["behavior", "Behaviors"]];
-let items = `# Feature item docs — Craft → leon\n\n Generated ${catalog.generated} · ${entries.length} items · each documented with function, design, appearance, connections, and relative location — plus the per-field leon review verdict (✓/✗) and gap notes.\n`;
+let items = `# Feature item docs — Craft → leon\n\n Generated ${catalog.generated} · ${entries.length} items · each documented with function, design, appearance, connections, and relative location — plus the per-field leon review verdict (✓/✗), gap notes, and the optional motion review field.\n`;
 for (const [kind, title] of itemKinds) {
   const rows = entries.filter((e) => e.kind === kind).sort((a, b) => codeOf(a).localeCompare(codeOf(b)));
   if (!rows.length) continue;
@@ -172,6 +180,7 @@ for (const [kind, title] of itemKinds) {
     items += `- **Appearance:** ${v("appearance")} ${e.appearance ?? "—"}${gap("appearance")}\n`;
     items += `- **Connections:** ${v("connections")} ${e.connections.join(", ") || "—"}${missN.length ? ` · unmet: points at missing ${missN.join(", ")}` : ""}${gap("connections")}\n`;
     items += `- **Location:** ${v("location")} ${e.location ?? "—"}${gap("location")}\n`;
+    if (e.motion) items += `- **Motion:** ${e.motion}\n`;
     if (r) {
       const met = FIVE.filter((f) => r[f]).length;
       const unmet = FIVE.filter((f) => !r[f]);
@@ -201,6 +210,11 @@ for (const e of noted) {
   for (const [f, n] of Object.entries(e.review!.notes!)) rn += `  - ${f}: ${n}\n`;
 }
 
+// ---- Motion census (optional 6th field — descriptive review evidence) -------
+const mtok = (t: string) => entries.filter((e) => e.motion?.startsWith(`${t} — `)).length;
+rn += `\n## Motion census (optional 6th field — R8)\n\n`;
+rn += `feature ${mtok("feature")} · gap ${mtok("gap")} · absent ${mtok("absent")} · n/a ${mtok("n/a")} of ${entries.length} entries. The motion field records the leon-vs-Craft motion review (verdict token + evidence); it never feeds status.\n`;
+
 writeFileSync(join(ROOT, ".features/CHECKLIST.md"), cl);
 writeFileSync(join(ROOT, ".features/MAP.md"), map);
 writeFileSync(join(ROOT, ".features/ITEMS.md"), items);
@@ -208,6 +222,7 @@ writeFileSync(join(ROOT, ".features/review-notes.md"), rn);
 
 console.log(`features-catalog: ${entries.length} entries — done ${cnt("done")}, partial ${cnt("partial")}, missing ${cnt("missing")}`);
 console.log(`journeys parsed: ${journeyNames.size} · verify ids seen: ${verifyIds.size} · broken connections: ${broken.length} · gap notes: ${noted.length}`);
+console.log(`motion census: feature ${mtok("feature")} · gap ${mtok("gap")} · absent ${mtok("absent")} · n/a ${mtok("n/a")}`);
 for (const err of errors) console.log(err);
 if (errors.length) process.exit(1);
 console.log("PARITY-CATALOG-OK");
