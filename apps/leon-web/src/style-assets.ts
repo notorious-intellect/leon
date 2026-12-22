@@ -1,6 +1,6 @@
 // style-assets.ts — the vendored idea theme graphics, indexed for the Style
 // tab and the style library. Every path is a real asset harvested from
-// the theme CDN (the URLs embedded in my app idea's DocumentTemplates), served from
+// the theme CDN (the URLs embedded in idea's DocumentTemplates), served from
 // apps/leon-web/public/theme so the UI stays offline-deterministic.
 
 export const BACKDROPS = [
@@ -45,7 +45,7 @@ export const CARD_ASSETS = [
   "collage-card-6.jpeg",
 ].map((f) => "/theme/cards/" + f);
 
-/** Curated style library — my app idea's "All Styles" cards, rebuilt from the
+/** Curated style library — idea's "All Styles" cards, rebuilt from the
  *  vendored graphics. "Tailored Style" is the user's own combination. */
 export interface StyleCard {
   name: string;

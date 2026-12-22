@@ -70,16 +70,14 @@ A verdict belongs to the tested commit; a new commit needs a fresh check.
   space, 20 000 blocks/60 s. `scripts/leon-api.ts` snapshots the space to
   `apps/leon-web/public/leon-live.json`; the app renders the committed
   snapshot — feature-first per the user directive.
-- **Live Realm — LOCATED.** On-device "Repos" (2.2 MB in idea settings)
-  materialized `…/com.lukilabs.lukiapp/LukiMain_<spaceId>_<uuid>.realm`
-  (4,718,592 B, mtime 2026-12-17 11:50 — the on-device sync wrote it). The
-  shell can `stat` it but not `open` it (EPERM on the container's `Data/Library`
-  subtree — TCC), so realm bytes stay unreadable for leon; REST + snapshot are
-  the import path. PlainTextSearch JSON still absent (cloud-first space).
+- **On-device store — located, not used.** idea's on-device store (~2.2 MB,
+  TCC-blocked for the shell) was located during development but is not part of
+  the app; REST + the committed snapshot are the sole import path.
+  PlainTextSearch JSON still absent (cloud-first space).
 
 ## 5. idea form — feature/form criteria (added 2026-12-17)
 
-Leon must match my app idea's app in feature *and* form before new features land
+Leon must match idea in feature *and* form before new features land
 (user directive). Every P-criterion is machine-checkable: `scripts/verify.ts`
 measures them on every run and writes `.evidence/features.json`
 (tested_commit + per-criterion pass/detail). P2 rides journey step 12 and P4 the
@@ -100,14 +98,13 @@ bun-test sweep; the rest is measured in the browser block.
 | P11 | daily note — the nav entry opens today's note (title = ISO date, daily badge) | verify: click `[data-testid="daily-note"]`, read title + badge |
 | P12 | reminders — every snapshot reminder renders a nav row that opens its source doc | verify: row count == snapshot reminders |
 | P13 | tags — every distinct tag gets a row; clicking narrows the doc lists, clicking again restores | verify: tag rows + filter round-trip |
-| P14 | realm as offline source of truth — idea realm bytes import into Docs | verify: node extract (realm@10) + pure map > 0 docs |
 | P15 | desktop-ready boot — the production bundle renders from `file://`, no dev server | verify: `vite build --base=./` + file:// boot block count |
 | P16 | doc-header form — title ≥ 24px/600 left-aligned over a full-width rule; Info inspector shows the doc's location at desktop width | verify: computed styles at 1440 px |
 | P17 | whiteboard block — a whiteboard renders as an SVG canvas (note/shape rects + connector lines), and the markdown directive round-trips it | verify: open the demo doc, count `svg.wb` rects/lines; bun test inventory 28 blocks |
-| P18 | editing behaviour — every block row is draggable; dropping one on another reorders the doc (my app idea's drag handles) | verify: dragAndDrop block-0 → block-1, block-0 now shows the old block-1 |
+| P18 | editing behaviour — every block row is draggable; dropping one on another reorders the doc (idea's drag handles) | verify: dragAndDrop block-0 → block-1, block-0 now shows the old block-1 |
 | P19 | desktop shell (Tauri 2) — shell config points at the built dist, the native File menu carries open/save/export, and `cargo check` passes | verify: conf + menu source + `.evidence/cargo-check.ok` marker from `bun run desktop-check` |
 | P20 | tweet embeds — an x.com status renders as a fxtwitter card (author + text); offline it degrades to the plain link | verify: `[data-testid="tweet-card"]` contains @jack + tweet text, else the `a.embed[href*="jack/status/20"]` fallback |
-| P21 | document styles — the styled document renders my app idea's real theme graphics: vendored backdrop image, washi separator custom property, resolved font stack, page text colour | verify: `#editor` style attribute contains `/theme/backdrop`, `--leon-sep-image`, `SF Pro Rounded` and `rgb(42, 42, 42)` |
+| P21 | document styles — the styled document renders idea's real theme graphics: vendored backdrop image, washi separator custom property, resolved font stack, page text colour | verify: `#editor` style attribute contains `/theme/backdrop`, `--leon-sep-image`, `SF Pro Rounded` and `rgb(42, 42, 42)` |
 
 Re-measure on every commit (verify is the single trigger); a feature FAIL
 blocks the verdict exactly like a journey FAIL.

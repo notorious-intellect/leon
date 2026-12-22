@@ -4,7 +4,7 @@
 // calendar. Everything here is presentational: the App
 // owns state and passes stable callbacks.
 //
-// Sources: my app idea capture 2026-12-18 (right panel tab strip, Style tab
+// Sources: idea capture 2026-12-18 (right panel tab strip, Style tab
 // rows, info panel segments, toolbar pills) + docs.example.com.
 
 import { useMemo, useState, type CSSProperties } from "react";
@@ -212,7 +212,7 @@ export function InfoTab({ doc, location, backlinks, comments, history, starred, 
   const [showHistory, setShowHistory] = useState(false);
   const [review, setReview] = useState<Set<string>>(new Set());
   const [moveOpen, setMoveOpen] = useState(false);
-  // my app idea's `stamp` is a realm sync token ("stamp-demo-0001"), not a date — V8's
+  // idea's `stamp` is a sync token ("stamp-demo-0001"), not a date — V8's
   // lenient parser turns even that into 1/1/2001. Trust it only when it looks
   // like a date; the one real date in the model is `modified`.
   const stampDate = doc.stamp && /^\d/.test(doc.stamp) ? new Date(doc.stamp) : null;
@@ -325,7 +325,7 @@ export function InfoTab({ doc, location, backlinks, comments, history, starred, 
 
 // --- insert / format tabs -----------------------------------------------------
 
-// my app idea's Insert taxonomy (captured 2026-12-19): a searchable, grouped palette.
+// idea's Insert taxonomy (captured 2026-12-19): a searchable, grouped palette.
 // Every item inserts a fresh block, optionally pre-styled — a Card is a page
 // block with textStyle "card", a Task list is a text block with listStyle
 // "task". `key` doubles as the testid suffix, so items that repeat across
@@ -449,7 +449,7 @@ export function InsertTab({ onInsert }: { onInsert: (t: Block["type"], init?: Re
   );
 }
 
-// my app idea's Format panel (captured 2026-12-19): TITLES / CONTENT / GROUPS /
+// idea's Format panel (captured 2026-12-19): TITLES / CONTENT / GROUPS /
 // inline grid / DECORATIONS / COLOR / FONT. Text blocks get the full stack;
 // page blocks get the Groups switch (Page ↔ Card); anything else says so.
 export function FormatTab({ block, onFormat, onPatch }: {
@@ -618,7 +618,7 @@ export function FormatTab({ block, onFormat, onPatch }: {
 // idea parks block actions in a bar at the bottom of the document pane while a
 // block is focused — format buttons for text, and the page/card switch for
 // subpages. LEON keeps the same job over the main pane, on the shared EASE.
-// --- outline navigation (feature: my app idea's sidebar Table of Contents) ---------------
+// --- outline navigation (feature: idea's sidebar Table of Contents) ---------------
 
 /** Strip inline markdown so outline labels read as plain text. */
 function outlinePlain(s: string): string {
@@ -755,9 +755,9 @@ export function FindBar({ onClose, blocks, onReplaceAll }: {
 }
 
 // AttachmentsNav — the document's media and links index (feature
-// X-sidebar-switcher: my app idea's Attachments view lists the doc's images, files
+// X-sidebar-switcher: idea's Attachments view lists the doc's images, files
 // and videos under MEDIA and its smart links under LINKS). Rows jump to their
-// block exactly like outline rows; the grouping is my app idea's, the chrome is
+// block exactly like outline rows; the grouping is idea's, the chrome is
 // LEON's — a persistent section instead of a switcher view.
 export interface AttRow {
   i: number;
@@ -1059,7 +1059,7 @@ export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove }: {
   const [mode, setMode] = useState<"table" | "gallery" | "kanban">("table");
   const [q, setQ] = useState("");
   const members = docIds.map((id) => docs.find((d) => d.id === id)).filter((d): d is Doc => Boolean(d));
-  // my app idea's Drive header carries a search control; LEON filters by title
+  // idea's Drive header carries a search control; LEON filters by title
   // across every view mode (feature X-collection-search).
   const shown = q.trim()
     ? members.filter((m) => m.title.toLowerCase().includes(q.trim().toLowerCase()))

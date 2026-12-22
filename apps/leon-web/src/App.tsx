@@ -4,7 +4,7 @@
 // a galley-margin sheet with click-to-edit
 // WYSIWYG text, "/" slash menu, tabs, find & replace, quick open, settings,
 // templates, publish popover and an assistant panel — plus the four-tab
-// inspector (Insert · Format · Style · Info) that mirrors my app idea's right panel.
+// inspector (Insert · Format · Style · Info) that mirrors idea's right panel.
 //
 // Feature-first (user directive 2026-12-17): the imported idea space is the app's
 // primary content. idea docs arrive from the committed snapshot
@@ -112,7 +112,7 @@ function leonDocsFrom(entries: LeonSnapshot["docs"]): Doc[] {
   return entries.map((e) => ({ ...importLeonDoc(e.block), tags: e.tags ?? [] }));
 }
 
-/** Task markdown carries my app idea's checkbox/quote chrome — sidebar shows text. */
+/** Task markdown carries idea's checkbox/quote chrome — sidebar shows text. */
 function taskLabel(md: string): string {
   return md.replace(/^\s*>\s?/gm, "").replace(/^\s*[-*]\s?\[[ xX]?\]\s?/, "").trim();
 }
@@ -389,7 +389,7 @@ export function App() {
   const allDocs = useMemo(() => [...DOCS, ...leon.docs], [leon.docs, vaultVersion]);
   function allDocsSafe(i: number): string { return allDocs[i]?.id ?? ""; }
 
-  // my app idea's Space Settings → Tags lists the space's tags; the sidebar can
+  // idea's Space Settings → Tags lists the space's tags; the sidebar can
   // narrow the doc lists to one tag at a time. Clicking again clears.
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const shown = (d: Doc) =>
@@ -432,7 +432,7 @@ export function App() {
   }, [blocks]);
 
   // Keyboard: "/" insert menu, ⌘K quick open, ⌘F find, ⌘T today's note,
-  // Esc closes whatever is open (my app idea's shortcut surface).
+  // Esc closes whatever is open.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -509,7 +509,7 @@ export function App() {
     }
   }, [allDocs, pendingOpenId]);
 
-  /** my app idea's Navigation ▸ Daily Note opens today's note; vault doc wins. */
+  /** idea's Navigation ▸ Daily Note opens today's note; vault doc wins. */
   const openDailyNote = () => {
     const d = ensureDailyDoc();
     if (d) setPendingOpenId(d.id);
@@ -581,7 +581,7 @@ export function App() {
     ? styling.__library
     : typeof doc.styling?.themeId === "string" ? doc.styling.themeId : "default";
 
-  // my app idea's Info panel shows a document's location; mirror that reverse lookup.
+  // idea's Info panel shows a document's location; mirror that reverse lookup.
   const docLocation = doc.isDailyNote
     ? "Daily notes"
     : leon.folders.find((f) => (leon.folderDocs[f.id] ?? []).includes(doc.id))?.name
@@ -630,8 +630,8 @@ export function App() {
     ? [...leon.collections, ...localCollections].find((c) => c.id === collectionSel)
     : undefined;
 
-  // "Move to…" (my app idea's Info action): membership lives in an overlay, so my app idea's
-  // imported collections stay read-only; a document belongs to its latest target.
+  // "Move to…" (idea's Info action): membership lives in an overlay, so imported
+  // collections stay read-only; a document belongs to its latest target.
   const moveDocToCollection = (colId: string) => {
     setCollectionMoves((m) => ({ ...m, [doc.id]: colId }));
   };

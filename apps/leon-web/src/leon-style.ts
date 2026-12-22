@@ -1,5 +1,5 @@
 // leon-style.ts — interpret a idea page `styling` object as CSS (feature:
-// my app idea's per-document fontFamily / backgroundColor pairs / backdrop gradients,
+// idea's per-document fontFamily / backgroundColor pairs / backdrop gradients,
 // e.g. GLBR's silent-night theme). Styling arrives verbatim from the idea REST
 // wire (Doc.styling); this is the only place that interprets it.
 

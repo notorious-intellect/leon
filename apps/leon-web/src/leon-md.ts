@@ -7,7 +7,7 @@
 //
 // XSS note (for BlockView's dangerouslySetInnerHTML): every text run passes
 // through esc(); the only unescaped passthroughs are the highlight colour
-// class ([^a-z0-9-] filtered) and link hrefs from the wire, which is my app idea's
+// class ([^a-z0-9-] filtered) and link hrefs from the wire, which is idea's
 // own trusted markdown — no user HTML is ever emitted raw.
 
 const esc = (s: string): string =>

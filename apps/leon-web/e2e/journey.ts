@@ -251,7 +251,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   });
 
   // 15d. Outline section: the first heading row jumps the editor to its block
-  // and carries the focused state (feature X-outline — my app idea's sidebar TOC).
+  // and carries the focused state (feature X-outline — idea's sidebar TOC).
   // The row is located generically: earlier drag-reorder steps shift which
   // block index holds the first heading.
   await step("outline jumps to a heading block", async () => {
@@ -264,7 +264,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(row).toHaveClass(/on/);
   });
 
-  // 15e. Attachments section (feature X-sidebar-switcher — my app idea's Attachments
+  // 15e. Attachments section (feature X-sidebar-switcher — idea's Attachments
   // view): the doc's media and links are indexed under MEDIA/LINKS groups, and
   // a row jumps to its block. Document-agnostic: docs with attachments show
   // rows, docs without show the empty state.
@@ -296,7 +296,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     if (!style.includes("/theme/backdrop")) throw new Error("theme backdrop image missing: " + style);
     if (!style.includes("--leon-sep-image")) throw new Error("washi separator var missing: " + style);
     if (!style.includes("SF Pro Rounded")) throw new Error("rounded font stack missing: " + style);
-    // my app idea's styling pairs pin the text colour; the dark default renders the
+    // idea's styling pairs pin the text colour; the dark default renders the
     // dark half, light the light half — either is a faithful idea render.
     if (!style.includes("rgb(42, 42, 42)") && !style.includes("rgb(232, 232, 232)")) {
       throw new Error("page text colour missing: " + style);
@@ -409,7 +409,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await page.getByTestId("appearance-system").click();
     await page.getByTestId("settings-close").click();
     // System falls back to the OS scheme; the journey browser runs light, so the
-    // styled document must return to my app idea's light text half.
+    // styled document must return to idea's light text half.
     const systemStyle = (await page.locator("#editor").getAttribute("style")) ?? "";
     if (!systemStyle.includes("rgb(42, 42, 42)")) throw new Error("system reset lost light text: " + systemStyle);
   });

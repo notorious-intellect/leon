@@ -29,7 +29,7 @@ interface LeonBlockJson {
 }
 
 const H: Record<string, string> = { Authorization: `Bearer ${key}`, Accept: "application/json" };
-// my app idea's /folders list mixes real folders with these special locations.
+// idea's /folders list mixes real folders with these special locations.
 const SPECIAL = new Set(["unsorted", "daily_notes", "trash", "templates"]);
 
 function countBlocks(b: LeonBlockJson): number {
@@ -63,7 +63,7 @@ for (const it of items) {
   console.log(`  ${it.title} — ${n} block${n === 1 ? "" : "s"}`);
 }
 
-// --- folders + membership (my app idea's sidebar groups docs by folder) ------------
+// --- folders + membership (idea's sidebar groups docs by folder) ------------
 const foldersRes = await getJson<{ items: FolderItem[] }>("/folders");
 const realFolders = (foldersRes?.items ?? []).filter((f) => !SPECIAL.has(f.id));
 const folderDocs: Record<string, string[]> = {};
@@ -89,7 +89,7 @@ const reminders = (await getJson<{ items: unknown[] }>("/reminders"))?.items ?? 
 console.log(`  ${tasks.length} tasks, ${reminders.length} reminders`);
 
 // --- tags (MCP-derived) -----------------------------------------------------
-// my app idea's REST wire carries no per-document tags; the agent-side MCP probe
+// idea's REST wire carries no per-document tags; the agent-side MCP probe
 // records them in apps/leon-web/public/leon-tags.json ({docId: [tag,…]}).
 // Merging keeps tag chips and the Tags nav group alive across refreshes.
 const tagsPath = new URL("../apps/leon-web/public/leon-tags.json", import.meta.url).pathname;
@@ -102,29 +102,6 @@ for (const d of docs) {
   if (t) d.tags = t;
 }
 
-// --- realm-derived offline fields (verify writes .evidence/leon-realm-rows.json)
-// Contributor names, starred docs and daily-note day objects exist only in
-// my app idea's realm, so the snapshot carries whatever the last extraction saw.
-let realmContributors: { name: string; role: string }[] = [];
-let realmStarred: string[] = [];
-let realmDays: string[] = [];
-try {
-  const rowsPath = new URL("../.evidence/leon-realm-rows.json", import.meta.url).pathname;
-  const mod = (await import(
-    new URL("../packages/leon-core/src/realm.ts", import.meta.url).pathname
-  )) as {
-    leonSpaceFromTables: (t: unknown[]) => {
-      contributors: { name: string; role: string }[];
-      starred: string[];
-      days: string[];
-    };
-  };
-  const sp = mod.leonSpaceFromTables(JSON.parse(readFileSync(rowsPath, "utf8")));
-  realmContributors = sp.contributors.map((c) => ({ name: c.name, role: c.role }));
-  realmStarred = sp.starred;
-  realmDays = sp.days;
-} catch { /* realm rows absent (first run before any verify) */ }
-
 const out = {
   fetchedAt: new Date().toISOString(),
   api: base,
@@ -134,9 +111,6 @@ const out = {
   tasks,
   reminders,
   docs,
-  contributors: realmContributors,
-  starred: realmStarred,
-  days: realmDays,
 };
 const pubDir = new URL("../apps/leon-web/public/", import.meta.url).pathname;
 mkdirSync(pubDir, { recursive: true });

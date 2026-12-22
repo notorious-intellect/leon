@@ -14,7 +14,7 @@ Tim on macOS, working over his real idea space.
 
 ## Product Purpose
 
-A local-first document and knowledge app that matches my app idea's document
+A local-first document and knowledge app that matches idea's document
 experience — styling, WYSIWYG editing, daily notes, collections, tasks,
 wiki-links — over the user's own vault. Success means measured coverage
 of idea: every screen, component and feature checked off by machine gates.
@@ -23,7 +23,7 @@ of idea: every screen, component and feature checked off by machine gates.
 
 Feature is measured, not claimed: each surface carries a feature row, a journey
 step or a catalog entry, and a verdict belongs to the tested commit. Real idea
-theme graphics are vendored from my app idea's CDN, never AI-substituted. The vault is
+theme graphics are vendored from idea's CDN, never AI-substituted. The vault is
 the single source of truth — edits, re-imports and backlinks all flow through
 it.
 

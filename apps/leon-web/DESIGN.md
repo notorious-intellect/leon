@@ -1,6 +1,6 @@
 ---
 name: LEON
-description: The Composed Page — a fireside reading room for your vault. Dark-first Ember Night; my app idea's spirit, a new soul.
+description: The Composed Page — a fireside reading room for your vault. Dark-first Ember Night; idea's spirit, a new soul.
 colors:
   primary: "#e8a33d"
   primary-deep: "#b45309"
@@ -31,7 +31,7 @@ typography:
     fontSize: "11px"
     letterSpacing: ".08em"
   theme:
-    # my app idea's per-document theme fonts, applied through the Style inspector —
+    # idea's per-document theme fonts, applied through the Style inspector —
     # vendored graphics, never restyled (The Multiply Rule).
     fontFamily: "System, System-Rounded, System-Serif, System-Mono"
   math:
@@ -215,11 +215,11 @@ layering** (Side < Paper < Lift).
 
 **Outline navigation.** The sidebar's Outline section lists the open document's headings, tasks and subpages — idea parks the same list in the sidebar under a four-tab switcher. Rows are the nav-row template: hover lift, and the focused block's row wears `.on` (lift + inset amber edge), so list and editor never disagree about what is focused. Indentation is 9px + 14px per level (heading level plus `indentationLevel`); task rows wear a `--meta` checkbox glyph; labels are plain-text (inline markdown stripped) and ellipsis-truncated. A click scrolls the editor to the block and carries the edit state with it.
 
-**Collection search.** The collection header carries a filter field that reuses the sidebar's `.search` idiom at 150px — my app idea's Drive header keeps a search control in the same position. Filtering is by title across table, gallery and kanban alike, and the no-match state names the query in Meta ink instead of an empty grid. The only new surface is the width override; the field inherits the search field's typography and hairline.
+**Collection search.** The collection header carries a filter field that reuses the sidebar's `.search` idiom at 150px — idea's Drive header keeps a search control in the same position. Filtering is by title across table, gallery and kanban alike, and the no-match state names the query in Meta ink instead of an empty grid. The only new surface is the width override; the field inherits the search field's typography and hairline.
 
 **Attachments navigation.** The sidebar's Attachments section indexes the open document's attachment-family blocks — images, files and videos under MEDIA, smart links and embeds under LINKS — mirroring the index idea keeps behind the sidebar switcher's paperclip tab. Rows are the nav-row template and jump to their block, so the index and the editor never disagree about what is focused; group labels are 11px Meta uppercase and labels truncate. The only new surfaces are the glyph, the group labels and the empty state.
 
-**Insert tab.** The right panel's Insert tab is the palette: nine groups — SUGGESTED, RICH BLOCKS, COLLECTIONS, NESTED CONTENT, COMPONENTS, SEPARATORS, MEDIA, LISTS, TEXT STYLES — under a search field, every item keyed `insert-<key>`. my app idea's four groups survive; LEON adds COMPONENTS for the exclusive types (each wearing a ✦ badge) and keeps Gallery/Kanban in the sidebar, so the COLLECTIONS group carries a note instead of duplicates. Group labels are the `.info-sep` idiom — 11px Meta uppercase — and items are nav-row buttons. The same items ride the slash menu, which `\` or `/` opens anywhere in the document; an insert always lands after the focused block, because the palette is an insertion surface, not a list of destinations.
+**Insert tab.** The right panel's Insert tab is the palette: nine groups — SUGGESTED, RICH BLOCKS, COLLECTIONS, NESTED CONTENT, COMPONENTS, SEPARATORS, MEDIA, LISTS, TEXT STYLES — under a search field, every item keyed `insert-<key>`. idea's four groups survive; LEON adds COMPONENTS for the exclusive types (each wearing a ✦ badge) and keeps Gallery/Kanban in the sidebar, so the COLLECTIONS group carries a note instead of duplicates. Group labels are the `.info-sep` idiom — 11px Meta uppercase — and items are nav-row buttons. The same items ride the slash menu, which `\` or `/` opens anywhere in the document; an insert always lands after the focused block, because the palette is an insertion surface, not a list of destinations.
 
 **Sidebar sections.** Each sidebar section collapses. The header keeps the nav-row idiom plus a chevron that rotates −90° when shut, and the body collapses through `grid-template-rows` 1fr→0fr over 180ms on the system curve — the row never jumps and the state persists per section (`leon.sec.<id>`). Collapse is the rail's one piece of motion; hover stays a nav-row lift and nothing else in the sidebar animates.
 
@@ -238,7 +238,7 @@ layering** (Side < Paper < Lift).
 
 ### Don't:
 - **Don't** add glow, blur shadows, or halos — depth is hairlines and press (The No-Glow Rule).
-- **Don't** use gradient text; my app idea's highlight hues render as solids.
+- **Don't** use gradient text; idea's highlight hues render as solids.
 - **Don't** round a corner. Zero radius is the form language.
 - **Don't** let the sheet eat the canvas — the column cap is invariant, whatever the measure says.
 - **Don't** put the margin apparatus in the column flow; rails and detents are overlays.

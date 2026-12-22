@@ -136,12 +136,12 @@ body {
 
 /* Outline section rows inherit the .sidebar nav button row template (and its
    .on active state); the tick glyph and empty state are the only extra
-   surface (feature X-outline — my app idea's sidebar Table of Contents). */
+   surface (feature X-outline — idea's sidebar Table of Contents). */
 .outline-tick { margin-right: 6px; color: var(--meta); }
 .outline-empty { padding: 7px 9px; font-size: 11px; }
 /* Attachments section rows reuse the .outline-row template; the glyph, the
    idea-style MEDIA/LINKS group labels and the empty state are the only
-   extra surface (feature X-sidebar-switcher — my app idea's Attachments view). */
+   extra surface (feature X-sidebar-switcher — idea's Attachments view). */
 .att-glyph { margin-right: 6px; color: var(--meta); }
 .att-group {
   padding: 7px 9px 2px; font-family: var(--app); font-size: 11px;
@@ -419,7 +419,7 @@ textarea.edit, .wedit {
 .leon-md a:hover { text-decoration: underline; }
 .callout p { margin: 0.3em 0; }
 
-/* idea <highlight color> palette — gradient-* keep my app idea's hue as a solid;
+/* idea <highlight color> palette — gradient-* keep idea's hue as a solid;
    the gradient-text tell is rationed out of the Composed Page. */
 .hl { border-radius: 0; padding: 0 1px; }
 .hl-gradient-blue { color: #2563eb; }
@@ -438,7 +438,7 @@ textarea.edit, .wedit {
 /* --- layout extras: panels centred with the column; narrow screens --------- */
 .main .panel { max-width: 748px; margin-left: auto; margin-right: auto; padding: 12px 24px 0; }
 
-/* --- info inspector (my app idea's right panel; collapse toggle, P16) -------------
+/* --- info inspector (idea's right panel; collapse toggle, P16) -------------
    The margin apparatus: a ruled rail with detent marks, an ann wash, and mono
    caps — every match, note and control has a home here, the sheet stays clean. */
 .info {
@@ -752,8 +752,8 @@ kbd {
 .app.present .splitter { display: none; }
 
 /* --- idea form round 2: edit chrome, reorder feedback, drive cards -------
-   my app idea's editing state paints the caret-holding block a pale periwinkle and
-   parks block actions in a floating bar at the bottom of the pane; my app idea's
+   idea's editing state paints the caret-holding block a pale periwinkle and
+   parks block actions in a floating bar at the bottom of the pane; its
    drive gives every card its document's own accent rim, soft elevation and a
    rendered preview. Ember answers each with its own materials: a rationed
    amber wash for the active block, the same floating bar over the main pane,

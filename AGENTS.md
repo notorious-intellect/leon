@@ -1,6 +1,6 @@
 # AGENTS.md — leon
 
-A new block-model document app, idea-compatible. Why: `docs/decisions.md`; what is
+A new block-model document & knowledge-base app with inbox/chat feature for AI agents. Why: `docs/decisions.md`; what is
 proven: `docs/success-criteria.md` + `.evidence/verdict.json`.
 
 ## Commands
@@ -14,7 +14,7 @@ bun run verify     # THE trigger: typecheck + test + bench + LOC budget +
                    # playwright journey → .evidence/verdict.json (§3 format)
 bun run dev        # vite dev server for apps/leon-web (:5173, snapshot mode)
 bun run build      # production bundle
-bun scripts/leon-api.ts  # refresh public/leon-live.json from the live idea space
+bun scripts/leon-api.ts
 ```
 
 ## Rules

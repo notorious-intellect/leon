@@ -3,7 +3,7 @@
 // Parse rules (from docs/decisions.md + the test suite):
 //   - indentation is "N spaces = level N" (2 spaces per level), clamped 0..5
 //   - indentationLevel is emitted ONLY when > 0 (level 0 = key absent),
-//     matching my app idea's wire format and the LEON block model
+//     matching idea's wire format and the LEON block model
 //   - paragraphs merge consecutive plain lines; everything else is a block
 //   - %%...%% = unknown/collection block (optionally "unknown:" prefixed)
 //   - ::name:...:: directives; :::accordion[+] title ... ::: = container

@@ -4,11 +4,10 @@ A new block-based document app — the idea document model, built from first
 principles in TypeScript, with more component types and explicit performance
 budgets.
 
-Built against the reference: my app idea **3.7.3** (build 2834, `com.lukilabs.lukiapp`)
-on macOS, the idea REST API + MCP surface, my app idea's local stores as documented
-by the community reference tool, and
-the app binary itself (27 first-party Swift modules, Realm data model, Metal
-rendering stack).
+Built against the reference: idea **3.7.3** (build 2834) on macOS, the idea
+REST API + MCP surface, idea's local stores as documented by the community
+reference tool, and the app binary itself (27 first-party Swift modules, a Realm
+data model, Metal rendering stack).
 
 ## Layout
 
