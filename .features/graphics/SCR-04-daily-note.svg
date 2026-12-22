@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="ui-sans-serif,system-ui,sans-serif">
-<rect x="0" y="0" width="760" height="480" fill="#faf9f7" stroke="#cfc9c0"/>
-<rect x="140" y="0" width="480" height="480" fill="#ece8e2" stroke="#c2bbb1" rx="3"/>
-<text x="147" y="15" font-size="11" fill="#6f6860">canvas</text>
-<rect x="230" y="24" width="300" height="30" fill="#ece8e2" stroke="#c2bbb1" rx="3"/>
-<text x="237" y="39" font-size="11" fill="#6f6860">Today's date title</text>
-<rect x="230" y="60" width="300" height="380" fill="#ece8e2" stroke="#c2bbb1" rx="3"/>
-<text x="237" y="75" font-size="11" fill="#6f6860">auto-created blocks</text>
-</svg>
