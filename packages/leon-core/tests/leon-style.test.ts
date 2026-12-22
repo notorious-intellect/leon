@@ -1,6 +1,6 @@
 // Document-style feature: the real idea style vocabulary (theme backdrops as
 // image refs, washi separators, system font pairs, page text colour).
-// Sources: my app idea DocumentTemplates pageStyleProps + the theme CDN theme CDN.
+// Sources: the reference app's DocumentTemplates pageStyleProps + vendored theme assets.
 import { describe, expect, test } from "bun:test";
 import { leonSeparatorImage, leonSeparatorVars, leonStyle } from "../../../apps/leon-web/src/leon-style.ts";
 
@@ -21,8 +21,8 @@ describe("idea document styles", () => {
     expect(g.backgroundImage).toBe("linear-gradient(to bottom, #e5e4dc, #bec2c2)");
     const solid = leonStyle({ backdrop: { type: "solid", solidColor: "#007558 #007558" } }, false);
     expect(solid.backgroundColor).toBe("#007558");
-    const img = leonStyle({ backdrop: { type: "image", image: { imageUrl: "/theme/backdrop/silk-backdrop.jpeg" } } }, false);
-    expect(img.backgroundImage).toBe('url("/theme/backdrop/silk-backdrop.jpeg")');
+    const img = leonStyle({ backdrop: { type: "image", image: { imageUrl: "/theme/backdrop/stillness-backdrop.jpeg" } } }, false);
+    expect(img.backgroundImage).toBe('url("/theme/backdrop/stillness-backdrop.jpeg")');
     expect(leonStyle({ backdrop: "none" }, false)).toEqual({});
   });
 

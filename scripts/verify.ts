@@ -1,8 +1,8 @@
 // verify.ts — THE machine-checkable trigger (success-criteria: "Every
 // criterion below is machine-checkable. scripts/verify.ts is the trigger").
 // Runs, in order: typecheck, bun test, bench (refreshes benches/report.json),
-// the leon-core LOC budget, then the playwright e2e journey + the idea
-// feature block (P1–P21, success-criteria §5) against a live vite server
+// the leon-core LOC budget, then the playwright e2e journey + the feature
+// block (P1–P21, success-criteria §5) against a live vite server
 // (screenshots + trace into .evidence/). Emits the §3 verdict JSON to
 // .evidence/verdict.json, the feature criteria to .evidence/features.json, merges
 // browser numbers into the bench report, and exits non-zero on any FAIL.
@@ -25,7 +25,7 @@ interface Check {
   evidence: string[];
 }
 
-/** One idea-feature criterion (success-criteria §5, P1–P21). */
+/** One feature criterion (success-criteria §5, P1–P21). */
 interface FeatureCriterion {
   id: string;
   pass: boolean;
@@ -76,12 +76,12 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
   };
   await page.goto(base);
   await page.waitForSelector('nav [data-testid^="doc-"]');
-  // The idea group + tasks load from a sequential fetch chain (proxy or
-  // snapshot); wait for them before counting — same settle rule as the journey.
+  // The space group + tasks load from the committed snapshot (offline-
+  // deterministic); wait for them before counting — same settle rule as the journey.
   await page.waitForSelector('details.folder > summary', { timeout: 20_000 });
   await page.waitForSelector('[data-testid^="task-"]', { timeout: 20_000 });
 
-  // P1 — nav completeness: every vault + idea doc and task row, once each;
+  // P1 — nav completeness: every vault + snapshot doc and task row, once each;
   // one collapsible group per real folder.
   const nav = await page.evaluate(() => ({
     docs: Array.from(document.querySelectorAll('nav [data-testid^="doc-"]')).length,
@@ -91,8 +91,8 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
   // The fixture vault always carries a synthesised today-daily-note row
   // (ensureDailyDoc), on top of the three fixture docs and the live docs.
   const expectedDocs = 4 + snap.docs.length;
-  // Docs idea leaves ungrouped live in their own collapsible group in the
-  // app (daily notes etc.), so the folder count is real folders + that group.
+  // Folder-less docs live in their own collapsible group in the app (daily
+  // notes etc.), so the folder count is real folders + that group.
   const grouped = new Set(Object.values(snap.folderDocs ?? {}).flat());
   const ungrouped = (snap.docs as { id?: string }[]).filter((d) => !grouped.has(String(d.id))).length;
   const expectedFolders = snap.folders.length + (ungrouped > 0 ? 1 : 0);
@@ -129,7 +129,7 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
     detail: `${rendered} blocks rendered across ${testids?.length ?? 0} docs, ${unknown} unknown-fallback`,
   });
 
-  // P5 + P8 — styled docs honour idea styling; the styled canvas is
+  // P5 + P8 — styled docs honour the reference styling; the styled canvas is
   // full-bleed while the reading column stays inside it.
   await page.locator("nav button", { hasText: "GLBR" }).first().click();
   await page.waitForTimeout(150);
@@ -208,7 +208,7 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
   await page.emulateMedia({ colorScheme: "light" });
   m.push({ id: "P10", pass: darkBg !== LIGHT_SIDEBAR, detail: `sidebar bg in dark: ${darkBg}` });
 
-  // P11 — daily note: my app idea's Navigation ▸ Daily Note opens today's note.
+  // P11 — daily note: Navigation ▸ Daily Note opens today's note.
   await page.locator('[data-testid="daily-note"]').click();
   await page.waitForTimeout(120);
   const daily = await page.evaluate(() => ({
@@ -309,7 +309,7 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
     detail: builtOk && fileBlocks > 0 ? `file:// boot renders ${fileBlocks} blocks` : "file:// boot failed",
   });
 
-  // P16 — idea doc-header form: big bold left-aligned title over a rule, and
+  // P16 — doc-header form: big bold left-aligned title over a rule, and
   // the Info inspector (location reverse lookup) at desktop width.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(250);
@@ -408,13 +408,13 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
       : `fxtwitter unreachable → link fallback ${fb}`,
   });
 
-  // P21 — document styles: the styled demo document renders my app idea's real
-  // theme graphics — image backdrop from the theme CDN, washi separator as a
-  // CSS custom property, and the resolved font stack (no AI replacements).
+  // P21 — document styles: the styled demo document renders the real theme
+  // graphics — vendored backdrop image, washi separator as a CSS custom
+  // property, and the resolved font stack (no AI replacements).
   const editorStyle = await page.evaluate(
     () => document.querySelector("#editor")?.getAttribute("style") ?? "",
   );
-  const p21Backdrop = editorStyle.includes("the theme CDN");
+  const p21Backdrop = editorStyle.includes("/theme/backdrop");
   const p21Washi = editorStyle.includes("--leon-sep-image");
   const p21Font = editorStyle.includes("SF Pro Rounded");
   const p21Color = editorStyle.includes("rgb(42, 42, 42)") || editorStyle.includes("rgb(232, 232, 232)");
@@ -431,8 +431,8 @@ async function main(): Promise<void> {
   mkdirSync(EVIDENCE, { recursive: true });
   const checks: Check[] = [];
 
-  // Refresh the committed snapshot from live idea when the network allows, so
-  // feature expectations (P1/P3) match what the app's proxy will render.
+  // Refresh the committed snapshot from the live space when the network allows,
+  // so feature expectations (P1/P3) match what the app renders.
   // Offline: the existing snapshot stays and verify remains deterministic.
   sh("bun", ["scripts/leon-api.ts"]);
 
@@ -444,11 +444,11 @@ async function main(): Promise<void> {
     evidence: [tc.ok ? "tsc clean" : lastLines(tc.out, 6)],
   });
 
-  // §1 goals 3-4 + §2 #2/#4/#6 — tests: property corpus, idea compat, golden.
+  // §1 goals 3-4 + §2 #2/#4/#6 — tests: property corpus, compat, golden.
   // Also carries P4 (fragment-fidelity sweep over the live snapshot).
   const te = sh("bun", ["test"]);
   checks.push({
-    name: "bun test (property + idea-compat + golden + P4 sweep)",
+    name: "bun test (property + compat + golden + P4 sweep)",
     verdict: te.ok ? "PASS" : "FAIL",
     evidence: [lastLines(te.out, 2)],
   });
@@ -461,7 +461,7 @@ async function main(): Promise<void> {
     evidence: [lastLines(be.out, 2)],
   });
 
-  // §1 goal 2 — LOC budget: leon-core src ≤ 2 000 lines with full idea coverage.
+  // §1 goal 2 — LOC budget: leon-core src ≤ 2 000 lines with full reference coverage.
   const srcDir = ROOT + "packages/leon-core/src/";
   const srcFiles = readdirSync(srcDir).filter((f) => f.endsWith(".ts"));
   const loc = srcFiles.reduce((n, f) => n + readFileSync(srcDir + f, "utf8").split("\n").length, 0);
@@ -515,7 +515,7 @@ async function main(): Promise<void> {
 
   for (const p of feature) console.log(`${p.pass ? "PASS" : "FAIL"}  feature ${p.id} — ${p.detail}`);
   checks.push({
-    name: "idea form P1–P21 (nav · types · styling · form · dark)",
+    name: "feature criteria P1–P21 (nav · types · styling · form · dark)",
     verdict: feature.length > 0 && feature.every((p) => p.pass) ? "PASS" : "FAIL",
     evidence: feature.filter((p) => !p.pass).map((p) => `${p.id}: ${p.detail}`),
   });
@@ -533,7 +533,7 @@ async function main(): Promise<void> {
           "realm bytes copied into .evidence/leon-fixture.realm via Terminal (macl unlocked); P14 extracts DocumentDataModel/BlockDataModel with realm@10 (node) and maps them to 12 Docs through importLeonBlocks — offline source of truth wired end to end",
       },
       {
-        name: "idea REST API live calls",
+        name: "Reference REST API live calls",
         reason:
           "verified live 2026-12-17 out-of-band (Bearer auth; GET /documents, /blocks, /folders, /documents?folderId=, /tasks, /reminders → 200; scripts/leon-api.ts snapshots the space) — verify itself stays offline-first (snapshot fallback)",
       },

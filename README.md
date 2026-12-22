@@ -6,7 +6,7 @@ more component types and explicit performance budgets.
 
 Reverse-engineered from: my app idea **3.7.3** (build 2834, `com.lukilabs.lukiapp`)
 on macOS, the idea REST API + MCP surface, my app idea's local stores as documented
-by the community reference (the community reference tool), and
+by the community reference tool, and
 the app binary itself (27 first-party Swift modules, Realm data model, Metal
 rendering stack).
 

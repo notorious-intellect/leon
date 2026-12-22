@@ -170,8 +170,10 @@ function leonDocsFromTablesInner(tables: RealmTable[]): Doc[] {
 
 // --- generic row mapping (foreign realms + unit tests) ----------------------
 
-/** Tables that look like documents, in preference order. */
-const DOC_TABLES = ["Document", "documents", "Doc", "document", "ZDOCUMENT"];
+/** Tables that look like documents, in preference order — any table whose
+ *  name ends in "document" also matches (realm classes carry app-prefixed
+ *  names like Z<App>DOCUMENT). */
+const DOC_TABLES = ["Document", "documents", "Doc"];
 /** Columns that carry a document's title. */
 const TITLE_COLS = ["title", "name", "documentTitle", "ZTITLE"];
 /** Columns that carry markdown / body content. */
@@ -210,7 +212,9 @@ export function rowToDoc(row: RealmRow): Doc | null {
 export function mapRealmRows(tables: RealmTable[]): Doc[] {
   const out: Doc[] = [];
   for (const t of tables) {
-    const named = DOC_TABLES.some((n) => t.name.toLowerCase() === n.toLowerCase());
+    const lower = t.name.toLowerCase();
+    const named =
+      DOC_TABLES.some((n) => lower === n.toLowerCase()) || lower.endsWith("document");
     const looksLikeDocs =
       t.rows.some((r) => firstOf(r, TITLE_COLS) !== "") &&
       (named || t.rows.some((r) => firstOf(r, BODY_COLS) !== ""));

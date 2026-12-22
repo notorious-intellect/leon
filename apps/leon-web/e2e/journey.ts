@@ -1,6 +1,8 @@
 // e2e/journey.ts — end-to-end user journey against the dev server.
 // Run via `bun run verify` (scripts/verify.ts starts vite + calls this).
 
+import { readFileSync } from "node:fs";
+
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { type Block, serializeMarkdown } from "@leon/core";
@@ -16,6 +18,20 @@ declare global {
 }
 
 const BASE = process.env.LEON_E2E_URL ?? "http://localhost:5173";
+
+// Steps 11/12/28/29 derive their expectations from the committed snapshot
+// (scripts/leon-api.ts regenerates it) instead of literal titles: the first
+// task's location is the document they open and search for.
+function snapshotTaskDocTitle(): string {
+  try {
+    const snap = JSON.parse(
+      readFileSync(new URL("../public/leon-live.json", import.meta.url), "utf8"),
+    ) as { tasks?: { location?: { title?: string } }[] };
+    return snap.tasks?.find((t) => t.location?.title)?.location?.title ?? "";
+  } catch {
+    return "";
+  }
+}
 
 interface Snap {
   blocks: Block[];
@@ -146,9 +162,9 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("ann-count")).toHaveText(blocks.length + (blocks.length === 1 ? " block" : " blocks"));
   });
 
-  // 11. The live idea space renders: the nav grows a leon group (dev proxy
-  // or committed snapshot — either way the first leon doc opens like any
-  // other: chip matches, blocks render, styling applies).
+  // 11. The space renders: the nav grows a leon group from the committed
+  // snapshot — the first leon doc opens like any other: chip matches,
+  // blocks render, styling applies.
   await step("leon space doc opens", async () => {
     const leonBtn = page.locator('nav [data-testid^="doc-"]').nth(3);
     await expect(leonBtn).toBeVisible();
@@ -159,12 +175,19 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   });
 
   // 12. Sidebar tasks (idea form): the space's tasks render in the nav and
-  // clicking one opens its source document.
+  // clicking one opens its source document. The expected title comes from the
+  // committed snapshot — never a literal.
+  const taskDocTitle = snapshotTaskDocTitle();
+  const taskDocWord =
+    taskDocTitle
+      .split(/\s+/)
+      .filter((w) => w.length > 1)
+      .sort((a, b) => b.length - a.length)[0] ?? taskDocTitle;
   await step("sidebar tasks open their source doc", async () => {
     const task = page.locator('[data-testid^="task-"]').first();
     await expect(task).toBeVisible();
     await task.click();
-    await expect(page.locator(".doc-meta strong")).toContainText("Leon Handbook");
+    await expect(page.locator(".doc-meta strong")).toContainText(taskDocTitle);
   });
 
   // 13. Tweet embeds render as fxtwitter cards (P20 value inside a journey).
@@ -270,7 +293,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   // 17. Document styles: real idea theme graphics (backdrop, washi, fonts).
   await step("document styles render backdrop, washi, fonts", async () => {
     const style = (await page.locator("#editor").getAttribute("style")) ?? "";
-    if (!style.includes("the theme CDN")) throw new Error("theme backdrop image missing: " + style);
+    if (!style.includes("/theme/backdrop")) throw new Error("theme backdrop image missing: " + style);
     if (!style.includes("--leon-sep-image")) throw new Error("washi separator var missing: " + style);
     if (!style.includes("SF Pro Rounded")) throw new Error("rounded font stack missing: " + style);
     // my app idea's styling pairs pin the text colour; the dark default renders the
@@ -368,9 +391,9 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   await step("quick open jumps between documents", async () => {
     await page.keyboard.press("Control+k");
     await expect(page.getByTestId("quick-open")).toBeVisible();
-    await page.getByTestId("quick-input").fill("Handbook");
+    await page.getByTestId("quick-input").fill(taskDocWord);
     await page.locator(".quick-list button").first().click();
-    await expect(page.locator(".doc-meta strong")).toContainText("Handbook");
+    await expect(page.locator(".doc-meta strong")).toContainText(taskDocWord);
   });
 
   // 23. Settings appearance override recolors the editor (dark text half).
@@ -494,7 +517,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
 
   // 28. Sidebar search narrows the document lists.
   await step("sidebar search filters documents", async () => {
-    await page.getByTestId("search-input").fill("Handbook");
+    await page.getByTestId("search-input").fill(taskDocWord);
     const rows = await page.locator('[data-testid^="doc-"]').count();
     if (rows !== 1) throw new Error("search left " + rows + " doc rows");
     await page.getByTestId("search-input").fill("");
@@ -506,12 +529,12 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     const impArea = page.getByTestId("import-area");
     if (!(await impArea.isVisible())) await page.getByTestId("import-toggle").click();
     await page.getByTestId("import-area").fill(
-      "# Links\n\nSee [[Leon Handbook 📖]] below.\n\n```mermaid\ngraph TD\n  A[Start] --> B[Done]\n```\n",
+      "# Links\n\nSee [[" + taskDocTitle + "]] below.\n\n```mermaid\ngraph TD\n  A[Start] --> B[Done]\n```\n",
     );
     await page.getByTestId("reimport-btn").click();
     await expect(page.getByTestId("mermaid-svg")).toBeVisible();
     await page.locator(".wikilink").first().click();
-    await expect(page.locator(".doc-meta strong")).toContainText("Handbook");
+    await expect(page.locator(".doc-meta strong")).toContainText(taskDocWord);
     await page.getByTestId("panel-tab-info").click();
     await expect(page.getByTestId("info-tab")).toContainText("Backlinks · 1"); // the re-imported doc links here
   });
