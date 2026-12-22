@@ -2136,3 +2136,47 @@ button.rem-row:hover { background: var(--lift); }
 @media (prefers-reduced-motion: reduce) {
   .exp-modal .exp-row, .exp-chip { animation: none; }
 }
+
+/* --- SCR-20 — toolbar appearance: Share lock + presence dot, floating
+   assistant pill ------------------------------------------------------------
+   idea's doc toolbar carries a lock on Share that signals the doc's
+   visibility state and a presence dot echoing the collaborator stack; the
+   assistant leaves the toolbar for a floating pill with a coloured ring over
+   the canvas's bottom-right corner. Motion rides the house language: the
+   pill reveals once on @keyframes wb-ctx-in (160ms), hover lifts 140ms,
+   press scales .96; prefers-reduced-motion kills the reveal. */
+.doc-toolbar .share { position: relative; }
+.share-lock { margin-right: 6px; font-size: 11px; }
+.share-dot {
+  position: absolute; top: -3px; right: -3px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--accent); border: 2px solid var(--paper);
+}
+.assistant-pill {
+  position: fixed; right: 18px; bottom: 18px; z-index: 30;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--lift);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .35);
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; padding: 0;
+  animation: wb-ctx-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.assistant-pill .pill-ring {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 2px solid var(--accent); color: var(--accent);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; line-height: 1;
+  transition: background 140ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.assistant-pill.on { border-color: var(--accent); }
+.assistant-pill.on .pill-ring { background: var(--accent); color: var(--chk); }
+@media (hover: hover) and (pointer: fine) {
+  .assistant-pill:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0, 0, 0, .4); }
+  .assistant-pill:active { transform: scale(0.96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-pill { animation: none; }
+}

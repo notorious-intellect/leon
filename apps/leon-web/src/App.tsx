@@ -458,6 +458,9 @@ export function App() {
   const [migIdx, setMigIdx] = useState<number | null>(null);
   const migCreateRef = useRef<HTMLButtonElement>(null);
   const [publishOpen, setPublishOpen] = useState(false);
+  // SCR-20 — publish marks a doc visible for the session: the toolbar
+  // Share lock opens for published docs (idea's visibility signal).
+  const [publishedIds, setPublishedIds] = useState<string[]>([]);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [darkOverride, setDarkOverride] = useState<boolean | null>(true);
   // Spell check (FEAT-46): persisted like measure — the text editor reads
@@ -1362,14 +1365,6 @@ export function App() {
             </span>
             <button
               className="round"
-              data-testid="assistant-btn"
-              title="Assistant"
-              onClick={() => setAssistantOpen((v) => !v)}
-            >
-              ✦
-            </button>
-            <button
-              className="round"
               data-testid="info-toggle"
               title="Toggle info panel"
               onClick={() => setInfoOpen((v) => !v)}
@@ -1381,10 +1376,31 @@ export function App() {
               data-testid="info-share"
               onClick={() => setPublishOpen((v) => !v)}
             >
+              {/* SCR-20 — the lock signals the doc's visibility state:
+                  closed until Publish marks it published this session. */}
+              <span className="share-lock" data-testid="share-lock" aria-hidden="true">
+                {publishedIds.includes(doc.id) ? "🔓" : "🔒"}
+              </span>
               Share
+              {/* Presence echo — the avatars stack always renders at least
+                  the owner fallback, so the dot stays lit; it names real
+                  collaborators whenever the snapshot carries them. */}
+              <span className="share-dot" data-testid="share-dot" title="Collaborators" />
             </button>
           </span>
         </div>
+        {/* SCR-20 — the assistant leaves the toolbar for idea's floating
+            pill (coloured-ring logo) over the canvas's bottom-right
+            corner; the journey keeps the assistant-btn testid. */}
+        <button
+          className={"assistant-pill" + (assistantOpen ? " on" : "")}
+          data-testid="assistant-btn"
+          aria-pressed={assistantOpen}
+          title="Assistant"
+          onClick={() => setAssistantOpen((v) => !v)}
+        >
+          <span className="pill-ring" aria-hidden="true">✦</span>
+        </button>
         <div className="doc-meta">
           {/* SCR-04 — daily notes carry their dated chrome: the blue
               "Today," heading plus a < date > stepper that opens (or
@@ -1894,7 +1910,12 @@ export function App() {
           </div>
         ) : null;
       })()}
-      <PublishPopover open={publishOpen} docTitle={doc.title} onClose={() => setPublishOpen(false)} />
+      <PublishPopover
+        open={publishOpen}
+        docTitle={doc.title}
+        onClose={() => setPublishOpen(false)}
+        onPublished={() => setPublishedIds((s) => (s.includes(doc.id) ? s : [...s, doc.id]))}
+      />
       <AssistantPanel open={assistantOpen} blocks={blocks} onClose={() => setAssistantOpen(false)} />
     </div>
   );

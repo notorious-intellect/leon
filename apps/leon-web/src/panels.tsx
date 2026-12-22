@@ -1147,7 +1147,7 @@ export function DrawingModal({ open, block, onPatch, onClose }: {
 
 // --- share / publish -----------------------------------------------------------
 
-export function PublishPopover({ open, docTitle, onClose }: { open: boolean; docTitle: string; onClose: () => void }) {
+export function PublishPopover({ open, docTitle, onClose, onPublished }: { open: boolean; docTitle: string; onClose: () => void; onPublished?: () => void }) {
   const [web, setWeb] = useState(true);
   const [password, setPassword] = useState("");
   const slug = docTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -1170,7 +1170,9 @@ export function PublishPopover({ open, docTitle, onClose }: { open: boolean; doc
         placeholder="Password (optional)"
         onChange={(e) => setPassword(e.target.value)}
       />
-      <button className="done" data-testid="publish-done" onClick={onClose}>Done</button>
+      {/* SCR-20 — Done is the publish act: it marks the doc visible so the
+          toolbar Share lock opens for the session. */}
+      <button className="done" data-testid="publish-done" onClick={() => { onPublished?.(); onClose(); }}>Done</button>
         </motion.div>
       )}
     </AnimatePresence>
