@@ -402,18 +402,23 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
   });
 
   // P19 — desktop shell: the Tauri config points the shell at the built dist
-  // and the native File menu (open/save/export) exists. The cargo-check
-  // verdict is a marker written by `bun run desktop-check` (cargo is slow;
-  // verify stays fast) — a missing marker fails the criterion.
+  // and the native menu bar (CMP-49) carries all seven idea menus — File /
+  // Edit / Format / View / Navigation / Window / Help — with the open/save/
+  // export bridge ids intact. The cargo-check verdict is a marker written by
+  // `bun run desktop-check` (cargo is slow; verify stays fast) — a missing
+  // marker fails the criterion.
   const conf = readFileSync(ROOT + "apps/leon-desktop/src-tauri/tauri.conf.json", "utf8");
   const shell = readFileSync(ROOT + "apps/leon-desktop/src-tauri/src/main.rs", "utf8");
   const confOk = conf.includes('"frontendDist": "../../leon-web/dist"');
-  const menuOk = ["open", "save", "export"].every((id) => shell.includes(`with_id("${id}"`));
+  const menuOk =
+    ["open", "save", "export"].every((id) => shell.includes(`with_id("${id}"`)) &&
+    ["File", "Edit", "Format", "View", "Navigation", "Window", "Help"].every((n) =>
+      shell.includes(`SubmenuBuilder::new(app, "${n}")`));
   const cargoOk = existsSync(EVIDENCE + "cargo-check.ok");
   m.push({
     id: "P19",
     pass: confOk && menuOk && cargoOk,
-    detail: `tauri conf→dist ${confOk}, File menu ${menuOk}, cargo check marker ${cargoOk}`,
+    detail: `tauri conf→dist ${confOk}, menu bar ${menuOk}, cargo check marker ${cargoOk}`,
   });
 
   // P20 — tweet cards: an x.com status embed renders as a fxtwitter card

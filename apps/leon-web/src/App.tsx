@@ -529,8 +529,12 @@ export function App() {
   const sideW = () => document.querySelector<HTMLElement>(".sidebar")?.getBoundingClientRect().width ?? 244;
   const infoW = () => document.querySelector<HTMLElement>(".info")?.getBoundingClientRect().width ?? 260;
 
-  // Tauri desktop shell: the native File menu drives open/save through two
-  // events; both are inert in a plain browser (no __TAURI_INTERNALS__).
+  // Tauri desktop shell: the native menu bar (CMP-49) drives open/save through
+  // two events and routes every other row through menuRouteRef; all of it is
+  // inert in a plain browser (no __TAURI_INTERNALS__).
+  /** CMP-49 — the native menu bar's router (routeMenu below); the ref keeps
+   *  the listener effect deps-free, the house pattern. */
+  const menuRouteRef = useRef<(id: string) => void>(() => {});
   const blocksRef = useRef<Block[]>([]);
   useEffect(() => { blocksRef.current = blocks; }, [blocks]);
   useEffect(() => {
@@ -547,7 +551,10 @@ export function App() {
         const u2 = await listen("leon://save", () => {
           void invoke("save_markdown", { content: serializeMarkdown(blocksRef.current) });
         });
-        un = () => { u1(); u2(); };
+        const u3 = await listen<{ id: string }>("leon://menu", (e) => {
+          menuRouteRef.current(e.payload.id);
+        });
+        un = () => { u1(); u2(); u3(); };
       } catch { /* not the tauri shell */ }
     })();
     return () => un?.();
@@ -844,6 +851,109 @@ export function App() {
     downloadText("daily-notes.md", inRange.map((d) => "# " + d.title + "\n\n" + serializeMarkdown(d.blocks)).join("\n\n"));
     setWsMenuOpen(false);
   };
+
+  // CMP-49 — the tab list + focus ride to the shell so the Window ▸ Documents
+  // checkmarks can track the web app's tabs. Inert in a plain browser.
+  useEffect(() => {
+    if (!("__TAURI_INTERNALS__" in window)) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { emit } = await import("@tauri-apps/api/event");
+        if (cancelled) return;
+        void emit("leon://docs", allDocs.map((d) => ({ id: d.id, title: d.title })));
+        const focused = allDocs[docIdx]?.id;
+        if (focused !== undefined) void emit("leon://tab", { id: focused });
+      } catch { /* not the tauri shell */ }
+    })();
+    return () => { cancelled = true; };
+  }, [allDocs, docIdx]);
+
+  /** CMP-49 — the native menu bar's command router. Rows with a real seam
+   *  ride one; the rest (window ops, dialogs, URLs) run in the Tauri shell,
+   *  and the no-ops are documented in the catalogue entry. */
+  const cycleTab = (dir: number) => {
+    if (allDocs.length < 2) return;
+    openDoc((docIdx + dir + allDocs.length) % allDocs.length);
+  };
+  const openNextTab = () => {
+    const next = allDocs.find((d) => !tabOrder.includes(d.id));
+    if (next !== undefined) openDocById(next.id);
+  };
+  const copyDeeplink = (md: boolean) => {
+    void navigator.clipboard.writeText(md ? serializeMarkdown(blocks) : `#${docIdRef.current}`);
+  };
+  const menuFormat = (patch: Record<string, unknown>) => {
+    if (editing !== null) patchBlockAt(editing, patch);
+  };
+  const routeMenu = (id: string) => {
+    switch (id) {
+      case "new-tab": openNextTab(); break;
+      case "quick-open": setQuickOpen(true); break;
+      case "new-task": setTasksView(true); break;
+      case "copy-deeplink": copyDeeplink(false); break;
+      case "copy-md-deeplink": copyDeeplink(true); break;
+      case "copy-as-md": void navigator.clipboard.writeText(serializeMarkdown(blocks)); break;
+      case "print": window.print(); break;
+      case "find": setFindOpen(true); break;
+      case "use-selection-search": setFindOpen(true); break;
+      case "duplicate": document.querySelector<HTMLElement>('[data-testid="bt-dup"]')?.click(); break;
+      case "delete": document.querySelector<HTMLElement>('[data-testid="bm-del"]')?.click(); break;
+      case "move-down": document.querySelector<HTMLElement>('[data-testid="ebar-move-down"]')?.click(); break;
+      case "group": document.querySelector<HTMLElement>('[data-testid="wb-group"]')?.click(); break;
+      case "ungroup": document.querySelector<HTMLElement>('[data-testid="wb-ungroup"]')?.click(); break;
+      case "remind-tomorrow": setRemindersView(true); break;
+      case "remind-next-week": setRemindersView(true); break;
+      case "fmt-title": menuFormat({ textStyle: "h1" }); break;
+      case "fmt-subtitle": menuFormat({ textStyle: "h2" }); break;
+      case "fmt-heading": menuFormat({ textStyle: "h3" }); break;
+      case "fmt-strong": menuFormat({ textStyle: "h4" }); break;
+      case "fmt-body": menuFormat({ textStyle: undefined }); break;
+      case "fmt-caption": menuFormat({ textStyle: "caption" }); break;
+      case "fmt-page": menuFormat({ textStyle: "page" }); break;
+      case "fmt-card": menuFormat({ textStyle: "card" }); break;
+      case "fmt-clear": menuFormat({ textStyle: undefined, listStyle: undefined, decorations: [] }); break;
+      case "fmt-bullet": menuFormat({ listStyle: "bullet" }); break;
+      case "fmt-numbered": menuFormat({ listStyle: "numbered" }); break;
+      case "fmt-task": menuFormat({ listStyle: "task" }); break;
+      case "fmt-toggle": menuFormat({ listStyle: "toggle" }); break;
+      case "fmt-callout": menuFormat({ decorations: ["callout"] }); break;
+      case "fmt-quote": menuFormat({ decorations: ["quote"] }); break;
+      case "indent-in": case "indent-out": {
+        if (editing !== null) {
+          const cur = blocks[editing]?.indentationLevel ?? 0;
+          patchBlockAt(editing, { indentationLevel: id === "indent-in" ? cur + 1 : Math.max(0, cur - 1) });
+        }
+        break;
+      }
+      case "sidebar": setSideOpen((v) => !v); break;
+      case "focus-mode": setPresent((v) => !v); break;
+      case "present": setPresent((v) => !v); break;
+      case "tab-bar": setShowTabBar((v) => !v); break;
+      case "nav-back": document.querySelector<HTMLElement>('[data-testid="toolbar-back"]')?.click(); break;
+      case "nav-all-docs": setSideOpen(true); break;
+      case "nav-tasks": setTasksView(true); break;
+      case "nav-calendar": setCalendarOpen(true); break;
+      case "nav-daily": openDailyNote(); break;
+      case "next-tab": cycleTab(1); break;
+      case "prev-tab": cycleTab(-1); break;
+      case "help-shortcuts": setSettingsView(true); break;
+      case "help-md-shortcuts": setSettingsView(true); break;
+      case "help-sync-error": setSettingsView(true); break;
+      default: break; // honest no-ops, documented in the catalogue entry
+    }
+  };
+  menuRouteRef.current = routeMenu;
+  // The router also rides a window CustomEvent so the probe (and any in-page
+  // chrome) can drive the menu bar without the Tauri shell.
+  useEffect(() => {
+    const onMenu = (e: Event) => {
+      const detail = (e as CustomEvent<{ id?: string }>).detail;
+      if (typeof detail?.id === "string") menuRouteRef.current(detail.id);
+    };
+    window.addEventListener("leon://menu", onMenu);
+    return () => window.removeEventListener("leon://menu", onMenu);
+  }, []);
 
   /** SCR-04 — the date stepper: open (or create) the neighbour day's note. */
   const stepDaily = (delta: number) => {

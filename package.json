@@ -14,7 +14,7 @@
     "build": "cd apps/leon-web && vite build",
     "verify": "bun scripts/verify.ts",
     "bench": "bun benches/run.ts",
-    "desktop-check": "cd apps/leon-desktop/src-tauri && ~/.cargo/bin/cargo check --quiet && touch ../../.evidence/cargo-check.ok && echo CARGO-CHECK-OK",
+    "desktop-check": "cd apps/leon-desktop/src-tauri && ~/.cargo/bin/cargo check --quiet && touch ../../../.evidence/cargo-check.ok && echo CARGO-CHECK-OK",
     "desktop": "cd apps/leon-desktop/src-tauri && ~/.cargo/bin/cargo run",
     "desktop-dev": "cd apps/leon-web && (curl -sf http://localhost:5173 >/dev/null 2>&1 || nohup bun run dev >/tmp/leon-vite.log 2>&1 & sleep 2) && cd ../leon-desktop/src-tauri && ~/.cargo/bin/cargo run"
   },
