@@ -419,6 +419,10 @@ export function App() {
   // SCR-23 — whiteboard editor window (in-app overlay; indexes the same block list).
   const [wbOpen, setWbOpen] = useState(false);
   const [wbIdx, setWbIdx] = useState<number | null>(null);
+  // FEAT-37 — legacy whiteboard migration dialog: the legacy block index
+  // asking to be updated (null = closed).
+  const [migIdx, setMigIdx] = useState<number | null>(null);
+  const migCreateRef = useRef<HTMLButtonElement>(null);
   const [publishOpen, setPublishOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [darkOverride, setDarkOverride] = useState<boolean | null>(true);
@@ -893,6 +897,41 @@ export function App() {
     setBlocks((bs) => bs.map((b, j) => (j === i ? ({ ...b, ...patch } as Block) : b)));
   };
 
+  // FEAT-37 — "Create new version": a current-framework copy of a legacy
+  // board, spliced in directly below the original. The original keeps its
+  // legacy flag (and its Update Needed label) as a reference; the copy
+  // carries every element across and opens straight into the editor.
+  const createWhiteboardVersion = (i: number) => {
+    setBlocks((bs) => {
+      const src = bs[i];
+      if (!src || src.type !== "whiteboard") return bs;
+      const { legacy: _drop, ...rest } = src;
+      const copy = { ...rest, id: newId(), elements: src.elements.map((e) => ({ ...e })) };
+      const out = bs.slice();
+      out.splice(i + 1, 0, copy);
+      return out;
+    });
+    bumpVault();
+  };
+
+  // FEAT-37 — the dialog's primary action takes focus once the dialog is
+  // up, deferred by rAF (the dialog mounts during a pointerdown sequence).
+  useEffect(() => {
+    if (migIdx === null) return;
+    const raf = requestAnimationFrame(() => migCreateRef.current?.focus());
+    return () => cancelAnimationFrame(raf);
+  }, [migIdx]);
+
+  // FEAT-37 — Escape cancels from anywhere: the rAF focus deferral means
+  // a keypress right after the dialog opens may not land inside it yet,
+  // so the window carries the handler too (idempotent with the dialog's).
+  useEffect(() => {
+    if (migIdx === null) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); setMigIdx(null); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [migIdx]);
+
   const createFromTemplate = (title: string, markdown: string) => {
     const d: Doc = {
       id: "tpl-" + newId(), title, tags: ["template"],
@@ -1315,7 +1354,12 @@ export function App() {
                       b.type === "drawing"
                         ? () => { setDrawingIdx(i); setDrawingOpen(true); }
                         : b.type === "whiteboard"
-                          ? () => { setWbIdx(i); setWbOpen(true); }
+                          ? () => {
+                            // FEAT-37 — a legacy board asks first: the
+                            // migration dialog gates the editor.
+                            if (b.legacy === true) setMigIdx(i);
+                            else { setWbIdx(i); setWbOpen(true); }
+                          }
                           : undefined
                     }
                   />
@@ -1586,6 +1630,42 @@ export function App() {
             onPatch={(elements) => { if (wbIdx !== null) patchBlockAt(wbIdx, { elements }); }}
             onClose={() => setWbOpen(false)}
           />
+        ) : null;
+      })()}
+      {/* FEAT-37 — legacy whiteboard migration: the only two actions are
+          Create new version (a current-framework copy directly below the
+          original) and Cancel. Escape cancels; Create takes focus on open
+          so the keyboard path is a single Enter. */}
+      {(() => {
+        const mb = migIdx !== null ? blocks[migIdx] : undefined;
+        return mb && mb.type === "whiteboard" && mb.legacy === true ? (
+          <div className="wb-mig-scrim" data-testid="wb-migrate" onClick={() => setMigIdx(null)}>
+            <div
+              className="wb-mig-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Update legacy whiteboard"
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); setMigIdx(null); } }}
+            >
+              <h2 className="wb-mig-title">This whiteboard needs an update</h2>
+              <p className="wb-mig-body">
+                It was made with the previous whiteboard framework. Create a new version to copy
+                every item into the current framework — the original stays below as a reference.
+              </p>
+              <div className="wb-mig-actions">
+                <button type="button" className="wb-mig-btn" data-testid="wb-migrate-cancel"
+                  onClick={() => setMigIdx(null)}>Cancel</button>
+                <button type="button" className="wb-mig-btn primary" data-testid="wb-migrate-create"
+                  ref={migCreateRef}
+                  onClick={() => {
+                    const i = migIdx;
+                    setMigIdx(null);
+                    if (i !== null) { createWhiteboardVersion(i); setWbIdx(i + 1); setWbOpen(true); }
+                  }}>Create new version</button>
+              </div>
+            </div>
+          </div>
         ) : null;
       })()}
       <PublishPopover open={publishOpen} docTitle={doc.title} onClose={() => setPublishOpen(false)} />

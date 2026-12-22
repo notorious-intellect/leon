@@ -155,9 +155,12 @@ describe("PlainTextSearch importer", () => {
     expect(counts.embed).toBe(3); // tweet + example link + Google Maps embed (CMP-64)
     expect(counts.audio).toBe(1); // voice-memo track (FEAT-55)
     expect(counts.drawing).toBe(2); // ink: good rect + broken payload (FEAT-54)
-    expect(counts.whiteboard).toBe(1);
+    expect(counts.whiteboard).toBe(2); // current board + legacy fixture (FEAT-37)
     expect(counts.accordion).toBe(1);
-    expect(doc.blocks.length).toBe(32);
+    expect(doc.blocks.length).toBe(33);
+    const wbLegacy = doc.blocks.find((b) => b.type === "whiteboard" && b.legacy === true);
+    expect(wbLegacy).toBeTruthy();
+    expect((wbLegacy as { elements: unknown[] }).elements.length).toBe(2);
   });
 
   test("structural details survive import", () => {

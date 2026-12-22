@@ -285,12 +285,25 @@ function parseLines(lines: string[], offset: number): Block[] {
     if (mWb) {
       flush();
       let els: WbElement[] = [];
+      let legacy = false;
       try {
-        els = JSON.parse(mWb[1] as string) as WbElement[];
+        const parsed: unknown = JSON.parse(mWb[1] as string);
+        if (Array.isArray(parsed)) {
+          els = parsed as WbElement[];
+        } else {
+          // FEAT-37 — the previous framework wrapped the payload:
+          // {"legacy":true,"elements":[...]}. The flag rides the block
+          // until a migration clears it on the new version.
+          const wrapped = parsed as { legacy?: boolean; elements?: WbElement[] };
+          if (Array.isArray(wrapped.elements)) els = wrapped.elements;
+          legacy = wrapped.legacy === true;
+        }
       } catch {
         els = [];
       }
-      out.push({ id: newId(), type: "whiteboard", ...ind, elements: els });
+      const wb: WhiteboardBlock = { id: newId(), type: "whiteboard", ...ind, elements: els };
+      if (legacy) wb.legacy = true;
+      out.push(wb);
       continue;
     }
     const mCol = COLLECTION_DIRECTIVE.exec(t);
@@ -547,7 +560,10 @@ function serializeBlock(b: Block): string {
       if (b.broken === true) payload.broken = true;
       return done(["::drawing:" + JSON.stringify(payload) + "::"]);
     }
-    case "whiteboard": return done(["::whiteboard:" + JSON.stringify(b.elements) + "::"]);
+    case "whiteboard":
+      // FEAT-37 — legacy payloads keep the wrapper form so the flag
+      // survives a markdown round-trip.
+      return done(["::whiteboard:" + JSON.stringify(b.legacy === true ? { legacy: true, elements: b.elements } : b.elements) + "::"]);
     case "toc": return done(["::toc" + (b.maxLevel !== undefined ? ":" + b.maxLevel : "") + "::"]);
     case "status": return done(["::status:" + b.status + (b.label !== undefined ? "=" + b.label : "") + "::"]);
     case "progress": return done(["::progress:" + b.value + "::"]);

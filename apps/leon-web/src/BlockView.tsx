@@ -804,7 +804,7 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
       // document — the editor owns the drawing surface, the block only
       // promises the canvas and opens it on double-click or Enter/Space.
       if (block.elements.length === 0) {
-        return (
+        const empty = (
           <div
             className="wb wb-empty-block"
             style={indent(block)}
@@ -819,11 +819,19 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
             <span>Double-click or press Enter to open the editor</span>
           </div>
         );
+        // FEAT-37 — legacy boards wear the Update Needed label in the
+        // document; the label wrapper keeps the preview itself untouched.
+        return block.legacy === true ? (
+          <div className="wb-legacy-wrap" data-testid="wb-legacy">
+            {empty}
+            <span className="wb-legacy-badge" data-testid="wb-legacy-badge">Update Needed</span>
+          </div>
+        ) : empty;
       }
       const byId = new Map(block.elements.map((e) => [e.id, e]));
       const cx = (e: (typeof block.elements)[number]) => e.x + e.w / 2;
       const cy = (e: (typeof block.elements)[number]) => e.y + e.h / 2;
-      return (
+      const preview = (
         <svg
           className="wb"
           style={indent(block)}
@@ -911,6 +919,14 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
             ))}
         </svg>
       );
+      // FEAT-37 — legacy boards wear the Update Needed label in the
+      // document; the label wrapper keeps the preview itself untouched.
+      return block.legacy === true ? (
+        <div className="wb-legacy-wrap" data-testid="wb-legacy">
+          {preview}
+          <span className="wb-legacy-badge" data-testid="wb-legacy-badge">Update Needed</span>
+        </div>
+      ) : preview;
     }
 
     case "toc":

@@ -61,7 +61,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
       await fn();
       steps.push({ name, ok: true });
     } catch (e) {
-      steps.push({ name, ok: false, detail: String(e).slice(0, 300) });
+      steps.push({ name, ok: false, detail: String(e).slice(0, 1200) });
     }
   };
   const shot = async (name: string): Promise<void> => {
@@ -70,11 +70,11 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
 
   await page.goto(base, { waitUntil: "networkidle" });
 
-  // 1. App loads; the demo doc (32 blocks) is open by default.
-  await step("demo doc loaded (32 blocks)", async () => {
+  // 1. App loads; the demo doc (33 blocks incl. the legacy whiteboard) is open by default.
+  await step("demo doc loaded (33 blocks)", async () => {
     await expect(page.getByTestId("doc-doc-demo-0001")).toHaveClass(/on/);
     const { blocks } = await snapshot(page);
-    expect(blocks.length).toBe(32);
+    expect(blocks.length).toBe(33);
     await shot("01-demo-doc.png");
   });
 
@@ -1139,6 +1139,55 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("wb-count")).toContainText("7 elements");
     await page.getByTestId("wb-undo").click();
     await expect(page.getByTestId("wb-count")).toContainText("5 elements");
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
+  });
+
+  // 14l. FEAT-37: the legacy whiteboard migrates — the fixture's legacy
+  // board wears an Update Needed label; opening it shows the migration
+  // dialog (Cancel and Escape dismiss; Create new version generates a
+  // current-framework copy directly below the original with every item
+  // copied, the original keeps its label, and the migration repeats).
+  await step("legacy whiteboard migrates end-to-end", async () => {
+    // a previous step may have leaked an open editor — Escape clears it
+    await page.keyboard.press("Escape");
+    await page.getByTestId("wb-legacy").dblclick();
+    const mig = page.locator('[data-testid="wb-migrate"]');
+    await expect(mig).toBeVisible();
+    await expect(page.getByTestId("wb-migrate-create")).toBeVisible();
+    await expect(page.getByTestId("wb-migrate-cancel")).toBeVisible();
+    await page.getByTestId("wb-migrate-cancel").click();
+    await expect(mig).toHaveCount(0);
+    await page.getByTestId("wb-legacy").dblclick();
+    await expect(mig).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(mig).toHaveCount(0);
+    const rowsBefore = await page.locator('#editor > .col > div[data-testid^="block-"]').count();
+    await page.getByTestId("wb-legacy").dblclick();
+    await expect(mig).toBeVisible();
+    await page.getByTestId("wb-migrate-create").click();
+    await expect(mig).toHaveCount(0);
+    const rowsAfter = await page.locator('#editor > .col > div[data-testid^="block-"]').count();
+    expect(rowsAfter).toBe(rowsBefore + 1);
+    await expect(page.getByTestId("wb-legacy-badge")).toHaveCount(1);
+    const ver = await page.evaluate(() => {
+      const leg = document.querySelector('[data-testid="wb-legacy"]');
+      let row: Element | null = leg;
+      while (row && !(row.getAttribute("data-testid") ?? "").startsWith("block-")) row = row.parentElement;
+      const sib = row?.nextElementSibling;
+      return {
+        tid: sib?.getAttribute("data-testid") ?? null,
+        hasPreview: !!sib?.querySelector('[data-testid="wb-preview"]'),
+        hasLegacy: !!sib?.querySelector('[data-testid="wb-legacy"]'),
+      };
+    });
+    expect(ver.tid).toMatch(/^block-\d+$/);
+    expect(ver.hasPreview).toBe(true);
+    expect(ver.hasLegacy).toBe(false);
+    // the migration opened the editor on the new version with the copied items
+    const editor = page.locator('[data-testid="wb-editor"]');
+    await expect(editor).toBeVisible();
+    await expect(page.getByTestId("wb-count")).toContainText("2 elements");
     await page.keyboard.press("Escape");
     await expect(editor).toHaveCount(0);
   });

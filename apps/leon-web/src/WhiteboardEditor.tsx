@@ -699,6 +699,10 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
   };
 
   const onElDown = (ev: RPointerEvent, id: string) => {
+    // CMP-67 follow-up — interacting with an element dismisses the context
+    // menu, matching the canvas background's onPointerDown: the element path
+    // stops propagation, so the wrapper handler never fires for it.
+    setCtx(null);
     if (tool === "select") {
       ev.stopPropagation();
       if (ev.shiftKey) {

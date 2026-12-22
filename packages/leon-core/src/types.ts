@@ -174,6 +174,9 @@ export interface WbElement {
 export interface WhiteboardBlock extends BaseBlock {
   type: "whiteboard";
   elements: WbElement[];
+  /** FEAT-37 — payload came from the previous framework; the preview wears
+   *  an Update Needed label and opening it offers the migration dialog. */
+  legacy?: boolean;
 }
 
 export interface TocBlock extends BaseBlock {
