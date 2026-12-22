@@ -2005,6 +2005,14 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator(".doc-meta strong")).toHaveText(beforeTitle);
   });
 
+  // The restoration reload (step 20c) lands on a fresh page context and wipes
+  // window.__leonRenderMs, so the final budget snapshot would read null.
+  // Re-run the stress render on the restored page — the in-browser budget
+  // must hold after restoration too — then read it.
+  if ((await snapshot(page)).renderMs === null) {
+    await page.getByTestId("stress-btn").click();
+    await expect(page.getByTestId("render-ms")).toBeVisible();
+  }
   const renderMs = (await snapshot(page)).renderMs;
   return { steps, renderMs, passed: steps.every((s) => s.ok) };
 }
