@@ -1800,3 +1800,123 @@ button.rem-row:hover { background: var(--lift); }
   .rem-list { animation: none; }
   .rem-close, .rem-compose-add, button.rem-row { transition: none; }
 }
+
+/* SCR-13 — the full-canvas Settings view: two columns, nav groups under
+   Space Settings / General Settings beneath the space header, and a right
+   pane of grouped preference rows. Motion rides the house language —
+   view enter 160 ms, pane swap 140 ms, both on the literal
+   cubic-bezier(0.22, 1, 0.36, 1), transform/opacity only; reduced motion
+   kills all of it. */
+.set-main { display: block; padding: 0; overflow: hidden; }
+.set-view {
+  display: flex; height: 100%; min-height: 0;
+  animation: set-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes set-in { from { opacity: 0; transform: translateY(6px); } }
+.set-nav {
+  position: relative; flex: 0 0 240px; display: flex; flex-direction: column; gap: 2px;
+  padding: 16px 12px; border-right: 1px solid var(--line); overflow: auto;
+}
+.set-space { display: flex; align-items: center; gap: 9px; padding: 4px 6px 14px; }
+.set-avatar {
+  flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 50%; background: var(--line); font-size: 15px;
+}
+.set-avatar-big { width: 44px; height: 44px; font-size: 22px; }
+.set-spaceid { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.set-spaceid strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.set-badge {
+  align-self: flex-start; font-size: 10px; line-height: 1; padding: 2px 6px;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--meta);
+}
+.set-promo {
+  margin-left: auto; border: 1px solid var(--line); background: transparent; color: var(--meta);
+  font: inherit; font-size: 11px; padding: 3px 8px; border-radius: 8px; cursor: pointer;
+  transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.set-promo:hover { color: var(--foreground); border-color: var(--meta); }
+.set-ghead {
+  font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--meta);
+  padding: 12px 6px 4px;
+}
+.set-navitem {
+  border: 0; background: transparent; color: inherit; font: inherit; font-size: 13px;
+  text-align: left; padding: 6px 8px; border-radius: 8px; cursor: pointer;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.set-navitem:hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.set-navitem.on { background: color-mix(in srgb, var(--foreground) 10%, transparent); font-weight: 600; }
+.set-close {
+  margin-top: auto; align-self: flex-start; border: 1px solid var(--line); background: transparent;
+  color: var(--meta); font: inherit; font-size: 15px; line-height: 1; padding: 3px 9px;
+  border-radius: 8px; cursor: pointer;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.set-pane {
+  flex: 1 1 auto; min-width: 0; overflow: auto; padding: 20px 26px;
+  animation: set-pane-in 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes set-pane-in { from { opacity: 0; } }
+.set-row {
+  display: flex; align-items: center; gap: 12px; padding: 9px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  max-width: 640px;
+}
+.set-rowlabel { flex: 1 1 auto; font-size: 13px; }
+.set-rowctl { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+.set-value { font-size: 13px; color: var(--meta); }
+.set-btn {
+  border: 1px solid var(--line); background: transparent; color: inherit; font: inherit;
+  font-size: 12.5px; padding: 5px 11px; border-radius: 8px; cursor: pointer;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.set-btn:hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.set-pencil {
+  border: 0; background: transparent; color: var(--meta); font: inherit; font-size: 13px;
+  padding: 2px 5px; border-radius: 6px; cursor: pointer;
+  transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.set-pencil:hover { color: var(--foreground); }
+.set-input, .set-select {
+  border: 1px solid var(--line); background: transparent; color: inherit; font: inherit;
+  font-size: 12.5px; padding: 4px 8px; border-radius: 8px;
+}
+.set-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.set-seg button {
+  border: 0; background: transparent; color: inherit; font: inherit; font-size: 12.5px;
+  padding: 4px 11px; cursor: pointer;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.set-seg button + button { border-left: 1px solid var(--line); }
+.set-seg button.on { background: color-mix(in srgb, var(--foreground) 12%, transparent); font-weight: 600; }
+.set-swatches { display: inline-flex; gap: 7px; }
+.set-swatch {
+  width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.set-swatch.on { border-color: var(--foreground); transform: scale(1.12); }
+.set-toggle {
+  position: relative; width: 34px; height: 20px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; cursor: pointer; padding: 0;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.set-toggle::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--meta);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.set-toggle.on { background: color-mix(in srgb, var(--foreground) 22%, transparent); }
+.set-toggle.on::after { transform: translateX(14px); background: var(--foreground); }
+.set-empty { font-size: 12.5px; color: var(--meta); padding: 14px 2px; max-width: 640px; }
+.set-empty a { color: inherit; }
+.set-ignorehead { font-size: 12px; color: var(--meta); padding: 12px 2px 2px; }
+.set-actions { padding: 10px 2px; }
+.set-kbd kbd {
+  border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px;
+  font: inherit; font-size: 11px; color: var(--meta);
+}
+@media (prefers-reduced-motion: reduce) {
+  .set-view, .set-pane { animation: none; }
+  .set-navitem, .set-btn, .set-seg button, .set-toggle, .set-toggle::after,
+  .set-swatch, .set-close, .set-promo, .set-pencil { transition: none; }
+}

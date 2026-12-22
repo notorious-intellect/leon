@@ -131,17 +131,21 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
 
   // 3c. Spell check is settings-driven: toggle + language land on the editor
   // as spellCheck/lang attributes; Escape is the keyboard exit (FEAT-46).
+  // SCR-13 — Settings is a full-canvas view; the Language pane holds the
+  // spelling controls, so each pass navigates there first.
   await step("spell check follows settings", async () => {
     const { blocks } = await snapshot(page);
     const idx = blocks.findIndex((b) => b.type === "text");
     const area = page.getByTestId("edit-area");
     await page.getByTestId("settings-btn").click();
-    await expect(page.getByTestId("settings-modal")).toBeVisible();
+    await expect(page.getByTestId("set-view")).toBeVisible();
+    await page.getByTestId("set-nav-language").click();
     await page.getByTestId("spellcheck-off").click();
     await page.getByTestId("settings-close").click();
     await page.getByTestId("block-" + idx).click();
     await expect(area).toHaveAttribute("spellcheck", "false");
     await page.getByTestId("settings-btn").click();
+    await page.getByTestId("set-nav-language").click();
     await page.getByTestId("spell-lang").selectOption("de");
     await page.getByTestId("spellcheck-on").click();
     await page.getByTestId("settings-close").click();
@@ -1430,16 +1434,56 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator(".doc-meta strong")).toContainText(taskDocWord);
   });
 
+  // SCR-13 — the Settings view: two-column nav (Space/General groups), nine
+  // working panes, keyboard path via ⌘, and Escape; Stats computes from the
+  // snapshot, and preference switches are keyboard-activatable.
+  await step("settings view navigates nine panes with keyboard", async () => {
+    await page.keyboard.press("Meta+,"); // ⌘, opens the view (keyboard path)
+    const view = page.locator('[data-testid="set-view"]');
+    await expect(view).toBeVisible();
+    // Nav is grouped: Space Settings and General Settings headings.
+    await expect(page.locator(".set-ghead", { hasText: "Space Settings" })).toBeVisible();
+    await expect(page.locator(".set-ghead", { hasText: "General Settings" })).toBeVisible();
+    const panes = ["templates", "published", "stats", "folders", "tags", "space", "appearance", "language", "advanced"];
+    for (const p of panes) {
+      await page.getByTestId("set-nav-" + p).click();
+      await expect(page.getByTestId("set-pane-" + p)).toBeVisible();
+    }
+    // Stats computes honestly from the snapshot: 12 docs, blocks > 0.
+    await page.getByTestId("set-nav-stats").click();
+    await expect(page.getByTestId("set-stat-docs")).toHaveText("12");
+    const blocks = Number(await page.getByTestId("set-stat-blocks").innerText());
+    if (!(blocks > 0)) throw new Error("stats blocks empty: " + blocks);
+    // A preference switch flips its aria-checked state via the keyboard.
+    await page.getByTestId("set-nav-appearance").click();
+    const sw = page.getByTestId("set-sound");
+    const was = await sw.getAttribute("aria-checked");
+    await sw.focus();
+    await page.keyboard.press("Enter");
+    await expect(sw).not.toHaveAttribute("aria-checked", was ?? "");
+    // Escape closes; ⌘, toggles back; × closes for good.
+    await page.keyboard.press("Escape");
+    await expect(view).toHaveCount(0);
+    await page.keyboard.press("Meta+,");
+    await expect(view).toBeVisible();
+    await page.getByTestId("settings-close").click();
+    await expect(view).toHaveCount(0);
+  });
+
   // 23. Settings appearance override recolors the editor (dark text half).
+  // SCR-13 — the Settings view owns #editor while open, so the colour
+  // assertion reads the editor canvas after closing; the override persists.
   await step("settings dark override recolors the editor", async () => {
     await page.getByTestId("doc-doc-demo-0001").click(); // styled doc carries the colour pair
     await page.getByTestId("settings-btn").click();
-    await expect(page.getByTestId("settings-modal")).toBeVisible();
+    await expect(page.getByTestId("set-view")).toBeVisible();
+    await page.getByTestId("set-nav-appearance").click();
     await page.getByTestId("appearance-dark").click();
+    await page.getByTestId("settings-close").click();
     const style = (await page.locator("#editor").getAttribute("style")) ?? "";
     if (!style.includes("rgb(232, 232, 232)")) throw new Error("dark text colour missing: " + style);
-    await page.getByTestId("settings-close").click();
     await page.getByTestId("settings-btn").click();
+    await page.getByTestId("set-nav-appearance").click();
     await page.getByTestId("appearance-system").click();
     await page.getByTestId("settings-close").click();
     // System falls back to the OS scheme; the journey browser runs light, so the
@@ -1451,16 +1495,18 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   // 23b. The measure setting re-sets the sheet's column (Settings ▸ Measure).
   await step("measure setting re-sets the sheet column", async () => {
     await page.getByTestId("doc-doc-demo-0001").click();
-    await page.getByTestId("settings-btn").click();
     const colMax = async (): Promise<string> =>
       page.locator("#editor > .col").evaluate((el) => getComputedStyle(el).maxWidth);
-    const before = await colMax();
+    const before = await colMax(); // read with the doc canvas mounted
+    await page.getByTestId("settings-btn").click();
+    await expect(page.getByTestId("set-view")).toBeVisible();
+    await page.getByTestId("set-nav-appearance").click();
     await page.getByTestId("measure-input").focus();
     for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowRight");
     await expect(page.locator(".meas-val")).toHaveText("86 ch");
-    const after = await colMax();
-    if (before === after) throw new Error(`measure had no effect: ${before} -> ${after}`);
     await page.getByTestId("settings-close").click();
+    const after = await colMax(); // the canvas remounts with the new measure
+    if (before === after) throw new Error(`measure had no effect: ${before} -> ${after}`);
   });
 
   // 24. Templates create a new document from a starter body.

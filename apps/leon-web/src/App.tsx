@@ -28,12 +28,13 @@ import plainJson from "../../../packages/leon-core/tests/fixtures/vault/document
 import { BlockView } from "./BlockView.tsx";
 import { TasksView } from "./TasksView.tsx";
 import { RemindersView } from "./RemindersView.tsx";
+import { SettingsView } from "./SettingsView.tsx";
 import { WhiteboardEditor } from "./WhiteboardEditor.tsx";
 import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
 import {
   AssistantPanel, CalendarMini, CollectionView, EditBar, FindBar, FormatTab, InfoTab,
-  InsertTab, OutlineNav, AttachmentsNav, PublishPopover, QuickOpen, SettingsModal, StyleTab, TabStrip,
+  InsertTab, OutlineNav, AttachmentsNav, PublishPopover, QuickOpen, StyleTab, TabStrip,
   TemplatesModal, DrawingModal, EASE, INSERT_GROUPS, type Comment, type HistoryEntry,
 } from "./panels.tsx";
 
@@ -411,7 +412,9 @@ export function App() {
   const [search, setSearch] = useState("");
   const [findOpen, setFindOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  // SCR-13 — the Settings surface is a full-canvas view (idea's Settings
+  // window), not a modal; ⌘, toggles it.
+  const [settingsView, setSettingsView] = useState(false);
   // SCR-18 — the full-canvas Tasks view (sidebar ⤢ button or ⌥⌘4).
   const [tasksView, setTasksView] = useState(false);
   // SCR-11 — the full-canvas Reminders view (sidebar ⤢ button or ⌥⌘5).
@@ -586,15 +589,18 @@ export function App() {
       // SCR-18 — ⌥⌘4 toggles the Tasks view; alt+4 types "⁄" on US layouts,
       // so both keys count as the shortcut. Opening either full-canvas view
       // closes the other — one surface at a time.
-      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "4" || e.key === "⁄")) { e.preventDefault(); setTasksView((v) => !v); setRemindersView(false); return; }
+      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "4" || e.key === "⁄")) { e.preventDefault(); setTasksView((v) => !v); setRemindersView(false); setSettingsView(false); return; }
       // SCR-11 — ⌥⌘5 toggles the Reminders view; alt+5 types "%" on US layouts.
-      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "5" || e.key === "%")) { e.preventDefault(); setRemindersView((v) => !v); setTasksView(false); return; }
+      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "5" || e.key === "%")) { e.preventDefault(); setRemindersView((v) => !v); setTasksView(false); setSettingsView(false); return; }
+      // SCR-13 — ⌘, opens the Settings view; the full-canvas views are
+      // mutually exclusive, so opening Settings clears Tasks/Reminders.
+      if (e.metaKey && !e.altKey && e.key === ",") { e.preventDefault(); setSettingsView((v) => !v); setTasksView(false); setRemindersView(false); return; }
       if (inField) return;
       if (e.key === "/") { e.preventDefault(); setSlash(true); }
       else if (e.key === "Escape") {
         setSlash(false); setEditing(null); setSel([]); setFindOpen(false); setQuickOpen(false);
-        setSettingsOpen(false); setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false);
-        setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false);
+        setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false);
+        setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false); setSettingsView(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -640,6 +646,7 @@ export function App() {
     setCollectionSel(null);
     setTasksView(false); // SCR-18 — opening any doc exits the Tasks view
     setRemindersView(false); // SCR-11 — opening any doc exits the Reminders view
+    setSettingsView(false); // SCR-13 — opening any doc exits the Settings view
     setStyleOverride(null);
     // A fresh document starts at the top — switching docs mid-scroll would
     // otherwise leave you mid-sheet in the new one (the journey caught this:
@@ -1110,7 +1117,7 @@ export function App() {
             className="nav-add"
             data-testid="tasks-open"
             title="Open Tasks view (⌥⌘4)"
-            onClick={() => setTasksView(true)}
+            onClick={() => { setRemindersView(false); setSettingsView(false); setTasksView(true); }}
           >
             ↗
           </button>
@@ -1141,7 +1148,7 @@ export function App() {
               className="nav-add"
               data-testid="reminders-open"
               title="Open Reminders view (⌥⌘5)"
-              onClick={() => { setTasksView(false); setRemindersView(true); }}
+              onClick={() => { setTasksView(false); setSettingsView(false); setRemindersView(true); }}
             >
               ↗
             </button>
@@ -1187,7 +1194,7 @@ export function App() {
           <button data-testid="templates-btn" onClick={() => setTemplatesOpen(true)}>
             Templates
           </button>
-          <button data-testid="settings-btn" onClick={() => setSettingsOpen(true)}>
+          <button data-testid="settings-btn" onClick={() => setSettingsView(true)}>
             Settings
           </button>
           <button data-testid="stress-btn" onClick={runStress}>
@@ -1281,7 +1288,23 @@ export function App() {
           )}
         </AnimatePresence>
 
-        {remindersView ? (
+        {settingsView ? (
+          <main id="editor" data-testid="editor" className="set-main">
+            <SettingsView
+              darkMode={darkOverride}
+              setDarkMode={setDarkOverride}
+              measure={measure}
+              setMeasure={setMeasure}
+              spellcheck={spellcheck}
+              setSpellcheck={setSpellcheck}
+              spellLang={spellLang}
+              setSpellLang={setSpellLang}
+              docs={leon.docs}
+              onNewTemplate={() => setTemplatesOpen(true)}
+              onClose={() => setSettingsView(false)}
+            />
+          </main>
+        ) : remindersView ? (
           <main id="editor" data-testid="editor" className="rem-main">
             <RemindersView
               reminders={leon.reminders}
@@ -1647,18 +1670,6 @@ export function App() {
       )}
 
       <QuickOpen open={quickOpen} docs={allDocs.map((d) => ({ id: d.id, title: d.title }))} onOpen={(id) => openDocById(id)} onClose={() => setQuickOpen(false)} />
-      <SettingsModal
-        open={settingsOpen}
-        darkMode={darkOverride}
-        setDarkMode={setDarkOverride}
-        measure={measure}
-        setMeasure={setMeasure}
-        spellcheck={spellcheck}
-        setSpellcheck={setSpellcheck}
-        spellLang={spellLang}
-        setSpellLang={setSpellLang}
-        onClose={() => setSettingsOpen(false)}
-      />
       <TemplatesModal open={templatesOpen} onCreate={createFromTemplate} onClose={() => setTemplatesOpen(false)} />
       {(() => {
         const db = drawingIdx !== null ? blocks[drawingIdx] : undefined;
