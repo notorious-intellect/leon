@@ -1434,6 +1434,35 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator(".doc-meta strong")).toContainText(taskDocWord);
   });
 
+  // SCR-10 — the quick-open palette: ⌘⇧O opens it; an empty query lists
+  // recents under DOCUMENTS with date/folder/space group heads and row
+  // subtitles; a query ranks fuzzy matches and adds the PAGES section with
+  // snippet previews; the keyboard path opens a doc.
+  await step("quick open groups recents and fuzzy pages", async () => {
+    await page.keyboard.press("Meta+Shift+o"); // ⌘⇧O — idea's palette shortcut
+    const palette = page.getByTestId("quick-open");
+    await expect(palette).toBeVisible();
+    // Empty query: DOCUMENTS section with group heads + row subtitles.
+    await expect(page.getByTestId("quick-sec-docs")).toBeVisible();
+    await expect(page.locator(".quick-date").first()).toBeVisible();
+    await expect(page.locator(".quick-sub").first()).toBeVisible();
+    // A query adds the PAGES (content) section with snippet previews.
+    await page.getByTestId("quick-input").fill("craft");
+    await expect(page.getByTestId("quick-sec-pages")).toBeVisible();
+    await expect(page.locator(".quick-snip").first()).toBeVisible();
+    // Full keyboard path: ArrowDown moves the selection, Enter opens.
+    await page.getByTestId("quick-input").press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(palette).toHaveCount(0);
+    // No matches shows the empty state; Escape dismisses.
+    await page.keyboard.press("Meta+Shift+o");
+    await expect(palette).toBeVisible();
+    await page.getByTestId("quick-input").fill("zzzq");
+    await expect(page.getByTestId("quick-empty")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(palette).toHaveCount(0);
+  });
+
   // SCR-13 — the Settings view: two-column nav (Space/General groups), nine
   // working panes, keyboard path via ⌘, and Escape; Stats computes from the
   // snapshot, and preference switches are keyboard-activatable.

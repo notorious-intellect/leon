@@ -28,7 +28,7 @@ import plainJson from "../../../packages/leon-core/tests/fixtures/vault/document
 import { BlockView } from "./BlockView.tsx";
 import { TasksView } from "./TasksView.tsx";
 import { RemindersView } from "./RemindersView.tsx";
-import { SettingsView } from "./SettingsView.tsx";
+import { SettingsView, textOf } from "./SettingsView.tsx";
 import { WhiteboardEditor } from "./WhiteboardEditor.tsx";
 import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
@@ -528,6 +528,24 @@ export function App() {
   const allDocs = useMemo(() => [...DOCS, ...leon.docs], [leon.docs, vaultVersion]);
   function allDocsSafe(i: number): string { return allDocs[i]?.id ?? ""; }
 
+  // SCR-10 — quick-open data: docs carry their folder name + content text,
+  // tasks carry a cleaned title + their source document; the space name
+  // mirrors the vault header.
+  const quickDocs = useMemo(() => {
+    const folderName = new Map<string, string>();
+    for (const [fid, ids] of Object.entries(leon.folderDocs)) {
+      const name = leon.folders.find((f) => f.id === fid)?.name;
+      if (name) for (const id of ids) folderName.set(id, name);
+    }
+    return allDocs.map((d) => ({ id: d.id, title: d.title, folderName: folderName.get(d.id), text: (d.plainTextContent ?? "").trim() || textOf(d.blocks).trim() }));
+  }, [allDocs, leon.folderDocs, leon.folders]);
+  const quickTasks = useMemo(() => leon.tasks.map((t) => ({
+    id: t.id,
+    title: (t.markdown ?? "").replace(/^\s*-\s*\[[ xX]\]\s*/, "").trim(),
+    docId: t.location?.documentId ?? "",
+    docTitle: t.location?.title ?? "",
+  })), [leon.tasks]);
+
   // idea's Space Settings → Tags lists the space's tags; the sidebar can
   // narrow the doc lists to one tag at a time. Clicking again clears.
   const [tagFilter, setTagFilter] = useState<string | null>(null);
@@ -577,6 +595,8 @@ export function App() {
       const tag = (e.target as HTMLElement | null)?.tagName;
       const inField = tag === "TEXTAREA" || tag === "INPUT";
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setQuickOpen(true); return; }
+      // SCR-10 — idea's palette shortcut: ⌘⇧O opens quick open (⌘K stays).
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "o") { e.preventDefault(); setQuickOpen(true); return; }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "f") { e.preventDefault(); setFindOpen(true); return; }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "t") { e.preventDefault(); openDailyNote(); return; }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a") {
@@ -1669,7 +1689,7 @@ export function App() {
         </aside>
       )}
 
-      <QuickOpen open={quickOpen} docs={allDocs.map((d) => ({ id: d.id, title: d.title }))} onOpen={(id) => openDocById(id)} onClose={() => setQuickOpen(false)} />
+      <QuickOpen open={quickOpen} docs={quickDocs} tasks={quickTasks} space="Notorious Intellect" onOpen={(id) => openDocById(id)} onClose={() => setQuickOpen(false)} />
       <TemplatesModal open={templatesOpen} onCreate={createFromTemplate} onClose={() => setTemplatesOpen(false)} />
       {(() => {
         const db = drawingIdx !== null ? blocks[drawingIdx] : undefined;

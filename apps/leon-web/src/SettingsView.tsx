@@ -56,7 +56,7 @@ function Toggle({ on, set, testid, label }: { on: boolean; set: (v: boolean) => 
   );
 }
 
-function textOf(b: unknown): string {
+export function textOf(b: unknown): string {
   if (typeof b === "string") return b;
   if (Array.isArray(b)) return b.map(textOf).join(" ");
   if (b && typeof b === "object") {

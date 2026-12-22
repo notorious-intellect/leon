@@ -7,7 +7,7 @@
 // Sources: idea capture 2026-12-18 (right panel tab strip, Style tab
 // rows, info panel segments, toolbar pills) + docs.example.com.
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { drawingViewBox, recognizeShape, REGISTRY, menuLabel, type Block, type Doc, type DrawingBlock, type TextBlock } from "@leon/core";
 import { BACKDROPS, CARD_ASSETS, COVERS, DOC_COLORS, STYLES, TEXT_COLORS, WASHIS } from "./style-assets.ts";
@@ -823,20 +823,133 @@ export function AttachmentsNav({ blocks, editing, onJump }: {
 
 // --- quick open ----------------------------------------------------------------
 
-export function QuickOpen({ open, docs, onOpen, onClose }: {
+/** Fuzzy ranker: substring wins (word-start bonus); otherwise a subsequence
+ *  match with a consecutive-run bonus. Higher is better; -1 = no match. */
+function fuzzyScore(q: string, text: string): number {
+  const ql = q.toLowerCase(), tl = text.toLowerCase();
+  const idx = tl.indexOf(ql);
+  if (idx >= 0) return 1000 - idx + ((idx === 0 || /[\s\-/([{"']/.test(tl[idx - 1] ?? "")) ? 100 : 0);
+  let ti = 0, score = 0, run = 0;
+  for (const ch of ql) {
+    const found = tl.indexOf(ch, ti);
+    if (found < 0) return -1;
+    run = found === ti ? run + 1 : 0;
+    score += 1 + run;
+    ti = found + 1;
+  }
+  return score;
+}
+
+const DAILY_TITLE = /^(\d{4})\.(\d{2})\.(\d{2})$/;
+
+/** Daily-note titles (YYYY.MM.DD) become idea-style date group headers. */
+function dateHeader(title: string): string | null {
+  const m = DAILY_TITLE.exec(title.trim());
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const diff = Math.round((today.getTime() - d.getTime()) / 86400000);
+  if (diff === 0) return "Today";
+  if (diff === 1) return "Yesterday";
+  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+
+interface QuickRow { id: string; openId: string; title: string; subtitle?: string; snippet?: string; header?: string; idx: number; }
+interface QuickSec { key: string; label: string; rows: QuickRow[]; }
+type QuickDoc = { id: string; title: string; folderName?: string | undefined; text?: string | undefined };
+type QuickTask = { id: string; title: string; docId: string; docTitle: string };
+
+export function QuickOpen({ open, docs, tasks, space, onOpen, onClose }: {
   open: boolean;
-  docs: { id: string; title: string }[];
+  docs: QuickDoc[];
+  tasks: QuickTask[];
+  space: string;
   onOpen: (id: string) => void;
   onClose: () => void;
 }) {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
-  const hits = docs.filter((d) => d.title.toLowerCase().includes(q.toLowerCase())).slice(0, 8);
-  const go = (i: number) => { if (hits[i]) { onOpen(hits[i].id); setQ(""); setSel(0); onClose(); } };
+
+  // SCR-10 — the row model. An empty query lists recents grouped like idea's
+  // palette: daily notes under date headers (newest first), foldered docs
+  // under their folder head, everything else under the space head — each row
+  // carrying its space/folder subtitle. A query ranks fuzzy title matches
+  // (DOCUMENTS) and adds PAGES (content matches with snippet previews) and
+  // TASKS (with their source document) sections.
+  const { sections, flat } = useMemo(() => {
+    const flat: QuickRow[] = [];
+    const sections: QuickSec[] = [];
+    const add = (key: string, label: string, rows: Omit<QuickRow, "idx">[]) => {
+      const sec: QuickSec = { key, label, rows: [] };
+      for (const r of rows) {
+        const idx = flat.length;
+        flat.push({ ...r, idx });
+        sec.rows.push({ ...r, idx });
+      }
+      sections.push(sec);
+    };
+    const ql = q.trim();
+    if (!ql) {
+      const daily: { row: Omit<QuickRow, "idx">; head: string }[] = [];
+      const foldered = new Map<string, Omit<QuickRow, "idx">[]>();
+      const loose: Omit<QuickRow, "idx">[] = [];
+      for (const d of docs) {
+        const row: Omit<QuickRow, "idx"> = { id: d.id, openId: d.id, title: d.title, subtitle: d.folderName ?? space };
+        const dh = dateHeader(d.title);
+        if (dh) daily.push({ row, head: dh });
+        else if (d.folderName) { const g = foldered.get(d.folderName) ?? []; g.push(row); foldered.set(d.folderName, g); }
+        else loose.push(row);
+      }
+      daily.sort((a, b) => b.row.title.localeCompare(a.row.title)); // YYYY.MM.DD sorts newest-first
+      const rows: Omit<QuickRow, "idx">[] = [];
+      for (const { row, head } of daily) rows.push({ ...row, header: head });
+      for (const [name, g] of foldered) for (const row of g) rows.push({ ...row, header: name });
+      for (const row of loose) rows.push({ ...row, header: space });
+      add("docs", "DOCUMENTS", rows);
+      return { sections, flat };
+    }
+    const docHits = docs
+      .map((d) => ({ d, s: fuzzyScore(ql, d.title) }))
+      .filter((x) => x.s >= 0)
+      .sort((a, b) => b.s - a.s || a.d.title.localeCompare(b.d.title))
+      .slice(0, 8);
+    const pageHits = docs
+      .map((d) => ({ d, i: (d.text ?? "").toLowerCase().indexOf(ql.toLowerCase()) }))
+      .filter((x) => x.i >= 0)
+      .sort((a, b) => a.i - b.i)
+      .slice(0, 8);
+    const taskHits = tasks
+      .map((t) => ({ t, s: fuzzyScore(ql, t.title) }))
+      .filter((x) => x.s >= 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, 8);
+    const snip = (text: string, i: number) => {
+      const s = Math.max(0, i - 30);
+      return (s > 0 ? "…" : "") + text.slice(s, i + ql.length + 50).trim() + "…";
+    };
+    add("docs", "DOCUMENTS", docHits.map((x) => ({ id: x.d.id, openId: x.d.id, title: x.d.title, subtitle: x.d.folderName ?? space })));
+    add("pages", `PAGES (from ${space})`, pageHits.map((x) => ({ id: "pg-" + x.d.id, openId: x.d.id, title: x.d.title, subtitle: x.d.folderName ?? space, snippet: snip(x.d.text ?? "", x.i) })));
+    add("tasks", "TASKS", taskHits.map((x) => ({ id: "tk-" + x.t.id, openId: x.t.docId, title: x.t.title, subtitle: x.t.docTitle })));
+    return { sections, flat };
+  }, [q, docs, tasks, space]);
+
+  useEffect(() => { setSel(0); }, [q]);
+  useEffect(() => {
+    const r = flat[sel];
+    if (r) document.querySelector(`[data-testid="quick-${r.id}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [sel, flat]);
+
+  const go = (row: QuickRow | undefined) => {
+    if (!row) return;
+    setQ(""); setSel(0);
+    if (row.openId) onOpen(row.openId);
+    onClose();
+  };
+
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="modal-scrim" onClick={onClose}
+        <motion.div className="modal-scrim" data-testid="quick-scrim" onClick={onClose}
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1, ease: EASE }}}
           transition={{ duration: 0.15, ease: EASE }}>
           <motion.div className="modal quick-open" data-testid="quick-open" onClick={(e) => e.stopPropagation()}
@@ -846,24 +959,38 @@ export function QuickOpen({ open, docs, onOpen, onClose }: {
           data-testid="quick-input"
           autoFocus
           value={q}
-          placeholder="Jump to a document…"
+          placeholder="Jump to a document or task…"
           onChange={(e) => { setQ(e.target.value); setSel(0); }}
           onKeyDown={(e) => {
-            if (e.key === "Enter") go(sel);
-            if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(s + 1, hits.length - 1)); }
+            if (e.key === "Enter") { e.preventDefault(); go(flat[sel]); }
+            if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(s + 1, flat.length - 1)); }
             if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(s - 1, 0)); }
-            if (e.key === "Escape") onClose();
+            if (e.key === "Escape") { e.preventDefault(); onClose(); }
           }}
         />
         <div className="quick-hint">↑↓ move · ↵ open · esc close</div>
-        <div className="quick-list">
-          {hits.map((d, i) => (
-            <button key={d.id} data-testid={"quick-" + d.id} className={i === sel ? "on" : ""}
-              onMouseEnter={() => setSel(i)} onClick={() => go(i)}>
-              <span className="trunc">{d.title}</span>
-            </button>
+        <div className="quick-list" data-testid="quick-list">
+          {sections.map((s) => s.rows.length > 0 && (
+            <div className="quick-secgroup" key={s.key}>
+              <div className="quick-sec" data-testid={"quick-sec-" + s.key}>{s.label}</div>
+              {s.rows.map((r, i) => (
+                <Fragment key={r.id}>
+                  {r.header && (i === 0 || s.rows[i - 1]?.header !== r.header) && (
+                    <div className="quick-date">{r.header}</div>
+                  )}
+                  <button data-testid={"quick-" + r.id} className={r.idx === sel ? "on" : ""}
+                    onMouseEnter={() => setSel(r.idx)} onClick={() => go(flat[r.idx])}>
+                    <span className="quick-rowtext">
+                      <span className="trunc">{r.title}</span>
+                      {r.subtitle && <span className="quick-sub">{r.subtitle}</span>}
+                      {r.snippet && <span className="quick-snip trunc">{r.snippet}</span>}
+                    </span>
+                  </button>
+                </Fragment>
+              ))}
+            </div>
           ))}
-          {hits.length === 0 && <span className="muted">No matches.</span>}
+          {flat.length === 0 && <span className="muted" data-testid="quick-empty">No matches.</span>}
         </div>
           </motion.div>
         </motion.div>

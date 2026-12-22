@@ -752,6 +752,13 @@ textarea::placeholder, input::placeholder {
 .quick-list button:hover { background: var(--lift); }
 .quick-list button.on { background: var(--lift); box-shadow: inset 2px 0 0 var(--accent); }
 .quick-hint { font-family: var(--app); font-size: 11px; color: var(--meta); padding: 2px 2px 6px; }
+/* SCR-10 — quick-open palette groups: section heads, date/folder group
+   heads, row subtitles and content-match snippet previews. */
+.quick-sec { font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--meta); padding: 8px 4px 3px; }
+.quick-date { font-size: 10.5px; color: var(--meta); padding: 6px 4px 2px; }
+.quick-rowtext { display: flex; flex-direction: column; gap: 1px; min-width: 0; width: 100%; }
+.quick-sub { font-size: 11px; color: var(--meta); }
+.quick-snip { font-size: 11px; color: var(--meta); }
 .template-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .shortcut { display: flex; gap: 8px; align-items: center; }
 kbd {
