@@ -67,7 +67,7 @@ export function textOf(b: unknown): string {
   return "";
 }
 
-export function SettingsView({ darkMode, setDarkMode, measure, setMeasure, spellcheck, setSpellcheck, spellLang, setSpellLang, docs, onNewTemplate, onClose }: {
+export function SettingsView({ darkMode, setDarkMode, measure, setMeasure, spellcheck, setSpellcheck, spellLang, setSpellLang, docs, tabBar, setTabBar, onNewTemplate, onClose }: {
   darkMode: boolean | null;
   setDarkMode: (v: boolean | null) => void;
   measure: number;
@@ -77,6 +77,8 @@ export function SettingsView({ darkMode, setDarkMode, measure, setMeasure, spell
   spellLang: string;
   setSpellLang: (v: string) => void;
   docs: { id: string; title: string; blocks: unknown[]; plainTextContent?: string; blockCount?: number }[];
+  tabBar: boolean;
+  setTabBar: (v: boolean) => void;
   onNewTemplate: () => void;
   onClose: () => void;
 }) {
@@ -255,6 +257,7 @@ export function SettingsView({ darkMode, setDarkMode, measure, setMeasure, spell
             <Row label="Enable Haptics"><Toggle on={haptics} set={setHaptics} testid="set-haptics" label="Enable Haptics" /></Row>
             <Row label="Apply Document Style to the App"><Toggle on={applyDocStyle} set={setApplyDocStyle} testid="set-applystyle" label="Apply Document Style to the App" /></Row>
             <Row label="Reduce Animations"><Toggle on={reduceAnims} set={setReduceAnims} testid="set-reduceanim" label="Reduce Animations" /></Row>
+            <Row label="Show Tab Bar"><Toggle on={tabBar} set={setTabBar} testid="set-tabbar" label="Show Tab Bar" /></Row>
             <div className="set-ghead">Measure</div>
             <Row label="Column width">
               <span className="set-row meas">

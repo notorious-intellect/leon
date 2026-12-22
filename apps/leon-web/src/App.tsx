@@ -418,6 +418,11 @@ export function App() {
   // --- feature shell state ----------------------------------------------------
   const [panelTab, setPanelTab] = useState<PanelTab>("info");
   const [infoOpen, setInfoOpen] = useState(true);
+  // SCR-17 — tab bar window chrome: sidebar visibility, notification mute
+  // and the View ▸ Tab Bar toggle (Settings ▸ Appearance).
+  const [sideOpen, setSideOpen] = useState(true);
+  const [muted, setMuted] = useState(false);
+  const [showTabBar, setShowTabBar] = useState(true);
   const [styleOverride, setStyleOverride] = useState<Record<string, unknown> | null>(null);
   const [tabOrder, setTabOrder] = useState<string[]>([]);
   const [collectionSel, setCollectionSel] = useState<string | null>(null);
@@ -1029,7 +1034,7 @@ export function App() {
   };
 
   return (
-    <div className={"app" + (infoOpen ? "" : " info-off") + (present ? " present" : "")}>
+    <div className={"app" + (infoOpen ? "" : " info-off") + (sideOpen ? "" : " side-off") + (present ? " present" : "")}>
       <Splitter varName="--side-w" min={200} max={420} get={sideW} />
       <aside className="sidebar">
         <header>
@@ -1277,14 +1282,21 @@ export function App() {
       </aside>
 
       <div className="main">
-        {tabs.length > 1 && (
-          <TabStrip
-            tabs={tabs}
-            active={doc.id}
-            onPick={(id) => openDocById(id)}
-            onClose={closeTab}
-          />
-        )}
+        <TabStrip
+          tabs={tabs}
+          active={doc.id}
+          onPick={(id) => openDocById(id)}
+          onClose={closeTab}
+          showPills={tabs.length > 1 && showTabBar}
+          sideOpen={sideOpen}
+          onToggleSide={() => setSideOpen((v) => !v)}
+          sideDot={leon.tasks.some((t) => t.taskInfo?.state !== "done")}
+          onHome={() => { const first = DOCS.at(0); if (first) openDocById(first.id); }}
+          muted={muted}
+          onToggleMute={() => setMuted((v) => !v)}
+          infoOpen={infoOpen}
+          onToggleInfo={() => setInfoOpen((v) => !v)}
+        />
         <div className="doc-toolbar">
           <button
             className="round"
@@ -1387,6 +1399,8 @@ export function App() {
               spellLang={spellLang}
               setSpellLang={setSpellLang}
               docs={leon.docs}
+              tabBar={showTabBar}
+              setTabBar={setShowTabBar}
               onNewTemplate={() => setTemplatesOpen(true)}
               onClose={() => setSettingsView(false)}
             />

@@ -1434,6 +1434,60 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("tab-doc-plain-0003")).toHaveCount(0);
   });
 
+  // 20b. SCR-17 — tab bar chrome: flanking sidebar/Home/bell/info controls,
+  // the ✕ rides hover on inactive pills (the active pill keeps its ✕), and
+  // the View ▸ Tab Bar toggle hides the pills while the chrome remains.
+  await step("tab bar chrome, hover close and bar toggle", async () => {
+    await page.getByTestId("doc-doc-plain-0003").click(); // second tab → pills
+    await expect(page.getByTestId("tab-bar")).toBeVisible();
+    await expect(page.getByTestId("tabbar-side")).toBeVisible();
+    await expect(page.getByTestId("tabbar-home")).toBeVisible();
+    await expect(page.getByTestId("tabbar-bell")).toBeVisible();
+    await expect(page.getByTestId("tabbar-info")).toBeVisible();
+    await expect(page.getByTestId("tabbar-side-dot")).toBeVisible(); // open tasks
+    // ✕ hidden until hover on an inactive pill; the active pill keeps its ✕
+    const inactiveClose = page.getByTestId("tab-close-doc-demo-0001");
+    await expect(inactiveClose).toHaveCSS("opacity", "0");
+    await inactiveClose.hover();
+    await expect(inactiveClose).toHaveCSS("opacity", "1");
+    await expect(page.getByTestId("tab-close-doc-plain-0003")).toHaveCSS("opacity", "1");
+    // sidebar toggle hides and restores the sidebar
+    await page.getByTestId("tabbar-side").click();
+    await expect(page.locator(".sidebar")).toBeHidden();
+    await page.getByTestId("tabbar-side").click();
+    await expect(page.locator(".sidebar")).toBeVisible();
+    // mute bell toggles its pressed state
+    await page.getByTestId("tabbar-bell").click();
+    await expect(page.getByTestId("tabbar-bell")).toHaveAttribute("aria-pressed", "true");
+    await page.getByTestId("tabbar-bell").click();
+    await expect(page.getByTestId("tabbar-bell")).toHaveAttribute("aria-pressed", "false");
+    // info toggle hides and restores the info panel
+    await page.getByTestId("tabbar-info").click();
+    await expect(page.getByTestId("info-panel")).toBeHidden();
+    await page.getByTestId("tabbar-info").click();
+    await expect(page.getByTestId("info-panel")).toBeVisible();
+    // Home opens the first vault document
+    await page.getByTestId("tabbar-home").click();
+    await expect(page.locator(".doc-meta strong")).toContainText("demo");
+    // View ▸ Tab Bar: the settings toggle hides the pills, chrome remains
+    await page.getByTestId("settings-btn").click();
+    await page.getByTestId("set-nav-appearance").click();
+    await page.getByTestId("set-tabbar").click();
+    await page.getByTestId("settings-close").click();
+    await expect(page.getByTestId("tab-strip")).toHaveCount(0);
+    await expect(page.getByTestId("tab-bar")).toBeVisible();
+    await page.getByTestId("settings-btn").click();
+    await page.getByTestId("set-nav-appearance").click();
+    await page.getByTestId("set-tabbar").click();
+    await page.getByTestId("settings-close").click();
+    await expect(page.getByTestId("tab-strip")).toBeVisible();
+    // leave the demo doc open and active for the next steps
+    await page.getByTestId("tab-close-doc-plain-0003").click();
+    await expect(page.getByTestId("tab-doc-plain-0003")).toHaveCount(0);
+    await page.getByTestId("tab-doc-demo-0001").click();
+    await expect(page.locator(".doc-meta strong")).toContainText("demo");
+  });
+
   // 21. Find & replace (⌘F) rewrites every matching block.
   await step("find & replace rewrites the document", async () => {
     await page.keyboard.press("Control+f");

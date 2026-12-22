@@ -19,29 +19,82 @@ export const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 // --- tab strip ---------------------------------------------------------------
 
-export function TabStrip({ tabs, active, onPick, onClose }: {
+export function TabStrip({ tabs, active, onPick, onClose, showPills, sideOpen, onToggleSide, sideDot, onHome, muted, onToggleMute, infoOpen, onToggleInfo }: {
   tabs: { id: string; title: string }[];
   active: string;
   onPick: (id: string) => void;
   onClose: (id: string) => void;
+  showPills: boolean;
+  sideOpen: boolean;
+  onToggleSide: () => void;
+  sideDot: boolean;
+  onHome: () => void;
+  muted: boolean;
+  onToggleMute: () => void;
+  infoOpen: boolean;
+  onToggleInfo: () => void;
 }) {
+  // SCR-17 — macOS-style tab bar: window chrome flanks the document pills
+  // (sidebar toggle + notification dot · Home · pills · mute bell · info
+  // toggle). The ✕ rides hover on inactive pills and stays visible on the
+  // active one; View ▸ Tab Bar (Settings ▸ Appearance) hides the pills,
+  // the chrome remains.
   return (
-    <div className="tabstrip" data-testid="tab-strip" role="tablist">
-      {tabs.map((t) => (
-        <div key={t.id} className={"tab" + (t.id === active ? " on" : "")} role="tab">
-          <button data-testid={"tab-" + t.id} onClick={() => onPick(t.id)}>
-            <span className="trunc">{t.title}</span>
-          </button>
-          <button
-            className="tab-close"
-            data-testid={"tab-close-" + t.id}
-            title="Close tab"
-            onClick={() => onClose(t.id)}
-          >
-            ✕
-          </button>
+    <div className="tabbar" data-testid="tab-bar">
+      <div className="tabbar-side">
+        <button
+          className="tabbar-btn"
+          data-testid="tabbar-side"
+          title="Toggle sidebar"
+          aria-pressed={sideOpen}
+          onClick={onToggleSide}
+        >
+          ☰<span className="tabbar-chev" aria-hidden>▾</span>
+          {sideDot && <span className="tabbar-dot" data-testid="tabbar-side-dot" />}
+        </button>
+        <button className="tabbar-btn" data-testid="tabbar-home" title="Home" onClick={onHome}>
+          ⌂
+        </button>
+      </div>
+      {showPills && (
+        <div className="tabstrip" data-testid="tab-strip" role="tablist">
+          {tabs.map((t) => (
+            <div key={t.id} className={"tab" + (t.id === active ? " on" : "")} role="tab">
+              <button data-testid={"tab-" + t.id} onClick={() => onPick(t.id)}>
+                <span className="trunc">{t.title}</span>
+              </button>
+              <button
+                className="tab-close"
+                data-testid={"tab-close-" + t.id}
+                title="Close tab"
+                onClick={() => onClose(t.id)}
+              >
+                ✕
+              </button>
+            </div>
+          ))}
         </div>
-      ))}
+      )}
+      <div className="tabbar-right">
+        <button
+          className="tabbar-btn"
+          data-testid="tabbar-bell"
+          title={muted ? "Unmute notifications" : "Mute notifications"}
+          aria-pressed={muted}
+          onClick={onToggleMute}
+        >
+          {muted ? "🔕" : "🔔"}
+        </button>
+        <button
+          className="tabbar-btn"
+          data-testid="tabbar-info"
+          title="Toggle info panel"
+          aria-pressed={infoOpen}
+          onClick={onToggleInfo}
+        >
+          ▥<span className="tabbar-chev" aria-hidden>▾</span>
+        </button>
+      </div>
     </div>
   );
 }

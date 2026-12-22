@@ -38,8 +38,10 @@
   --cov4: #e8a33d;
   --measure: 66;
   /* One motion curve for the whole app — mirrors EASE in panels.tsx (Emil: name
-     the curve once, use it everywhere). Exits run faster than enters. */
-  --ease: var(--ease);
+     the curve once, use it everywhere). Exits run faster than enters.
+     SCR-17: the literal curve — a self-referencing `var(--ease)` is invalid at
+     computed-value time, so every consumer silently fell back to `ease`. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root.light {
@@ -547,6 +549,11 @@ textarea.edit, .wedit {
 }
 .app.info-off { grid-template-columns: var(--side-w, 244px) minmax(0, 1fr); }
 .app.info-off .info { display: none; }
+/* SCR-17 — the sidebar toggle in the tab bar hides the sidebar column. */
+.app.side-off { grid-template-columns: minmax(0, 1fr) var(--info-w, 260px); }
+.app.side-off .sidebar { display: none; }
+.app.side-off .splitter-side { display: none; }
+.app.side-off.info-off { grid-template-columns: minmax(0, 1fr); }
 .info-head { display: flex; align-items: center; justify-content: space-between; }
 .info-collapse {
   border: 0; background: transparent; cursor: pointer; font: inherit;
@@ -585,13 +592,35 @@ textarea::placeholder, input::placeholder {
   color: color-mix(in srgb, var(--ink) 62%, transparent); opacity: 1;
 }
 
-.tabstrip {
-  display: flex; gap: 4px; overflow-x: auto; padding: 6px 10px 0;
+/* --- SCR-17: tab bar — window chrome flanking the document pills ------- */
+.tabbar {
+  display: flex; align-items: center; gap: 2px; padding: 4px 8px;
   border-bottom: 1px solid var(--line); background: var(--side);
+}
+.tabbar-side, .tabbar-right { display: flex; align-items: center; gap: 2px; flex: none; }
+.tabbar-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 1px;
+  border: 0; background: transparent; cursor: pointer; font: inherit;
+  font-size: 13px; color: var(--meta); padding: 4px 6px; border-radius: 4px;
+  transition: background 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tabbar-btn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+.tabbar-chev { font-size: 8px; opacity: 0.6; }
+.tabbar-dot {
+  position: absolute; top: 2px; right: 2px; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--accent);
+}
+.tabstrip {
+  display: flex; gap: 4px; overflow-x: auto; flex: 1; min-width: 0;
+  padding: 0 6px;
 }
 .tab {
   display: flex; align-items: center; border: 1px solid var(--line);
   border-radius: 0; background: var(--side); max-width: 180px;
+  transition: background 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tab.on { background: var(--paper); border-color: var(--line); border-bottom-color: var(--paper); border-top-color: var(--accent); }
 .tab.on > button:first-child { font-weight: 600; }
@@ -603,7 +632,12 @@ textarea::placeholder, input::placeholder {
 .tab-close {
   border: 0; background: transparent; cursor: pointer; font: inherit;
   font-size: 11px; color: var(--meta); padding: 4px 8px 4px 2px;
+  opacity: 0;
+  transition: opacity 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+.tab:hover .tab-close, .tab-close:focus-visible { opacity: 1; }
+.tab.on .tab-close { opacity: 1; }
 .tab-close:hover { color: var(--accent); }
 
 .widgets { display: flex; flex-direction: column; gap: 6px; padding: 4px 10px 10px; }
@@ -880,7 +914,7 @@ kbd {
 .app.present .info { display: none; }
 .app.present { grid-template-columns: minmax(0, 1fr); }
 .app.present #editor .col { font-size: 1.35em; max-width: 900px; }
-.app.present .tabstrip, .app.present .io-panel { display: none; }
+.app.present .tabbar, .app.present .io-panel { display: none; }
 .app.present .splitter { display: none; }
 
 /* --- idea form round 2: edit chrome, reorder feedback, drive cards -------
@@ -1966,4 +2000,10 @@ button.rem-row:hover { background: var(--lift); }
 .daily-jump:hover { border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .daily-step, .daily-jump { transition: none; }
+}
+
+/* SCR-17 — tab bar chrome: the pills and flanking controls swap instantly
+   under reduced motion; the hover-✕ reveal is opacity, not movement. */
+@media (prefers-reduced-motion: reduce) {
+  .tabbar-btn, .tab, .tab-close { transition: none; }
 }
