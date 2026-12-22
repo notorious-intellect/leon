@@ -717,6 +717,9 @@ textarea::placeholder, input::placeholder {
 }
 .findbar button:hover { border-color: var(--accent); }
 .findbar input::placeholder { color: color-mix(in srgb, var(--ink) 55%, var(--paper)); }
+.findbar button[data-testid="find-prev"], .findbar button[data-testid="find-next"] { padding: 5px 8px; line-height: 1; }
+/* SCR-12 — the row holding the find bar's current match. */
+.find-hit { background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
 
 .modal-scrim {
   position: fixed; inset: 0; background: rgba(12, 9, 6, .55);

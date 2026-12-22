@@ -411,6 +411,8 @@ export function App() {
   const [vaultVersion, setVaultVersion] = useState(0);
   const [search, setSearch] = useState("");
   const [findOpen, setFindOpen] = useState(false);
+  // SCR-12 — the block row the find bar's current match tints.
+  const [findHit, setFindHit] = useState<number | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
   // SCR-13 — the Settings surface is a full-canvas view (idea's Settings
   // window), not a modal; ⌘, toggles it.
@@ -618,7 +620,7 @@ export function App() {
       if (inField) return;
       if (e.key === "/") { e.preventDefault(); setSlash(true); }
       else if (e.key === "Escape") {
-        setSlash(false); setEditing(null); setSel([]); setFindOpen(false); setQuickOpen(false);
+        setSlash(false); setEditing(null); setSel([]); setFindOpen(false); setFindHit(null); setQuickOpen(false);
         setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false);
         setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false); setSettingsView(false);
       }
@@ -918,11 +920,16 @@ export function App() {
 
   const replaceAll = (find: string, repl: string) => {
     if (!find) return;
-    setBlocks((bs) => bs.map((b) => {
-      if (b.type !== "text" && b.type !== "table" && b.type !== "code") return b;
-      const md = String((b as TextBlock).markdown ?? "");
-      return { ...b, markdown: md.split(find).join(repl) } as Block;
-    }));
+    // SCR-12 — recursive: nested blocks (subpages) are rewritten too.
+    const rw = (bs: Block[]): Block[] => bs.map((b) => {
+      const nb = { ...b } as Record<string, unknown>;
+      if ((b.type === "text" || b.type === "table" || b.type === "code") && typeof nb.markdown === "string") {
+        nb.markdown = String(nb.markdown).split(find).join(repl);
+      }
+      if (Array.isArray(nb.children)) nb.children = rw(nb.children as Block[]);
+      return nb as unknown as Block;
+    });
+    setBlocks((bs) => rw(bs));
   };
 
   const formatBlock = (patch: Partial<TextBlock>) => {
@@ -1304,7 +1311,7 @@ export function App() {
 
         <AnimatePresence>
           {findOpen && (
-            <FindBar onClose={() => setFindOpen(false)} blocks={blocks} onReplaceAll={replaceAll} />
+            <FindBar onClose={() => { setFindOpen(false); setFindHit(null); }} blocks={blocks} onReplaceAll={replaceAll} onHit={setFindHit} />
           )}
         </AnimatePresence>
 
@@ -1374,7 +1381,7 @@ export function App() {
                 <div
                   key={b.id}
                   data-testid={"block-" + i}
-                  className={(editing === i ? " editing" : "") + (sel.includes(i) ? " selected" : "") + (draggingIdx === i ? " dragging" : "") + (dragOver !== null && dragOver.i === i ? (dragOver.edge === "top" ? " drop-top" : " drop-bottom") : "")}
+                  className={(editing === i ? " editing" : "") + (sel.includes(i) ? " selected" : "") + (findHit === i ? " find-hit" : "") + (draggingIdx === i ? " dragging" : "") + (dragOver !== null && dragOver.i === i ? (dragOver.edge === "top" ? " drop-top" : " drop-bottom") : "")}
                   draggable
                   onDragStart={() => { dragFrom.current = i; setDraggingIdx(i); }}
                   onDragEnd={() => { setDraggingIdx(null); setDragOver(null); dragFrom.current = null; }}

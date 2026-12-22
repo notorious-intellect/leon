@@ -1425,6 +1425,30 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await page.locator('[data-testid="find-bar"] button').last().click();
   });
 
+  // SCR-12 — find-bar match stepping: the recursive scan finds subpage
+  // (nested) content — "features" occurs only in the Handbook's nested
+  // blocks — the count reads "k of m", the arrows and Enter move the
+  // selection, and the matched row tints.
+  await step("find bar steps matches and searches subpages", async () => {
+    await page.keyboard.press("Control+k");
+    await page.getByTestId("quick-input").fill("Handbook");
+    await page.locator(".quick-list button").first().click();
+    await page.keyboard.press("Control+f");
+    const bar = page.getByTestId("find-bar");
+    await expect(bar).toBeVisible();
+    await page.getByTestId("find-input").fill("features");
+    await expect(page.getByTestId("find-count")).toContainText("1 of");
+    await expect(page.locator(".find-hit").first()).toBeVisible();
+    await page.getByTestId("find-next").click();
+    await expect(page.getByTestId("find-count")).toContainText("2 of");
+    await page.getByTestId("find-prev").click();
+    await expect(page.getByTestId("find-count")).toContainText("1 of");
+    await page.getByTestId("find-input").press("Enter");
+    await expect(page.getByTestId("find-count")).toContainText("2 of");
+    await page.locator('[data-testid="find-bar"] button').last().click();
+    await expect(bar).toHaveCount(0);
+  });
+
   // 22. Quick open (⌘K) jumps between documents.
   await step("quick open jumps between documents", async () => {
     await page.keyboard.press("Control+k");

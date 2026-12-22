@@ -722,21 +722,39 @@ export function EditBar({ block, onFormat, onPageCard, onMove }: {
   );
 }
 
-export function FindBar({ onClose, blocks, onReplaceAll }: {
+export function FindBar({ onClose, blocks, onReplaceAll, onHit }: {
   onClose: () => void;
   blocks: Block[];
   onReplaceAll: (find: string, repl: string) => void;
+  onHit: (i: number | null) => void;
 }) {
   const [find, setFind] = useState("");
   const [repl, setRepl] = useState("");
-  const count = useMemo(() => {
-    if (!find) return 0;
+  const [sel, setSel] = useState(0);
+  // SCR-12 — recursive scan: every match in document order across the whole
+  // block tree (subpages are nested children), each tagged with the top-level
+  // row it tints and scrolls into view.
+  const hits = useMemo(() => {
+    if (!find) return [] as number[];
     const q = find.toLowerCase();
-    return blocks.reduce((n, b) => {
-      const md = b.type === "text" || b.type === "table" || b.type === "code" ? String((b as { markdown?: string }).markdown ?? "") : "";
-      return n + md.toLowerCase().split(q).length - 1;
-    }, 0);
+    const out: number[] = [];
+    const visit = (b: Block, row: number) => {
+      const md = b.type === "text" || b.type === "table" || b.type === "code"
+        ? String((b as { markdown?: string }).markdown ?? "") : "";
+      if (md) { const n = md.toLowerCase().split(q).length - 1; for (let k = 0; k < n; k++) out.push(row); }
+      const kids = (b as { children?: Block[] }).children;
+      if (Array.isArray(kids)) for (const c of kids) visit(c, row);
+    };
+    blocks.forEach((b, i) => visit(b, i));
+    return out;
   }, [find, blocks]);
+  const count = hits.length;
+  useEffect(() => {
+    const row = hits[sel];
+    onHit(row ?? null);
+    if (row !== undefined) document.querySelector('[data-testid="block-' + row + '"]')?.scrollIntoView({ block: "center" });
+  }, [hits, sel, onHit]);
+  const step = (dir: number) => setSel((s) => (count ? (s + dir + count) % count : 0));
   return (
     <motion.div className="findbar" data-testid="find-bar"
       initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.1, ease: EASE }}}
@@ -746,9 +764,14 @@ export function FindBar({ onClose, blocks, onReplaceAll }: {
         autoFocus
         value={find}
         placeholder="Find"
-        onChange={(e) => setFind(e.target.value)}
+        onChange={(e) => { setFind(e.target.value); setSel(0); }}
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); step(e.shiftKey ? -1 : 1); } }}
       />
-      <span className="muted" data-testid="find-count">{count} match{count === 1 ? "" : "es"}</span>
+      <span className="muted" data-testid="find-count">
+        {count === 0 ? "0 matches" : `${sel + 1} of ${count} match${count === 1 ? "" : "es"}`}
+      </span>
+      <button data-testid="find-prev" aria-label="Previous match" onClick={() => step(-1)}>↑</button>
+      <button data-testid="find-next" aria-label="Next match" onClick={() => step(1)}>↓</button>
       <input
         data-testid="replace-input"
         value={repl}
@@ -756,7 +779,7 @@ export function FindBar({ onClose, blocks, onReplaceAll }: {
         onChange={(e) => setRepl(e.target.value)}
       />
       <button data-testid="replace-all" onClick={() => onReplaceAll(find, repl)}>Replace all</button>
-      <button onClick={onClose}>✕</button>
+      <button onClick={() => { onHit(null); onClose(); }}>✕</button>
     </motion.div>
   );
 }
