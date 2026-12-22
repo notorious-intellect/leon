@@ -2482,3 +2482,113 @@ button.rem-row:hover { background: var(--lift); }
   .docrow-menu { animation: none; }
   .sidebar nav .docrow-more { transition: none; }
 }
+
+/* ═══ CMP-06 — collection rows: glyph, name, doc-count badge, expand caret ═══
+   The name reserves the caret's lane and the ⋯'s lane statically, so revealing
+   them animates opacity alone and never shifts layout — the same rule the
+   document rows follow (.docrow above). Both controls are siblings of the row
+   button and are re-scoped out of .sidebar nav button's row template. */
+.colrow { position: relative; }
+.colrow .col-glyph { flex: 0 0 auto; color: var(--meta); font-size: 11px; }
+.col-count {
+  margin-left: auto; margin-right: 46px; flex: 0 0 auto;
+  min-width: 17px; padding: 0 5px; border-radius: 999px;
+  background: var(--rowsh); color: var(--meta);
+  font-size: 10.5px; line-height: 17px; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.col-rename {
+  flex: 1 1 auto; min-width: 0; font: inherit; font-size: 13px; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+  padding: 1px 5px;
+}
+.colrow.is-open > button:first-of-type { border-left-color: var(--meta); }
+.sidebar nav .colrow-caret {
+  position: absolute; right: 27px; top: 50%; transform: translateY(-50%);
+  display: flex; width: 20px; height: 20px; padding: 0; border-left: 0;
+  justify-content: center; align-items: center; border-radius: 6px;
+  color: var(--meta); font-size: 10px; line-height: 1;
+  opacity: 0; pointer-events: none;
+  transition: opacity 140ms cubic-bezier(0.22, 1, 0.36, 1),
+              background 140ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sidebar nav .colrow-more {
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  display: flex; width: 22px; height: 22px; padding: 0; border-left: 0;
+  justify-content: center; align-items: center; border-radius: 6px;
+  color: var(--meta); font-size: 13px; line-height: 1;
+  opacity: 0; pointer-events: none;
+  transition: opacity 140ms cubic-bezier(0.22, 1, 0.36, 1),
+              background 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.colrow:hover .colrow-caret,
+.colrow-caret:focus-visible,
+.colrow-caret[aria-expanded="true"],
+.colrow:hover .colrow-more,
+.colrow-more:focus-visible,
+.colrow-more[aria-expanded="true"] { opacity: 1; pointer-events: auto; }
+.sidebar nav .colrow-caret:hover,
+.sidebar nav .colrow-more:hover { background: var(--rowsh); color: var(--ink); }
+/* The caret's rotate rides the same token as its reveal, so open/closed reads
+   as one motion rather than two unrelated ones. */
+.colrow-caret[aria-expanded="true"] { transform: translateY(-50%) rotate(90deg); color: var(--accent); }
+.sidebar nav .col-kids button {
+  width: 100%; display: flex; gap: 7px; align-items: baseline; text-align: left;
+  padding: 5px 9px 5px 27px; border: none; background: transparent;
+  border-left: 0; font: inherit; font-size: 12.5px; color: var(--ink); cursor: pointer;
+}
+.sidebar nav .col-kids button:hover { background: var(--lift); }
+.col-kid-empty { padding: 5px 9px 5px 27px; font-size: 11.5px; color: var(--meta); }
+
+/* The popover reuses the document row menu's metrics and the wb-ctx-in reveal —
+   one motion language across every chrome surface. Fixed positioning lets it
+   escape the sidebar's own scroll container. */
+.colrow-menu {
+  position: fixed; z-index: 90; min-width: 200px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 10px; padding: 4px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  animation: wb-ctx-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.colrow-menu button {
+  display: flex; width: 100%; gap: 7px; align-items: baseline; text-align: left;
+  padding: 6px 9px; border: none; background: transparent; border-radius: 6px;
+  font: inherit; font-size: 12.5px; color: var(--ink); cursor: pointer;
+}
+.colrow-menu button:hover { background: var(--lift); }
+.colrow-menu-head {
+  padding: 5px 8px 7px; margin-bottom: 3px; border-bottom: 1px solid var(--line);
+  font-family: var(--app); font-size: 11px; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--meta);
+}
+/* CMP-06 — the expanded member list enters on the same curve as every other
+   popover surface: transform/opacity only, so the sidebar never reflows. */
+.col-kids { animation: wb-ctx-in 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .colrow-menu { animation: none; }
+  .col-kids { animation: none; }
+  .sidebar nav .colrow-caret,
+  .sidebar nav .colrow-more { transition: none; }
+}
+
+/* CMP-06 — idea's view-tab "+": the add-view control and its menu. The wrapper
+   is the anchor so the popover never depends on the toolbar row's own
+   positioning, and the menu reuses the row menu's surface language. The
+   selectors are scoped to .collection-view so they outrank the toolbar's own
+   `.collection-view .row button` rule (equal specificity, later in the file). */
+.col-addview-wrap { position: relative; display: inline-flex; }
+.colview-add-menu {
+  position: absolute; top: calc(100% + 5px); left: 0; z-index: 40; min-width: 168px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 10px; padding: 4px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  animation: wb-ctx-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.collection-view .colview-add-menu button {
+  display: flex; width: 100%; gap: 7px; align-items: baseline; text-align: left;
+  padding: 6px 9px; border: none; background: transparent; border-radius: 6px;
+  font: inherit; font-size: 12.5px; color: var(--ink); cursor: pointer;
+}
+.collection-view .colview-add-menu button:hover { background: var(--lift); }
+@media (prefers-reduced-motion: reduce) {
+  .colview-add-menu { animation: none; }
+}

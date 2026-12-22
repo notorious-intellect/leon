@@ -557,6 +557,10 @@ export function App() {
   // CMP-13 — the document row menu: which row it is for and where on screen to
   // anchor it. Both the hover ⋯ and a right-click set this; null means closed.
   const [rowMenu, setRowMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  // CMP-06 — the collection row's menu, its expand state, and its inline rename.
+  const [colMenu, setColMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [colOpen, setColOpen] = useState<string | null>(null);
+  const [colRename, setColRename] = useState<string | null>(null);
   const [comments, setComments] = useState<Record<string, Comment[]>>({});
   const [history, setHistory] = useState<Record<string, HistoryEntry[]>>({});
   const [backStack, setBackStack] = useState<string[]>([]);
@@ -1339,6 +1343,50 @@ export function App() {
     ...allDocs.filter((d) => collectionMoves[d.id] === c.id && !(c.documentIds ?? []).includes(d.id)).map((d) => d.id),
   ];
 
+  // CMP-06 — the collection row's actions. Idea collections are read-only:
+  // rename and remove apply only to the ones leon created itself.
+  const colList = [...leon.collections, ...localCollections];
+  const isLocalCol = (id: string) => localCollections.some((c) => c.id === id);
+  const openColMenu = (e: { clientX: number; clientY: number; preventDefault(): void }, id: string) => {
+    e.preventDefault();
+    // Clamped so a row near the bottom of the sidebar still gets a full menu.
+    const x = Math.max(8, Math.min(e.clientX, window.innerWidth - 214));
+    const y = Math.max(8, Math.min(e.clientY, window.innerHeight - 186));
+    setColMenu({ id, x, y });
+  };
+  const toggleColOpen = (id: string) => setColOpen((o) => (o === id ? null : id));
+  const removeCollection = (id: string) => {
+    setLocalCollections((cs) => cs.filter((c) => c.id !== id));
+    setCollectionSel((s) => (s === id ? null : s));
+    setColOpen((o) => (o === id ? null : o));
+  };
+  const renameCollection = (id: string, name: string) => {
+    const t = name.trim();
+    if (t !== "") setLocalCollections((cs) => cs.map((c) => (c.id === id ? { ...c, name: t } : c)));
+  };
+
+  /** CMP-06 — the collection menu closes on Escape and on a pointerdown outside
+   *  it that is not its own trigger. Capture phase, exactly like the block menu's. */
+  useEffect(() => {
+    if (colMenu === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); setColMenu(null); }
+    };
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      if (t === null) return;
+      if (t.closest("[data-colrow-trigger]") !== null) return;
+      if (t.closest('[data-testid="colrow-menu"]') !== null) return;
+      setColMenu(null);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown, true);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown, true);
+    };
+  }, [colMenu]);
+
   // SCR-07 — export scopes: the open doc's live blocks, its collection's
   // members (latest move wins — effectiveDocIds), or the whole space. null
   // means the open doc belongs to no collection (the panel's empty state).
@@ -1406,6 +1454,7 @@ export function App() {
     .replace(/[*_`~]/g, "");
 
   const rowDoc = rowMenu === null ? undefined : allDocs.find((d) => d.id === rowMenu.id);
+  const colMenuCol = colMenu === null ? undefined : colList.find((c) => c.id === colMenu.id);
 
   /** Anchor the row menu at the row it came from, clamped into the viewport. */
   const openRowMenu = (e: { currentTarget: HTMLElement; clientX: number; clientY: number }, id: string) => {
@@ -1524,6 +1573,35 @@ export function App() {
           }}
           onDelete={() => deleteDocAt(rowDoc.id)}
         />
+      ) : null}
+      {/* CMP-06 — the collection row menu, anchored where it was opened. Root-mounted
+          and fixed for the same reason as the document row menu: the sidebar's own
+          scroll container would clip it. */}
+      {colMenu !== null && colMenuCol !== undefined ? (
+        <div
+          className="colrow-menu"
+          role="menu"
+          data-testid="colrow-menu"
+          style={{ left: colMenu.x, top: colMenu.y }}
+        >
+          <div className="colrow-menu-head">{colMenuCol.name}</div>
+          <button role="menuitem" data-testid="colmenu-open"
+            onClick={() => { setCollectionSel(colMenuCol.id); setEditing(null); setColMenu(null); }}>↗ Open collection</button>
+          <button role="menuitem" data-testid="colmenu-expand"
+            onClick={() => { toggleColOpen(colMenuCol.id); setColMenu(null); }}>
+            {colOpen === colMenuCol.id ? "▾ Collapse members" : "▸ Expand members"}
+          </button>
+          <button role="menuitem" data-testid="colmenu-copy"
+            onClick={() => { void navigator.clipboard.writeText(colMenuCol.name).catch(() => {}); setColMenu(null); }}>⧉ Copy name</button>
+          {isLocalCol(colMenuCol.id) ? (
+            <>
+              <button role="menuitem" data-testid="colmenu-rename"
+                onClick={() => { setColRename(colMenuCol.id); setColMenu(null); }}>✎ Rename…</button>
+              <button role="menuitem" data-testid="colmenu-remove"
+                onClick={() => { removeCollection(colMenuCol.id); setColMenu(null); }}>⌫ Remove collection</button>
+            </>
+          ) : null}
+        </div>
       ) : null}
       <div className={"app" + (infoOpen ? "" : " info-off") + (sideOpen ? "" : " side-off") + (present ? " present" : "")}>
       <Splitter varName="--side-w" min={200} max={420} get={sideW} />
@@ -1682,16 +1760,88 @@ export function App() {
               ＋
             </button>
           }>
-            {[...leon.collections, ...localCollections].map((c) => (
-              <button
-                key={c.id}
-                data-testid={"col-" + c.id}
-                className={collectionSel === c.id ? "on" : ""}
-                onClick={() => { setCollectionSel(c.id); setEditing(null); }}
-              >
-                <span className="trunc">{c.name}</span>
-              </button>
-            ))}
+            {colList.map((c) => {
+              const isOpen = colOpen === c.id;
+              const kids = isOpen ? effectiveDocIds(c) : [];
+              return (
+                /* CMP-06 — the collection row is a WRAPPER carrying the row button,
+                   its expand caret and its hover ⋯ as siblings, for the same reason
+                   the document row is: a button cannot nest a button. The name
+                   reserves both lanes statically, so revealing them animates opacity
+                   alone and never shifts layout. */
+                <div
+                  className={"colrow" + (isOpen ? " is-open" : "")}
+                  key={c.id}
+                  onContextMenu={(e) => openColMenu(e, c.id)}
+                >
+                  <button
+                    data-testid={"col-" + c.id}
+                    className={collectionSel === c.id ? "on" : ""}
+                    onClick={() => { setCollectionSel(c.id); setEditing(null); }}
+                  >
+                    <span className="col-glyph" aria-hidden="true">▤</span>
+                    {colRename === c.id ? (
+                      <input
+                        className="col-rename"
+                        data-testid={"col-rename-" + c.id}
+                        defaultValue={c.name}
+                        autoFocus
+                        aria-label={"Rename " + c.name}
+                        onBlur={(e) => { renameCollection(c.id, e.currentTarget.value); setColRename(null); }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") { renameCollection(c.id, e.currentTarget.value); setColRename(null); }
+                          else if (e.key === "Escape") { e.stopPropagation(); setColRename(null); }
+                        }}
+                      />
+                    ) : (
+                      <span className="trunc">{c.name}</span>
+                    )}
+                    <span
+                      className="col-count"
+                      data-testid={"col-count-" + c.id}
+                      aria-label={effectiveDocIds(c).length + " documents"}
+                    >
+                      {effectiveDocIds(c).length}
+                    </span>
+                  </button>
+                  <button
+                    className="colrow-caret"
+                    data-colrow-trigger
+                    data-testid={"col-caret-" + c.id}
+                    title={isOpen ? "Collapse" : "Expand"}
+                    aria-label={(isOpen ? "Collapse " : "Expand ") + c.name}
+                    aria-expanded={isOpen}
+                    onClick={() => toggleColOpen(c.id)}
+                  >
+                    ▸
+                  </button>
+                  <button
+                    className="colrow-more"
+                    data-colrow-trigger
+                    data-testid={"colmore-" + c.id}
+                    title="Collection menu"
+                    aria-haspopup="menu"
+                    aria-expanded={colMenu?.id === c.id}
+                    onClick={(e) => openColMenu(e, c.id)}
+                  >
+                    ⋯
+                  </button>
+                  {isOpen ? (
+                    <div className="col-kids" data-testid={"col-kids-" + c.id}>
+                      {kids.length === 0 ? (
+                        <div className="col-kid-empty">Empty collection</div>
+                      ) : (
+                        kids.map((id) => (
+                          <button key={id} data-testid={"col-kid-" + id} onClick={() => openDocById(id)}>
+                            <span className="trunc">{allDocs.find((d) => d.id === id)?.title ?? id}</span>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
           </Section>
 
           <Section id="vault" label="Leon vault">

@@ -2006,11 +2006,65 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await page.getByTestId("collection-new").click();
     await page.getByTestId("col-local-col-1").click();
     await expect(page.getByTestId("collection-view")).toBeVisible();
-    await page.getByTestId("colmode-gallery").click();
+    // CMP-06 — idea's view-tab "+": the add-view menu, driven by keyboard, and
+    // it lands on the very same mode seam the view-tab buttons use.
+    await page.getByTestId("colview-add").click();
+    await expect(page.getByTestId("colview-add-menu")).toBeVisible();
+    await page.getByTestId("colview-add-gallery").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("colview-add-menu")).toHaveCount(0);
     await expect(page.getByTestId("colmode-gallery")).toHaveClass("on");
     // idea drive: single click selects a card, double click opens it.
     await page.locator('[data-testid^="colcard-"]').first().dblclick();
     await expect(page.getByTestId("collection-view")).toHaveCount(0);
+  });
+
+  // 27a. CMP-06 — the collection row's own surface: glyph, doc-count badge,
+  // expand caret, and the item context menu behind both entry points.
+  await step("collection row menu opens, expands, copies, renames and removes", async () => {
+    await page.keyboard.press("Escape"); // clear any surface a failed prior step left open
+    const rows = page.locator(".sidebar .colrow");
+    await expect(rows.first()).toBeVisible();
+    const wrap = rows.first();
+    await wrap.scrollIntoViewIfNeeded();
+    const id = ((await wrap.locator("button").first().getAttribute("data-testid")) ?? "").slice(4);
+    // The badge and the member list are the same derivation — assert they agree.
+    const count = ((await wrap.getByTestId("col-count-" + id).innerText()) || "").trim();
+    await wrap.getByTestId("col-" + id).click({ button: "right" });
+    const menu = page.getByTestId("colrow-menu");
+    await expect(menu).toBeVisible();
+    await menu.getByTestId("colmenu-expand").click();
+    const kids = page.getByTestId("col-kids-" + id);
+    await expect(kids).toBeVisible();
+    await expect(kids.locator('[data-testid^="col-kid-"]')).toHaveCount(Number(count));
+    // Copy name rides the clipboard, and the menu closes behind it.
+    await wrap.getByTestId("col-" + id).click({ button: "right" });
+    await expect(menu).toBeVisible();
+    await menu.getByTestId("colmenu-copy").click();
+    await expect(menu).toHaveCount(0);
+    // The hover ⋯ opens the SAME surface, and Escape closes it.
+    await wrap.hover();
+    await wrap.getByTestId("colmore-" + id).click();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    // Rename and Remove act on the collection the section's "+" just seeded.
+    await page.getByTestId("collection-new").click();
+    const fresh = rows.last();
+    await fresh.scrollIntoViewIfNeeded();
+    const fid = ((await fresh.locator("button").first().getAttribute("data-testid")) ?? "").slice(4);
+    await fresh.getByTestId("col-" + fid).click({ button: "right" });
+    await expect(menu).toBeVisible();
+    await menu.getByTestId("colmenu-rename").click();
+    const input = page.getByTestId("col-rename-" + fid);
+    await expect(input).toBeVisible();
+    await input.fill("Journey Collection");
+    await input.press("Enter");
+    await expect(fresh.getByTestId("col-" + fid)).toContainText("Journey Collection");
+    await fresh.getByTestId("col-" + fid).click({ button: "right" });
+    await expect(menu).toBeVisible();
+    await menu.getByTestId("colmenu-remove").click();
+    await expect(page.getByTestId("col-" + fid)).toHaveCount(0);
   });
 
   // 27b. Collection search filters members by title (feature X-collection-search).

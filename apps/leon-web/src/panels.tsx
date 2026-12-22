@@ -1398,6 +1398,8 @@ export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove, folder
   const [q, setQ] = useState("");
   // SCR-22 — per-card Move… popover (idea's card hover actions).
   const [moveMenu, setMoveMenu] = useState<string | null>(null);
+  // CMP-06 — idea's view-tab "+": the add-view control's popover.
+  const [addViewOpen, setAddViewOpen] = useState(false);
   // SCR-03 — idea's collections are database-style views over the same
   // items: sort and group controls reorder/bucket members without leaving
   // the view; the search field stays the text filter.
@@ -1483,6 +1485,35 @@ export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove, folder
         {(["table", "gallery", "kanban"] as const).map((m) => (
           <button key={m} className={mode === m ? "on" : ""} data-testid={"colmode-" + m} onClick={() => setMode(m)}>{m}</button>
         ))}
+        {/* CMP-06 — idea's view-tab "+". Leon's views are fixed modes rather than
+            user-created ones, so the menu offers the three and jumps to one
+            through the very same setMode seam the mode buttons use. */}
+        <span className="col-addview-wrap">
+          <button
+            className="col-addview"
+            data-testid="colview-add"
+            title="Add view"
+            aria-haspopup="menu"
+            aria-expanded={addViewOpen}
+            onClick={() => setAddViewOpen((v) => !v)}
+          >
+            ＋
+          </button>
+          {addViewOpen ? (
+            <div className="colview-add-menu" role="menu" data-testid="colview-add-menu">
+              {(["table", "gallery", "kanban"] as const).map((m) => (
+                <button
+                  key={m}
+                  role="menuitem"
+                  data-testid={"colview-add-" + m}
+                  onClick={() => { setMode(m); setAddViewOpen(false); }}
+                >
+                  {m[0]!.toUpperCase() + m.slice(1)} View
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </span>
         <button data-testid="col-remove" onClick={onRemove}>Remove collection</button>
       </div>
       {members.length === 0 && <p className="muted">Empty collection — add documents from the sidebar.</p>}
