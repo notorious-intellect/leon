@@ -14,6 +14,7 @@ declare global {
   interface Window {
     __leonBlocks?: Block[];
     __leonRenderMs?: number;
+    __leonHighlightMs?: number;
   }
 }
 
@@ -172,6 +173,44 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     const { blocks } = await snapshot(page);
     await expect(page.getByTestId("ann-count")).toHaveText(blocks.length + (blocks.length === 1 ? " block" : " blocks"));
     await shot("04-leon-doc.png");
+  });
+
+  // 11b. Code blocks highlight with the lazy shiki engine (CMP-05): the first
+  // nav doc carrying code gets token spans, a copy button and an honest plain
+  // fallback for empty/unknown languages. Document-agnostic — the doc is found
+  // by scanning the nav, never hardcoded. Perf target: first highlight < 1.5 s
+  // cold; the 5 s cap below is the journey's honesty bound, not the goal.
+  await step("code block highlights syntax", async () => {
+    const docIds = (
+      (await page.evaluate(() =>
+        Array.from(document.querySelectorAll('nav [data-testid^="doc-"]')).map((b) =>
+          b.getAttribute("data-testid"),
+        ),
+      )) ?? []
+    ).filter((t): t is string => t !== null);
+    let withCode = false;
+    for (const tid of docIds) {
+      await page.locator(`[data-testid="${tid}"]`).first().click();
+      await page.waitForTimeout(120);
+      if ((await page.locator("figure.code").count()) > 0) { withCode = true; break; }
+    }
+    if (!withCode) throw new Error("no nav doc contains a code block");
+    // Lazy engine: wait for every figure to settle into highlighted|plain.
+    await page.waitForFunction(
+      () =>
+        Array.from(document.querySelectorAll("figure.code")).every(
+          (f) => f.classList.contains("highlighted") || f.classList.contains("plain"),
+        ),
+      undefined,
+      { timeout: 10_000 },
+    );
+    await expect(page.locator("figure.code.highlighted").first()).toBeVisible();
+    const spans = await page.locator("figure.code.highlighted pre span").count();
+    if (spans === 0) throw new Error("highlighted code block carries no token spans");
+    await expect(page.getByTestId("code-copy").first()).toBeVisible();
+    const ms = await page.evaluate(() => window.__leonHighlightMs ?? null);
+    if (ms === null) throw new Error("first-highlight timing missing");
+    if (ms > 5000) throw new Error(`first highlight took ${ms} ms (> 5 s bound)`);
   });
 
   // 12. Sidebar tasks (idea form): the space's tasks render in the nav and

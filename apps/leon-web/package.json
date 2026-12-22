@@ -11,7 +11,8 @@
   "dependencies": {
     "@leon/core": "workspace:*",
     "@tauri-apps/api": "^2",
-    "motion": "^15.0.3"
+    "motion": "^15.0.3",
+    "shiki": "^4.7.0"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"

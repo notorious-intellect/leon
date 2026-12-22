@@ -234,10 +234,22 @@ pre {
 .code figcaption { color: var(--meta); }
 figure.code { position: relative; }
 figure.code figcaption {
-  position: absolute; top: 6px; right: 8px; margin: 0;
+  position: absolute; top: 6px; left: 8px; margin: 0;
   background: var(--lift); color: var(--meta); font-family: var(--app);
   border-radius: 0; padding: 1px 7px; font-size: 11px;
 }
+/* CMP-05 — copy button shares the chip's corner row (revealed on hover or
+   keyboard focus); shiki's inline panel colour yields to leon's warm dark. */
+figure.code .code-copy {
+  position: absolute; top: 6px; right: 8px; z-index: 2;
+  opacity: 0; transition: opacity 0.12s ease;
+  background: var(--lift); color: var(--meta);
+  border: 0; padding: 1px 7px; font-family: var(--app); font-size: 11px;
+  cursor: pointer;
+}
+figure.code:hover .code-copy, figure.code:focus-within .code-copy { opacity: 1; }
+figure.code .code-copy:hover { color: var(--ink); }
+figure.code pre.shiki { background-color: #17110b !important; }
 
 table.table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
 table.table th, table.table td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }

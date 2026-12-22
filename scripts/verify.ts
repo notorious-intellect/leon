@@ -129,6 +129,47 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
     detail: `${rendered} blocks rendered across ${testids?.length ?? 0} docs, ${unknown} unknown-fallback`,
   });
 
+  // P22 — code highlighting (CMP-05): census EVERY nav doc's figure.code —
+  // each must be highlighted with token spans or an honest plain fallback
+  // (empty code / unknown language). The lazy shiki engine settles per doc.
+  let codeTotal = 0;
+  let codeHl = 0;
+  let codePlain = 0;
+  let codeSpanless = 0;
+  let codeDocs = 0;
+  for (const tid of testids ?? []) {
+    await page.click(`[data-testid="${tid}"]`);
+    await page.waitForTimeout(120);
+    if ((await page.locator("figure.code").count()) === 0) continue;
+    codeDocs += 1;
+    await page
+      .waitForFunction(
+        () =>
+          Array.from(document.querySelectorAll("figure.code")).every(
+            (f) => f.classList.contains("highlighted") || f.classList.contains("plain"),
+          ),
+        undefined,
+        { timeout: 10_000 },
+      )
+      .catch(() => { /* unsettled figures fail the counts below honestly */ });
+    const c = await page.evaluate(() => {
+      const figs = Array.from(document.querySelectorAll("figure.code"));
+      const hl = figs.filter((f) => f.classList.contains("highlighted"));
+      const plain = figs.filter((f) => f.classList.contains("plain"));
+      const spanless = hl.filter((f) => f.querySelectorAll("pre span").length === 0).length;
+      return { total: figs.length, hl: hl.length, plain: plain.length, spanless };
+    });
+    codeTotal += c.total;
+    codeHl += c.hl;
+    codePlain += c.plain;
+    codeSpanless += c.spanless;
+  }
+  m.push({
+    id: "P22",
+    pass: codeTotal > 0 && codeHl > 0 && codeHl + codePlain === codeTotal && codeSpanless === 0,
+    detail: `${codeTotal} code blocks across ${codeDocs} docs — ${codeHl} highlighted, ${codePlain} plain fallback, ${codeSpanless} span-less`,
+  });
+
   // P5 + P8 — styled docs honour the reference styling; the styled canvas is
   // full-bleed while the reading column stays inside it.
   await page.locator("nav button", { hasText: "GLBR" }).first().click();

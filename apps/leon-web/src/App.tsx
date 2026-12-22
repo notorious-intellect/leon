@@ -16,6 +16,7 @@
 // Journey hooks for scripts/verify.ts (playwright):
 //   window.__leonBlocks   — live block list (snapshot comparisons)
 //   window.__leonRenderMs — stress-render wall time (in-browser budget)
+//   window.__leonHighlightMs — first code-block highlight wall time (CMP-05)
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
@@ -38,6 +39,7 @@ declare global {
     __leonBlocks?: Block[];
     __leonDocs?: Doc[];
     __leonRenderMs?: number;
+    __leonHighlightMs?: number;
   }
 }
 

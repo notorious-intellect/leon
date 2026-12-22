@@ -9,6 +9,7 @@ import { type CSSProperties, memo, useEffect, useState } from "react";
 import { type Block, type TextBlock } from "@leon/core";
 import { inlineMarkdown, renderLeonFragment } from "./leon-md.ts";
 import { mermaidLayout, NODE_H, NODE_W } from "./mermaid.ts";
+import { highlightCode } from "./highlight.ts";
 
 interface Props {
   block: Block;
@@ -164,6 +165,52 @@ function serializeEdited(el: Element): string {
  *  whose block object or editing flag actually changed. */
 export const BlockView = memo(BlockViewInner);
 
+/** Code card (CMP-05): the lazy shiki engine highlights over leon's warm-dark
+ *  panel. The plain <pre> stays until the engine resolves — and forever for
+ *  empty or unknown-language code: highlighting is enhancement, never a gate.
+ *  The language chip and the copy button own the figure's top corners; the
+ *  button reveals on hover or keyboard focus. */
+function CodeBlock({ block }: { block: Extract<Block, { type: "code" }> }) {
+  const [marked, setMarked] = useState<{ html: string | null } | null>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    let on = true;
+    highlightCode(block.rawCode, block.language).then((markedHtml) => {
+      if (on) setMarked({ html: markedHtml });
+    });
+    return () => { on = false; };
+  }, [block.rawCode, block.language]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(block.rawCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1200);
+    } catch {
+      // file:// clipboard can reject — the button degrades to a no-op, never an error
+    }
+  };
+  const state = marked === null ? "code" : marked.html !== null ? "code highlighted" : "code plain";
+  return (
+    <figure className={state} style={indent(block)}>
+      <figcaption>{block.language || "code"}</figcaption>
+      <button
+        type="button"
+        className="code-copy"
+        data-testid="code-copy"
+        aria-label={copied ? "Copied" : "Copy code"}
+        onClick={copy}
+      >
+        {copied ? "✓" : "⧉"}
+      </button>
+      {marked?.html != null ? (
+        <div dangerouslySetInnerHTML={html(marked.html)} />
+      ) : (
+        <pre>{block.rawCode}</pre>
+      )}
+    </figure>
+  );
+}
+
 function BlockViewInner({ block, editing = false, onCommit, onCancel }: Props) {
   switch (block.type) {
     case "text": {
@@ -199,12 +246,7 @@ function BlockViewInner({ block, editing = false, onCommit, onCancel }: Props) {
     }
 
     case "code":
-      return (
-        <figure className="code" style={indent(block)}>
-          <figcaption>{block.language || "code"}</figcaption>
-          <pre>{block.rawCode}</pre>
-        </figure>
-      );
+      return <CodeBlock block={block} />;
 
     case "table": {
       const rows = block.markdown.split("\n").filter((l) => l.trim().includes("|"));
