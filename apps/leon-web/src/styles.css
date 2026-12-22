@@ -1025,7 +1025,43 @@ kbd {
   }
 }
 .insert-group button:active, .info-btn:active, .fmt-grid button:active,
-.info-tab[role="tab"]:active, .round:active { transform: scale(0.97); }
+.info-tab[role="tab"]:active, .round:active,
+.emoji-cell:active, .emoji-suggest button:active { transform: scale(0.97); }
+
+/* CMP-63 — emoji popovers (portalled to body, fixed at the caret). */
+.emoji-pop {
+  position: fixed; z-index: 40;
+  background: var(--lift); border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .45); padding: 6px;
+}
+.emoji-suggest { width: 280px; display: flex; flex-direction: column; gap: 2px; }
+.emoji-suggest button {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  border: 0; background: transparent; border-radius: 6px;
+  padding: 5px 8px; cursor: pointer; text-align: left;
+  font-family: var(--app); font-size: 12.5px; color: var(--ink);
+}
+.emoji-suggest button:hover { background: var(--callout); }
+.emoji-char { font-size: 17px; line-height: 1; }
+.emoji-code { color: var(--meta); }
+.emoji-suggest .emoji-browse { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 8px; }
+.emoji-empty { margin: 4px 6px; color: var(--meta); font-family: var(--app); font-size: 12px; }
+.emoji-grid-pop { width: 352px; }
+.emoji-search {
+  width: 100%; box-sizing: border-box; margin-bottom: 6px;
+  border: 1px solid var(--line); border-radius: 6px; background: transparent;
+  padding: 6px 8px; font-family: var(--app); font-size: 12.5px; color: var(--ink);
+}
+.emoji-search:focus { outline: 1px solid var(--accent); }
+.emoji-grid {
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;
+  max-height: 264px; overflow-y: auto;
+}
+.emoji-cell {
+  border: 0; background: transparent; border-radius: 6px;
+  font-size: 19px; line-height: 1; padding: 5px 0; cursor: pointer;
+}
+.emoji-cell:hover { background: var(--callout); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

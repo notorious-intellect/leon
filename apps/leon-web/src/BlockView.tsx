@@ -6,10 +6,12 @@
 // app, which renders its own docs' wire markup.
 
 import { type CSSProperties, memo, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { type Block, type TextBlock } from "@leon/core";
 import { inlineMarkdown, renderLeonFragment, serializeEdited } from "./leon-md.ts";
 import { mermaidLayout, NODE_H, NODE_W } from "./mermaid.ts";
 import { highlightCode } from "./highlight.ts";
+import { EmojiGrid, EmojiSuggest, type PopAnchor } from "./EmojiPicker.tsx";
 
 interface Props {
   block: Block;
@@ -207,36 +209,125 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
     sel.removeAllRanges();
     sel.addRange(range);
   }, [textEditing]);
+  // CMP-63 emoji surface: a `:query` token autocompletes to a dropdown, the
+  // browse footer opens an 8-column grid popover. Both anchor at the caret and
+  // render through a portal to body; both swap the token for the emoji via
+  // insertEmoji (execCommand keeps the contentEditable's undo history intact).
+  const [emojiQ, setEmojiQ] = useState<string | null>(null);
+  const [emojiGrid, setEmojiGrid] = useState(false);
+  const [emojiAnchor, setEmojiAnchor] = useState<PopAnchor | null>(null);
+  const tokenRange = useRef<Range | null>(null);
+  const caretAnchor = (): PopAnchor => {
+    const sel = window.getSelection();
+    let r: DOMRect | null = sel && sel.rangeCount > 0 ? sel.getRangeAt(0).getBoundingClientRect() : null;
+    if (!r || (r.left === 0 && r.top === 0 && r.right === 0 && r.bottom === 0)) {
+      r = editRef.current?.getBoundingClientRect() ?? null;
+    }
+    if (!r) return { left: 24, top: 240, below: true };
+    const below = r.top < 340; // the grid (~320px tall) would clip above — flip
+    return {
+      left: Math.max(8, Math.min(r.left, window.innerWidth - 360)),
+      top: below ? r.bottom + 8 : r.top - 8,
+      below,
+    };
+  };
+  const detectEmoji = () => {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) { setEmojiQ(null); return; }
+    const range = sel.getRangeAt(0);
+    const node = range.startContainer;
+    if (node.nodeType !== Node.TEXT_NODE) { setEmojiQ(null); return; }
+    const before = (node.textContent ?? "").slice(0, range.startOffset);
+    // Any ":word" token opens the dropdown (Slack/Craft semantics) — an
+    // unmatched query shows the empty state rather than hiding the popover.
+    const m = /:(\w+)$/.exec(before);
+    if (m) {
+      tokenRange.current = range.cloneRange();
+      setEmojiQ((m[1] ?? "").toLowerCase());
+      setEmojiAnchor(caretAnchor());
+    } else {
+      tokenRange.current = null;
+      setEmojiQ(null);
+    }
+  };
+  const insertEmoji = (char: string) => {
+    const el = editRef.current;
+    if (!el) return;
+    el.focus(); // popover buttons blurred the editor; focus restores the caret
+    const sel = window.getSelection();
+    let range: Range | null = null;
+    const saved = tokenRange.current;
+    if (saved && saved.startContainer.isConnected) range = saved;
+    else if (sel && sel.rangeCount > 0) range = sel.getRangeAt(0);
+    if (range && sel) {
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const node = range.startContainer;
+      if (node.nodeType === Node.TEXT_NODE) {
+        const off = range.startOffset;
+        const m = /:(\w+)$/.exec((node.textContent ?? "").slice(0, off));
+        const tok = m?.[0];
+        if (tok) { range.setStart(node, off - tok.length); range.deleteContents(); }
+      }
+    }
+    document.execCommand("insertText", false, char);
+    tokenRange.current = null;
+    setEmojiQ(null);
+    setEmojiGrid(false);
+  };
   switch (block.type) {
     case "text": {
       const cancelled = { current: false };
       return editing && onCommit ? (
-        <div
-          className="edit wedit"
-          data-testid="edit-area"
-          contentEditable
-          spellCheck={spellcheck !== false}
-          lang={spellLang ?? "en"}
-          suppressContentEditableWarning
-          ref={editRef}
-          dangerouslySetInnerHTML={html(inlineMarkdown(block.markdown))}
-          onBlur={(e) => {
-            // EditBar / info-panel / slash-menu buttons take focus on mousedown,
-            // but their action applies to THIS block — that is not "done
-            // editing", so the editor stays open. Any other blur target
-            // commits and closes.
-            const to = e.relatedTarget as Element | null;
-            if (to?.closest(".edit-bar, .slash, .info")) return;
-            if (!cancelled.current) onCommit(serializeEdited(e.currentTarget));
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape" && onCancel) {
-              e.preventDefault();
-              cancelled.current = true;
-              onCancel();
-            }
-          }}
-        />
+        <>
+          <div
+            className="edit wedit"
+            data-testid="edit-area"
+            contentEditable
+            spellCheck={spellcheck !== false}
+            lang={spellLang ?? "en"}
+            suppressContentEditableWarning
+            ref={editRef}
+            dangerouslySetInnerHTML={html(inlineMarkdown(block.markdown))}
+            onBlur={(e) => {
+              // EditBar / info-panel / slash-menu / emoji-popover buttons take
+              // focus on mousedown, but their action applies to THIS block —
+              // that is not "done editing", so the editor stays open. Any
+              // other blur target commits and closes.
+              const to = e.relatedTarget as Element | null;
+              if (to?.closest(".edit-bar, .slash, .info, .emoji-pop")) return;
+              if (!cancelled.current) onCommit(serializeEdited(e.currentTarget));
+            }}
+            onInput={() => detectEmoji()}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                // Unwind order: emoji grid → suggestion dropdown → cancel.
+                // stopPropagation keeps App's window-level Escape — which
+                // closes the editor — from seeing the unwind steps.
+                if (emojiGrid) { e.preventDefault(); e.stopPropagation(); setEmojiGrid(false); return; }
+                if (emojiQ !== null) { e.preventDefault(); e.stopPropagation(); setEmojiQ(null); return; }
+                if (onCancel) { e.preventDefault(); cancelled.current = true; onCancel(); }
+              }
+            }}
+          />
+          {emojiQ !== null && emojiAnchor !== null && !emojiGrid
+            ? createPortal(
+                <EmojiSuggest
+                  query={emojiQ}
+                  anchor={emojiAnchor}
+                  onPick={insertEmoji}
+                  onBrowse={() => setEmojiGrid(true)}
+                />,
+                document.body,
+              )
+            : null}
+          {emojiGrid && emojiAnchor !== null
+            ? createPortal(
+                <EmojiGrid anchor={emojiAnchor} onPick={insertEmoji} onClose={() => setEmojiGrid(false)} />,
+                document.body,
+              )
+            : null}
+        </>
       ) : (
         <TextView block={block} />
       );

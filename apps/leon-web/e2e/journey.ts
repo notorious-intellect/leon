@@ -152,6 +152,53 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(area).toHaveCount(0);
   });
 
+  // 3d. Emoji picker (CMP-63): a ":query" token autocompletes to a dropdown,
+  // the browse grid searches by name and inserts at the caret; Escape unwinds
+  // grid → dropdown → editor without committing.
+  await step("emoji picker inserts at the caret", async () => {
+    const { blocks } = await snapshot(page);
+    const idx = blocks.findIndex((b) => b.type === "text");
+    const area = page.getByTestId("edit-area");
+    await page.getByTestId("block-" + idx).click();
+    await expect(area).toBeFocused();
+    await page.keyboard.type(":sm");
+    const sug = page.getByTestId("emoji-suggest");
+    await expect(sug).toBeVisible();
+    await page.getByTestId("emoji-sug-smile").click();
+    await expect(sug).toHaveCount(0); // token swapped for the emoji
+    await expect(area).toContainText("😄");
+    // Browse grid: same token, expand to the full popover, search by name.
+    await page.keyboard.type(":fi");
+    await expect(sug).toBeVisible();
+    await page.getByTestId("emoji-browse").click();
+    const grid = page.getByTestId("emoji-picker");
+    await expect(grid).toBeVisible();
+    await page.getByTestId("emoji-search").fill("fire");
+    await page.getByTestId("emoji-fire").click();
+    await expect(grid).toHaveCount(0);
+    await expect(area).toContainText("🔥");
+    // Grid keyboard path: Escape from the search closes the grid; the still
+    // open :fi token brings the dropdown back, and Escape unwinds it too.
+    await page.keyboard.type(":fi");
+    await expect(sug).toBeVisible();
+    await page.getByTestId("emoji-browse").click();
+    await expect(grid).toBeVisible();
+    await page.getByTestId("emoji-search").press("Escape");
+    await expect(grid).toHaveCount(0);
+    await expect(sug).toBeVisible(); // the :fi token is still in the text
+    await area.press("Escape");
+    await expect(sug).toHaveCount(0); // dropdown closed…
+    await expect(area).toBeVisible(); // …editor stays open
+    // Empty state (no code/alias hits), then Escape unwinds without commit.
+    await page.keyboard.type(":xyz");
+    await expect(page.getByTestId("emoji-empty")).toBeVisible();
+    await area.press("Escape");
+    await expect(page.getByTestId("emoji-empty")).toHaveCount(0);
+    await expect(area).toBeVisible(); // dropdown closed, editor stays open
+    await area.press("Escape");
+    await expect(area).toHaveCount(0); // cancelled — block untouched
+  });
+
   // 4. "/" slash menu inserts a LEON-exclusive block (math).
   await step("slash menu inserts math block", async () => {
     const { blocks } = await snapshot(page);
