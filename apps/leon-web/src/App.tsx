@@ -34,6 +34,27 @@ import {
   TemplatesModal, DrawingModal, EASE, INSERT_GROUPS, type Comment, type HistoryEntry,
 } from "./panels.tsx";
 
+/** BEH-08: a live marquee drag — client coords for the rect, the editor origin
+ *  it is painted against, and the row bands hit-tested at pointerdown (they
+ *  cannot move mid-drag, so capturing them once keeps the hit-test cheap). */
+interface MarqueeDrag {
+  x0: number; y0: number; x1: number; y1: number;
+  ox: number; oy: number;
+  rows: { i: number; left: number; right: number; top: number; bottom: number }[];
+}
+
+/** BEH-08: the rows whose band strictly intersects the marquee rect — a row
+ *  merely touched at the edge is not selected. */
+function marqueeHits(m: MarqueeDrag): number[] {
+  const xLo = Math.min(m.x0, m.x1);
+  const xHi = Math.max(m.x0, m.x1);
+  const yLo = Math.min(m.y0, m.y1);
+  const yHi = Math.max(m.y0, m.y1);
+  return m.rows
+    .filter((r) => r.right > xLo && r.left < xHi && r.bottom > yLo && r.top < yHi)
+    .map((r) => r.i);
+}
+
 declare global {
   interface Window {
     __leonBlocks?: Block[];
@@ -295,6 +316,13 @@ export function App() {
   const dragFrom = useRef<number | null>(null);
   const [dragOver, setDragOver] = useState<{ i: number; edge: "top" | "bottom" } | null>(null);
   const [draggingIdx, setDraggingIdx] = useState<number | null>(null);
+  /** BEH-08 marquee selection: the live drag rect, painted against the editor. */
+  const [marquee, setMarquee] = useState<MarqueeDrag | null>(null);
+  /** BEH-08: selected block indices — the multi-select surface CMP-56 rides on. */
+  const [sel, setSel] = useState<number[]>([]);
+  /** BEH-08: ⌘A reads the block count from a ref — the key effect has [] deps. */
+  const blocksLenRef = useRef(0);
+  useEffect(() => { blocksLenRef.current = blocks.length; }, [blocks]);
 
   // --- feature shell state ----------------------------------------------------
   const [panelTab, setPanelTab] = useState<PanelTab>("info");
@@ -462,11 +490,17 @@ export function App() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setQuickOpen(true); return; }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "f") { e.preventDefault(); setFindOpen(true); return; }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "t") { e.preventDefault(); openDailyNote(); return; }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a") {
+        if (inField) return; // fields keep native select-all
+        e.preventDefault();
+        setSel(Array.from({ length: blocksLenRef.current }, (_, i) => i));
+        return;
+      }
       if (e.key === "\\") { e.preventDefault(); setSlash(true); return; } // idea: \ opens the insert menu anywhere
       if (inField) return;
       if (e.key === "/") { e.preventDefault(); setSlash(true); }
       else if (e.key === "Escape") {
-        setSlash(false); setEditing(null); setFindOpen(false); setQuickOpen(false);
+        setSlash(false); setEditing(null); setSel([]); setFindOpen(false); setQuickOpen(false);
         setSettingsOpen(false); setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false);
         setAssistantOpen(false); setPresent(false);
       }
@@ -498,6 +532,7 @@ export function App() {
     setDocIdx(i);
     setBlocks(d.blocks.map((b) => ({ ...b })));
     setEditing(null);
+    setSel([]);
     setSlash(false);
     setExportMd(null);
     setStressMs(null);
@@ -572,6 +607,39 @@ export function App() {
     })),
     [blocks, commitEdit, cancelEdit],
   );
+
+  /** BEH-08 marquee: a drag on empty canvas (never a row, field or link) paints
+   *  the rect and live-selects the rows it touches; a release with a sub-4px
+   *  rect is a click on empty canvas, which clears the selection. Row bands
+   *  are captured at pointerdown — they cannot move mid-drag. */
+  const marqueeDown = (e: ReactPointerEvent<HTMLElement>) => {
+    if (e.button !== 0 || marquee !== null) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-testid^="block-"]')) return; // rows own clicks (edit/drag)
+    if (t.closest("input, textarea, [contenteditable], button, a")) return;
+    const editor = e.currentTarget as HTMLElement;
+    const rect = editor.getBoundingClientRect();
+    const rows = Array.from(editor.querySelectorAll<HTMLElement>('[data-testid^="block-"]')).map((el, i) => {
+      const r = el.getBoundingClientRect();
+      return { i, left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    });
+    setMarquee({ x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY, ox: rect.left, oy: rect.top, rows });
+    setSel([]);
+    editor.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  };
+  const marqueeMove = (e: ReactPointerEvent<HTMLElement>) => {
+    if (marquee === null) return;
+    const next = { ...marquee, x1: e.clientX, y1: e.clientY };
+    setMarquee(next);
+    setSel(marqueeHits(next));
+  };
+  const marqueeUp = () => {
+    setMarquee((m) => {
+      if (m !== null && Math.abs(m.x1 - m.x0) < 4 && Math.abs(m.y1 - m.y0) < 4) setSel([]);
+      return null;
+    });
+  };
 
   // idea form: a fresh block lands AFTER the focused block, so \ and /
   // insert where the caret is; with nothing focused (or when asked) it appends
@@ -1033,6 +1101,10 @@ export function App() {
             data-testid="editor"
             className={(doc.styling ? "styled" : "") + (styling.pageWidthType === "full" ? " wide" : "")}
             style={{ ...leonStyle(styling, dark), ...leonSeparatorVars(styling) }}
+            onPointerDown={marqueeDown}
+            onPointerMove={marqueeMove}
+            onPointerUp={marqueeUp}
+            onPointerCancel={() => setMarquee(null)}
           >
             <div className="mg" data-testid="galley-margin">
               <span className="ann" data-testid="ann-count">{blocks.length} {blocks.length === 1 ? "block" : "blocks"}</span>
@@ -1046,7 +1118,7 @@ export function App() {
                 <div
                   key={b.id}
                   data-testid={"block-" + i}
-                  className={(editing === i ? " editing" : "") + (draggingIdx === i ? " dragging" : "") + (dragOver !== null && dragOver.i === i ? (dragOver.edge === "top" ? " drop-top" : " drop-bottom") : "")}
+                  className={(editing === i ? " editing" : "") + (sel.includes(i) ? " selected" : "") + (draggingIdx === i ? " dragging" : "") + (dragOver !== null && dragOver.i === i ? (dragOver.edge === "top" ? " drop-top" : " drop-bottom") : "")}
                   draggable
                   onDragStart={() => { dragFrom.current = i; setDraggingIdx(i); }}
                   onDragEnd={() => { setDraggingIdx(null); setDragOver(null); dragFrom.current = null; }}
@@ -1107,6 +1179,18 @@ export function App() {
                 </div>
               ))}
             </div>
+            {marquee !== null && (
+              <div
+                className="marquee"
+                data-testid="marquee"
+                style={{
+                  left: Math.min(marquee.x0, marquee.x1) - marquee.ox,
+                  top: Math.min(marquee.y0, marquee.y1) - marquee.oy,
+                  width: Math.abs(marquee.x1 - marquee.x0),
+                  height: Math.abs(marquee.y1 - marquee.y0),
+                }}
+              />
+            )}
           </main>
         )}
 

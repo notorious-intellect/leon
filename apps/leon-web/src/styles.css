@@ -864,6 +864,16 @@ kbd {
 #editor > .col > div.drop-top::after { top: -2px; }
 #editor > .col > div.drop-bottom::after { bottom: -2px; }
 
+/* BEH-08 marquee selection: the drag rect is the house hatch with an accent
+   rim; selected rows wear a wash one step past the editing tint. Both swap
+   instantly — data surfaces, no spring, no matched geometry (the row wash
+   rides the existing .12s background transition). */
+#editor > .marquee {
+  position: absolute; pointer-events: none; z-index: 30;
+  background: var(--hatch); border: 1px solid var(--accent);
+}
+#editor > .col > div.selected { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
 /* the floating edit bar — idea parks block actions at the bottom of the
    document pane; LEON keeps the same job, centred over the main pane. */
 .edit-bar {

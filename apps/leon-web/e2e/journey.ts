@@ -467,6 +467,47 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(table.locator('td[data-formula="=A2+B2"]').first()).toHaveText("2");
   });
 
+  // 13f. Marquee selection (BEH-08): a drag rectangle over the canvas selects
+  // every block it touches — the selection tracks the drag live and persists
+  // after release; a press on a row never starts a marquee (rows own clicks).
+  await step("marquee drag multi-selects blocks", async () => {
+    await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    const editor = page.locator('[data-testid="editor"]');
+    const eb = await editor.boundingBox();
+    const r0 = await page.locator('[data-testid="block-0"]').boundingBox();
+    const r5 = await page.locator('[data-testid="block-5"]').boundingBox();
+    if (!eb || !r0 || !r5) throw new Error("marquee: missing geometry");
+    // start left of the rows (gutter or column padding — never a row), drag across 0–5
+    await page.mouse.move(Math.max(eb.x + 4, r0.x - 24), r0.y + 4);
+    await page.mouse.down();
+    await page.mouse.move(r5.x + r5.width / 2, r5.y + r5.height / 2, { steps: 6 });
+    // live preview: rows select while the drag is still down
+    await expect(page.locator("#editor > .col > div.selected").first()).toBeVisible();
+    await page.mouse.up();
+    await expect(page.locator("#editor > .col > div.selected")).toHaveCount(6);
+  });
+
+  // 13g. The selection keyboard path: ⌘A selects every block, Escape clears,
+  // and a click (sub-4px drag) on empty canvas clears too.
+  await step("selection keyboard path", async () => {
+    await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    const editor = page.locator('[data-testid="editor"]');
+    const eb = await editor.boundingBox();
+    const r0 = await page.locator('[data-testid="block-0"]').boundingBox();
+    if (!eb || !r0) throw new Error("keyboard path: missing geometry");
+    const total = await page.locator('#editor > .col > div[data-testid^="block-"]').count();
+    await page.keyboard.press("Meta+a");
+    await expect(page.locator("#editor > .col > div.selected")).toHaveCount(total);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#editor > .col > div.selected")).toHaveCount(0);
+    // a tiny drag on empty canvas is a click — it clears the selection too
+    await page.keyboard.press("Meta+a");
+    await page.mouse.move(eb.x + 6, r0.y + r0.height / 2);
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(page.locator("#editor > .col > div.selected")).toHaveCount(0);
+  });
+
   // 14. Whiteboard blocks render an SVG canvas (P17 value inside a journey).
   await step("whiteboard block renders svg canvas", async () => {
     await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
