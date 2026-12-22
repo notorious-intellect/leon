@@ -1546,6 +1546,24 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("window-title")).toContainText("demo");
   });
 
+  // 20b2. FEAT-61 — the webview bridge contract is tracked in one module and
+  // rides a window hook; the router works without the native shell.
+  await step("webview bridge contract is tracked", async () => {
+    const bridge = await page.evaluate(() => window.__leonBridge ?? null);
+    expect(bridge).not.toBeNull();
+    expect(bridge!.tauri).toBe(false); // the journey runs in a plain browser
+    expect(bridge!.contract.events).toEqual([
+      "leon://open", "leon://save", "leon://menu", "leon://docs", "leon://tab",
+    ]);
+    expect(bridge!.contract.command).toBe("save_markdown");
+    // The shell-free half of the contract: the router rides a CustomEvent.
+    await page.evaluate(() =>
+      window.dispatchEvent(new CustomEvent("leon://menu", { detail: { id: "quick-open" } })));
+    await expect(page.getByTestId("quick-open")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("quick-open")).toBeHidden();
+  });
+
   // 20c. FEAT-40 — state restoration: the tab model (order + active doc)
   // survives a reload — the restore re-runs when the snapshot arrives.
   await step("tab state survives reload", async () => {

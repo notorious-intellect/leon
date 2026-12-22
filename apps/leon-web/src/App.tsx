@@ -36,6 +36,14 @@ import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
 import { deriveWindowTitle } from "./windowModel.ts";
 import {
+  attachBridge,
+  BRIDGE_CONTRACT,
+  emitFocusedTab,
+  emitTabList,
+  isTauriShell,
+  saveDocument,
+} from "./webviewBridge.ts";
+import {
   AssistantPanel, CalendarMini, CollectionView, EditBar, FindBar, FormatTab, InfoTab,
   InsertTab, OutlineNav, AttachmentsNav, PublishPopover, QuickOpen, StyleTab, TabStrip,
   DrawingModal, EASE, INSERT_GROUPS, type Comment, type HistoryEntry,
@@ -70,6 +78,7 @@ declare global {
     __leonDocs?: Doc[];
     __leonRenderMs?: number;
     __leonHighlightMs?: number;
+    __leonBridge?: { tauri: boolean; attached: boolean; contract: { events: string[]; command: string } };
   }
 }
 
@@ -539,30 +548,36 @@ export function App() {
   /** CMP-49 — the native menu bar's router (routeMenu below); the ref keeps
    *  the listener effect deps-free, the house pattern. */
   const menuRouteRef = useRef<(id: string) => void>(() => {});
+  /** FEAT-61 — did attachBridge resolve? Rides the __leonBridge hook. */
+  const [bridgeAttached, setBridgeAttached] = useState(false);
   const blocksRef = useRef<Block[]>([]);
   useEffect(() => { blocksRef.current = blocks; }, [blocks]);
   useEffect(() => {
-    if (!("__TAURI_INTERNALS__" in window)) return;
+    if (!isTauriShell()) return;
     let un: (() => void) | undefined;
     (async () => {
       try {
-        const { listen } = await import("@tauri-apps/api/event");
-        const { invoke } = await import("@tauri-apps/api/core");
-        const u1 = await listen<{ content: string }>("leon://open", (e) => {
-          setEditing(null);
-          setBlocks(parseMarkdown(e.payload.content));
+        // FEAT-61 — the listen half of the bridge contract (webviewBridge).
+        un = await attachBridge({
+          onOpen: (p) => { setEditing(null); setBlocks(parseMarkdown(p.content)); },
+          onSave: () => { void saveDocument(serializeMarkdown(blocksRef.current)); },
+          onMenu: (p) => { menuRouteRef.current(p.id); },
         });
-        const u2 = await listen("leon://save", () => {
-          void invoke("save_markdown", { content: serializeMarkdown(blocksRef.current) });
-        });
-        const u3 = await listen<{ id: string }>("leon://menu", (e) => {
-          menuRouteRef.current(e.payload.id);
-        });
-        un = () => { u1(); u2(); u3(); };
+        setBridgeAttached(true);
       } catch { /* not the tauri shell */ }
     })();
     return () => un?.();
   }, []);
+
+  // FEAT-61 — the bridge contract rides a window hook so the probe and the
+  // journey can pin it without the native shell (house hook pattern).
+  useEffect(() => {
+    window.__leonBridge = {
+      tauri: isTauriShell(),
+      attached: bridgeAttached,
+      contract: { events: [...BRIDGE_CONTRACT.events], command: BRIDGE_CONTRACT.command },
+    };
+  }, [bridgeAttached]);
   const leon = useLeonSpace();
   const systemDark = useDarkMode();
   const dark = darkOverride ?? systemDark;
@@ -985,15 +1000,14 @@ export function App() {
   // CMP-49 — the tab list + focus ride to the shell so the Window ▸ Documents
   // checkmarks can track the web app's tabs. Inert in a plain browser.
   useEffect(() => {
-    if (!("__TAURI_INTERNALS__" in window)) return;
+    if (!isTauriShell()) return;
     let cancelled = false;
     (async () => {
       try {
-        const { emit } = await import("@tauri-apps/api/event");
-        if (cancelled) return;
-        void emit("leon://docs", allDocs.map((d) => ({ id: d.id, title: d.title })));
+        // FEAT-61 — the emit half: the tab list + focus ride to the shell.
+        await emitTabList(allDocs.map((d) => ({ id: d.id, title: d.title })));
         const focused = allDocs[docIdx]?.id;
-        if (focused !== undefined) void emit("leon://tab", { id: focused });
+        if (focused !== undefined && !cancelled) await emitFocusedTab(focused);
       } catch { /* not the tauri shell */ }
     })();
     return () => { cancelled = true; };
