@@ -931,6 +931,69 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(editor).toHaveCount(0);
   });
 
+  // 14i. CMP-54: the canvas menu — the hamburger popover's find panel
+  // (⌘F, match rows, Escape closes it), background swatches recolour the
+  // canvas, reset clears the board and ⌘Z restores it, and the help row
+  // opens the help note.
+  await step("canvas menu finds, recolours, resets and helps", async () => {
+    await page.keyboard.press("/");
+    await expect(page.getByTestId("slash-menu")).toBeVisible();
+    await page.getByTestId("slash-whiteboard").click();
+    await page.getByTestId("wb-preview-empty").first().dblclick();
+    const editor = page.locator('[data-testid="wb-editor"]');
+    await expect(editor).toBeVisible();
+    await page.getByTestId("wb-empty-add").click();
+    const note = page.locator('[data-testid^="wb-el-"]').first();
+    await note.dblclick();
+    const ta = page.locator('[data-testid="wb-text"]');
+    await ta.fill("ship the canvas menu");
+    await ta.press("Enter");
+    // The hamburger popover: find / help / reset rows + background strip.
+    await page.getByTestId("wb-menu-btn").click();
+    await expect(page.getByTestId("wb-menu-pop")).toBeVisible();
+    await expect(page.getByTestId("wb-menu-find")).toBeVisible();
+    await expect(page.getByTestId("wb-menu-reset")).toBeVisible();
+    // A background swatch recolours the canvas.
+    await page.getByTestId("wb-bg-405877").click();
+    await expect
+      .poll(async () =>
+        page.getByTestId("wb-canvas").evaluate((el) => (el as SVGElement).style.background),
+      )
+      .toContain("rgb(64, 88, 119)");
+    // Find on canvas: the panel docks right, marks the stage finding (the
+    // toolbar re-centres over the narrowed viewport) and lists matches.
+    await page.getByTestId("wb-menu-find").click();
+    await expect(page.getByTestId("wb-find")).toBeVisible();
+    await expect(page.getByTestId("wb-stage")).toHaveClass(/finding/);
+    await page.getByTestId("wb-find-input").fill("canvas menu");
+    await expect(page.locator('[data-testid^="wb-findrow-"]')).toHaveCount(1);
+    await page.locator('[data-testid^="wb-findrow-"]').first().click();
+    await expect(page.locator(".wb-sel")).toHaveCount(1);
+    // Escape in the field closes the panel and unmarks the stage.
+    await page.getByTestId("wb-find-input").press("Escape");
+    await expect(page.getByTestId("wb-find")).toHaveCount(0);
+    await expect(page.getByTestId("wb-stage")).not.toHaveClass(/finding/);
+    // ⌘F re-opens it; the close button dismisses it.
+    await page.keyboard.press("Meta+f");
+    await expect(page.getByTestId("wb-find")).toBeVisible();
+    await page.getByTestId("wb-find-close").click();
+    await expect(page.getByTestId("wb-find")).toHaveCount(0);
+    // Reset clears the board; undo restores it.
+    await page.getByTestId("wb-menu-btn").click();
+    await page.getByTestId("wb-menu-reset").click();
+    await expect(page.getByTestId("wb-count")).toContainText("0 elements");
+    await page.keyboard.press("Meta+z");
+    await expect(page.getByTestId("wb-count")).toContainText("1 element");
+    // The help row opens the help note; its button closes it again.
+    await page.getByTestId("wb-menu-btn").click();
+    await page.getByTestId("wb-menu-help").click();
+    await expect(page.getByTestId("wb-help")).toBeVisible();
+    await page.getByTestId("wb-help-btn").click();
+    await expect(page.getByTestId("wb-help")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
+  });
+
   // 15. Drag-reorder editing feature (P18 value inside a journey).
   await step("drag reorder moves block rows", async () => {
     const b0 = page.locator('[data-testid="block-0"]');

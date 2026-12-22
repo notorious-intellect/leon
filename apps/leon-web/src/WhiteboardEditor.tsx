@@ -60,6 +60,9 @@ const WIDTHS: [string, number][] = [
   ["bold", 2.5],
   ["xbold", 4],
 ];
+// CMP-54 — canvas-background swatches (pixel-sampled from the dark-mode
+// capture: #405877 selected, #282E38 surface).
+const BG_COLORS = ["#405877", "#282E38"];
 
 type Drag = {
   ids: string[];
@@ -139,6 +142,10 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     setFuture([]);
     setHelp(false);
     setMore(false);
+    setMenu(false);
+    setFinding(false);
+    setFindQ("");
+    setBg(undefined);
     setExportOpen(false);
     setGrid(true);
     setDraft(null);
@@ -291,6 +298,19 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
   // CMP-53 — right inspector (⌥/) and the link editor inside the left panel.
   const [inspector, setInspector] = useState(false);
   const [linkAdding, setLinkAdding] = useState(false);
+  // CMP-54 — canvas menu: the hamburger popover, the find panel and the
+  // canvas background (session state, like the grid — the ::whiteboard:
+  // directive carries elements only).
+  const [menu, setMenu] = useState(false);
+  const [finding, setFinding] = useState(false);
+  const [findQ, setFindQ] = useState("");
+  const [bg, setBg] = useState<string | undefined>(undefined);
+  // CMP-54 — find-on-canvas matches any element whose text contains the
+  // query (case-insensitive); connectors, strokes and text-less shapes
+  // never match.
+  const findMatches = findQ.trim()
+    ? els.filter((e) => (e.text ?? "").toLowerCase().includes(findQ.trim().toLowerCase()))
+    : [];
   const svgMarkup = (): string | null => {
     const svg = svgRef.current;
     if (!svg) return null;
@@ -633,6 +653,7 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     // and arrange shortcuts must not fire while a field has focus.
     const tgt = e.target instanceof HTMLElement ? e.target : null;
     if (tgt !== null && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.isContentEditable)) return;
+    if (e.key === "Escape" && finding) { setFinding(false); return; }
     if (e.key === "Escape") { onClose(); return; }
     if ((e.metaKey || e.ctrlKey) && k === "w") { e.preventDefault(); onClose(); return; }
     if ((e.metaKey || e.ctrlKey) && k === "z" && !e.shiftKey) { e.preventDefault(); undo(); return; }
@@ -656,6 +677,13 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     if (e.altKey && !e.metaKey && !e.ctrlKey && e.key === "/") {
       e.preventDefault();
       setInspector((v) => !v);
+      return;
+    }
+    // CMP-54 — ⌘F opens find-on-canvas.
+    if ((e.metaKey || e.ctrlKey) && k === "f" && !e.shiftKey) {
+      e.preventDefault();
+      setFinding(true);
+      setMenu(false);
       return;
     }
     if (!e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -707,6 +735,62 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
             transition={{ duration: 0.2, ease: EASE }}
           >
             <div className="wb-titlebar">
+              <button
+                type="button"
+                className="btn wb-menu-btn"
+                data-testid="wb-menu-btn"
+                aria-label="Canvas menu"
+                aria-expanded={menu}
+                title="Canvas menu"
+                onClick={() => setMenu(!menu)}
+              >
+                ☰
+              </button>
+              {menu ? (
+                <div className="wb-menu-pop" data-testid="wb-menu-pop" role="menu" aria-label="Canvas menu">
+                  <button type="button" className="wb-menu-row" role="menuitem" data-testid="wb-menu-find" onClick={() => { setMenu(false); setFinding(true); }}>
+                    <span className="wb-menu-ico" aria-hidden>🔍</span> Find on canvas <kbd>⌘F</kbd>
+                  </button>
+                  <button type="button" className="wb-menu-row" role="menuitem" data-testid="wb-menu-help" onClick={() => { setMenu(false); setHelp(true); }}>
+                    <span className="wb-menu-ico" aria-hidden>💡</span> Help <kbd>?</kbd>
+                  </button>
+                  <button type="button" className="wb-menu-row" role="menuitem" data-testid="wb-menu-reset" onClick={() => { commit([]); setSel([]); setMenu(false); }}>
+                    <span className="wb-menu-ico" aria-hidden>↺</span> Reset the canvas
+                  </button>
+                  <div className="wb-pop-label">Canvas background</div>
+                  <div className="wb-bg-strip">
+                    <button
+                      type="button"
+                      className={"wb-bg-swatch" + (bg === undefined ? " on" : "")}
+                      data-testid="wb-bg-default"
+                      aria-label="Default canvas background"
+                      title="Default"
+                      style={{ background: "var(--paper)" }}
+                      onClick={() => setBg(undefined)}
+                    />
+                    {BG_COLORS.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        className={"wb-bg-swatch" + (bg === c ? " on" : "")}
+                        data-testid={"wb-bg-" + c.slice(1)}
+                        aria-label={"Canvas background " + c}
+                        style={{ background: c }}
+                        onClick={() => setBg(c)}
+                      />
+                    ))}
+                    <span className="wb-bg-div" aria-hidden />
+                    <input
+                      type="color"
+                      className="wb-swatch-custom"
+                      data-testid="wb-bg-custom"
+                      aria-label="Custom canvas background"
+                      value={bg ?? "#405877"}
+                      onChange={(ev) => setBg(ev.target.value)}
+                    />
+                  </div>
+                </div>
+              ) : null}
               <span className="wb-title">🧠 Whiteboard</span>
               <span className="wb-count" data-testid="wb-count">
                 {els.length} element{els.length === 1 ? "" : "s"}
@@ -727,11 +811,12 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                   `⚠ ${dangling.length} connector${dangling.length === 1 ? "" : "s"} missing an endpoint — delete or reconnect it`}
               </div>
             ) : null}
-            <div className="wb-stage">
+            <div className={finding ? "wb-stage finding" : "wb-stage"} data-testid="wb-stage">
               <svg
                 ref={svgRef}
                 className={"wb-canvas tool-" + tool + (panDrag ? " panning" : "")}
                 data-testid="wb-canvas"
+                style={bg !== undefined ? { background: bg } : undefined}
                 viewBox={`0 0 ${VW} ${VH}`}
                 role="application"
                 aria-label="Whiteboard canvas"
@@ -1391,6 +1476,51 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                     </label>
                   </>
                 ) : null}
+              </div>
+            ) : null}
+            {finding ? (
+              <div className="wb-find" data-testid="wb-find" role="search" aria-label="Find on canvas">
+                <div className="wb-find-top">
+                  <button type="button" className="btn wb-find-close" data-testid="wb-find-close" aria-label="Close" onClick={() => setFinding(false)}>
+                    ✕
+                  </button>
+                </div>
+                <div className="wb-find-field">
+                  <span aria-hidden>🔍</span>
+                  <input
+                    data-testid="wb-find-input"
+                    placeholder="Find text on canvas..."
+                    value={findQ}
+                    autoFocus
+                    onChange={(ev) => setFindQ(ev.target.value)}
+                    onKeyDown={(ev) => {
+                      if (ev.key === "Escape") {
+                        ev.stopPropagation();
+                        setFinding(false);
+                      }
+                    }}
+                  />
+                </div>
+                <div className="wb-find-body" data-testid="wb-find-body">
+                  {findQ.trim() === "" ? null : findMatches.length === 0 ? (
+                    <div className="wb-find-empty">No matches</div>
+                  ) : (
+                    findMatches.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className="wb-findrow"
+                        data-testid={"wb-findrow-" + m.id}
+                        onClick={() => {
+                          setSel([m.id]);
+                          setPan({ x: VW / 2 - (m.x + m.w / 2) * zoom, y: VH / 2 - (m.y + m.h / 2) * zoom });
+                        }}
+                      >
+                        {(m.text ?? "").slice(0, 48)} · {m.kind}
+                      </button>
+                    ))
+                  )}
+                </div>
               </div>
             ) : null}
             <div className="wb-help-wrap">

@@ -1367,15 +1367,15 @@ kbd {
    mount (transform + opacity only — the app's one motion language, the
    literal cubic-bezier per the motion-token rule); reduced motion disables. */
 .wb-props {
-  position: absolute; left: 10px; top: 10px; z-index: 6;
-  width: 172px; max-height: calc(100% - 20px); overflow-y: auto;
+  position: absolute; left: 10px; top: 10px; bottom: 66px; z-index: 6;
+  width: 172px; overflow-y: auto;
   background: var(--card); border: 1px solid var(--line); border-radius: 10px;
   padding: 4px 4px 8px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.14);
   animation: wb-panel-in-l 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .wb-inspector {
-  position: absolute; right: 10px; top: 10px; z-index: 6;
-  width: 196px; max-height: calc(100% - 20px); overflow-y: auto;
+  position: absolute; right: 10px; top: 10px; bottom: 66px; z-index: 6;
+  width: 196px; overflow-y: auto;
   background: var(--card); border: 1px solid var(--line); border-radius: 10px;
   padding: 4px 4px 8px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.14);
   animation: wb-panel-in-r 160ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1431,7 +1431,64 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .wb-props, .wb-inspector { animation: none; }
   .wb-swatch, .wb-mini { transition: none; }
+  .wb-menu-pop, .wb-find { animation: none; }
+  .wb-menu-row { transition: none; }
 }
+
+/* CMP-54 — canvas menu: a 32px hamburger in the titlebar opens a 200px
+   popover (find / help / reset + background swatches with a divider before
+   the custom picker); the find panel docks to the stage's right edge and
+   re-centres the toolbar over the narrowed viewport. */
+.wb-titlebar { position: relative; }
+.wb-menu-btn { width: 32px; height: 32px; padding: 0; font-size: 15px; line-height: 1; }
+.wb-menu-pop {
+  position: absolute; top: calc(100% + 4px); left: 8px; z-index: 8;
+  width: 200px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 10px; padding: 4px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  animation: wb-menu-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes wb-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.wb-menu-row {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 7px 8px; border: 0; border-radius: 7px; background: transparent;
+  cursor: pointer; font: inherit; font-size: 12.5px; color: var(--ink); text-align: left;
+  transition: background 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wb-menu-row:hover { background: var(--lift); }
+.wb-menu-row kbd { margin-left: auto; font: 10.5px var(--body); color: var(--meta); }
+.wb-menu-ico { width: 16px; text-align: center; }
+.wb-bg-strip { display: flex; align-items: center; gap: 6px; padding: 4px 8px 6px; }
+.wb-bg-swatch { width: 22px; height: 22px; padding: 0; border-radius: 6px; border: 1px solid var(--line); cursor: pointer; }
+.wb-bg-swatch.on { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wb-bg-div { width: 1px; align-self: stretch; background: var(--line); margin: 0 2px; }
+.wb-find {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 248px; z-index: 7;
+  background: var(--side); border-left: 1px solid var(--line);
+  display: flex; flex-direction: column;
+  animation: wb-find-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes wb-find-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+.wb-find-top { display: flex; justify-content: flex-end; padding: 8px 8px 4px; }
+.wb-find-field { display: flex; align-items: center; gap: 6px; padding: 0 8px 8px; }
+.wb-find-field input {
+  flex: 1; min-width: 0; font: inherit; font-size: 12px; padding: 5px 8px;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--foreground);
+}
+.wb-find-body { flex: 1; overflow-y: auto; padding: 0 4px 4px; }
+.wb-findrow {
+  display: block; width: 100%; text-align: left; padding: 6px 8px; border: 0;
+  border-radius: 7px; background: transparent; cursor: pointer;
+  font: inherit; font-size: 12px; color: var(--ink);
+}
+.wb-findrow:hover { background: var(--lift); }
+.wb-find-empty { padding: 10px 8px; font-size: 11.5px; color: var(--meta); }
+.wb-stage.finding .wb-toolbar { left: calc(50% - 124px); }
 
 .wb-canvas-actions {
   position: absolute; left: 14px; bottom: 14px; z-index: 2;
