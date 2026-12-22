@@ -821,6 +821,74 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(editor).toHaveCount(0);
   });
 
+  // 14g. BEH-05: arrange, group and the clipboard act on the selection —
+  // ⌘]/⌘[ permute wire order, ⌘G binds members so one click selects the
+  // group, and duplicate/cut/paste round-trip the element count.
+  await step("arrange, group and clipboard reorder elements", async () => {
+    await page.keyboard.press("/");
+    await expect(page.getByTestId("slash-menu")).toBeVisible();
+    await page.getByTestId("slash-whiteboard").click();
+    await page.locator('[data-testid="wb-preview-empty"]').first().dblclick();
+    const editor = page.locator('[data-testid="wb-editor"]');
+    await expect(editor).toBeVisible();
+    await page.getByTestId("wb-empty-add").click();
+    // The empty state unmounts after the first note — place the second
+    // element with the rect tool (key 2) so both stay individually clickable.
+    await page.keyboard.press("2");
+    const canvas = page.locator('[data-testid="wb-canvas"]');
+    const cb = await canvas.boundingBox();
+    await canvas.click({ position: { x: (cb?.width ?? 800) * 0.62, y: (cb?.height ?? 600) * 0.62 } });
+    await page.keyboard.press("1"); // keep-active is on by default — back to select
+    const order = async () =>
+      page.$$eval('[data-testid^="wb-el-"]', (els) => els.map((e) => e.getAttribute("data-testid") ?? ""));
+    const two = await order();
+    expect(two).toHaveLength(2);
+    const first = two[0] ?? "";
+    // Layer order: the bottom note steps forward (⌘]), then back (⌘[).
+    await page.getByTestId(first).click();
+    await page.keyboard.press("Meta+BracketRight");
+    const swapped = await order();
+    expect(swapped[1]).toBe(first);
+    await page.keyboard.press("Meta+BracketLeft");
+    expect(await order()).toEqual(two);
+    // Clipboard: duplicate the note, cut it, paste it back.
+    await page.keyboard.press("Meta+d");
+    expect(await order()).toHaveLength(3);
+    await page.keyboard.press("Meta+x");
+    expect(await order()).toHaveLength(2);
+    await page.keyboard.press("Meta+v");
+    expect(await order()).toHaveLength(3);
+    // The pasted copy lands on the original — drag the selection clear so
+    // the member clicks below stay unambiguous.
+    const pasteId = (await order()).at(-1) ?? "";
+    const pb = await page.getByTestId(pasteId).boundingBox();
+    if (pb !== null) {
+      await page.mouse.move(pb.x + pb.width / 2, pb.y + pb.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(pb.x + pb.width / 2 + 260, pb.y + pb.height / 2 + 120);
+      await page.mouse.up();
+    }
+    // Group: select all and ⌘G; one click on a member selects the group,
+    // ⇧⌘G releases it and a click selects a single element again.
+    await page.keyboard.press("Meta+a");
+    await page.keyboard.press("Meta+g");
+    await page.locator('[data-testid="wb-canvas"] rect[fill="url(#wb-dots)"]').click();
+    await page.getByTestId(first).click();
+    expect(await page.locator(".wb-sel").count()).toBe(3);
+    await page.keyboard.press("Meta+Shift+g");
+    // The release keeps the selection; clear it so the next click selects one.
+    await page.locator('[data-testid="wb-canvas"] rect[fill="url(#wb-dots)"]').click();
+    await page.getByTestId(first).click();
+    expect(await page.locator(".wb-sel").count()).toBe(1);
+    // The more menu exposes the same arrange/group surface as buttons.
+    await page.getByTestId("wb-more").click();
+    await expect(page.getByTestId("wb-front")).toBeVisible();
+    await page.getByTestId("wb-back").click();
+    await expect(page.getByTestId("wb-more-pop")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
+  });
+
   // 15. Drag-reorder editing feature (P18 value inside a journey).
   await step("drag reorder moves block rows", async () => {
     const b0 = page.locator('[data-testid="block-0"]');

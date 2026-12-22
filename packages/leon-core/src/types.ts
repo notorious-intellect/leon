@@ -159,6 +159,7 @@ export interface WbElement {
   fill?: string;
   stroke?: string;
   strokeWidth?: number;
+  groupId?: string; // BEH-05 — elements sharing a groupId move as one unit
 }
 
 export interface WhiteboardBlock extends BaseBlock {

@@ -185,6 +185,8 @@ function importLeonBlock(c: LeonBlockJson): Block {
         if (st) b.stroke = st;
         const sw = asNumber(o.strokeWidth);
         if (sw !== undefined) b.strokeWidth = sw;
+        const gid = asString(o.groupId);
+        if (gid) b.groupId = gid;
         return b;
       });
       const b: WhiteboardBlock = { id, type: "whiteboard", elements: els };

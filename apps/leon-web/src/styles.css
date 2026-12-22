@@ -1349,6 +1349,13 @@ kbd {
   font-size: 11.5px; color: var(--meta); cursor: pointer;
 }
 .wb-keep input { accent-color: var(--accent); }
+/* BEH-05 — section labels + disabled state for the arrange/group rows */
+.wb-pop-sep {
+  padding: 7px 8px 2px; border-top: 1px solid var(--line); margin-top: 4px;
+  font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--meta);
+}
+.wb-tool-pop:disabled { opacity: 0.45; cursor: default; }
+.wb-tool-pop:disabled:hover { background: none; }
 @media (prefers-reduced-motion: reduce) {
   .wb-toolbar .wb-tool, .wb-tool-pop { transition: none; }
 }

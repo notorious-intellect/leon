@@ -297,6 +297,26 @@ describe("whiteboard element normaliser (CMP-51 fields)", () => {
     expect(els[5]).toMatchObject({ kind: "text", text: "hello" });
   });
 
+  test("BEH-05: groupId survives normalisation and the round-trip", () => {
+    const w: LeonBlockJson[] = [
+      {
+        id: "wbg",
+        type: "whiteboard",
+        elements: [
+          { id: "g1", kind: "note", x: 0, y: 0, w: 10, h: 10, groupId: "grp1" },
+          { id: "g2", kind: "note", x: 0, y: 0, w: 10, h: 10, groupId: "grp1" },
+        ],
+      },
+    ];
+    const els = elsOf(importLeonBlocks(w));
+    expect(els[0]?.groupId).toBe("grp1");
+    expect(els[1]?.groupId).toBe("grp1");
+    // toLeonBlocks serialises elements wholesale — the field survives too
+    const out = toLeonBlocks(importLeonBlocks(w));
+    const outEls = (out[0] as { elements: WbElement[] }).elements;
+    expect(outEls.map((e) => e.groupId)).toEqual(["grp1", "grp1"]);
+  });
+
   test("unknown kinds degrade to notes, unknown shapes drop", () => {
     const els = elsOf(blocks);
     expect(els[6]?.kind).toBe("note");

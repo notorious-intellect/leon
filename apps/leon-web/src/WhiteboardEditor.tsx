@@ -178,6 +178,79 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     }]);
     setSel([id]);
   };
+  // BEH-05 — clipboard. Duplicate offsets the selection 16 px and remaps
+  // connector endpoints and group ids inside the copied set; cut/copy/paste
+  // replay it. Session state: the whiteboard has no document clipboard.
+  const clipRef = useRef<WbElement[] | null>(null);
+  const spawn = (list: WbElement[], dx: number, dy: number): WbElement[] => {
+    const map = new Map<string, string>();
+    for (const e of list) map.set(e.id, newId());
+    return list.map((e) => {
+      const from = e.from !== undefined ? map.get(e.from) ?? e.from : undefined;
+      const to = e.to !== undefined ? map.get(e.to) ?? e.to : undefined;
+      const groupId = e.groupId !== undefined ? map.get(e.groupId) ?? e.groupId : undefined;
+      return {
+        ...e,
+        id: map.get(e.id) ?? e.id,
+        x: e.x + dx,
+        y: e.y + dy,
+        ...(from !== undefined ? { from } : {}),
+        ...(to !== undefined ? { to } : {}),
+        ...(groupId !== undefined ? { groupId } : {}),
+      };
+    });
+  };
+  const selEls = () => els.filter((e) => sel.includes(e.id));
+  const dupSel = () => {
+    if (sel.length === 0) return;
+    const copies = spawn(selEls(), 16, 16);
+    commit([...els, ...copies]);
+    setSel(copies.map((c) => c.id));
+  };
+  const copySel = () => { if (sel.length > 0) clipRef.current = selEls(); };
+  const pasteClip = () => {
+    const c = clipRef.current;
+    if (c === null || c.length === 0) return;
+    const copies = spawn(c, 16, 16);
+    commit([...els, ...copies]);
+    setSel(copies.map((p) => p.id));
+  };
+  const cutSel = () => { copySel(); delSel(); };
+
+  // BEH-05 — layer order. Render order is wire order, so arrange is a pure
+  // permutation: front/back splice the selection out and reinsert it; one
+  // forward/backward step swaps adjacent mixed pairs, sweeping down for
+  // forward and up for backward (craft's Layers section behaviour).
+  const reorderSel = (dir: "front" | "back" | "fwd" | "bwd") => {
+    if (sel.length === 0) return;
+    const moving = els.filter((e) => sel.includes(e.id));
+    const rest = els.filter((e) => !sel.includes(e.id));
+    if (dir === "front") { commit([...rest, ...moving]); return; }
+    if (dir === "back") { commit([...moving, ...rest]); return; }
+    const next = [...els];
+    if (dir === "fwd") {
+      for (let i = next.length - 2; i >= 0; i--) {
+        const a = next[i], b = next[i + 1];
+        if (a !== undefined && b !== undefined && sel.includes(a.id) && !sel.includes(b.id)) { next[i] = b; next[i + 1] = a; }
+      }
+    } else {
+      for (let i = 1; i < next.length; i++) {
+        const a = next[i - 1], b = next[i];
+        if (a !== undefined && b !== undefined && sel.includes(b.id) && !sel.includes(a.id)) { next[i - 1] = b; next[i] = a; }
+      }
+    }
+    commit(next);
+  };
+  const groupSel = () => {
+    if (sel.length < 2) return;
+    const gid = newId();
+    commit(els.map((e) => (sel.includes(e.id) ? { ...e, groupId: gid } : e)));
+  };
+  const ungroupSel = () => {
+    if (sel.length === 0) return;
+    commit(els.map((e) => (sel.includes(e.id) && e.groupId !== undefined ? { ...e, groupId: undefined } : e)));
+  };
+
   const zoomBy = (d: number) =>
     setZoom((z) => Math.min(2, Math.max(0.5, Math.round((z + d) * 100) / 100)));
   // SCR-21: export the board as a standalone SVG (computed styles inlined so
@@ -296,8 +369,11 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
   const startDrag = (ev: RPointerEvent, id: string, mode: "move" | "resize") => {
     const el = byId.get(id);
     if (!el) return;
-    const ids = mode === "resize" ? [id] : sel.includes(id) ? sel : [id];
-    if (mode === "resize" || !sel.includes(id)) setSel([id]);
+    // BEH-05 — a group member drags (and selects) its whole group; the
+    // setSel queued by onElDown is stale in this tick, so expand here too.
+    const grp = el.groupId !== undefined ? els.filter((x) => x.groupId === el.groupId).map((x) => x.id) : null;
+    const ids = mode === "resize" ? [id] : sel.includes(id) ? sel : grp ?? [id];
+    if (mode === "resize" || !sel.includes(id)) setSel(grp ?? [id]);
     const p = toCanvas(ev.clientX, ev.clientY);
     if (mode === "move") setPast((pp) => [...pp.slice(-19), els]);
     const origs: Record<string, WbElement> = {};
@@ -512,7 +588,8 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     commit(els.map((e) => (e.id === id ? { ...e, text: v } : e)));
   };
 
-  // Keyboard path: Esc / ⌘W close, ⌘Z / ⇧⌘Z undo-redo, ⌘' grid, tool shortcuts,
+  // Keyboard path: Esc / ⌘W close, ⌘Z / ⇧⌘Z undo-redo, ⌘' grid, tool
+  // shortcuts, ⌘A/⌘D/⌘C/⌘V/⌘X clipboard, ⌘G/⇧⌘G group, ⌘]/⌘[ arrange,
   // Delete removes, arrows nudge the selection. The listener registers once
   // per `open` and reads through a ref: App's own window keydown handler
   // setStates on Escape, and React flushes discrete events synchronously — a
@@ -526,6 +603,18 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     if ((e.metaKey || e.ctrlKey) && (k === "y" || (k === "z" && e.shiftKey))) { e.preventDefault(); redo(); return; }
     if ((e.metaKey || e.ctrlKey) && k === "'") { e.preventDefault(); setGrid((g) => !g); return; }
     if (editingId !== null) return;
+    // BEH-05 — arrange, group and the clipboard operate on the selection.
+    if ((e.metaKey || e.ctrlKey) && k === "a") { e.preventDefault(); setSel(els.map((x) => x.id)); return; }
+    if ((e.metaKey || e.ctrlKey) && k === "d") { e.preventDefault(); dupSel(); return; }
+    if ((e.metaKey || e.ctrlKey) && k === "c") { e.preventDefault(); copySel(); return; }
+    if ((e.metaKey || e.ctrlKey) && k === "v") { e.preventDefault(); pasteClip(); return; }
+    if ((e.metaKey || e.ctrlKey) && k === "x") { e.preventDefault(); cutSel(); return; }
+    if ((e.metaKey || e.ctrlKey) && k === "g") { e.preventDefault(); if (e.shiftKey) ungroupSel(); else groupSel(); return; }
+    if ((e.metaKey || e.ctrlKey) && (k === "]" || k === "[")) {
+      e.preventDefault();
+      reorderSel(e.altKey ? (k === "]" ? "front" : "back") : k === "]" ? "fwd" : "bwd");
+      return;
+    }
     if (!e.metaKey && !e.ctrlKey && !e.altKey) {
       const tk = TOOL_KEYS[k];
       if (tk) { e.preventDefault(); setTool(tk); return; }
@@ -880,6 +969,29 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                         />
                         Keep selected tool active after drawing
                       </label>
+                      {/* BEH-05 — the same arrange/group surface the shortcuts
+                          expose (CMP-67 adds the right-click menu). */}
+                      <div className="wb-pop-sep">Arrange</div>
+                      {[
+                        { tid: "wb-front", label: "Bring to front", sc: "⌘⌥]", fn: () => reorderSel("front") },
+                        { tid: "wb-fwd", label: "Bring forward", sc: "⌘]", fn: () => reorderSel("fwd") },
+                        { tid: "wb-bwd", label: "Send backward", sc: "⌘[", fn: () => reorderSel("bwd") },
+                        { tid: "wb-back", label: "Send to back", sc: "⌘⌥[", fn: () => reorderSel("back") },
+                      ].map((a) => (
+                        <button key={a.tid} type="button" className="wb-tool-pop" data-testid={a.tid} aria-label={a.label + " " + a.sc} title={a.label + " " + a.sc} onClick={() => { a.fn(); setMore(false); }}>
+                          <span className="wb-pop-label">{a.label}</span>
+                          <span className="wb-badge" aria-hidden>{a.sc}</span>
+                        </button>
+                      ))}
+                      <div className="wb-pop-sep">Group</div>
+                      <button type="button" className="wb-tool-pop" data-testid="wb-group" aria-label="Group selection ⌘G" title="Group selection ⌘G" disabled={sel.length < 2} onClick={() => { groupSel(); setMore(false); }}>
+                        <span className="wb-pop-label">Group</span>
+                        <span className="wb-badge" aria-hidden>⌘G</span>
+                      </button>
+                      <button type="button" className="wb-tool-pop" data-testid="wb-ungroup" aria-label="Ungroup selection ⇧⌘G" title="Ungroup selection ⇧⌘G" disabled={sel.length === 0} onClick={() => { ungroupSel(); setMore(false); }}>
+                        <span className="wb-pop-label">Ungroup</span>
+                        <span className="wb-badge" aria-hidden>⇧⌘G</span>
+                      </button>
                     </div>
                   ) : null}
                 </div>
