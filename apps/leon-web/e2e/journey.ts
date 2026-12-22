@@ -56,6 +56,7 @@ export interface JourneyResult {
 export async function runJourney(page: Page, base: string = BASE, evidenceDir?: string): Promise<JourneyResult> {
   const steps: JourneyResult["steps"] = [];
   const step = async (name: string, fn: () => Promise<void>) => {
+    console.log(`→ step: ${name}`); // live progress — stdio inherit shows where a run stalls
     try {
       await fn();
       steps.push({ name, ok: true });
@@ -113,6 +114,16 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     const row = page.getByTestId("block-" + idx);
     await expect(row.locator("sub")).toHaveText("2");
     await expect(row.locator("sup")).toHaveText("2");
+    // Edit round-trip: reopen the committed block — the editor renders
+    // <sub>/<sup> — and blur without change must serialize back to $$ form.
+    await page.getByTestId("block-" + idx).click();
+    await expect(row.locator("sub")).toHaveText("2");
+    await page.locator("header h1").click(); // blur → commit unchanged
+    const md2 = await page.evaluate(
+      (i) => (window.__leonBlocks?.[i] as { markdown?: string })?.markdown,
+      idx,
+    );
+    expect(md2).toBe("H$$_2$$O · x$$^2$$"); // serializeEdited keeps the marks
   });
 
   // 4. "/" slash menu inserts a LEON-exclusive block (math).

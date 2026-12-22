@@ -7,7 +7,7 @@
 
 import { type CSSProperties, memo, useEffect, useState } from "react";
 import { type Block, type TextBlock } from "@leon/core";
-import { inlineMarkdown, renderLeonFragment } from "./leon-md.ts";
+import { inlineMarkdown, renderLeonFragment, serializeEdited } from "./leon-md.ts";
 import { mermaidLayout, NODE_H, NODE_W } from "./mermaid.ts";
 import { highlightCode } from "./highlight.ts";
 
@@ -133,32 +133,6 @@ function TextView({ block }: { block: TextBlock }) {
     case "toggle": return <div className="toggle" style={style} dangerouslySetInnerHTML={html(inlineMarkdown(md))} />;
     default: return <div className="leon-md" style={style} dangerouslySetInnerHTML={html(renderLeonFragment(md))} />;
   }
-}
-
-/** Serialize a contentEditable editor back to markdown (inverse of
- *  inlineMarkdown): idea keeps the block formatted while editing, so the
- *  editor shows rendered marks and commits markdown on blur. */
-function serializeEdited(el: Element): string {
-  const walk = (node: Element): string => {
-    let out = "";
-    node.childNodes.forEach((n) => {
-      if (n.nodeType === 3) { out += n.nodeValue ?? ""; return; }
-      if (n.nodeType !== 1) return;
-      const e = n as Element;
-      const inner = walk(e);
-      switch (e.tagName) {
-        case "STRONG": case "B": out += `**${inner}**`; break;
-        case "EM": case "I": out += `*${inner}*`; break;
-        case "CODE": out += "`" + inner + "`"; break;
-        case "A": out += `[${inner}](${e.getAttribute("href") ?? ""})`; break;
-        case "BR": out += "\n"; break;
-        case "DIV": case "P": out += (out.endsWith("\n") || out === "" ? "" : "\n") + inner + "\n"; break;
-        default: out += inner;
-      }
-    });
-    return out;
-  };
-  return walk(el).replace(/\n+$/, "");
 }
 
 /** Blocks are memoised: a 1 000-block stress doc only re-renders the rows

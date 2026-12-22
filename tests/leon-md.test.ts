@@ -5,7 +5,7 @@
 
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { inlineMarkdown, renderLeonFragment } from "../apps/leon-web/src/leon-md.ts";
+import { inlineMarkdown, renderLeonFragment, serializeEdited } from "../apps/leon-web/src/leon-md.ts";
 
 describe("leon-md fragment renderer", () => {
   test("callout wrapper becomes a card with parsed inner content", () => {
@@ -54,6 +54,22 @@ describe("leon-md fragment renderer", () => {
     expect(inlineMarkdown("$$_<b>2$$")).toBe("<sub>&lt;b&gt;2</sub>");
     // whitespace ends the mark — prose "$$ and $$" must not merge across it
     expect(inlineMarkdown("$$ x $$")).toBe("$$ x $$");
+  });
+
+  test("serializeEdited inverts the renderer, sub/sup included", () => {
+    const el = (tagName: string, kids: (Element | string)[]): Element =>
+      ({
+        tagName,
+        nodeType: 1,
+        childNodes: kids.map((k) =>
+          typeof k === "string" ? { nodeType: 3, nodeValue: k } : k,
+        ),
+        getAttribute: () => null,
+      }) as unknown as Element;
+    const dom = el("DIV", ["H", el("SUB", ["2"]), "O · x", el("SUP", ["2"])]);
+    expect(serializeEdited(dom)).toBe("H$$_2$$O · x$$^2$$");
+    expect(serializeEdited(el("DIV", [el("STRONG", ["b"]), " ", el("EM", ["i"])]))).toBe("**b** *i*");
+    expect(serializeEdited(el("DIV", ["a", el("BR", []), "b"]))).toBe("a\nb");
   });
 
   test("every real text block in the live snapshot renders without raw markup", () => {
