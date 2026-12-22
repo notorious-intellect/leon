@@ -539,6 +539,10 @@ export function App() {
     stressPending.current = false;
     setCollectionSel(null);
     setStyleOverride(null);
+    // A fresh document starts at the top — switching docs mid-scroll would
+    // otherwise leave you mid-sheet in the new one (the journey caught this:
+    // a table-cell focus scrolled the sheet and marquee block-0 went off-screen).
+    if (typeof window !== "undefined") window.scrollTo(0, 0);
     setTabOrder((t) => (t.includes(d.id) ? t : [...t, d.id].slice(-8)));
     setBackStack((s) => {
       const cur = allDocs[docIdx]?.id;

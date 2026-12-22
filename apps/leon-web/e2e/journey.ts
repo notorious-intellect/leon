@@ -458,13 +458,14 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await input.fill("=A2*B2");
     await page.keyboard.press("Enter");
     await expect(table.locator('td[data-formula="=A2*B2"]').first()).toHaveText("2");
-    // Escape cancels: open the editor, change the value, Escape leaves it alone.
-    await table.locator('td[data-formula="=A2+B2"]').first().focus();
+    // Escape cancels: open the editor on the rewritten cell, change the
+    // value, Escape leaves it alone.
+    await table.locator('td[data-formula="=A2*B2"]').first().focus();
     await page.keyboard.press("Enter");
     await input.fill("=nope");
     await page.keyboard.press("Escape");
     await expect(input).toBeHidden();
-    await expect(table.locator('td[data-formula="=A2+B2"]').first()).toHaveText("2");
+    await expect(table.locator('td[data-formula="=A2*B2"]').first()).toHaveText("2");
   });
 
   // 13f. Marquee selection (BEH-08): a drag rectangle over the canvas selects
@@ -472,6 +473,9 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   // after release; a press on a row never starts a marquee (rows own clicks).
   await step("marquee drag multi-selects blocks", async () => {
     await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    // earlier steps may have scrolled the sheet — bring the marquee's rows
+    // into view so the drag geometry is viewport-relative and honest.
+    await page.locator('[data-testid="block-0"]').scrollIntoViewIfNeeded();
     const editor = page.locator('[data-testid="editor"]');
     const eb = await editor.boundingBox();
     const r0 = await page.locator('[data-testid="block-0"]').boundingBox();
@@ -491,6 +495,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   // and a click (sub-4px drag) on empty canvas clears too.
   await step("selection keyboard path", async () => {
     await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    await page.locator('[data-testid="block-0"]').scrollIntoViewIfNeeded();
     const editor = page.locator('[data-testid="editor"]');
     const eb = await editor.boundingBox();
     const r0 = await page.locator('[data-testid="block-0"]').boundingBox();
