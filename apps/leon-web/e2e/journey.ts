@@ -14,6 +14,7 @@ declare global {
   interface Window {
     __leonBlocks?: Block[];
     __leonRenderMs?: number;
+    __leonBridge?: { tauri: boolean; attached: boolean; contract: { events: string[]; command: string } };
     __leonHighlightMs?: number;
   }
 }
@@ -1562,6 +1563,51 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("quick-open")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("quick-open")).toBeHidden();
+  });
+
+  // 20b3. FEAT-62 — bundled typefaces: the woff2 ships with the app (no CDN),
+  // all three families load locally and the document renders in the display face.
+  await step("bundled typefaces render the document locally", async () => {
+    const faceInfo = await page.evaluate(async () => {
+      await Promise.all([
+        document.fonts.load('700 32px "Fraunces"'),
+        document.fonts.load('500 14px "IBM Plex Mono"'),
+        document.fonts.load('400 16px "Source Serif 4"'),
+      ]);
+      const loaded = {
+        fraunces: document.fonts.check('700 32px "Fraunces"'),
+        plex: document.fonts.check('500 14px "IBM Plex Mono"'),
+        serif: document.fonts.check('400 16px "Source Serif 4"'),
+      };
+      // CSSOM sweep of the @font-face rules — deterministic, unlike the
+      // performance buffer (80 steps of requests evict early entries).
+      let faces = 0;
+      let allLocal = true;
+      const fams = new Set<string>();
+      for (const sheet of Array.from(document.styleSheets)) {
+        let rules: CSSRuleList;
+        try { rules = sheet.cssRules; } catch { continue; }
+        for (const rule of Array.from(rules)) {
+          if (rule instanceof CSSFontFaceRule) {
+            faces++;
+            fams.add(rule.style.getPropertyValue("font-family").replace(/"/g, ""));
+            const src = rule.style.getPropertyValue("src");
+            if (!src.includes("/fonts/") || !src.includes(".woff2")) allLocal = false;
+          }
+        }
+      }
+      return { loaded, faces, allLocal, fams: Array.from(fams) };
+    });
+    expect(faceInfo.loaded.fraunces).toBe(true);
+    expect(faceInfo.loaded.plex).toBe(true);
+    expect(faceInfo.loaded.serif).toBe(true);
+    expect(faceInfo.faces).toBeGreaterThanOrEqual(30);
+    expect(faceInfo.allLocal).toBe(true);
+    expect(faceInfo.fams).toContain("Fraunces");
+    expect(faceInfo.fams).toContain("IBM Plex Mono");
+    expect(faceInfo.fams).toContain("Source Serif 4");
+    const fam = await page.locator(".doc-meta strong").evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(fam).toContain("Fraunces");
   });
 
   // 20c. FEAT-40 — state restoration: the tab model (order + active doc)

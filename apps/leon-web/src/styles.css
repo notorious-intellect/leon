@@ -5,6 +5,10 @@
    (app) · Source Serif 4 (body). No glow: depth is hairlines and press
    shadows only — the mock's `box-shadow: 0 0 10px var(--glow)` is gone. */
 
+/* FEAT-62 — bundled typefaces: local woff2 @font-face rules (public/fonts/),
+   replacing the Google Fonts CDN. Same families, same system fallbacks below. */
+@import "./fonts.css";
+
 * { box-sizing: border-box; }
 
 /* --- token layer: one source of truth for light + dark ---------------------
