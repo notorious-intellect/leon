@@ -1394,3 +1394,15 @@ kbd {
 .wb-canvas g[tabindex] { outline: none; }
 .wb-canvas g[tabindex]:focus-visible .wb-note-el,
 .wb-canvas g[tabindex]:focus-visible .wb-shape-el { stroke-width: 3; }
+/* SCR-21 — the in-document empty whiteboard: a tap-to-start frame that stands
+   in for the canvas until the editor draws the first element. */
+.wb.wb-empty-block {
+  min-height: 220px; display: flex; flex-direction: column; gap: 8px;
+  align-items: center; justify-content: center; text-align: center;
+  border: 1px dashed var(--line); border-radius: 10px; cursor: pointer;
+}
+.wb-empty-block p { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.wb-empty-block span { font-size: 12px; color: var(--meta); }
+.wb-empty-hint { margin: 0; font-size: 11.5px; color: var(--meta); }
+/* The export sheet opens upward — it hangs off the bottom-left actions pill. */
+.wb-export-pop { top: auto; bottom: calc(100% + 8px); }

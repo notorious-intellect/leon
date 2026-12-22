@@ -800,6 +800,26 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
     case "drawing":
       return <DrawingView block={block} style={indent(block)} onEdit={onEdit} />;
     case "whiteboard": {
+      // SCR-21: an empty whiteboard block is a tap-to-start frame in the
+      // document — the editor owns the drawing surface, the block only
+      // promises the canvas and opens it on double-click or Enter/Space.
+      if (block.elements.length === 0) {
+        return (
+          <div
+            className="wb wb-empty-block"
+            style={indent(block)}
+            data-testid="wb-preview-empty"
+            role="img"
+            tabIndex={0}
+            aria-label="Whiteboard, empty — tap to start"
+            onDoubleClick={onEdit}
+            onKeyDown={onEdit ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onEdit(); } } : undefined}
+          >
+            <p>Tap to start whiteboard</p>
+            <span>Double-click or press Enter to open the editor</span>
+          </div>
+        );
+      }
       const byId = new Map(block.elements.map((e) => [e.id, e]));
       const cx = (e: (typeof block.elements)[number]) => e.x + e.w / 2;
       const cy = (e: (typeof block.elements)[number]) => e.y + e.h / 2;
@@ -825,6 +845,10 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
           }
         >
           <defs>
+            {/* SCR-21: the preview mirrors the editor canvas — same dot grid. */}
+            <pattern id="wb-dots-p" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle className="wb-dot" cx="2" cy="2" r="1.5" />
+            </pattern>
             <marker
               id="wb-arrow-p"
               viewBox="0 0 10 10"
@@ -837,6 +861,7 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
               <path d="M 0 0 L 10 5 L 0 10 z" className="wb-arrowhead" />
             </marker>
           </defs>
+          <rect width="800" height="400" fill="url(#wb-dots-p)" />
           {block.elements
             .filter((e) => e.kind === "connector")
             .map((e) => {

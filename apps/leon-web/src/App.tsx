@@ -207,7 +207,9 @@ function freshBlock(t: BlockType): Block {
     case "diagram": return { id, type: "diagram", mermaid: "graph TD;\n  A --> B" };
     case "diff": return { id, type: "diff", code: "+ added\n- removed" };
     case "embed": return { id, type: "embed", url: "https://example.com", title: "Embed" };
-    case "whiteboard": return { id, type: "whiteboard", elements: [{ id: kid, kind: "note", x: 20, y: 20, w: 200, h: 90, text: "New note" }] };
+    // SCR-21: a fresh whiteboard starts empty — the block renders the
+    // "Tap to start whiteboard" placeholder until the editor draws on it.
+    case "whiteboard": return { id, type: "whiteboard", elements: [] };
     case "toc": return { id, type: "toc" };
     case "status": return { id, type: "status", status: "todo", label: "New status" };
     case "progress": return { id, type: "progress", value: 50 };

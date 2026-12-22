@@ -129,6 +129,7 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     setFuture([]);
     setHelp(false);
     setMore(false);
+    setExportOpen(false);
     setDraft(null);
     setDrag(null);
     setPanDrag(null);
@@ -178,6 +179,65 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
   };
   const zoomBy = (d: number) =>
     setZoom((z) => Math.min(2, Math.max(0.5, Math.round((z + d) * 100) / 100)));
+  // SCR-21: export the board as a standalone SVG (computed styles inlined so
+  // the file survives outside the app) or a 2× PNG raster of the same markup.
+  const [exportOpen, setExportOpen] = useState(false);
+  const svgMarkup = (): string | null => {
+    const svg = svgRef.current;
+    if (!svg) return null;
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    const props = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "font-size", "font-family", "opacity"];
+    const src = svg.querySelectorAll("*");
+    const dst = clone.querySelectorAll("*");
+    src.forEach((el, i) => {
+      const d = dst.item(i);
+      if (!d) return;
+      const cs = getComputedStyle(el);
+      for (const p of props) {
+        const v = cs.getPropertyValue(p);
+        if (v) d.setAttribute(p, v);
+      }
+    });
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("width", String(VW));
+    clone.setAttribute("height", String(VH));
+    clone.removeAttribute("class");
+    clone.removeAttribute("style");
+    return new XMLSerializer().serializeToString(clone);
+  };
+  const saveBlob = (blob: Blob, name: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+  const exportSvg = () => {
+    const s = svgMarkup();
+    if (s) saveBlob(new Blob([s], { type: "image/svg+xml" }), "whiteboard.svg");
+    setExportOpen(false);
+  };
+  const exportPng = () => {
+    const svg = svgRef.current;
+    const s = svgMarkup();
+    if (!svg || !s) { setExportOpen(false); return; }
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = VW * 2;
+      c.height = VH * 2;
+      const ctx = c.getContext("2d");
+      if (!ctx) { setExportOpen(false); return; }
+      const bg = getComputedStyle(svg).backgroundColor;
+      ctx.fillStyle = bg === "rgba(0, 0, 0, 0)" || bg === "transparent" ? "#ffffff" : bg;
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob((b) => { if (b) saveBlob(b, "whiteboard.png"); }, "image/png");
+      setExportOpen(false);
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+  };
   const resetView = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
   const nudge = (dx: number, dy: number) => {
     if (sel.length === 0) return;
@@ -704,6 +764,8 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
               {els.length === 0 ? (
                 <div className="wb-empty" data-testid="wb-empty">
                   <p>Tap to start whiteboard</p>
+                  {/* SCR-21: the canvas hint — pan is a direct manipulation. */}
+                  <p className="wb-empty-hint">To move canvas, hold Space while dragging, or use the hand tool</p>
                   <button
                     type="button"
                     className="btn"
@@ -813,6 +875,24 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                 <button type="button" className="btn" data-testid="wb-del" disabled={sel.length === 0} aria-label="Delete selection" onClick={delSel}>
                   ⌫
                 </button>
+                <span className="wb-sep" aria-hidden />
+                <div className="wb-more-wrap">
+                  {exportOpen ? (
+                    <div className="wb-more-pop wb-export-pop" data-testid="wb-export-pop" role="menu">
+                      <button type="button" className="wb-tool-pop" data-testid="wb-export-png" onClick={exportPng}>
+                        <span className="wb-pop-label">Export PNG</span>
+                        <span aria-hidden>⤓</span>
+                      </button>
+                      <button type="button" className="wb-tool-pop" data-testid="wb-export-svg" onClick={exportSvg}>
+                        <span className="wb-pop-label">Export SVG</span>
+                        <span aria-hidden>⤓</span>
+                      </button>
+                    </div>
+                  ) : null}
+                  <button type="button" className="btn" data-testid="wb-export" aria-label="Export board" aria-expanded={exportOpen} onClick={() => setExportOpen(!exportOpen)}>
+                    ⤓
+                  </button>
+                </div>
               </div>
               <div className="wb-help-wrap">
                 {help ? (

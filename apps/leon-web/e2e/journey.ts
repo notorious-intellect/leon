@@ -758,6 +758,44 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(previewG).toHaveCount(pBefore - 1);
   });
 
+  // 14e. SCR-21: the empty whiteboard block — the tap-to-start placeholder
+  // in the document, PNG/SVG export from the canvas actions, and the
+  // snapshot that replaces the placeholder once the editor closes.
+  await step("empty whiteboard placeholder opens, exports and snapshots", async () => {
+    const gBefore = await page.locator('[data-testid="wb-preview"] g').count();
+    await page.keyboard.press("/");
+    await expect(page.getByTestId("slash-menu")).toBeVisible();
+    await page.getByTestId("slash-whiteboard").click();
+    const empty = page.locator('[data-testid="wb-preview-empty"]');
+    await expect(empty).toBeVisible();
+    await expect(empty).toContainText("Tap to start whiteboard");
+    await empty.dblclick();
+    const editor = page.locator('[data-testid="wb-editor"]');
+    await expect(editor).toBeVisible();
+    await expect(page.getByTestId("wb-empty")).toContainText("hand tool");
+    // Export the board as SVG and PNG from the canvas actions menu.
+    await page.getByTestId("wb-export").click();
+    await expect(page.getByTestId("wb-export-pop")).toBeVisible();
+    const [dlSvg] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByTestId("wb-export-svg").click(),
+    ]);
+    expect(dlSvg.suggestedFilename()).toBe("whiteboard.svg");
+    await page.getByTestId("wb-export").click();
+    const [dlPng] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByTestId("wb-export-png").click(),
+    ]);
+    expect(dlPng.suggestedFilename()).toBe("whiteboard.png");
+    // First note, then close: the block snapshot replaces the placeholder.
+    await page.getByTestId("wb-empty-add").click();
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
+    await expect(empty).toHaveCount(0);
+    const gAfter = await page.locator('[data-testid="wb-preview"] g').count();
+    expect(gAfter).toBe(gBefore + 1);
+  });
+
   // 15. Drag-reorder editing feature (P18 value inside a journey).
   await step("drag reorder moves block rows", async () => {
     const b0 = page.locator('[data-testid="block-0"]');
