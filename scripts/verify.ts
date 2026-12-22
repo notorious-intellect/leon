@@ -262,18 +262,19 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
   await page.emulateMedia({ colorScheme: "light" });
   m.push({ id: "P10", pass: darkBg !== LIGHT_SIDEBAR, detail: `sidebar bg in dark: ${darkBg}` });
 
-  // P11 — daily note: Navigation ▸ Daily Note opens today's note.
+  // P11 — daily note: Navigation ▸ Daily Note opens today's note, carrying
+  // the blue "Today," heading, a formatted date and the daily badge (SCR-04).
   await page.locator('[data-testid="daily-note"]').click();
   await page.waitForTimeout(120);
   const daily = await page.evaluate(() => ({
-    title: (document.querySelector(".doc-meta strong") as HTMLElement).textContent,
+    todayLabel: (document.querySelector(".daily-today") as HTMLElement | null)?.textContent ?? null,
+    date: (document.querySelector(".daily-date") as HTMLElement | null)?.textContent ?? "",
     badge: !!document.querySelector(".doc-meta .badge"),
   }));
-  const todayIso = new Date().toISOString().slice(0, 10);
   m.push({
     id: "P11",
-    pass: daily.title === todayIso && daily.badge,
-    detail: `daily note opens "${daily.title ?? ""}" badge ${daily.badge}`,
+    pass: daily.todayLabel === "Today," && daily.date !== "" && daily.badge,
+    detail: `daily note shows "${daily.todayLabel ?? ""} ${daily.date}" badge ${daily.badge}`,
   });
 
   // P12 — reminders section agrees with the snapshot's reminder count.

@@ -101,6 +101,21 @@ function ensureDailyDoc(title = TODAY): Doc | undefined {
 }
 ensureDailyDoc();
 
+/** SCR-04 — daily titles are ISO ("2026-12-22") or dotted ("2026.12.16")
+ * dates; normalise both to a parseable ISO date, else null (raw title). */
+function dailyIso(title: string): string | null {
+  const iso = title.replace(/\./g, "-");
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) && !Number.isNaN(Date.parse(iso + "T12:00:00")) ? iso : null;
+}
+
+/** SCR-04 — the dated title chrome: "Fri, Dec 18" for parseable daily
+ * titles, the raw title otherwise. */
+function dailyLabel(title: string): string {
+  const iso = dailyIso(title);
+  if (!iso) return title;
+  return new Date(iso + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+
 // --- live idea space -------------------------------------------------------
 
 interface LeonFolder { id: string; name: string }
@@ -755,6 +770,15 @@ export function App() {
     if (d) setPendingOpenId(d.id);
   };
 
+  /** SCR-04 — the date stepper: open (or create) the neighbour day's note. */
+  const stepDaily = (delta: number) => {
+    const base = dailyIso(doc.title) ?? TODAY;
+    const d = new Date(base + "T12:00:00");
+    d.setDate(d.getDate() + delta);
+    const next = ensureDailyDoc(d.toISOString().slice(0, 10));
+    if (next) setPendingOpenId(next.id);
+  };
+
   const commitEdit = useCallback((i: number, md: string) => {
     setBlocks((bs) => {
       const prev = bs[i];
@@ -1316,7 +1340,22 @@ export function App() {
           </span>
         </div>
         <div className="doc-meta">
-          <strong>{doc.title}</strong>
+          {/* SCR-04 — daily notes carry their dated chrome: the blue
+              "Today," heading plus a < date > stepper that opens (or
+              creates) the neighbour day on demand. */}
+          {doc.isDailyNote ? (
+            <span className="daily-head" data-testid="daily-head">
+              <button className="daily-step" data-testid="daily-prev" title="Previous day" onClick={() => stepDaily(-1)}>‹</button>
+              {dailyIso(doc.title) === TODAY ? <span className="daily-today" data-testid="daily-today-label">Today,</span> : null}
+              <strong className="daily-date" data-testid="daily-date">{dailyLabel(doc.title)}</strong>
+              <button className="daily-step" data-testid="daily-next" title="Next day" onClick={() => stepDaily(1)}>›</button>
+              {dailyIso(doc.title) === TODAY ? null : (
+                <button className="daily-jump" data-testid="daily-today" onClick={openDailyNote}>Today</button>
+              )}
+            </span>
+          ) : (
+            <strong>{doc.title}</strong>
+          )}
           {doc.isDailyNote ? <span className="badge doing">daily note</span> : null}
           <button
             className="badge date"

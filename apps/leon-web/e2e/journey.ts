@@ -84,6 +84,29 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator(".doc-meta .badge.doing")).toHaveText("daily note");
   });
 
+  // SCR-04 — daily note chrome: the blue "Today," heading and the < date >
+  // stepper; stepping to a neighbour day creates it on demand and the
+  // Today jump button comes back to the present.
+  await step("daily note heading and date stepper", async () => {
+    await page.getByTestId("daily-note").click();
+    await expect(page.getByTestId("daily-head")).toBeVisible();
+    await expect(page.getByTestId("daily-today-label")).toHaveText("Today,");
+    await expect(page.getByTestId("daily-date")).not.toHaveText("");
+    await expect(page.locator(".doc-meta .badge.doing")).toHaveText("daily note");
+    const todayDate = (await page.getByTestId("daily-date").textContent()) ?? "";
+    await page.getByTestId("daily-prev").click(); // yesterday — created on demand
+    await expect(page.getByTestId("daily-today-label")).toHaveCount(0);
+    await expect(page.getByTestId("daily-today")).toBeVisible();
+    const prevDate = (await page.getByTestId("daily-date").textContent()) ?? "";
+    if (prevDate === todayDate) throw new Error("stepper did not change the date");
+    await page.getByTestId("daily-today").click();
+    await expect(page.getByTestId("daily-today-label")).toHaveText("Today,");
+    await page.getByTestId("daily-next").click(); // tomorrow — created on demand
+    await expect(page.getByTestId("daily-today-label")).toHaveCount(0);
+    await page.getByTestId("daily-today").click();
+    await expect(page.getByTestId("daily-today-label")).toHaveText("Today,");
+  });
+
   // 3. Click-to-edit a text block commits on blur.
   await step("text block edit commits on blur", async () => {
     await page.getByTestId("doc-doc-demo-0001").click();
