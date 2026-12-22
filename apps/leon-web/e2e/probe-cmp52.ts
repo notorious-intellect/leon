@@ -125,7 +125,8 @@ await check("reduced motion swaps the popover entry out", async () => {
 await check("the plus button opens the next unopened document", async () => {
   await page.getByTestId("tabbar-plus").click();
   await expect(page.getByTestId("tab-strip")).toBeVisible();
-  await expect(page.locator(".tabstrip .tab")).toHaveCount(2);
+  // 3 tabs: the first-run Getting Started tab, the demo doc, the plus pick
+  await expect(page.locator(".tabstrip .tab")).toHaveCount(3);
 });
 
 await check("no console errors", async () => {

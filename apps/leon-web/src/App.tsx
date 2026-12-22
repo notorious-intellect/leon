@@ -567,12 +567,13 @@ export function App() {
   // column reads it as a bare number token (--measure). The theme class flips the
   // token layer: :root is Ember Night (dark-first), .light is warm cream paper.
   const [measure, setMeasureState] = useState<number>(() => {
-    const stored = Number(localStorage.getItem("leon.measure"));
+    let stored = 0;
+    try { stored = Number(localStorage.getItem("leon.measure")); } catch { stored = 0; }
     return stored >= 66 && stored <= 86 ? stored : 66;
   });
   const setMeasure = (n: number): void => {
     const clamped = Math.min(86, Math.max(66, Math.round(n)));
-    localStorage.setItem("leon.measure", String(clamped));
+    try { localStorage.setItem("leon.measure", String(clamped)); } catch { /* storage off */ }
     setMeasureState(clamped);
   };
   useEffect(() => {
@@ -756,6 +757,24 @@ export function App() {
     const i = allDocs.findIndex((d) => d.id === docId);
     openDoc(i, false, trigger);
   };
+
+  // FEAT-39 — first-run onboarding: a cold start with no leon.onboarded flag
+  // lands on the vault's "Getting Started 👋" doc (idea's persistent
+  // onboarding surface — a real doc + tab, not a wizard) instead of the
+  // bundled demo doc. The doc lives in leon.docs (the fetched snapshot), so
+  // the effect re-runs when it arrives; the flag makes onboarding fire
+  // exactly once, a boot deep link wins over it, and storage-off defaults to
+  // showing onboarding (it cannot remember that it already did).
+  const bootHashRef = useRef<string>(typeof window !== "undefined" ? window.location.hash : "");
+  useEffect(() => {
+    let seen = false;
+    try { seen = localStorage.getItem("leon.onboarded") === "1"; } catch { seen = false; }
+    if (seen || bootHashRef.current) return;
+    const i = allDocs.findIndex((d) => d.title.startsWith("Getting Started"));
+    if (i < 0) return; // snapshot still loading — the effect re-runs on leon.docs
+    openDoc(i);
+    try { localStorage.setItem("leon.onboarded", "1"); } catch { /* storage off */ }
+  }, [leon.docs]);
 
   // BEH-06 — matched-geometry page expand: the editor springs in from the
   // row that opened it (transform-origin at the trigger's centre, scale +

@@ -70,8 +70,12 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
 
   await page.goto(base, { waitUntil: "networkidle" });
 
-  // 1. App loads; the demo doc (33 blocks incl. the legacy whiteboard) is open by default.
-  await step("demo doc loaded (33 blocks)", async () => {
+  // 1. FEAT-39 — first run: a cold start with no leon.onboarded flag lands on
+  // the vault's Getting Started doc (idea's persistent onboarding surface);
+  // the demo doc (33 blocks incl. the legacy whiteboard) loads on click.
+  await step("first run opens Getting Started, demo doc loads", async () => {
+    await expect(page.locator(".doc-meta strong")).toContainText("Getting Started");
+    await page.getByTestId("doc-doc-demo-0001").click();
     await expect(page.getByTestId("doc-doc-demo-0001")).toHaveClass(/on/);
     const { blocks } = await snapshot(page);
     expect(blocks.length).toBe(33);
