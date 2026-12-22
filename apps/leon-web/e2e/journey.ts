@@ -2357,6 +2357,17 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await page.getByTestId("trash-restore-" + id).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("trash-row-" + id)).toHaveCount(0);
+    // The bin outlives a reload, so the steps above that deleted a document
+    // left one behind too. Put the rest back: the vault is whole again for the
+    // criteria that run after the journey, and the empty state is asserted.
+    let drained = 0;
+    while (drained < 12) {
+      const restorer = page.getByTestId(/^trash-restore-/).first();
+      if ((await restorer.count()) === 0) break;
+      await restorer.click();
+      drained += 1;
+    }
+    await expect(page.getByTestId("trash-empty")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("trash-view")).toHaveCount(0);
     await expect(page.getByTestId(docId)).toHaveCount(1); // back in the vault
