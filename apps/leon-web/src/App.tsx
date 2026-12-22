@@ -533,14 +533,19 @@ export function App() {
   // SCR-10 — quick-open data: docs carry their folder name + content text,
   // tasks carry a cleaned title + their source document; the space name
   // mirrors the vault header.
-  const quickDocs = useMemo(() => {
-    const folderName = new Map<string, string>();
+  // SCR-03 — doc id → folder name, shared by quick open and the collection
+  // view's group control.
+  const folderNames = useMemo(() => {
+    const map = new Map<string, string>();
     for (const [fid, ids] of Object.entries(leon.folderDocs)) {
       const name = leon.folders.find((f) => f.id === fid)?.name;
-      if (name) for (const id of ids) folderName.set(id, name);
+      if (name) for (const id of ids) map.set(id, name);
     }
-    return allDocs.map((d) => ({ id: d.id, title: d.title, folderName: folderName.get(d.id), text: (d.plainTextContent ?? "").trim() || textOf(d.blocks).trim() }));
-  }, [allDocs, leon.folderDocs, leon.folders]);
+    return map;
+  }, [leon.folderDocs, leon.folders]);
+  const quickDocs = useMemo(() => {
+    return allDocs.map((d) => ({ id: d.id, title: d.title, folderName: folderNames.get(d.id), text: (d.plainTextContent ?? "").trim() || textOf(d.blocks).trim() }));
+  }, [allDocs, folderNames]);
   const quickTasks = useMemo(() => leon.tasks.map((t) => ({
     id: t.id,
     title: (t.markdown ?? "").replace(/^\s*-\s*\[[ xX]\]\s*/, "").trim(),
@@ -1353,6 +1358,7 @@ export function App() {
               name={collection.name}
               docIds={effectiveDocIds(collection)}
               docs={allDocs}
+              folderOf={(id) => folderNames.get(id)}
               onOpenDoc={(id) => openDocById(id)}
               onRemove={() => setCollectionSel(null)}
             />

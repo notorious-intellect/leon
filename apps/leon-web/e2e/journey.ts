@@ -1628,6 +1628,39 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("collection-view")).toHaveCount(0);
   });
 
+  // SCR-03 — collection sort and group controls: the sort select reorders
+  // rows deterministically (and composes with the filter); kanban columns
+  // follow the group control — group=none is a single "All" column,
+  // group=folder buckets members by their real folder.
+  await step("collection sort and group controls", async () => {
+    await page.getByTestId("col-local-col-1").click();
+    await expect(page.getByTestId("collection-view")).toBeVisible();
+    await expect(page.getByTestId("col-sort")).toBeVisible();
+    await expect(page.getByTestId("col-group")).toBeVisible();
+    const rows = page.locator('[data-testid^="colrow-"]');
+    await expect(rows.first()).toBeVisible();
+    const titles = async () => (await rows.allTextContents()).map((t) => t.trim());
+    await page.getByTestId("col-sort").selectOption("title-asc");
+    let t = await titles();
+    const asc = t.every((x, i) => i === 0 || t[i - 1]!.localeCompare(x) <= 0);
+    await page.getByTestId("col-sort").selectOption("title-desc");
+    t = await titles();
+    const desc = t.every((x, i) => i === 0 || t[i - 1]!.localeCompare(x) >= 0);
+    if (!asc || !desc) throw new Error("sort controls did not reorder rows");
+    await page.getByTestId("col-sort").selectOption("manual");
+    await page.getByTestId("colmode-kanban").click();
+    await expect(page.locator(".kanban-col")).toHaveCount(1);
+    await expect(page.getByTestId("kanbanhead-All")).toBeVisible();
+    const cardsNone = await page.locator('[data-testid^="kanban-"]').count();
+    await page.getByTestId("col-group").selectOption("folder");
+    await expect(page.locator(".kanban-col").first()).toBeVisible();
+    const cardsFolder = await page.locator('[data-testid^="kanban-"]').count();
+    if (cardsNone !== cardsFolder) throw new Error("grouping dropped members");
+    await page.getByTestId("colmode-table").click();
+    await rows.first().click();
+    await expect(page.getByTestId("collection-view")).toHaveCount(0);
+  });
+
   // 27c. Info ▸ Actions ▸ Move to… reassigns the open document (feature S-info-panel).
   await step("info move-to reassigns a collection", async () => {
     await page.getByTestId("collection-new").click(); // col-2 forms around the open doc

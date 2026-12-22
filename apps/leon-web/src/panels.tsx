@@ -1201,21 +1201,47 @@ export function AssistantPanel({ open, blocks, onClose }: { open: boolean; block
 
 // --- collections view ----------------------------------------------------------
 
-export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove }: {
+// SCR-03 — member word count for the length sorts (the gallery meta reuses it).
+const docWords = (m: Doc) => (m.plainTextContent ?? "").trim().split(/\s+/).filter(Boolean).length;
+
+export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove, folderOf }: {
   name: string;
   docIds: string[];
   docs: Doc[];
   onOpenDoc: (id: string) => void;
   onRemove: () => void;
+  folderOf: (id: string) => string | undefined;
 }) {
   const [mode, setMode] = useState<"table" | "gallery" | "kanban">("table");
   const [q, setQ] = useState("");
+  // SCR-03 — idea's collections are database-style views over the same
+  // items: sort and group controls reorder/bucket members without leaving
+  // the view; the search field stays the text filter.
+  const [sort, setSort] = useState<"manual" | "title-asc" | "title-desc" | "long" | "short">("manual");
+  const [group, setGroup] = useState<"none" | "folder">("none");
   const members = docIds.map((id) => docs.find((d) => d.id === id)).filter((d): d is Doc => Boolean(d));
   // idea's Drive header carries a search control; LEON filters by title
   // across every view mode (feature X-collection-search).
   const shown = q.trim()
     ? members.filter((m) => m.title.toLowerCase().includes(q.trim().toLowerCase()))
     : members;
+  const sorted = useMemo(() => {
+    const arr = [...shown];
+    if (sort === "title-asc") arr.sort((a, b) => a.title.localeCompare(b.title));
+    else if (sort === "title-desc") arr.sort((a, b) => b.title.localeCompare(a.title));
+    else if (sort === "long") arr.sort((a, b) => docWords(b) - docWords(a));
+    else if (sort === "short") arr.sort((a, b) => docWords(a) - docWords(b));
+    return arr;
+  }, [shown, sort]);
+  // Kanban columns follow the group control — real buckets, not i % 3.
+  const columns = useMemo(() => {
+    if (group === "folder") {
+      const names = [...new Set(sorted.map((m) => folderOf(m.id) ?? "Uncategorized"))];
+      return names.sort((a, b) => a.localeCompare(b));
+    }
+    return ["All"];
+  }, [group, sorted, folderOf]);
+  const groupKey = (m: Doc) => (group === "folder" ? folderOf(m.id) ?? "Uncategorized" : "All");
   const [sel, setSel] = useState<string | null>(null);
   // idea rims every drive card with its document's own colour; LEON derives a
   // stable per-document accent (idea styling colour when present, else a hash
@@ -1249,6 +1275,27 @@ export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove }: {
           onChange={(e) => setQ(e.target.value)}
           aria-label={"Filter " + name}
         />
+        <select
+          data-testid="col-sort"
+          value={sort}
+          aria-label="Sort members"
+          onChange={(e) => setSort(e.target.value as typeof sort)}
+        >
+          <option value="manual">Manual</option>
+          <option value="title-asc">Title A→Z</option>
+          <option value="title-desc">Title Z→A</option>
+          <option value="long">Longest first</option>
+          <option value="short">Shortest first</option>
+        </select>
+        <select
+          data-testid="col-group"
+          value={group}
+          aria-label="Group members"
+          onChange={(e) => setGroup(e.target.value as typeof group)}
+        >
+          <option value="none">No grouping</option>
+          <option value="folder">Folder</option>
+        </select>
         {(["table", "gallery", "kanban"] as const).map((m) => (
           <button key={m} className={mode === m ? "on" : ""} data-testid={"colmode-" + m} onClick={() => setMode(m)}>{m}</button>
         ))}
@@ -1258,50 +1305,55 @@ export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove }: {
       {members.length > 0 && shown.length === 0 && (
         <p className="muted" data-testid="col-nomatch">No documents match “{q}”.</p>
       )}
-      {mode === "table" && (
-        <table data-testid="col-table">
-          <tbody>
-            {shown.map((m, i) => (
-              <tr key={m.id}>
-                <td>{i + 1}</td>
-                <td><button data-testid={"colrow-" + m.id} onClick={() => onOpenDoc(m.id)}>{m.title}</button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      {mode === "gallery" && (
-        <div className="template-grid">
-          {shown.map((m, i) => (
-            <button
-              key={m.id}
-              className={"style-card" + (sel === m.id ? " sel" : "")}
-              style={{ backgroundImage: `url("${CARD_ASSETS[i % CARD_ASSETS.length]!}")`, "--card-accent": cardAccent(m) } as CSSProperties}
-              data-testid={"colcard-" + m.id}
-              onClick={() => setSel(m.id)}
-              onDoubleClick={() => onOpenDoc(m.id)}
-            >
-              <span className="card-body">
-                <span className="card-title">{m.title}</span>
-                <span className="card-excerpt">{excerpt(m)}</span>
-                <span className="card-meta">{(m.plainTextContent ?? "").trim().split(/\s+/).filter(Boolean).length} words</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-      {mode === "kanban" && (
-        <div className="kanban">
-          {["todo", "doing", "done"].map((s, si) => (
-            <div key={s} className="kanban-col">
-              <span className="nav-sep">{s}</span>
-              {shown.filter((_, i) => i % 3 === si).map((m) => (
-                <button key={m.id} className="kanban-card" data-testid={"kanban-" + s + "-" + m.id} onClick={() => onOpenDoc(m.id)}>{m.title}</button>
+      {/* SCR-03 — one enter animation per control change (mode/sort/group):
+          the key remounts the list so the animation replays; typing in the
+          filter does not re-key it. */}
+      <div className="col-anim" key={mode + sort + group} data-testid="col-body">
+        {mode === "table" && (
+          <table data-testid="col-table">
+            <tbody>
+              {sorted.map((m, i) => (
+                <tr key={m.id}>
+                  <td>{i + 1}</td>
+                  <td><button data-testid={"colrow-" + m.id} onClick={() => onOpenDoc(m.id)}>{m.title}</button></td>
+                </tr>
               ))}
-            </div>
-          ))}
-        </div>
-      )}
+            </tbody>
+          </table>
+        )}
+        {mode === "gallery" && (
+          <div className="template-grid">
+            {sorted.map((m, i) => (
+              <button
+                key={m.id}
+                className={"style-card" + (sel === m.id ? " sel" : "")}
+                style={{ backgroundImage: `url("${CARD_ASSETS[i % CARD_ASSETS.length]}")`, "--card-accent": cardAccent(m) } as CSSProperties}
+                data-testid={"colcard-" + m.id}
+                onClick={() => setSel(m.id)}
+                onDoubleClick={() => onOpenDoc(m.id)}
+              >
+                <span className="card-body">
+                  <span className="card-title">{m.title}</span>
+                  <span className="card-excerpt">{excerpt(m)}</span>
+                  <span className="card-meta">{docWords(m)} words</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+        {mode === "kanban" && (
+          <div className="kanban">
+            {columns.map((g) => (
+              <div key={g} className="kanban-col">
+                <span className="nav-sep" data-testid={"kanbanhead-" + g}>{g}</span>
+                {sorted.filter((m) => groupKey(m) === g).map((m) => (
+                  <button key={m.id} className="kanban-card" data-testid={"kanban-" + g + "-" + m.id} onClick={() => onOpenDoc(m.id)}>{m.title}</button>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
