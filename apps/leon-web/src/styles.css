@@ -2421,3 +2421,19 @@ button.rem-row:hover { background: var(--lift); }
 .conn-error { font-size: 12.5px; color: #e07a5f; padding: 8px 2px 0; max-width: 640px; }
 .conn-empty { font-size: 12.5px; color: var(--meta); padding: 14px 2px; max-width: 640px; }
 @media (prefers-reduced-motion: reduce) { .conn-row { transition: none; } }
+
+/* CMP-20 — the brand mark: a fixed-size decorative glyph in the chrome.
+   flex-shrink 0 keeps it whole when the sidebar narrows; vertical-align
+   covers the inline hosts. The mark carries no motion of its own — the
+   catalogue ranks this entry n/a and it rides the hosts' row-hover and
+   popover-reveal transitions instead. */
+.brand-mark { flex: 0 0 auto; vertical-align: middle; }
+.brandrow .brand-mark { align-self: center; }
+.ws-brand {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 9px 7px; margin-bottom: 3px; border-bottom: 1px solid var(--line);
+}
+.ws-brandname {
+  font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--meta);
+}
+.share-id { display: flex; align-items: center; gap: 8px; min-width: 0; }

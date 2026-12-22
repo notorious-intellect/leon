@@ -53,6 +53,7 @@ import {
 } from "./panels.tsx";
 import { ExportPanel, type ExportScope } from "./ExportPanel.tsx";
 import { WorkspaceMenu } from "./WorkspaceMenu.tsx";
+import { BrandMark } from "./BrandMark.tsx";
 
 /** BEH-08: a live marquee drag — client coords for the rect, the editor origin
  *  it is painted against, and the row bands hit-tested at pointerdown (they
@@ -1438,6 +1439,7 @@ export function App() {
       <aside className="sidebar">
         <header>
           <div className="brandrow">
+            <BrandMark size={18} />
             <h1>LEON</h1>
             <span className="vault">Notorious Intellect</span>
             <button

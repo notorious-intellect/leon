@@ -15,6 +15,7 @@
 import { useEffect, useRef } from "react";
 import type { ShareItem } from "./shareSheet.ts";
 import { SHARE_KIND_GLYPH } from "./shareSheet.ts";
+import { BrandMark } from "./BrandMark.tsx";
 
 interface Props {
   open: boolean;
@@ -45,7 +46,12 @@ export function ShareSheet({ open, items, error, onInsert, onClose }: Props) {
         aria-label="Share inbox"
       >
         <div className="share-head">
-          <h2>Share</h2>
+          {/* CMP-20 — the share surface carries the mark. .share-head is
+              space-between, so the mark and the title share one group. */}
+          <span className="share-id">
+            <BrandMark size={16} />
+            <h2>Share</h2>
+          </span>
           <button ref={closeRef} data-testid="share-close" onClick={onClose} aria-label="Close share sheet">
             ✕
           </button>

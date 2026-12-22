@@ -11,6 +11,7 @@
 // curve; filtering remounts the grid (key={q}) so the stagger replays on
 // every filter change. Reduced motion kills the animation and transitions.
 import { useState } from "react";
+import { BrandMark } from "./BrandMark.tsx";
 
 const TEMPLATES: { name: string; title: string; category: string; markdown: string }[] = [
   {
@@ -75,6 +76,9 @@ export function TemplatesView({ onCreate, onManage, onClose }: {
       />
       {shown.length === 0 ? (
         <p className="tpl-empty" data-testid="tpl-empty">
+          {/* CMP-20 — the empty state carries the mark. .tpl-empty is already
+              a centred flex row with a gap, so it aligns with no new rules. */}
+          <BrandMark size={16} />
           No templates match “{q.trim()}”.
           <button className="tpl-clear" data-testid="tpl-clear" onClick={() => setQ("")}>Clear filter</button>
         </p>

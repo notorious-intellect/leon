@@ -19,6 +19,7 @@
  * literal house curve; prefers-reduced-motion kills every animation.
  */
 import { useEffect, useRef, useState } from "react";
+import { BrandMark } from "./BrandMark.tsx";
 
 export type WorkspaceStats = {
   docs: number;
@@ -91,6 +92,12 @@ export function WorkspaceMenu({
 
   return (
     <div className="ws-menu" ref={ref} data-testid="workspace-menu" role="menu" aria-label="Workspace">
+      {/* CMP-20 — the mark is leon's identity here too: this menu is the
+          closest surface leon has to the reference app's About pane. */}
+      <div className="ws-brand">
+        <BrandMark size={18} />
+        <span className="ws-brandname">Notorious Intellect</span>
+      </div>
       <button
         role="menuitem" data-testid="ws-daily"
         style={{ animationDelay: "0ms" }}

@@ -77,6 +77,13 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   // the vault's Getting Started doc (idea's persistent onboarding surface);
   // the demo doc (33 blocks incl. the legacy whiteboard) loads on click.
   await step("first run opens Getting Started, demo doc loads", async () => {
+    // CMP-20 — the brand mark is leon's identity in the chrome: it renders in
+    // the sidebar header at first paint, beside the wordmark, and never inside
+    // the doc canvas.
+    const brand = page.locator('.brandrow [data-testid="brand-mark"]');
+    await expect(brand).toBeVisible();
+    await expect(brand).toHaveAttribute("width", "18");
+    await expect(page.locator('#editor [data-testid="brand-mark"]')).toHaveCount(0);
     await expect(page.locator(".doc-meta strong")).toContainText("Getting Started");
     await page.getByTestId("doc-doc-demo-0001").click();
     await expect(page.getByTestId("doc-doc-demo-0001")).toHaveClass(/on/);
@@ -1890,6 +1897,8 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("tpl-card-Weekly-Review")).toHaveCount(0);
     await page.getByTestId("tpl-filter").fill("zzz");
     await expect(page.getByTestId("tpl-empty")).toBeVisible();
+    // CMP-20 — the empty state carries the mark
+    await expect(page.getByTestId("tpl-empty").locator('[data-testid="brand-mark"]')).toBeVisible();
     await page.getByTestId("tpl-clear").click();
     await expect(page.getByTestId("tpl-card-Weekly-Review")).toBeVisible();
     // keyboard path: focus a card and press Enter to create the document
@@ -2164,6 +2173,21 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator(".doc-meta strong")).toHaveText(beforeTitle);
   });
 
+  // CMP-20 — the brand mark is leon's identity in the workspace menu too: the
+  // menu header carries the mark beside the vault name. The rows are .ws-menu
+  // > button direct children, so the header must not displace them.
+  await step("workspace menu carries the brand identity", async () => {
+    await page.getByTestId("workspace-menu-btn").click();
+    await expect(page.getByTestId("workspace-menu")).toBeVisible();
+    const brand = page.locator(".ws-brand");
+    await expect(brand.locator('[data-testid="brand-mark"]')).toBeVisible();
+    await expect(brand.locator(".ws-brandname")).toHaveText("Notorious Intellect");
+    // the rows still work beneath the header
+    await expect(page.getByTestId("ws-daily")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("workspace-menu")).toHaveCount(0);
+  });
+
   // FEAT-64 — the share sheet: the web share target receives a posted payload
   // on a cold start (?share=), lists it in the inbox, and inserts it into the
   // open doc. This is the LAST step: its navigation resets the app, and the
@@ -2174,6 +2198,8 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await page.goto(shareUrl.toString());
     await page.waitForSelector('[data-testid="editor"]');
     await expect(page.getByTestId("share-sheet")).toBeVisible();
+    // CMP-20 — the share surface carries the mark beside its title
+    await expect(page.locator('.share-id [data-testid="brand-mark"]')).toBeVisible();
     await expect(page.locator(".share-row").first()).toContainText("https://craft.do/guide");
     const before = await page.locator('[data-testid="editor"] [data-testid^="block-"]').count();
     await page.locator(".share-insert").first().click();
