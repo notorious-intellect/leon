@@ -34,6 +34,7 @@ import { CalendarView } from "./CalendarView.tsx";
 import { WhiteboardEditor } from "./WhiteboardEditor.tsx";
 import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
+import { deriveWindowTitle } from "./windowModel.ts";
 import {
   AssistantPanel, CalendarMini, CollectionView, EditBar, FindBar, FormatTab, InfoTab,
   InsertTab, OutlineNav, AttachmentsNav, PublishPopover, QuickOpen, StyleTab, TabStrip,
@@ -510,6 +511,9 @@ export function App() {
   const [comments, setComments] = useState<Record<string, Comment[]>>({});
   const [history, setHistory] = useState<Record<string, HistoryEntry[]>>({});
   const [backStack, setBackStack] = useState<string[]>([]);
+  // FEAT-60 — the forward half of window-level history: back parks the
+  // current doc here; a normal open clears it (standard history semantics).
+  const [fwdStack, setFwdStack] = useState<string[]>([]);
   const docIdRef = useRef<string>("");
   useEffect(() => { docIdRef.current = allDocsSafe(docIdx); }, [docIdx]); // set below
   // Persist edited / re-imported blocks back into the vault doc so vault-wide
@@ -591,6 +595,13 @@ export function App() {
 
   const allDocs = useMemo(() => [...DOCS, ...leon.docs], [leon.docs, vaultVersion]);
   function allDocsSafe(i: number): string { return allDocs[i]?.id ?? ""; }
+  // FEAT-60 — window interface: the native window's title bar shows the
+  // active document's title ("<doc> — LEON"); blank falls back to the app
+  // title so the bar is never empty. Lives below allDocs' declaration —
+  // the effect closure reads the live memo.
+  useEffect(() => {
+    document.title = deriveWindowTitle(allDocs[docIdx]?.title);
+  }, [docIdx, allDocs]);
 
   // SCR-10 — quick-open data: docs carry their folder name + content text,
   // tasks carry a cleaned title + their source document; the space name
@@ -686,6 +697,9 @@ export function App() {
       // SCR-13 — ⌘, opens the Settings view; the full-canvas views are
       // mutually exclusive, so opening Settings clears Tasks/Reminders.
       if (e.metaKey && !e.altKey && e.key === ",") { e.preventDefault(); setSettingsView((v) => !v); setTasksView(false); setRemindersView(false); setTemplatesOpen(false); setCalendarOpen(false); return; }
+      // FEAT-60 — ⌥⌘←/→ walks the window's own history (back / forward).
+      if (e.altKey && (e.metaKey || e.ctrlKey) && e.key === "ArrowLeft") { e.preventDefault(); winNavRef.current.back(); return; }
+      if (e.altKey && (e.metaKey || e.ctrlKey) && e.key === "ArrowRight") { e.preventDefault(); winNavRef.current.forward(); return; }
       if (inField) return;
       if (e.key === "/") { e.preventDefault(); setSlash(true); }
       else if (e.key === "Escape") {
@@ -722,7 +736,10 @@ export function App() {
   const navTrigger = useRef<HTMLElement | null>(null);
   const navAnim = useRef<Animation | null>(null);
 
-  const openDoc = (i: number, fromHash = false, trigger?: HTMLElement | null) => {
+  // FEAT-60 — keepFwd: window-level back/forward opens manage their own
+  // stack writes (goBack/goForward); a normal open pushes the current doc
+  // onto the back stack and clears the forward stack.
+  const openDoc = (i: number, fromHash = false, trigger?: HTMLElement | null, keepFwd = false) => {
     const d = allDocs[i];
     if (!d) return;
     navTrigger.current = trigger ?? null;
@@ -744,19 +761,48 @@ export function App() {
     // a table-cell focus scrolled the sheet and marquee block-0 went off-screen).
     if (typeof window !== "undefined") window.scrollTo(0, 0);
     setTabOrder((t) => (t.includes(d.id) ? t : [...t, d.id].slice(-8)));
-    setBackStack((s) => {
-      const cur = allDocs[docIdx]?.id;
-      return cur && cur !== d.id ? [...s, cur].slice(-20) : s;
-    });
+    if (!keepFwd) {
+      setBackStack((s) => {
+        const cur = allDocs[docIdx]?.id;
+        return cur && cur !== d.id ? [...s, cur].slice(-20) : s;
+      });
+      setFwdStack([]);
+    }
     if (!fromHash && typeof window !== "undefined") {
       window.history.replaceState(null, "", "#" + d.id);
     }
   };
 
-  const openDocById = (docId: string | undefined, trigger?: HTMLElement | null) => {
+  const openDocById = (docId: string | undefined, trigger?: HTMLElement | null, keepFwd = false) => {
     const i = allDocs.findIndex((d) => d.id === docId);
-    openDoc(i, false, trigger);
+    openDoc(i, false, trigger, keepFwd);
   };
+
+  // FEAT-60 — window-level back / forward: the title bar's nav buttons and
+  // the ⌥⌘←/→ shortcut share these. Back pops the back stack and parks the
+  // current doc on the forward stack; forward mirrors it. keepFwd stops
+  // openDoc's own stack writes from re-pushing the current doc (which would
+  // turn back into a toggle).
+  const goBack = () => {
+    const prev = backStack.at(-1);
+    if (prev === undefined) return;
+    const cur = allDocs[docIdx]?.id;
+    setBackStack((s) => s.slice(0, -1));
+    if (cur !== undefined && cur !== prev) setFwdStack((s) => [...s, cur].slice(-20));
+    openDocById(prev, null, true);
+  };
+  const goForward = () => {
+    const nxt = fwdStack.at(-1);
+    if (nxt === undefined) return;
+    const cur = allDocs[docIdx]?.id;
+    setFwdStack((s) => s.slice(0, -1));
+    if (cur !== undefined && cur !== nxt) setBackStack((s) => [...s, cur].slice(-20));
+    openDocById(nxt, null, true);
+  };
+  // The keydown handler below has an empty dependency array (house pattern),
+  // so it reads the nav callbacks through a ref that re-seeds every render.
+  const winNavRef = useRef({ back: () => {}, forward: () => {} });
+  winNavRef.current = { back: goBack, forward: goForward };
 
   // FEAT-39 — first-run onboarding: a cold start with no leon.onboarded flag
   // lands on the vault's "Getting Started 👋" doc (idea's persistent
@@ -1318,7 +1364,19 @@ export function App() {
   };
 
   return (
-    <div className={"app" + (infoOpen ? "" : " info-off") + (sideOpen ? "" : " side-off") + (present ? " present" : "")}>
+    <div className="window">
+      {/* FEAT-60 — window interface: the web title bar is the window chrome —
+          traffic lights, the live document title, and window-level back /
+          forward nav. Presentation mode hides it (the sheet owns the screen). */}
+      <div className="titlebar" data-testid="window-chrome">
+        <span className="lights" data-testid="window-lights" aria-hidden="true"><i /><i /><i /></span>
+        <span className="titlebar-title" data-testid="window-title">{deriveWindowTitle(doc.title)}</span>
+        <span className="titlebar-nav">
+          <button type="button" className="titlebar-nav-btn" data-testid="window-back" title="Back (⌥⌘←)" aria-label="Back" disabled={backStack.length === 0} onClick={goBack}>◂</button>
+          <button type="button" className="titlebar-nav-btn" data-testid="window-forward" title="Forward (⌥⌘→)" aria-label="Forward" disabled={fwdStack.length === 0} onClick={goForward}>▸</button>
+        </span>
+      </div>
+      <div className={"app" + (infoOpen ? "" : " info-off") + (sideOpen ? "" : " side-off") + (present ? " present" : "")}>
       <Splitter varName="--side-w" min={200} max={420} get={sideW} />
       <aside className="sidebar">
         <header>
@@ -1651,12 +1709,7 @@ export function App() {
             data-testid="toolbar-back"
             title="Back to previous document"
             disabled={backStack.length === 0}
-            onClick={() => {
-              const prev = backStack.at(-1);
-              if (prev === undefined) return;
-              setBackStack((s) => s.slice(0, -1));
-              openDocById(prev);
-            }}
+            onClick={goBack}
           >
             ◂
           </button>
@@ -2228,6 +2281,7 @@ export function App() {
         onPublished={() => setPublishedIds((s) => (s.includes(doc.id) ? s : [...s, doc.id]))}
       />
       <AssistantPanel open={assistantOpen} blocks={blocks} onClose={() => setAssistantOpen(false)} />
+    </div>
     </div>
   );
 }

@@ -2353,3 +2353,22 @@ button.rem-row:hover { background: var(--lift); }
 @media (prefers-reduced-motion: reduce) {
   .ws-menu, .ws-menu > button, .ws-sub, .ws-sub > button, .ws-stats { animation: none; }
 }
+
+/* FEAT-60 — window interface: the web title bar is the window chrome. The
+   window column owns the viewport height; the app grid fills the rest. */
+.window { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+.window > .app { flex: 1 1 auto; min-height: 0; }
+.titlebar { flex: none; height: 34px; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: var(--side); border-bottom: 1px solid var(--line); }
+.titlebar .lights { display: inline-flex; gap: 7px; flex: none; }
+.titlebar .lights i { width: 11px; height: 11px; border-radius: 50%; }
+.titlebar .lights i:nth-child(1) { background: #ec6a5f; }
+.titlebar .lights i:nth-child(2) { background: #f4bf4f; }
+.titlebar .lights i:nth-child(3) { background: #61c554; }
+.titlebar-title { flex: 1; min-width: 0; text-align: center; font-family: var(--app); font-size: 12px; color: var(--meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.titlebar-nav { display: inline-flex; gap: 4px; flex: none; }
+.titlebar-nav-btn { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--meta); font-size: 11px; line-height: 1; cursor: pointer; transition: background 160ms var(--ease), color 160ms var(--ease); }
+.titlebar-nav-btn:hover:not(:disabled) { background: var(--lift); color: var(--ink); }
+.titlebar-nav-btn:disabled { opacity: 0.4; cursor: default; }
+/* Presentation mode owns the screen — the window chrome yields. */
+.window:has(.app.present) .titlebar { display: none; }
+@media (prefers-reduced-motion: reduce) { .titlebar-nav-btn { transition: none; } }

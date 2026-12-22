@@ -1524,6 +1524,28 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator(".doc-meta strong")).toContainText("demo");
   });
 
+  // 20b. FEAT-60 — window interface: the title bar is the window chrome —
+  // it follows the active document and walks the window's own history.
+  await step("window chrome follows the document and navigates", async () => {
+    await page.keyboard.press("Escape"); // clear any surface a failed prior step left open
+    await page.getByTestId("doc-doc-plain-0003").click();
+    await expect(page.getByTestId("window-title")).toContainText("Plain");
+    const winTitle = (await page.getByTestId("window-title").textContent())?.trim();
+    expect(await page.title()).toBe(winTitle);
+    // window-level back / forward buttons walk the history
+    const back = page.getByTestId("window-back");
+    const fwd = page.getByTestId("window-forward");
+    await expect(back).toBeEnabled();
+    await back.click();
+    await expect(page.getByTestId("window-title")).toContainText("demo");
+    await expect(fwd).toBeEnabled();
+    await fwd.click();
+    await expect(page.getByTestId("window-title")).toContainText("Plain");
+    // keyboard path: ⌥⌘← walks back
+    await page.keyboard.press("ControlOrMeta+Alt+ArrowLeft");
+    await expect(page.getByTestId("window-title")).toContainText("demo");
+  });
+
   // 20c. FEAT-40 — state restoration: the tab model (order + active doc)
   // survives a reload — the restore re-runs when the snapshot arrives.
   await step("tab state survives reload", async () => {
