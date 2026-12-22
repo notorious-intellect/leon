@@ -572,6 +572,7 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                 onPointerMove={onMove}
                 onPointerUp={endPointer}
                 onPointerLeave={endPointer}
+                onWheel={(e) => setPan((p) => ({ x: p.x - e.deltaX, y: p.y - e.deltaY }))}
               >
                 <defs>
                   <pattern id="wb-dots" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -765,7 +766,7 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                 <div className="wb-empty" data-testid="wb-empty">
                   <p>Tap to start whiteboard</p>
                   {/* SCR-21: the canvas hint — pan is a direct manipulation. */}
-                  <p className="wb-empty-hint">To move canvas, hold Space while dragging, or use the hand tool</p>
+                  <p className="wb-empty-hint">To move canvas, hold Scroll wheel or Space while dragging, or use the hand tool</p>
                   <button
                     type="button"
                     className="btn"
