@@ -955,12 +955,16 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     // ⇧⌘G releases it and a click selects a single element again.
     await page.keyboard.press("Meta+a");
     await page.keyboard.press("Meta+g");
-    await page.locator('[data-testid="wb-canvas"] rect[fill="url(#wb-dots)"]').click();
+    // Deselect on a clear corner: add() jitters the first note's position, so
+    // the rect's center can be covered by an element — the corner never is
+    // (elements start at viewBox x≥120, y≥90, well inside the corner margin).
+    const dot = page.locator('[data-testid="wb-canvas"] rect[fill="url(#wb-dots)"]');
+    await dot.click({ position: { x: 24, y: 24 } });
     await page.getByTestId(first).click();
     expect(await page.locator(".wb-sel").count()).toBe(3);
     await page.keyboard.press("Meta+Shift+g");
     // The release keeps the selection; clear it so the next click selects one.
-    await page.locator('[data-testid="wb-canvas"] rect[fill="url(#wb-dots)"]').click();
+    await dot.click({ position: { x: 24, y: 24 } });
     await page.getByTestId(first).click();
     expect(await page.locator(".wb-sel").count()).toBe(1);
     // The more menu exposes the same arrange/group surface as buttons.
