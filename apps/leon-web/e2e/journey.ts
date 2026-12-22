@@ -955,16 +955,22 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     // ⇧⌘G releases it and a click selects a single element again.
     await page.keyboard.press("Meta+a");
     await page.keyboard.press("Meta+g");
-    // Deselect on a clear corner: add() jitters the first note's position, so
-    // the rect's center can be covered by an element — the corner never is
-    // (elements start at viewBox x≥120, y≥90, well inside the corner margin).
+    // Deselect through the rect's own pointerdown: while a selection exists
+    // the inspector (.wb-props) is pinned over the canvas's left edge and
+    // elements jitter under the rect's center — a real click can hit either
+    // obstruction. The dispatch runs the same SVG onCanvasDown handler
+    // (select tool → setSel([])) a clear-background click would.
     const dot = page.locator('[data-testid="wb-canvas"] rect[fill="url(#wb-dots)"]');
-    await dot.click({ position: { x: 24, y: 24 } });
+    const deselect = () =>
+      dot.evaluate((el) => {
+        el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 }));
+      });
+    await deselect();
     await page.getByTestId(first).click();
     expect(await page.locator(".wb-sel").count()).toBe(3);
     await page.keyboard.press("Meta+Shift+g");
     // The release keeps the selection; clear it so the next click selects one.
-    await dot.click({ position: { x: 24, y: 24 } });
+    await deselect();
     await page.getByTestId(first).click();
     expect(await page.locator(".wb-sel").count()).toBe(1);
     // The more menu exposes the same arrange/group surface as buttons.
@@ -1643,11 +1649,30 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     if (before === after) throw new Error(`measure had no effect: ${before} -> ${after}`);
   });
 
-  // 24. Templates create a new document from a starter body.
+  // 24. SCR-19 — the templates gallery is a full-canvas grid: cards carry a
+  // title, a derived preview and a category tag; the filter narrows them and
+  // a no-match query shows the empty state; a focused card + Enter creates
+  // the document (the keyboard path) and closes the gallery.
   await step("templates create a new document", async () => {
     await page.getByTestId("templates-btn").click();
-    await expect(page.getByTestId("templates-modal")).toBeVisible();
-    await page.getByTestId("template-Weekly-Review").click();
+    await expect(page.getByTestId("tpl-view")).toBeVisible();
+    await expect(page.getByTestId("tpl-card-Gratitude-Journal")).toBeVisible();
+    await expect(page.getByTestId("tpl-card-Weekly-Review")).toBeVisible();
+    await expect(page.getByTestId("tpl-card-Meeting-Notes")).toBeVisible();
+    await expect(page.getByTestId("tpl-tag-Weekly-Review")).toHaveText("Planning");
+    await expect(page.getByTestId("tpl-preview-Weekly-Review")).toHaveText("Wins · Open loops · Next week");
+    // the filter narrows the grid; a no-match query shows the empty state
+    await page.getByTestId("tpl-filter").fill("meeting");
+    await expect(page.getByTestId("tpl-card-Meeting-Notes")).toBeVisible();
+    await expect(page.getByTestId("tpl-card-Weekly-Review")).toHaveCount(0);
+    await page.getByTestId("tpl-filter").fill("zzz");
+    await expect(page.getByTestId("tpl-empty")).toBeVisible();
+    await page.getByTestId("tpl-clear").click();
+    await expect(page.getByTestId("tpl-card-Weekly-Review")).toBeVisible();
+    // keyboard path: focus a card and press Enter to create the document
+    await page.getByTestId("tpl-card-Weekly-Review").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("tpl-view")).toHaveCount(0);
     await expect(page.locator(".doc-meta strong")).toHaveText("Weekly Review");
     if ((await page.locator('[data-testid^="block-"]').count()) < 3) throw new Error("template body empty");
   });

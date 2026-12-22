@@ -1080,44 +1080,6 @@ export function QuickOpen({ open, docs, tasks, space, onOpen, onClose }: {
 // SCR-13 moved Settings out of a modal into its own full-canvas two-column
 // view: src/SettingsView.tsx (nav groups + nine preference panes).
 
-// --- templates -----------------------------------------------------------------
-
-export const TEMPLATES: { name: string; title: string; markdown: string }[] = [
-  { name: "Gratitude Journal", title: "Gratitude Journal", markdown: "# Gratitude\n\n- Today I am grateful for\n" },
-  { name: "Weekly Review", title: "Weekly Review", markdown: "# Weekly Review\n\n## Wins\n\n- \n\n## Open loops\n\n- [ ] \n\n## Next week\n\n- \n" },
-  { name: "Meeting Notes", title: "Meeting Notes", markdown: "# Meeting Notes\n\n**Attendees:** \n\n## Decisions\n\n- \n\n## Actions\n\n- [ ] \n" },
-];
-
-export function TemplatesModal({ open, onCreate, onClose }: {
-  open: boolean;
-  onCreate: (title: string, markdown: string) => void;
-  onClose: () => void;
-}) {
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div className="modal-scrim" onClick={onClose}
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1, ease: EASE }}}
-          transition={{ duration: 0.15, ease: EASE }}>
-          <motion.div className="modal templates" data-testid="templates-modal" onClick={(e) => e.stopPropagation()}
-            initial={{ opacity: 0, y: 10, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.985, transition: { duration: 0.12, ease: EASE }}} transition={{ duration: 0.18, ease: EASE }}>
-        <h2>Templates</h2>
-        <div className="template-grid">
-          {TEMPLATES.map((t) => (
-            <button key={t.name} className="style-card" data-testid={"template-" + t.name.replace(/\s/g, "-")} onClick={() => { onCreate(t.title, t.markdown); onClose(); }}>
-              <span>{t.name}</span>
-            </button>
-          ))}
-        </div>
-        <button data-testid="templates-close" onClick={onClose}>Close</button>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
 // --- drawing editor modal (FEAT-54) --------------------------------------------
 // The ink edit surface. Every stroke the editor adds runs through
 // recognizeShape, so the wire payload always carries the snapped primitive.

@@ -29,13 +29,14 @@ import { BlockView } from "./BlockView.tsx";
 import { TasksView } from "./TasksView.tsx";
 import { RemindersView } from "./RemindersView.tsx";
 import { SettingsView, textOf } from "./SettingsView.tsx";
+import { TemplatesView } from "./TemplatesView.tsx";
 import { WhiteboardEditor } from "./WhiteboardEditor.tsx";
 import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
 import {
   AssistantPanel, CalendarMini, CollectionView, EditBar, FindBar, FormatTab, InfoTab,
   InsertTab, OutlineNav, AttachmentsNav, PublishPopover, QuickOpen, StyleTab, TabStrip,
-  TemplatesModal, DrawingModal, EASE, INSERT_GROUPS, type Comment, type HistoryEntry,
+  DrawingModal, EASE, INSERT_GROUPS, type Comment, type HistoryEntry,
 } from "./panels.tsx";
 
 /** BEH-08: a live marquee drag — client coords for the rect, the editor origin
@@ -636,12 +637,12 @@ export function App() {
       // SCR-18 — ⌥⌘4 toggles the Tasks view; alt+4 types "⁄" on US layouts,
       // so both keys count as the shortcut. Opening either full-canvas view
       // closes the other — one surface at a time.
-      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "4" || e.key === "⁄")) { e.preventDefault(); setTasksView((v) => !v); setRemindersView(false); setSettingsView(false); return; }
+      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "4" || e.key === "⁄")) { e.preventDefault(); setTasksView((v) => !v); setRemindersView(false); setSettingsView(false); setTemplatesOpen(false); return; }
       // SCR-11 — ⌥⌘5 toggles the Reminders view; alt+5 types "%" on US layouts.
-      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "5" || e.key === "%")) { e.preventDefault(); setRemindersView((v) => !v); setTasksView(false); setSettingsView(false); return; }
+      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "5" || e.key === "%")) { e.preventDefault(); setRemindersView((v) => !v); setTasksView(false); setSettingsView(false); setTemplatesOpen(false); return; }
       // SCR-13 — ⌘, opens the Settings view; the full-canvas views are
       // mutually exclusive, so opening Settings clears Tasks/Reminders.
-      if (e.metaKey && !e.altKey && e.key === ",") { e.preventDefault(); setSettingsView((v) => !v); setTasksView(false); setRemindersView(false); return; }
+      if (e.metaKey && !e.altKey && e.key === ",") { e.preventDefault(); setSettingsView((v) => !v); setTasksView(false); setRemindersView(false); setTemplatesOpen(false); return; }
       if (inField) return;
       if (e.key === "/") { e.preventDefault(); setSlash(true); }
       else if (e.key === "Escape") {
@@ -1194,7 +1195,7 @@ export function App() {
             className="nav-add"
             data-testid="tasks-open"
             title="Open Tasks view (⌥⌘4)"
-            onClick={() => { setRemindersView(false); setSettingsView(false); setTasksView(true); }}
+            onClick={() => { setTemplatesOpen(false); setRemindersView(false); setSettingsView(false); setTasksView(true); }}
           >
             ↗
           </button>
@@ -1225,7 +1226,7 @@ export function App() {
               className="nav-add"
               data-testid="reminders-open"
               title="Open Reminders view (⌥⌘5)"
-              onClick={() => { setTasksView(false); setSettingsView(false); setRemindersView(true); }}
+              onClick={() => { setTemplatesOpen(false); setTasksView(false); setSettingsView(false); setRemindersView(true); }}
             >
               ↗
             </button>
@@ -1268,10 +1269,10 @@ export function App() {
           <button data-testid="import-toggle" aria-pressed={importOpen} onClick={() => setImportOpen((v) => !v)}>
             Import
           </button>
-          <button data-testid="templates-btn" onClick={() => setTemplatesOpen(true)}>
+          <button data-testid="templates-btn" onClick={() => { setTasksView(false); setRemindersView(false); setSettingsView(false); setTemplatesOpen(true); }}>
             Templates
           </button>
-          <button data-testid="settings-btn" onClick={() => setSettingsView(true)}>
+          <button data-testid="settings-btn" onClick={() => { setTemplatesOpen(false); setSettingsView(true); }}>
             Settings
           </button>
           <button data-testid="stress-btn" onClick={runStress}>
@@ -1419,6 +1420,16 @@ export function App() {
               tasks={leon.tasks}
               onOpenDoc={(id) => openDocById(id)}
               onClose={() => setTasksView(false)}
+            />
+          </main>
+        ) : templatesOpen ? (
+          // SCR-19 — the templates gallery replaces the doc canvas with a
+          // full-canvas grid; consuming a card creates the document.
+          <main id="editor" data-testid="editor" className="tpl-main">
+            <TemplatesView
+              onCreate={(title, markdown) => { createFromTemplate(title, markdown); setTemplatesOpen(false); }}
+              onManage={() => { setTemplatesOpen(false); setSettingsView(true); }}
+              onClose={() => setTemplatesOpen(false)}
             />
           </main>
         ) : collection ? (
@@ -1774,7 +1785,6 @@ export function App() {
       )}
 
       <QuickOpen open={quickOpen} docs={quickDocs} tasks={quickTasks} space="Notorious Intellect" onOpen={(id) => openDocById(id)} onClose={() => setQuickOpen(false)} />
-      <TemplatesModal open={templatesOpen} onCreate={createFromTemplate} onClose={() => setTemplatesOpen(false)} />
       {(() => {
         const db = drawingIdx !== null ? blocks[drawingIdx] : undefined;
         return db && db.type === "drawing" ? (

@@ -815,6 +815,36 @@ textarea::placeholder, input::placeholder {
   .template-grid > .card-wrap > .style-card:hover { transform: none; }
   .card-move-pop { animation: none; }
 }
+/* SCR-19 — templates gallery: full-canvas view; cards stagger in on the
+   house tasks-in curve (literal cubic-bezier, 24 ms per card); hover lifts
+   and :active presses ride the same literal curve; the filter remounts the
+   grid so the stagger replays. Reduced motion kills animation + transition. */
+.tpl-main { display: block; padding: 18px 22px; overflow: auto; }
+.tpl-view { max-width: 900px; }
+.tpl-head { display: flex; align-items: center; gap: 10px; }
+.tpl-head h2 { margin: 0; font-size: 17px; font-family: var(--disp); }
+.tpl-sub { font-size: 12px; color: var(--meta); }
+.tpl-close { margin-left: auto; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 12px; padding: 3px 9px; cursor: pointer; }
+.tpl-close:hover { border-color: var(--accent); }
+.tpl-filter { display: block; margin-top: 12px; width: 280px; max-width: 100%; font: inherit; font-size: 12.5px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 0; background: var(--paper); color: inherit; outline: none; }
+.tpl-filter:focus { border-color: var(--accent); }
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 14px; }
+.tpl-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; border: 1px solid var(--line); background: var(--lift); color: inherit; font: inherit; padding: 12px; cursor: pointer; animation: tasks-in 160ms cubic-bezier(0.22, 1, 0.36, 1) backwards; transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+.tpl-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 3px 0 var(--line), 0 8px 16px rgba(0, 0, 0, .16); }
+.tpl-card:active { transform: scale(0.97); }
+.tpl-title { font-family: var(--app); font-size: 13px; font-weight: 600; }
+.tpl-tag { font-family: var(--app); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); padding: 1px 6px; }
+.tpl-preview { font-size: 12px; color: var(--meta); }
+.tpl-empty { margin-top: 14px; font-size: 12.5px; color: var(--meta); display: flex; align-items: center; gap: 8px; }
+.tpl-clear { border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 11px; padding: 2px 8px; cursor: pointer; }
+.tpl-clear:hover { border-color: var(--accent); }
+.tpl-foot { display: flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 12px; color: var(--meta); }
+.tpl-new { border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 12px; padding: 4px 10px; cursor: pointer; }
+.tpl-new:hover { border-color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .tpl-card { animation: none; transition: none; }
+  .tpl-card:hover { transform: none; }
+}
 /* SCR-03 — collection sort/group controls + view-change enter motion. */
 .collection-view select { border: 1px solid var(--line); border-radius: 0; padding: 5px 8px; font: inherit; font-size: 12.5px; background: var(--paper); color: inherit; outline: none; }
 .collection-view select:hover { border-color: var(--accent); }
