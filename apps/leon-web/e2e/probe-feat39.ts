@@ -48,9 +48,10 @@ await check("the Getting Started tab persists in the strip", async () => {
   await expect(page.getByTestId(GS_TAB)).toBeVisible();
 });
 
-await check("reload with the flag opens the default doc", async () => {
+await check("reload with the flag restores the saved state", async () => {
   // a query string forces a real load (a bare goto would be a same-document
-  // hash navigation); no hash on boot + the flag set → onboarding skips
+  // hash navigation); no hash on boot + the flag set → onboarding skips and
+  // FEAT-40 restoration reopens the saved active doc (the demo tab)
   await page.goto("http://localhost:5173/?r=" + Date.now());
   await page.waitForSelector('[data-testid="tab-bar"]');
   await expect(page.locator(".doc-meta strong")).toContainText("demo");

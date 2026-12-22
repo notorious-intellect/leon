@@ -776,6 +776,71 @@ export function App() {
     try { localStorage.setItem("leon.onboarded", "1"); } catch { /* storage off */ }
   }, [leon.docs]);
 
+  // FEAT-40 — state restoration: the tab model (order + active doc) persists
+  // to leon.tabs and is restored on cold start. The saved model is read FRESH
+  // on every run until the vault is known (the snapshot arrives async — run 1
+  // only knows DOCS; the first run with leon.docs applies the FULL model and
+  // CONSUMES it, so later vault bumps can never re-merge a stale order back
+  // into the strip). The merge is updater-form so it never clobbers tab
+  // opens queued in the same commit. The persist effect stays gated until
+  // the vault is known, so its first write cannot erase the saved model
+  // before the restore has consumed it. The onboarded flag owns the first
+  // run (FEAT-39); a boot deep link owns the active doc (the hash listener
+  // above runs first on every allDocs change); unknown ids filter out; the
+  // saved order MERGES with whatever is already tabbed so a deep-linked doc
+  // stays a tab; corrupt JSON reads as empty; empty state and storage-off
+  // fall back to the default doc without a crash.
+  const tabsRestoredRef = useRef(false);
+  const restoreDoneRef = useRef(false);
+  useEffect(() => {
+    if (restoreDoneRef.current) return; // the saved model is consumed once the vault is known
+    let seen = false;
+    try { seen = localStorage.getItem("leon.onboarded") === "1"; } catch { seen = false; }
+    let saved: { order?: unknown; active?: unknown } | null = null;
+    if (seen) {
+      try {
+        const raw = localStorage.getItem("leon.tabs");
+        saved = raw ? JSON.parse(raw) : null;
+      } catch { saved = null; }
+    }
+    const vaultKnown = leon.docs.length > 0;
+    if (vaultKnown) tabsRestoredRef.current = true; // the persist effect may now write
+    if (!saved) {
+      if (vaultKnown) restoreDoneRef.current = true;
+      return; // no saved model — defaults + onboarding own the boot
+    }
+    const order = Array.isArray(saved.order)
+      ? (saved.order as unknown[]).filter((x): x is string => typeof x === "string" && allDocs.some((d) => d.id === x)).slice(-8)
+      : [];
+    const actRaw = saved.active;
+    const act = typeof actRaw === "string" && allDocs.some((d) => d.id === actRaw) ? actRaw : null;
+    const hashId = bootHashRef.current.replace(/^#/, "");
+    const hashOpen = hashId !== "" && allDocsSafe(docIdx) === hashId;
+    const target = hashOpen ? null : (act ?? order[0] ?? null);
+    if (order.length > 0 || target !== null) {
+      setTabOrder((t) => {
+        const merged = [...order];
+        for (const id of t) if (!merged.includes(id)) merged.push(id);
+        return merged.slice(-8);
+      });
+      if (target !== null && target !== allDocsSafe(docIdx)) {
+        const i = allDocs.findIndex((d) => d.id === target);
+        if (i >= 0) openDoc(i);
+      }
+    }
+    if (vaultKnown) restoreDoneRef.current = true; // the full model is applied
+  }, [leon.docs]);
+
+  // FEAT-40 — persist the tab model behind the restore gate (silent until
+  // restoration ran, so the initial empty write cannot erase the saved one).
+  useEffect(() => {
+    if (!tabsRestoredRef.current) return;
+    const active = allDocsSafe(docIdx);
+    try {
+      localStorage.setItem("leon.tabs", JSON.stringify({ order: tabOrder, active: active === "" ? null : active }));
+    } catch { /* storage off */ }
+  }, [tabOrder, docIdx, allDocs]);
+
   // BEH-06 — matched-geometry page expand: the editor springs in from the
   // row that opened it (transform-origin at the trigger's centre, scale +
   // opacity, 350 ms spring-ish ease ≈ craft's .35/.85). No trigger (deep

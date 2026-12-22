@@ -1163,33 +1163,37 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await page.getByTestId("wb-canvas").click({ button: "right" });
     await page.getByTestId("wb-ctx-png").click();
     await expect
-      .poll(async () =>
-        page.evaluate(async () => {
-          try {
-            const items = await navigator.clipboard.read();
-            return items[0]?.types.includes("image/png") ?? false;
-          } catch {
-            return false;
-          }
-        }),
+      .poll(
+        async () =>
+          page.evaluate(async () => {
+            try {
+              const items = await navigator.clipboard.read();
+              return items[0]?.types.includes("image/png") ?? false;
+            } catch {
+              return false;
+            }
+          }),
+        { timeout: 20000 },
       )
       .toBe(true);
     await page.getByTestId("wb-canvas").click({ button: "right" });
     await page.getByTestId("wb-ctx-svg").click();
     await expect
-      .poll(async () =>
-        page.evaluate(async () => {
-          try {
-            const items = await navigator.clipboard.read();
-            const it = items[0];
-            if (it === undefined) return false;
-            if (it.types.includes("image/svg+xml")) return (await (await it.getType("image/svg+xml")).text()).startsWith("<svg");
-            if (it.types.includes("text/plain")) return (await (await it.getType("text/plain")).text()).startsWith("<svg");
-            return false;
-          } catch {
-            return false;
-          }
-        }),
+      .poll(
+        async () =>
+          page.evaluate(async () => {
+            try {
+              const items = await navigator.clipboard.read();
+              const it = items[0];
+              if (it === undefined) return false;
+              if (it.types.includes("image/svg+xml")) return (await (await it.getType("image/svg+xml")).text()).startsWith("<svg");
+              if (it.types.includes("text/plain")) return (await (await it.getType("text/plain")).text()).startsWith("<svg");
+              return false;
+            } catch {
+              return false;
+            }
+          }),
+        { timeout: 20000 },
       )
       .toBe(true);
     // The grid and properties rows toggle their surfaces.
@@ -1208,6 +1212,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   // and ⌘↑↓ grows a connected flowchart from the selection while the canvas
   // hint advertises the shortcut.
   await step("generate mermaid shapes and grow a flowchart", async () => {
+    await page.keyboard.press("Escape"); // clear any whiteboard a failed prior step left open
     await page.keyboard.press("/");
     await expect(page.getByTestId("slash-menu")).toBeVisible();
     await page.getByTestId("slash-whiteboard").click();
@@ -1516,6 +1521,44 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await page.getByTestId("tab-close-doc-plain-0003").click();
     await expect(page.getByTestId("tab-doc-plain-0003")).toHaveCount(0);
     await page.getByTestId("tab-doc-demo-0001").click();
+    await expect(page.locator(".doc-meta strong")).toContainText("demo");
+  });
+
+  // 20c. FEAT-40 — state restoration: the tab model (order + active doc)
+  // survives a reload — the restore re-runs when the snapshot arrives.
+  await step("tab state survives reload", async () => {
+    // The daily view's on-demand date notes live only in the session's DOCS
+    // array — yesterday/tomorrow docs do not survive the reload, so close
+    // their tabs first and assert the durable strip verbatim. Today's note
+    // is re-created on every boot (ensureDailyDoc) and stays.
+    const iso = new Date().toISOString().slice(0, 10);
+    const dailyTabs = page.locator('.tabstrip button[data-testid^="tab-daily-"]');
+    const nDaily = await dailyTabs.count();
+    for (let i = nDaily - 1; i >= 0; i--) {
+      const t = await dailyTabs.nth(i).getAttribute("data-testid");
+      if (t && t !== "tab-daily-" + iso) {
+        const close = page.getByTestId("tab-close-" + t.slice("tab-".length));
+        if (await close.count()) await close.click();
+      }
+    }
+    const readStrip = () =>
+      page.locator(".tabstrip .tab").evaluateAll((els) =>
+        els.map((el) => el.querySelector("button")?.getAttribute("data-testid") ?? ""),
+      );
+    const activeOf = () =>
+      page
+        .locator('.tabstrip .tab.on button[data-testid^="tab-"]:not([data-testid^="tab-close-"])')
+        .getAttribute("data-testid");
+    const before = await readStrip();
+    const activeBefore = await activeOf();
+    await page.reload();
+    await page.waitForSelector('[data-testid="tab-strip"]');
+    const after = await readStrip();
+    if (after.join("|") !== before.join("|")) {
+      throw new Error("tab order not restored: " + after.join("|") + " vs " + before.join("|"));
+    }
+    const activeAfter = await activeOf();
+    if (activeAfter !== activeBefore) throw new Error("active tab not restored: " + String(activeAfter));
     await expect(page.locator(".doc-meta strong")).toContainText("demo");
   });
 

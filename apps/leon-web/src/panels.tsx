@@ -64,7 +64,33 @@ export function TabStrip({ tabs, active, onPick, onClose, showPills, sideOpen, o
         </button>
       </div>
       {showPills && (
-        <div className="tabstrip" data-testid="tab-strip" role="tablist">
+        <div
+          className="tabstrip"
+          data-testid="tab-strip"
+          role="tablist"
+          onKeyDown={(e) => {
+            // FEAT-40 — the strip's keyboard path: arrows move focus between
+            // tabs (wrapping at both ends), Enter/Space activate the focused
+            // tab (native buttons), Delete/Backspace close it.
+            const pickers = Array.from(
+              e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                'button[data-testid^="tab-"]:not([data-testid^="tab-close-"])',
+              ),
+            );
+            const idx = pickers.findIndex((b) => b === document.activeElement);
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+              if (pickers.length === 0) return;
+              e.preventDefault();
+              const dir = e.key === "ArrowRight" ? 1 : -1;
+              const next = idx < 0 ? pickers[0] : pickers[(idx + dir + pickers.length) % pickers.length];
+              next?.focus();
+            } else if ((e.key === "Delete" || e.key === "Backspace") && idx >= 0) {
+              e.preventDefault();
+              const id = pickers[idx]?.getAttribute("data-testid")?.slice("tab-".length);
+              if (id) onClose(id);
+            }
+          }}
+        >
           {tabs.map((t) => (
             <div key={t.id} className={"tab" + (t.id === active ? " on" : "")} role="tab">
               <button data-testid={"tab-" + t.id} onClick={() => onPick(t.id)}>
