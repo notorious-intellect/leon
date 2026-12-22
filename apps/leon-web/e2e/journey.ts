@@ -706,6 +706,58 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(editor).toHaveCount(0);
   });
 
+  // 14d. CMP-51: the whiteboard editing toolbar — tool selection with
+  // shortcut badges, drag-drawn shapes, keep-active, eraser, undo, the
+  // More-tools popover and tool shortcuts; the preview reflects the net
+  // change once the editor closes.
+  await step("whiteboard toolbar draws, erases and persists", async () => {
+    const wb = page.locator("svg.wb").first();
+    const previewG = wb.locator("g");
+    const pBefore = await previewG.count();
+    await wb.dblclick();
+    const editor = page.locator('[data-testid="wb-editor"]');
+    await expect(editor).toBeVisible();
+    // rectangle tool: selecting it checks it, dragging a box adds a shape
+    await page.locator('[data-testid="wb-tool-rect"]').click();
+    await expect(page.locator('[data-testid="wb-tool-rect"]')).toHaveAttribute("aria-checked", "true");
+    const shapes = page.locator('[data-testid="wb-canvas"] g.wb-shape');
+    const sBefore = await shapes.count();
+    const canvas = page.locator('[data-testid="wb-canvas"]');
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error("canvas has no bounding box");
+    await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.55);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.72, box.y + box.height * 0.72, { steps: 4 });
+    await page.mouse.up();
+    await expect(shapes).toHaveCount(sBefore + 1);
+    // keep-active: the rect tool stays selected after drawing
+    await expect(page.locator('[data-testid="wb-tool-rect"]')).toHaveAttribute("aria-checked", "true");
+    // undo removes the drawn shape
+    await page.locator('[data-testid="wb-undo"]').click();
+    await expect(shapes).toHaveCount(sBefore);
+    // eraser: clicking a note deletes it
+    await page.locator('[data-testid="wb-tool-eraser"]').click();
+    const notes = page.locator('[data-testid="wb-canvas"] g.wb-note');
+    const nBefore = await notes.count();
+    await notes.first().click();
+    await expect(notes).toHaveCount(nBefore - 1);
+    // More-tools popover: frame/laser/lasso rows + keep-active preference
+    await page.locator('[data-testid="wb-more"]').click();
+    const pop = page.locator('[data-testid="wb-more-pop"]');
+    await expect(pop).toBeVisible();
+    await expect(pop.locator('[data-testid="wb-tool-frame"]')).toBeVisible();
+    await expect(page.locator('[data-testid="wb-keep"]')).toBeChecked();
+    // tool shortcut: "5" selects the arrow tool even with the popover open
+    await page.keyboard.press("5");
+    await expect(page.locator('[data-testid="wb-tool-arrow"]')).toHaveAttribute("aria-checked", "true");
+    await page.locator('[data-testid="wb-more"]').click();
+    await expect(pop).toHaveCount(0);
+    // Esc closes; the preview lost exactly the erased note
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
+    await expect(previewG).toHaveCount(pBefore - 1);
+  });
+
   // 15. Drag-reorder editing feature (P18 value inside a journey).
   await step("drag reorder moves block rows", async () => {
     const b0 = page.locator('[data-testid="block-0"]');

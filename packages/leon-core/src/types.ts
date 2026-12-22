@@ -135,7 +135,7 @@ export interface DrawingBlock extends BaseBlock {
 /** One canvas item on a whiteboard: a sticky note, a shape, or a connector. */
 export interface WbElement {
   id: string;
-  kind: "note" | "shape" | "connector";
+  kind: "note" | "shape" | "connector" | "draw" | "text" | "image" | "frame";
   x: number;
   y: number;
   w: number;
@@ -144,6 +144,21 @@ export interface WbElement {
   /** connector endpoints (element ids) */
   from?: string;
   to?: string;
+  /** shape sub-kind (shape only): rect | diamond | ellipse */
+  shape?: "rect" | "diamond" | "ellipse";
+  /** free connector end point — when set, overrides the from/to anchors */
+  x2?: number;
+  y2?: number;
+  /** freehand stroke, flat [x0,y0,x1,y1,…] in canvas coords (draw only) */
+  points?: number[];
+  /** media source — data or http URL (image only) */
+  src?: string;
+  /** connector arrowhead at the end anchor (arrow vs plain line) */
+  arrow?: boolean;
+  /** style overrides — the properties panel edits these (CMP-53) */
+  fill?: string;
+  stroke?: string;
+  strokeWidth?: number;
 }
 
 export interface WhiteboardBlock extends BaseBlock {

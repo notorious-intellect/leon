@@ -378,6 +378,14 @@ table.table .cell-editing { padding: 0; }
 .wb-note text { font-family: var(--body); font-size: 13px; fill: var(--ink); }
 .wb-shape rect { fill: var(--lift); stroke: var(--accent); stroke-width: 1.5; }
 .wb-link { stroke: var(--meta); stroke-width: 2; }
+/* CMP-51 kinds — the preview speaks the editor's shape language (elBody in
+   wb-shapes.tsx); these mirror the .wb-canvas rules further down. */
+.wb-shape polygon, .wb-shape ellipse { fill: var(--lift); stroke: var(--accent); stroke-width: 1.5; }
+.wb polyline.wb-stroke { stroke: var(--accent); stroke-width: 2; }
+.wb .wb-text-el { fill: var(--ink); font-family: var(--body); font-size: 14px; }
+.wb .wb-frame { fill: none; stroke: var(--meta); stroke-width: 1.5; stroke-dasharray: 8 5; }
+.wb .wb-frame-label { fill: var(--meta); font-size: 11px; }
+.wb .wb-arrowhead { fill: var(--meta); }
 
 .image img { max-width: 100%; border-radius: 0; }
 .file, .video { margin: 6px 0; font-size: 13px; }
@@ -1298,3 +1306,91 @@ kbd {
 }
 .wb-empty p { margin: 0; font-size: 15px; }
 .wb-empty button { pointer-events: auto; justify-self: center; }
+
+/* ── CMP-51 whiteboard editing toolbar ─────────────────────────────────── */
+/* Tool buttons: icon squares with a shortcut badge; the active tool inverts.
+   Feedback is one 140 ms colour transition on the app's easing token — Emil:
+   controls live in the 140–220 ms band and the motion language stays single. */
+.wb-toolbar .wb-tools { display: flex; align-items: center; gap: 4px; }
+.wb-toolbar .wb-tool {
+  position: relative; width: 34px; height: 34px; padding: 0;
+  display: grid; place-items: center; border-radius: 9px;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wb-toolbar .wb-ico { font-size: 15px; line-height: 1; }
+.wb-toolbar .wb-badge {
+  position: absolute; right: 2px; bottom: 1px;
+  font-size: 8.5px; line-height: 1; color: var(--meta);
+}
+.wb-toolbar .wb-tool.on { background: var(--accent); border-color: var(--accent); color: #211a10; }
+.wb-toolbar .wb-tool.on .wb-badge { color: #211a10; }
+.wb-toolbar .wb-more { font-size: 14px; letter-spacing: 1px; }
+.wb-more-wrap { position: relative; }
+.wb-more-pop {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 3;
+  display: grid; gap: 4px; min-width: 216px; padding: 8px;
+  background: var(--side); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .45);
+}
+.wb-tool-pop {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  border: 1px solid transparent; border-radius: 8px; padding: 6px 8px;
+  background: transparent; cursor: pointer; font: inherit; font-size: 12.5px;
+  color: var(--ink); text-align: left;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wb-tool-pop:hover { background: var(--lift); }
+.wb-tool-pop.on { background: var(--accent); color: #211a10; }
+.wb-tool-pop .wb-pop-label { margin-right: auto; }
+.wb-keep {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 8px 2px; border-top: 1px solid var(--line); margin-top: 4px;
+  font-size: 11.5px; color: var(--meta); cursor: pointer;
+}
+.wb-keep input { accent-color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .wb-toolbar .wb-tool, .wb-tool-pop { transition: none; }
+}
+
+/* Bottom-left canvas actions (zoom · undo/redo · delete) — Excalidraw's
+   placement; the pill chrome matches the tool strip. */
+.wb-canvas-actions {
+  position: absolute; left: 14px; bottom: 14px; z-index: 2;
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 8px; background: var(--side); border: 1px solid var(--line);
+  border-radius: 999px; box-shadow: 0 8px 28px rgba(0, 0, 0, .45);
+}
+.wb-canvas-actions button {
+  width: 30px; height: 30px; padding: 0; border-radius: 8px;
+  display: grid; place-items: center; font-size: 14px;
+}
+.wb-file { display: none; }
+
+/* Per-tool cursors — the canvas announces the active tool. */
+.wb-canvas.tool-hand { cursor: grab; }
+.wb-canvas.tool-hand.panning { cursor: grabbing; }
+.wb-canvas.tool-rect, .wb-canvas.tool-diamond, .wb-canvas.tool-ellipse,
+.wb-canvas.tool-frame, .wb-canvas.tool-arrow, .wb-canvas.tool-line,
+.wb-canvas.tool-draw, .wb-canvas.tool-lasso { cursor: crosshair; }
+.wb-canvas.tool-text { cursor: text; }
+.wb-canvas.tool-eraser { cursor: cell; }
+.wb-canvas.tool-image { cursor: copy; }
+
+/* Draft strokes while a tool is mid-drag. */
+.wb-canvas .wb-draft {
+  fill: rgba(232, 163, 61, .08); stroke: var(--accent);
+  stroke-width: 1.5; stroke-dasharray: 5 4;
+}
+.wb-canvas .wb-draft-stroke { stroke: var(--accent); stroke-width: 2; }
+.wb-canvas .wb-laser { stroke: #e5484d; stroke-width: 3; opacity: .85; }
+.wb-canvas .wb-arrowhead { fill: var(--accent); }
+/* New element kinds (wb-shapes.tsx elBody) — canvas skin. */
+.wb-canvas .wb-shape polygon, .wb-canvas .wb-shape ellipse { fill: var(--lift); stroke: var(--accent); stroke-width: 1.5; }
+.wb-canvas .wb-stroke { stroke: var(--accent); stroke-width: 2; }
+.wb-canvas .wb-text-el { fill: var(--ink); font-size: 16px; font-family: var(--body); }
+.wb-canvas .wb-frame { fill: rgba(240, 231, 216, .03); stroke: var(--meta); stroke-width: 1.5; stroke-dasharray: 8 5; }
+.wb-canvas .wb-frame-label { fill: var(--meta); font-size: 12px; }
+.wb-canvas g[tabindex] { outline: none; }
+.wb-canvas g[tabindex]:focus-visible .wb-note-el,
+.wb-canvas g[tabindex]:focus-visible .wb-shape-el { stroke-width: 3; }

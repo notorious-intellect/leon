@@ -1,23 +1,88 @@
-// SCR-23 — whiteboard editor window: an in-app overlay (identical on web and
-// Tauri, playwright-journey-testable) that edits a whiteboard block's
+// SCR-23 + CMP-51 — whiteboard editor window: an in-app overlay (identical on
+// web and Tauri, playwright-journey-testable) that edits a whiteboard block's
 // elements. House modal pattern from DrawingModal: AnimatePresence scrim +
 // dialog, EASE transitions, Escape/⌘W close, full keyboard path.
-import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+//
+// CMP-51 adds the editing toolbar: hand / selection / rectangle / diamond /
+// ellipse / arrow / line / draw / text / image / eraser, plus a More-tools
+// menu (frame / laser / lasso) with a keep-active preference, shortcut badges
+// on every tool, and the bottom-left canvas actions group. The active tool
+// drives the canvas cursor and pointer behaviour; drawn elements persist
+// through the same onPatch funnel and the same undo history.
+import {
+  useEffect, useRef, useState,
+  type ChangeEvent, type PointerEvent as RPointerEvent,
+} from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { type WhiteboardBlock, type WbElement } from "@leon/core";
 import { EASE } from "./panels.tsx";
+import { diamondPts, elBody, ptsToStr } from "./wb-shapes.tsx";
 
-type Drag = {
-  id: string;
-  mode: "move" | "resize";
-  dx: number;
-  dy: number;
-  ox: number;
-  oy: number;
+type Tool =
+  | "hand" | "select" | "rect" | "diamond" | "ellipse" | "arrow" | "line"
+  | "draw" | "text" | "image" | "eraser" | "frame" | "laser" | "lasso";
+
+/** Primary tool strip — badges mirror Excalidraw's shortcut keys. */
+const TOOLS: { tool: Tool; label: string; ico: string; badge: string }[] = [
+  { tool: "hand", label: "Hand — pan the canvas", ico: "✋", badge: "H" },
+  { tool: "select", label: "Selection", ico: "↖", badge: "1" },
+  { tool: "rect", label: "Rectangle", ico: "▭", badge: "2" },
+  { tool: "diamond", label: "Diamond", ico: "◇", badge: "3" },
+  { tool: "ellipse", label: "Ellipse", ico: "◯", badge: "4" },
+  { tool: "arrow", label: "Arrow", ico: "⇗", badge: "5" },
+  { tool: "line", label: "Line", ico: "╱", badge: "6" },
+  { tool: "draw", label: "Draw — freehand", ico: "✎", badge: "7" },
+  { tool: "text", label: "Text", ico: "T", badge: "8" },
+  { tool: "image", label: "Insert image", ico: "▣", badge: "9" },
+  { tool: "eraser", label: "Eraser", ico: "◪", badge: "0" },
+];
+/** More-tools menu contents. */
+const MORE_TOOLS: { tool: Tool; label: string; ico: string; badge: string }[] = [
+  { tool: "frame", label: "Frame", ico: "⛶", badge: "F" },
+  { tool: "laser", label: "Laser pointer", ico: "◉", badge: "K" },
+  { tool: "lasso", label: "Lasso select", ico: "◌", badge: "L" },
+];
+const TOOL_KEYS: Record<string, Tool> = {
+  h: "hand", "1": "select", "2": "rect", "3": "diamond", "4": "ellipse",
+  "5": "arrow", "6": "line", "7": "draw", "8": "text", "9": "image",
+  "0": "eraser", f: "frame", k: "laser", l: "lasso",
 };
 
 const VW = 1200;
 const VH = 800;
+
+type Drag = {
+  ids: string[];
+  mode: "move" | "resize";
+  sx: number;
+  sy: number;
+  origs: Record<string, WbElement>;
+};
+type PanDrag = { sx: number; sy: number; px: number; py: number; s: number };
+type Draft =
+  | { mode: "box"; tool: Tool; x0: number; y0: number; x1: number; y1: number }
+  | { mode: "conn"; arrow: boolean; x0: number; y0: number; x1: number; y1: number }
+  | { mode: "draw"; pts: number[] }
+  | { mode: "lasso"; x0: number; y0: number; x1: number; y1: number };
+
+const newId = () => "el-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const boxOf = (d: { x0: number; y0: number; x1: number; y1: number }) => ({
+  x: Math.min(d.x0, d.x1),
+  y: Math.min(d.y0, d.y1),
+  w: Math.abs(d.x1 - d.x0),
+  h: Math.abs(d.y1 - d.y0),
+});
+
+/** Move an element (and its free end) by a delta. */
+const shiftEl = (e: WbElement, dx: number, dy: number): WbElement => ({
+  ...e,
+  x: e.x + dx,
+  y: e.y + dy,
+  ...(e.x2 !== undefined ? { x2: e.x2 + dx } : {}),
+  ...(e.y2 !== undefined ? { y2: e.y2 + dy } : {}),
+});
+
+/** Per-kind SVG body lives in wb-shapes.tsx (shared with the preview). */
 
 export function WhiteboardEditor({ open, block, onPatch, onClose }: {
   open: boolean;
@@ -27,29 +92,56 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
 }) {
   const els = block?.elements ?? [];
   const byId = new Map(els.map((e) => [e.id, e]));
-  const [sel, setSel] = useState<string | null>(null);
+  const [tool, setToolState] = useState<Tool>("select");
+  const [keepActive, setKeepActive] = useState(true);
+  const [more, setMore] = useState(false);
+  const [sel, setSel] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
   const [past, setPast] = useState<WbElement[][]>([]);
   const [future, setFuture] = useState<WbElement[][]>([]);
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [panDrag, setPanDrag] = useState<PanDrag | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [laserPts, setLaserPts] = useState<number[]>([]);
   const [help, setHelp] = useState(false);
+  const [toolErr, setToolErr] = useState<string | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const placeRef = useRef({ x: 200, y: 140 });
+  const laserT = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Fresh session on every open — no stale selection or history.
+  const setTool = (t: Tool) => {
+    setToolState(t);
+    setToolErr(null);
+    if (t !== "laser") setLaserPts([]);
+  };
+
+  // Fresh session on every open — no stale selection, tool, pan or history.
   useEffect(() => {
     if (!open) return;
-    setSel(null);
+    setSel([]);
     setEditingId(null);
     setZoom(1);
+    setPan({ x: 0, y: 0 });
     setPast([]);
     setFuture([]);
     setHelp(false);
+    setMore(false);
+    setDraft(null);
+    setDrag(null);
+    setPanDrag(null);
+    setLaserPts([]);
+    setTool("select");
+    return () => { if (laserT.current) clearTimeout(laserT.current); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const commit = (next: WbElement[]) => {
     setPast((p) => [...p.slice(-19), els]);
     setFuture([]);
+    setToolErr(null);
     onPatch(next);
   };
   const undo = () => {
@@ -67,12 +159,12 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     onPatch(next);
   };
   const delSel = () => {
-    if (!sel) return;
-    commit(els.filter((e) => e.id !== sel));
-    setSel(null);
+    if (sel.length === 0) return;
+    commit(els.filter((e) => !sel.includes(e.id)));
+    setSel([]);
   };
   const add = (kind: "note" | "shape") => {
-    const id = "el-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const id = newId();
     commit([...els, {
       id,
       kind,
@@ -82,48 +174,242 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
       h: 90,
       text: kind === "note" ? "New note" : "",
     }]);
-    setSel(id);
+    setSel([id]);
   };
   const zoomBy = (d: number) =>
     setZoom((z) => Math.min(2, Math.max(0.5, Math.round((z + d) * 100) / 100)));
+  const resetView = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
   const nudge = (dx: number, dy: number) => {
-    if (!sel) return;
-    commit(els.map((e) => (e.id === sel ? { ...e, x: e.x + dx, y: e.y + dy } : e)));
+    if (sel.length === 0) return;
+    commit(els.map((e) => (sel.includes(e.id) ? shiftEl(e, dx, dy) : e)));
   };
 
-  // Client coords → canvas coords, honouring the letterboxed viewBox and zoom.
+  // Client coords → canvas coords, honouring letterbox, zoom AND pan.
   const toCanvas = (cx: number, cy: number) => {
     const svg = svgRef.current;
-    if (!svg) return { x: 0, y: 0 };
+    if (!svg) return { x: 0, y: 0, s: 1 };
     const r = svg.getBoundingClientRect();
-    const s = Math.min(r.width / VW, r.height / VH);
+    const s = Math.min(r.width / VW, r.height / VH) || 1;
     const ox = (r.width - VW * s) / 2;
     const oy = (r.height - VH * s) / 2;
-    return { x: (cx - r.left - ox) / s / zoom, y: (cy - r.top - oy) / s / zoom };
+    return {
+      x: ((cx - r.left - ox) / s - pan.x) / zoom,
+      y: ((cy - r.top - oy) / s - pan.y) / zoom,
+      s,
+    };
   };
 
   const startDrag = (ev: RPointerEvent, id: string, mode: "move" | "resize") => {
     const el = byId.get(id);
     if (!el) return;
-    setSel(id);
+    const ids = mode === "resize" ? [id] : sel.includes(id) ? sel : [id];
+    if (mode === "resize" || !sel.includes(id)) setSel([id]);
     const p = toCanvas(ev.clientX, ev.clientY);
     if (mode === "move") setPast((pp) => [...pp.slice(-19), els]);
-    setDrag({ id, mode, dx: p.x - el.x, dy: p.y - el.y, ox: el.x, oy: el.y });
+    const origs: Record<string, WbElement> = {};
+    for (const i of ids) {
+      const o = byId.get(i);
+      if (o) origs[i] = o;
+    }
+    setDrag({ ids, mode, sx: p.x, sy: p.y, origs });
+    (ev.currentTarget as Element).setPointerCapture?.(ev.pointerId);
   };
   const onMove = (ev: RPointerEvent) => {
-    if (!drag) return;
     const p = toCanvas(ev.clientX, ev.clientY);
+    if (panDrag) {
+      setPan({
+        x: panDrag.px + (ev.clientX - panDrag.sx) / panDrag.s,
+        y: panDrag.py + (ev.clientY - panDrag.sy) / panDrag.s,
+      });
+      return;
+    }
+    if (draft) {
+      if (draft.mode === "draw") {
+        const n = draft.pts.length;
+        if (n >= 2 && Math.hypot(p.x - draft.pts[n - 2]!, p.y - draft.pts[n - 1]!) < 3) return;
+        setDraft({ mode: "draw", pts: [...draft.pts, p.x, p.y] });
+      } else {
+        setDraft({ ...draft, x1: p.x, y1: p.y });
+      }
+      return;
+    }
+    if (tool === "laser") {
+      setLaserPts((pts) => {
+        const n = pts.length;
+        if (n >= 2 && Math.hypot(p.x - pts[n - 2]!, p.y - pts[n - 1]!) < 3) return pts;
+        if (laserT.current) clearTimeout(laserT.current);
+        laserT.current = setTimeout(() => setLaserPts([]), 900);
+        return [...pts, p.x, p.y];
+      });
+      return;
+    }
+    if (!drag) return;
     if (drag.mode === "move") {
-      onPatch(els.map((e) => (e.id === drag.id
-        ? { ...e, x: Math.round(p.x - drag.dx), y: Math.round(p.y - drag.dy) }
-        : e)));
+      const dx = p.x - drag.sx;
+      const dy = p.y - drag.sy;
+      onPatch(els.map((e) => (drag.ids.includes(e.id) ? shiftEl(e, dx, dy) : e)));
     } else {
-      onPatch(els.map((e) => (e.id === drag.id
-        ? { ...e, w: Math.max(40, Math.round(p.x - drag.ox)), h: Math.max(30, Math.round(p.y - drag.oy)) }
+      const id = drag.ids[0]!;
+      const o = drag.origs[id];
+      if (!o) return;
+      onPatch(els.map((e) => (e.id === id
+        ? {
+          ...e,
+          w: Math.max(40, Math.round(o.w + (p.x - drag.sx))),
+          h: Math.max(30, Math.round(o.h + (p.y - drag.sy))),
+        }
         : e)));
     }
   };
-  const endDrag = () => setDrag(null);
+  const endPointer = () => {
+    if (panDrag) { setPanDrag(null); return; }
+    if (draft) { commitDraft(draft); setDraft(null); return; }
+    setDrag(null);
+  };
+
+  const commitDraft = (d: Draft) => {
+    const finish = (el: WbElement) => {
+      commit([...els, el]);
+      setSel([el.id]);
+      if (!keepActive) setTool("select");
+    };
+    if (d.mode === "box") {
+      const b = boxOf(d);
+      // A click (no drag) places a default-sized element — Excalidraw does the
+      // same, and it keeps the journey probes deterministic.
+      const tiny = b.w < 24 || b.h < 24;
+      const x = tiny ? placeRef.current.x : b.x;
+      const y = tiny ? placeRef.current.y : b.y;
+      const w = tiny ? 160 : Math.round(b.w);
+      const h = tiny ? 100 : Math.round(b.h);
+      if (d.tool === "frame") {
+        finish({ id: newId(), kind: "frame", x, y, w, h, text: "" });
+      } else {
+        finish({
+          id: newId(),
+          kind: "shape",
+          shape: d.tool === "diamond" ? "diamond" : d.tool === "ellipse" ? "ellipse" : "rect",
+          x, y, w, h,
+        });
+      }
+      return;
+    }
+    if (d.mode === "conn") {
+      if (Math.hypot(d.x1 - d.x0, d.y1 - d.y0) < 12) return; // a click, not a stroke
+      finish({ id: newId(), kind: "connector", x: d.x0, y: d.y0, w: 0, h: 0, x2: d.x1, y2: d.y1, arrow: d.arrow });
+      return;
+    }
+    if (d.mode === "draw") {
+      if (d.pts.length < 4) return;
+      let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity;
+      for (let i = 0; i + 1 < d.pts.length; i += 2) {
+        const px = d.pts[i]!;
+        const py = d.pts[i + 1]!;
+        minX = Math.min(minX, px); maxX = Math.max(maxX, px);
+        minY = Math.min(minY, py); maxY = Math.max(maxY, py);
+      }
+      finish({ id: newId(), kind: "draw", x: minX, y: minY, w: maxX - minX, h: maxY - minY, points: d.pts });
+      return;
+    }
+    // lasso — select every element whose centre falls inside the loop box
+    const b = boxOf(d);
+    setSel(els.filter((e) => {
+      const cx = e.x + e.w / 2;
+      const cy = e.y + e.h / 2;
+      return cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h;
+    }).map((e) => e.id));
+  };
+
+  const onElDown = (ev: RPointerEvent, id: string) => {
+    if (tool === "select") {
+      ev.stopPropagation();
+      if (ev.shiftKey) {
+        setSel(sel.includes(id) ? sel.filter((s) => s !== id) : [...sel, id]);
+        return;
+      }
+      startDrag(ev, id, "move");
+      return;
+    }
+    if (tool === "eraser") {
+      ev.stopPropagation();
+      commit(els.filter((e) => e.id !== id));
+      setSel(sel.filter((s) => s !== id));
+      return;
+    }
+    // hand / shape / draw tools bubble to the canvas (pan, draft, place)
+  };
+
+  const onCanvasDown = (ev: RPointerEvent) => {
+    if (ev.button !== 0) return;
+    const p = toCanvas(ev.clientX, ev.clientY);
+    if (tool === "hand") {
+      const svg = svgRef.current;
+      if (!svg) return;
+      setPanDrag({ sx: ev.clientX, sy: ev.clientY, px: pan.x, py: pan.y, s: p.s });
+      svg.setPointerCapture(ev.pointerId);
+      return;
+    }
+    if (tool === "select") { setSel([]); return; }
+    if (tool === "eraser" || tool === "laser") return;
+    placeRef.current = { x: p.x, y: p.y };
+    svgRef.current?.setPointerCapture(ev.pointerId);
+    if (tool === "text") {
+      const id = newId();
+      commit([...els, { id, kind: "text", x: p.x, y: p.y, w: 200, h: 36, text: "" }]);
+      setSel([id]);
+      // The click's own default action focuses the click target after this
+      // flush — a textarea mounted now would be blurred (and instantly
+      // committed) before the user ever typed. Open the editor once the
+      // click settles.
+      requestAnimationFrame(() => setEditingId(id));
+      if (!keepActive) setTool("select");
+      return;
+    }
+    if (tool === "image") { fileRef.current?.click(); return; }
+    if (tool === "rect" || tool === "diamond" || tool === "ellipse" || tool === "frame") {
+      setDraft({ mode: "box", tool, x0: p.x, y0: p.y, x1: p.x, y1: p.y });
+      return;
+    }
+    if (tool === "arrow" || tool === "line") {
+      setDraft({ mode: "conn", arrow: tool === "arrow", x0: p.x, y0: p.y, x1: p.x, y1: p.y });
+      return;
+    }
+    if (tool === "draw") { setDraft({ mode: "draw", pts: [p.x, p.y] }); return; }
+    if (tool === "lasso") setDraft({ mode: "lasso", x0: p.x, y0: p.y, x1: p.x, y1: p.y });
+  };
+
+  const onFile = (ev: ChangeEvent<HTMLInputElement>) => {
+    const f = ev.target.files?.[0];
+    ev.target.value = "";
+    if (!f) return;
+    if (f.size > 100 * 1024 * 1024) { setToolErr("Image exceeds the 100 MB limit"); return; }
+    if (els.filter((e) => e.kind === "image").length >= 50) { setToolErr("A whiteboard holds up to 50 images"); return; }
+    const rd = new FileReader();
+    rd.onload = () => {
+      const src = String(rd.result ?? "");
+      const img = new Image();
+      img.onload = () => {
+        const nw = img.naturalWidth || 1;
+        const nh = img.naturalHeight || 1;
+        const s = Math.min(320 / nw, 240 / nh);
+        const id = newId();
+        commit([...els, {
+          id,
+          kind: "image",
+          src,
+          x: placeRef.current.x,
+          y: placeRef.current.y,
+          w: Math.max(40, Math.round(nw * s)),
+          h: Math.max(30, Math.round(nh * s)),
+        }]);
+        setSel([id]);
+        if (!keepActive) setTool("select");
+      };
+      img.onerror = () => setToolErr("That image could not be read");
+      img.src = src;
+    };
+    rd.readAsDataURL(f);
+  };
 
   const commitText = (id: string, v: string) => {
     setEditingId(null);
@@ -132,11 +418,11 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     commit(els.map((e) => (e.id === id ? { ...e, text: v } : e)));
   };
 
-  // Keyboard path: Esc / ⌘W close, ⌘Z / ⇧⌘Z undo-redo, Delete removes,
-  // arrows nudge the selection. The listener registers once per `open` and
-  // reads through a ref: App's own window keydown handler setStates on Escape,
-  // and React flushes discrete events synchronously — a per-render re-register
-  // would have this listener removed mid-dispatch before it ever ran.
+  // Keyboard path: Esc / ⌘W close, ⌘Z / ⇧⌘Z undo-redo, tool shortcuts,
+  // Delete removes, arrows nudge the selection. The listener registers once
+  // per `open` and reads through a ref: App's own window keydown handler
+  // setStates on Escape, and React flushes discrete events synchronously — a
+  // per-render re-register would have this listener removed mid-dispatch.
   const onKeyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   onKeyRef.current = (e: KeyboardEvent) => {
     const k = e.key.toLowerCase();
@@ -145,8 +431,12 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     if ((e.metaKey || e.ctrlKey) && k === "z" && !e.shiftKey) { e.preventDefault(); undo(); return; }
     if ((e.metaKey || e.ctrlKey) && (k === "y" || (k === "z" && e.shiftKey))) { e.preventDefault(); redo(); return; }
     if (editingId !== null) return;
-    if ((e.key === "Delete" || e.key === "Backspace") && sel) { e.preventDefault(); delSel(); return; }
-    if (sel && e.key.startsWith("Arrow")) {
+    if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+      const tk = TOOL_KEYS[k];
+      if (tk) { e.preventDefault(); setTool(tk); return; }
+    }
+    if ((e.key === "Delete" || e.key === "Backspace") && sel.length > 0) { e.preventDefault(); delSel(); return; }
+    if (sel.length > 0 && e.key.startsWith("Arrow")) {
       e.preventDefault();
       nudge(
         e.key === "ArrowLeft" ? -10 : e.key === "ArrowRight" ? 10 : 0,
@@ -162,7 +452,7 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
   }, [open]);
 
   const dangling = els.filter(
-    (e) => e.kind === "connector" && (!byId.has(e.from ?? "") || !byId.has(e.to ?? "")),
+    (e) => e.kind === "connector" && e.x2 === undefined && (!byId.has(e.from ?? "") || !byId.has(e.to ?? "")),
   );
   const editingEl = editingId !== null ? byId.get(editingId) : undefined;
 
@@ -204,78 +494,106 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                 ✕
               </button>
             </div>
-            {dangling.length > 0 ? (
+            {toolErr || dangling.length > 0 ? (
               <div className="wb-error" data-testid="wb-error" role="alert">
-                ⚠ {dangling.length} connector{dangling.length === 1 ? "" : "s"} missing an
-                endpoint — delete or reconnect it
+                {toolErr ??
+                  `⚠ ${dangling.length} connector${dangling.length === 1 ? "" : "s"} missing an endpoint — delete or reconnect it`}
               </div>
             ) : null}
             <div className="wb-stage">
               <svg
                 ref={svgRef}
-                className="wb-canvas"
+                className={"wb-canvas tool-" + tool + (panDrag ? " panning" : "")}
                 data-testid="wb-canvas"
                 viewBox={`0 0 ${VW} ${VH}`}
                 role="application"
                 aria-label="Whiteboard canvas"
+                onPointerDown={onCanvasDown}
                 onPointerMove={onMove}
-                onPointerUp={endDrag}
-                onPointerLeave={endDrag}
+                onPointerUp={endPointer}
+                onPointerLeave={endPointer}
               >
                 <defs>
                   <pattern id="wb-dots" width="24" height="24" patternUnits="userSpaceOnUse">
                     <circle className="wb-dot" cx="2" cy="2" r="1.5" />
                   </pattern>
+                  <marker
+                    id="wb-arrowhead"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M 0 0 L 10 5 L 0 10 z" className="wb-arrowhead" />
+                  </marker>
                 </defs>
                 <rect width={VW} height={VH} fill="url(#wb-dots)" />
-                <g transform={`scale(${zoom})`}>
+                <g transform={`translate(${pan.x} ${pan.y}) scale(${zoom})`}>
                   {els.map((e) => {
                     if (e.kind !== "connector") return null;
                     const a = byId.get(e.from ?? "");
                     const b = byId.get(e.to ?? "");
-                    // Dangling connectors keep rendering (from their own
-                    // coordinates when an endpoint is gone) so they stay
+                    // Anchored connectors follow their endpoints; free ones
+                    // (x2/y2) render their own stroke; legacy dangling lines
+                    // fall back to their own coordinates so they stay
                     // selectable and deletable — the error banner explains
                     // the broken endpoint. Excalidraw does the same.
-                    const ax = a ? a.x + a.w / 2 : e.x;
-                    const ay = a ? a.y + a.h / 2 : e.y;
-                    const bx = b ? b.x + b.w / 2 : e.x + (e.w > 0 ? e.w : 120);
-                    const by = b ? b.y + b.h / 2 : e.y + (e.h > 0 ? e.h : 60);
+                    let ax: number; let ay: number; let bx: number; let by: number;
+                    if (a && b) {
+                      ax = a.x + a.w / 2; ay = a.y + a.h / 2;
+                      bx = b.x + b.w / 2; by = b.y + b.h / 2;
+                    } else if (e.x2 !== undefined && e.y2 !== undefined) {
+                      ax = e.x; ay = e.y; bx = e.x2; by = e.y2;
+                    } else {
+                      ax = e.x; ay = e.y;
+                      bx = e.x + (e.w > 0 ? e.w : 120);
+                      by = e.y + (e.h > 0 ? e.h : 60);
+                    }
                     return (
                       <line
                         key={e.id}
                         data-testid={"wb-el-" + e.id}
-                        className={"wb-link" + (sel === e.id ? " wb-sel" : "")}
-                        onPointerDown={(ev) => { ev.stopPropagation(); setSel(e.id); }}
+                        className={"wb-link" + (sel.includes(e.id) ? " wb-sel" : "")}
+                        onPointerDown={(ev) => onElDown(ev, e.id)}
                         x1={ax}
                         y1={ay}
                         x2={bx}
                         y2={by}
+                        markerEnd={e.arrow ? "url(#wb-arrowhead)" : undefined}
                       />
                     );
                   })}
                   {els.map((e) => {
                     if (e.kind === "connector") return null;
+                    const isSel = sel.includes(e.id);
+                    const editable = e.kind !== "draw" && e.kind !== "image";
                     return (
                       <g
                         key={e.id}
                         data-testid={"wb-el-" + e.id}
                         className={
-                          (e.kind === "shape" ? "wb-shape" : "wb-note") +
-                          (sel === e.id ? " wb-sel" : "") +
-                          (drag?.id === e.id ? " wb-dragging" : "")
+                          (e.kind === "shape" ? "wb-shape"
+                            : e.kind === "note" ? "wb-note"
+                              : e.kind === "frame" ? "wb-frame-g"
+                                : e.kind === "draw" ? "wb-draw"
+                                  : e.kind === "text" ? "wb-text"
+                                    : "wb-image") +
+                          (isSel ? " wb-sel" : "") +
+                          (drag?.ids.includes(e.id) ? " wb-dragging" : "")
                         }
                         tabIndex={0}
                         role="button"
                         aria-label={
-                          (e.text ? e.text + " — " : "") + e.kind + ", double-click to edit text"
+                          (e.text ? e.text + " — " : "") + e.kind +
+                          (editable ? ", double-click to edit text" : "")
                         }
-                        onPointerDown={(ev) => startDrag(ev, e.id, "move")}
-                        onDoubleClick={() => setEditingId(e.id)}
+                        onPointerDown={(ev) => onElDown(ev, e.id)}
+                        onDoubleClick={editable ? () => setEditingId(e.id) : undefined}
                       >
-                        <rect x={e.x} y={e.y} width={e.w} height={e.h} rx={e.kind === "shape" ? 4 : 8} />
-                        {e.text ? <text x={e.x + 12} y={e.y + 26}>{e.text}</text> : null}
-                        {sel === e.id ? (
+                        {elBody(e)}
+                        {isSel && sel.length === 1 && e.kind !== "draw" ? (
                           <rect
                             className="wb-resize"
                             data-testid={"wb-resize-" + e.id}
@@ -293,6 +611,73 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                       </g>
                     );
                   })}
+                  {draft?.mode === "box"
+                    ? draft.tool === "diamond"
+                      ? <polygon className="wb-draft" points={diamondPts(boxOf(draft))} />
+                      : draft.tool === "ellipse"
+                        ? (
+                          <ellipse
+                            className="wb-draft"
+                            cx={boxOf(draft).x + boxOf(draft).w / 2}
+                            cy={boxOf(draft).y + boxOf(draft).h / 2}
+                            rx={boxOf(draft).w / 2}
+                            ry={boxOf(draft).h / 2}
+                          />
+                        )
+                        : (
+                          <rect
+                            className="wb-draft"
+                            x={boxOf(draft).x}
+                            y={boxOf(draft).y}
+                            width={boxOf(draft).w}
+                            height={boxOf(draft).h}
+                            rx={draft.tool === "frame" ? 6 : 2}
+                          />
+                        )
+                    : null}
+                  {draft?.mode === "conn"
+                    ? (
+                      <line
+                        className="wb-draft"
+                        x1={draft.x0}
+                        y1={draft.y0}
+                        x2={draft.x1}
+                        y2={draft.y1}
+                        markerEnd={draft.arrow ? "url(#wb-arrowhead)" : undefined}
+                      />
+                    )
+                    : null}
+                  {draft?.mode === "draw"
+                    ? (
+                      <polyline
+                        className="wb-draft-stroke"
+                        points={ptsToStr(draft.pts)}
+                        fill="none"
+                        strokeLinecap="round"
+                      />
+                    )
+                    : null}
+                  {draft?.mode === "lasso"
+                    ? (
+                      <rect
+                        className="wb-draft"
+                        x={boxOf(draft).x}
+                        y={boxOf(draft).y}
+                        width={boxOf(draft).w}
+                        height={boxOf(draft).h}
+                      />
+                    )
+                    : null}
+                  {laserPts.length > 1
+                    ? (
+                      <polyline
+                        className="wb-laser"
+                        points={ptsToStr(laserPts)}
+                        fill="none"
+                        strokeLinecap="round"
+                      />
+                    )
+                    : null}
                   {editingEl && editingEl.kind !== "connector" ? (
                     <foreignObject
                       x={editingEl.x}
@@ -329,15 +714,93 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                   </button>
                 </div>
               ) : null}
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="wb-file"
+                data-testid="wb-file"
+                tabIndex={-1}
+                aria-hidden
+                onChange={onFile}
+              />
               <div className="wb-toolbar" data-testid="wb-toolbar" role="toolbar" aria-label="Whiteboard tools">
-                <button type="button" className="btn" data-testid="wb-add-note" onClick={() => add("note")}>
-                  ＋ note
+                <div className="wb-tools" role="radiogroup" aria-label="Shapes">
+                  {TOOLS.map((t) => (
+                    <button
+                      key={t.tool}
+                      type="button"
+                      role="radio"
+                      aria-checked={tool === t.tool}
+                      className={"wb-tool" + (tool === t.tool ? " on" : "")}
+                      data-testid={"wb-tool-" + t.tool}
+                      aria-label={t.label}
+                      title={t.label + " (" + t.badge + ")"}
+                      onClick={() => { setTool(t.tool); setMore(false); }}
+                    >
+                      <span className="wb-ico" aria-hidden>{t.ico}</span>
+                      <span className="wb-badge" aria-hidden>{t.badge}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="wb-more-wrap">
+                  <button
+                    type="button"
+                    className={"wb-tool wb-more" + (more ? " on" : "")}
+                    data-testid="wb-more"
+                    aria-label="More tools"
+                    aria-expanded={more}
+                    title="More tools"
+                    onClick={() => setMore(!more)}
+                  >
+                    ⋯
+                  </button>
+                  {more ? (
+                    <div className="wb-more-pop" data-testid="wb-more-pop" role="group" aria-label="More tools">
+                      {MORE_TOOLS.map((t) => (
+                        <button
+                          key={t.tool}
+                          type="button"
+                          role="radio"
+                          aria-checked={tool === t.tool}
+                          className={"wb-tool-pop" + (tool === t.tool ? " on" : "")}
+                          data-testid={"wb-tool-" + t.tool}
+                          aria-label={t.label}
+                          onClick={() => { setTool(t.tool); setMore(false); }}
+                        >
+                          <span className="wb-ico" aria-hidden>{t.ico}</span>
+                          <span className="wb-pop-label">{t.label}</span>
+                          <span className="wb-badge" aria-hidden>{t.badge}</span>
+                        </button>
+                      ))}
+                      <label className="wb-keep">
+                        <input
+                          type="checkbox"
+                          data-testid="wb-keep"
+                          checked={keepActive}
+                          onChange={(ev) => setKeepActive(ev.currentTarget.checked)}
+                        />
+                        Keep selected tool active after drawing
+                      </label>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+              <div className="wb-canvas-actions" data-testid="wb-canvas-actions" role="group" aria-label="Canvas actions">
+                <button type="button" className="btn" data-testid="wb-zoom-out" aria-label="Zoom out" onClick={() => zoomBy(-0.25)}>
+                  −
                 </button>
-                <button type="button" className="btn" data-testid="wb-add-shape" onClick={() => add("shape")}>
-                  ＋ shape
+                <button
+                  type="button"
+                  className="btn wb-zoom"
+                  data-testid="wb-zoom"
+                  aria-label={"Reset view, currently " + Math.round(zoom * 100) + "%"}
+                  onClick={resetView}
+                >
+                  <span aria-live="polite">{Math.round(zoom * 100)}%</span>
                 </button>
-                <button type="button" className="btn" data-testid="wb-del" disabled={!sel} onClick={delSel}>
-                  ⌫ delete
+                <button type="button" className="btn" data-testid="wb-zoom-in" aria-label="Zoom in" onClick={() => zoomBy(0.25)}>
+                  ＋
                 </button>
                 <span className="wb-sep" aria-hidden />
                 <button type="button" className="btn" data-testid="wb-undo" disabled={past.length === 0} aria-label="Undo" onClick={undo}>
@@ -347,14 +810,8 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                   ↷
                 </button>
                 <span className="wb-sep" aria-hidden />
-                <button type="button" className="btn" data-testid="wb-zoom-out" aria-label="Zoom out" onClick={() => zoomBy(-0.25)}>
-                  −
-                </button>
-                <span className="wb-zoom" data-testid="wb-zoom" aria-live="polite">
-                  {Math.round(zoom * 100)}%
-                </span>
-                <button type="button" className="btn" data-testid="wb-zoom-in" aria-label="Zoom in" onClick={() => zoomBy(0.25)}>
-                  ＋
+                <button type="button" className="btn" data-testid="wb-del" disabled={sel.length === 0} aria-label="Delete selection" onClick={delSel}>
+                  ⌫
                 </button>
               </div>
               <div className="wb-help-wrap">
@@ -362,9 +819,11 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                   <div className="wb-help" data-testid="wb-help" role="note">
                     <strong>Whiteboard help</strong>
                     <p>
-                      Drag an element to move it, its corner handle to resize. Double-click
-                      edits text. Delete removes, arrows nudge, ⌘Z undoes. Esc or ⌘W closes —
-                      every edit is saved to the block.
+                      Pick a tool (keys 1–0, H) and draw: drag shapes and arrows,
+                      freehand with Draw, click for Text and Image. Hand pans,
+                      lasso multi-selects, the eraser deletes. Double-click edits
+                      text, arrows nudge, ⌘Z undoes. Esc or ⌘W closes — every
+                      edit is saved to the block.
                     </p>
                   </div>
                 ) : null}

@@ -3,7 +3,7 @@ import {
   parseMarkdown, serializeMarkdown, importLeonBlocks, importLeonDoc, toLeonBlocks,
   importPlainTextSearch, importVault, fromDate, documentFromJSON, documentToJSON,
   ALL_TYPES, EXCLUSIVE_TYPES, REGISTRY, isKnownType,
-  type Block, type BlockType, type LeonBlockJson, type Doc,
+  type Block, type BlockType, type LeonBlockJson, type Doc, type WbElement,
 } from "../src/index.ts";
 import { readFileSync } from "node:fs";
 
@@ -259,5 +259,53 @@ describe("live idea docs (REST GET /blocks?id= shape, captured 2026-12-17)", () 
       expect(restored).toEqual(d);
       expect(restored.styling).toEqual(d.styling);
     }
+  });
+});
+
+// CMP-51: the whiteboard element wire contract — every editor field must
+// survive importLeonBlocks and the toLeonBlocks round-trip, and unknown
+// kinds/shapes must degrade the way the normaliser promises.
+describe("whiteboard element normaliser (CMP-51 fields)", () => {
+  const wire: LeonBlockJson[] = [
+    {
+      id: "wb1",
+      type: "whiteboard",
+      elements: [
+        { id: "e1", kind: "shape", shape: "diamond", x: 10, y: 20, w: 100, h: 60, fill: "#abc", stroke: "#def", strokeWidth: 3 },
+        { id: "e2", kind: "connector", x: 0, y: 0, w: 0, h: 0, x2: 50, y2: 40, arrow: true },
+        { id: "e3", kind: "draw", x: 1, y: 2, w: 10, h: 10, points: [1, 2, "3", 4.5, "x"] },
+        { id: "e4", kind: "image", x: 5, y: 5, w: 80, h: 60, src: "data:image/png;base64,xx" },
+        { id: "e5", kind: "frame", x: 0, y: 0, w: 300, h: 200, text: "Sprint" },
+        { id: "e6", kind: "text", x: 9, y: 9, w: 100, h: 30, text: "hello" },
+        { id: "e7", kind: "bogus", x: 0, y: 0, w: 10, h: 10 },
+        { id: "e8", kind: "shape", shape: "hexagon", x: 0, y: 0, w: 10, h: 10 },
+      ],
+    },
+  ];
+  const elsOf = (blocks: Block[]) => (blocks[0] as { elements: WbElement[] }).elements;
+  const blocks = importLeonBlocks(wire);
+
+  test("every CMP-51 field survives normalisation", () => {
+    const els = elsOf(blocks);
+    expect(els).toHaveLength(8);
+    expect(els[0]).toMatchObject({ kind: "shape", shape: "diamond", fill: "#abc", stroke: "#def", strokeWidth: 3 });
+    expect(els[1]).toMatchObject({ kind: "connector", x2: 50, y2: 40, arrow: true });
+    // asNumber is strict: numeric strings and junk drop out of points
+    expect(els[2]).toMatchObject({ kind: "draw", points: [1, 2, 4.5] });
+    expect(els[3]).toMatchObject({ kind: "image", src: "data:image/png;base64,xx" });
+    expect(els[4]).toMatchObject({ kind: "frame", text: "Sprint" });
+    expect(els[5]).toMatchObject({ kind: "text", text: "hello" });
+  });
+
+  test("unknown kinds degrade to notes, unknown shapes drop", () => {
+    const els = elsOf(blocks);
+    expect(els[6]?.kind).toBe("note");
+    expect(els[7]?.shape).toBeUndefined();
+  });
+
+  test("whiteboard elements round-trip through the wire", () => {
+    const out = toLeonBlocks(blocks);
+    expect(out[0]).toMatchObject({ id: "wb1", type: "whiteboard" });
+    expect((out[0] as { elements: WbElement[] }).elements).toEqual(elsOf(blocks));
   });
 });

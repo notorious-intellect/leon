@@ -154,7 +154,7 @@ function importLeonBlock(c: LeonBlockJson): Block {
     case "whiteboard": {
       const els: WbElement[] = (Array.isArray(c.elements) ? c.elements : []).map((e, i) => {
         const o = (e ?? {}) as Record<string, unknown>;
-        const kind = o.kind === "shape" || o.kind === "connector" ? o.kind : "note";
+        const kind = o.kind === "shape" || o.kind === "connector" || o.kind === "draw" || o.kind === "text" || o.kind === "image" || o.kind === "frame" ? o.kind : "note";
         const b: WbElement = {
           id: asString(o.id) ?? "e" + i,
           kind,
@@ -169,6 +169,22 @@ function importLeonBlock(c: LeonBlockJson): Block {
         if (fr) b.from = fr;
         const to = asString(o.to);
         if (to) b.to = to;
+        const sh = o.shape === "rect" || o.shape === "diamond" || o.shape === "ellipse" ? o.shape : undefined;
+        if (sh) b.shape = sh;
+        const x2 = asNumber(o.x2);
+        if (x2 !== undefined) b.x2 = x2;
+        const y2 = asNumber(o.y2);
+        if (y2 !== undefined) b.y2 = y2;
+        if (Array.isArray(o.points)) b.points = o.points.map(asNumber).filter((n): n is number => n !== undefined);
+        const src = asString(o.src);
+        if (src) b.src = src;
+        if (o.arrow === true) b.arrow = true;
+        const fl = asString(o.fill);
+        if (fl) b.fill = fl;
+        const st = asString(o.stroke);
+        if (st) b.stroke = st;
+        const sw = asNumber(o.strokeWidth);
+        if (sw !== undefined) b.strokeWidth = sw;
         return b;
       });
       const b: WhiteboardBlock = { id, type: "whiteboard", elements: els };

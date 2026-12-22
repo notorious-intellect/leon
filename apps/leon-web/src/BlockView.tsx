@@ -13,6 +13,7 @@ import { mermaidLayout, NODE_H, NODE_W } from "./mermaid.ts";
 import { highlightCode } from "./highlight.ts";
 import { EmojiGrid, EmojiSuggest, type PopAnchor } from "./EmojiPicker.tsx";
 import { mapsEmbedSrc } from "./maps.ts";
+import { elBody } from "./wb-shapes.tsx";
 
 interface Props {
   block: Block;
@@ -823,20 +824,64 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
               : undefined
           }
         >
+          <defs>
+            <marker
+              id="wb-arrow-p"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" className="wb-arrowhead" />
+            </marker>
+          </defs>
           {block.elements
             .filter((e) => e.kind === "connector")
             .map((e) => {
               const a = byId.get(e.from ?? "");
               const b = byId.get(e.to ?? "");
-              if (!a || !b) return null;
-              return <line key={e.id} className="wb-link" x1={cx(a)} y1={cy(a)} x2={cx(b)} y2={cy(b)} />;
+              // Anchored connectors follow their endpoints; free connectors
+              // (x2/y2) and legacy dangling lines render their own stroke —
+              // same fallback order as the editor.
+              let x1: number; let y1: number; let x2: number; let y2: number;
+              if (a && b) {
+                x1 = cx(a); y1 = cy(a); x2 = cx(b); y2 = cy(b);
+              } else if (e.x2 !== undefined && e.y2 !== undefined) {
+                x1 = e.x; y1 = e.y; x2 = e.x2; y2 = e.y2;
+              } else {
+                x1 = e.x; y1 = e.y;
+                x2 = e.x + (e.w > 0 ? e.w : 120);
+                y2 = e.y + (e.h > 0 ? e.h : 60);
+              }
+              return (
+                <line
+                  key={e.id}
+                  className="wb-link"
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  markerEnd={e.arrow ? "url(#wb-arrow-p)" : undefined}
+                />
+              );
             })}
           {block.elements
             .filter((e) => e.kind !== "connector")
             .map((e) => (
-              <g key={e.id} className={e.kind === "shape" ? "wb-shape" : "wb-note"}>
-                <rect x={e.x} y={e.y} width={e.w} height={e.h} rx={8} />
-                {e.text ? <text x={e.x + 12} y={e.y + 26}>{e.text}</text> : null}
+              <g
+                key={e.id}
+                className={
+                  e.kind === "shape" ? "wb-shape"
+                    : e.kind === "note" ? "wb-note"
+                      : e.kind === "frame" ? "wb-frame-g"
+                        : e.kind === "draw" ? "wb-draw"
+                          : e.kind === "text" ? "wb-text"
+                            : "wb-image"
+                }
+              >
+                {elBody(e)}
               </g>
             ))}
         </svg>
