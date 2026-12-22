@@ -578,6 +578,56 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(pill).toHaveCount(0);
   });
 
+  // 13j. CMP-55: the drop placeholder — an animated dashed insertion slot
+  // marks the landing edge mid-drag; the drop reorders and the slot leaves.
+  await step("drop placeholder marks the insert slot", async () => {
+    await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    await page.locator('[data-testid="block-0"]').scrollIntoViewIfNeeded();
+    const src = page.locator('[data-testid="block-0"]');
+    const dst = page.locator('[data-testid="block-4"]');
+    const sb = await src.boundingBox();
+    const db = await dst.boundingBox();
+    if (!sb || !db) throw new Error("drag: missing geometry");
+    const b0text = await src.innerText();
+    // HTML5 drag: press, cross the threshold, hover the target's lower edge
+    await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(db.x + db.width / 2, db.y + db.height - 4, { steps: 8 });
+    // Chromium coalesces synthetic moves during native drag — jiggle to pump
+    // a fresh dragover at the target before asserting the slot
+    await page.mouse.move(db.x + db.width / 2 + 2, db.y + db.height - 4);
+    await page.mouse.move(db.x + db.width / 2, db.y + db.height - 4);
+    const slot = page.locator('#editor > .col > div.drop-top, #editor > .col > div.drop-bottom');
+    await expect(slot).toHaveCount(1);
+    // the slot is animated (marching dashes), not the old static line
+    const anim = await page.$eval(
+      '#editor > .col > div.drop-top, #editor > .col > div.drop-bottom',
+      (el) => getComputedStyle(el, "::after").animationName,
+    );
+    if (!anim.includes("dash-march")) throw new Error(`slot animation: ${anim}`);
+    await page.mouse.up();
+    await expect(slot).toHaveCount(0);
+    // bottom-edge drop: block-0 lands in block-4's slot
+    const landed = await page.locator('[data-testid="block-4"]').innerText();
+    if (landed !== b0text) throw new Error("reorder did not move the block");
+    // restore the fixture order — 13j is the first mutating drag step and
+    // later steps address rows by index. Drag it back to row 0's top edge.
+    const moved = page.locator('[data-testid="block-4"]');
+    const mb = await moved.boundingBox();
+    const z = page.locator('[data-testid="block-0"]');
+    const zb = await z.boundingBox();
+    if (!mb || !zb) throw new Error("restore: missing geometry");
+    await page.mouse.move(mb.x + mb.width / 2, mb.y + mb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(zb.x + zb.width / 2, zb.y + 3, { steps: 8 });
+    await page.mouse.move(zb.x + zb.width / 2 + 2, zb.y + 3);
+    await page.mouse.move(zb.x + zb.width / 2, zb.y + 3);
+    await page.mouse.up();
+    await expect(slot).toHaveCount(0);
+    const restored = await z.innerText();
+    if (restored !== b0text) throw new Error("restore did not put the block back");
+  });
+
   // 14. Whiteboard blocks render an SVG canvas (P17 value inside a journey).
   await step("whiteboard block renders svg canvas", async () => {
     await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();

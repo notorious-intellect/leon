@@ -854,15 +854,30 @@ kbd {
    lags behind React commits, so the row carries its own editing class) */
 #editor > .col > div.editing { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 
-/* reorder: the dragged block dims; the drop edge gets a 2px insertion line */
+/* reorder: the dragged block dims; the drop edge gets an animated dashed
+   insertion slot (CMP-55) — marching dashes mark the landing edge, the slot
+   springs in on mount, reduced motion stops both. */
 #editor > .col > div.dragging { opacity: .4; }
 #editor > .col > div.drop-top::after,
 #editor > .col > div.drop-bottom::after {
-  content: ""; position: absolute; left: 6px; right: 6px; height: 2px;
-  background: var(--accent); pointer-events: none;
+  content: ""; position: absolute; left: 6px; right: 6px; height: 4px;
+  border-radius: 2px; pointer-events: none;
+  background-image: repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 18px);
+  background-size: 18px 4px;
+  animation: drop-slot-in 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    dash-march 700ms linear infinite;
 }
-#editor > .col > div.drop-top::after { top: -2px; }
-#editor > .col > div.drop-bottom::after { bottom: -2px; }
+#editor > .col > div.drop-top::after { top: -3px; }
+#editor > .col > div.drop-bottom::after { bottom: -3px; }
+@keyframes drop-slot-in {
+  from { opacity: 0; transform: scaleX(0.7); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+@keyframes dash-march { to { background-position-x: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  #editor > .col > div.drop-top::after,
+  #editor > .col > div.drop-bottom::after { animation: none; }
+}
 
 /* BEH-08 marquee selection: the drag rect is the house hatch with an accent
    rim; selected rows wear a wash one step past the editing tint. Both swap

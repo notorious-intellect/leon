@@ -1205,7 +1205,15 @@ export function App() {
                     const edge = e.clientY < r.top + r.height / 2 ? "top" : "bottom";
                     setDragOver((d) => (d !== null && d.i === i && d.edge === edge) ? d : { i, edge });
                   }}
-                  onDragLeave={() => setDragOver((d) => (d !== null && d.i === i ? null : d))}
+                  onDragLeave={(e) => {
+                    // child flicker: dragleave bubbles from children (list
+                    // items, links) — only clear when the pointer truly left
+                    // the row (CMP-55: the slot must survive hovering li's).
+                    const row = e.currentTarget as HTMLElement;
+                    const to = e.relatedTarget as Node | null;
+                    if (to !== null && row.contains(to)) return;
+                    setDragOver((d) => (d !== null && d.i === i ? null : d));
+                  }}
                   onDrop={(e) => {
                     const from = dragFrom.current;
                     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();

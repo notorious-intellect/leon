@@ -108,26 +108,29 @@ function MapsEmbed({ src, href, fallback, style }: {
 }) {
   const [failed, setFailed] = useState(false);
   const frameRef = useRef<HTMLIFrameElement>(null);
-  useEffect(() => {
-    let live = true;
-    fetch(src, { mode: "no-cors" }).then(
-      () => { if (live) setFailed(false); },
-      () => { if (live) setFailed(true); },
-    );
-    return () => { live = false; };
-  }, [src]);
-  // src can also change at the DOM level (journey/test mutations): watch it.
+  // One reachability probe per src change, generation-guarded: the DOM src
+  // attribute is the single source of truth (React prop changes and
+  // journey/test mutations both land there), and only the newest fetch may
+  // move `failed` — a slow live fetch resolving after a fast dead-host one
+  // used to flip the card back before the anchor could stick.
   useEffect(() => {
     const el = frameRef.current;
     if (!el) return;
-    const mo = new MutationObserver(() => {
+    let gen = 0;
+    const probe = () => {
       const s = el.getAttribute("src");
       if (!s) return;
-      fetch(s, { mode: "no-cors" }).then(() => setFailed(false), () => setFailed(true));
-    });
+      const g = ++gen;
+      fetch(s, { mode: "no-cors" }).then(
+        () => { if (g === gen) setFailed(false); },
+        () => { if (g === gen) setFailed(true); },
+      );
+    };
+    probe();
+    const mo = new MutationObserver(probe);
     mo.observe(el, { attributes: true, attributeFilter: ["src"] });
-    return () => mo.disconnect();
-  }, [failed]); // re-bind whenever the iframe remounts (failed flips both ways)
+    return () => { gen++; mo.disconnect(); };
+  }, []);
   if (failed) {
     return (
       <a className="embed" href={href} style={style}>
