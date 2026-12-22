@@ -53,6 +53,7 @@ import {
 } from "./panels.tsx";
 import { ExportPanel, type ExportScope } from "./ExportPanel.tsx";
 import { WorkspaceMenu } from "./WorkspaceMenu.tsx";
+import { DocRowMenu } from "./DocRowMenu.tsx";
 import { BrandMark } from "./BrandMark.tsx";
 
 /** BEH-08: a live marquee drag — client coords for the rect, the editor origin
@@ -529,6 +530,9 @@ export function App() {
   const [present, setPresent] = useState(false);
   const [trashIds, setTrashIds] = useState<string[]>([]);
   const [localStars, setLocalStars] = useState<string[]>([]);
+  // CMP-13 — the document row menu: which row it is for and where on screen to
+  // anchor it. Both the hover ⋯ and a right-click set this; null means closed.
+  const [rowMenu, setRowMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const [comments, setComments] = useState<Record<string, Comment[]>>({});
   const [history, setHistory] = useState<Record<string, HistoryEntry[]>>({});
   const [backStack, setBackStack] = useState<string[]>([]);
@@ -1352,6 +1356,41 @@ export function App() {
     if (next >= 0) openDoc(next);
   };
 
+  // ── CMP-13 — the document row menu's actions. The row a menu is open for is
+  // not necessarily the OPEN document, so duplicate/delete get *At variants
+  // writing the same store fields the info panel's buttons write, rather than
+  // re-parameterising those (React would hand InfoTab's onClick the event as
+  // the first argument).
+  const duplicateDocAt = (id: string) => {
+    const src = allDocs.find((d) => d.id === id);
+    if (src === undefined) return;
+    DOCS.push({ id: "dup-" + newId(), title: src.title + " (copy)", tags: [...src.tags], blocks: structuredClone(src.blocks) });
+    bumpVault();
+  };
+  const deleteDocAt = (id: string) => {
+    setTrashIds((t) => (t.includes(id) ? t : [...t, id]));
+    if (id !== doc.id) return; // trashing a closed row keeps the open document
+    const next = allDocs.findIndex((d) => !trashIds.includes(d.id) && d.id !== id);
+    if (next >= 0) openDoc(next);
+  };
+
+  /** Strip the markdown syntax the plain-text copy row must not carry. */
+  const toPlainText = (md: string) => md
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^\s*[-*+]\s+/gm, "")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)")
+    .replace(/[*_`~]/g, "");
+
+  const rowDoc = rowMenu === null ? undefined : allDocs.find((d) => d.id === rowMenu.id);
+
+  /** Anchor the row menu at the row it came from, clamped into the viewport. */
+  const openRowMenu = (e: { currentTarget: HTMLElement; clientX: number; clientY: number }, id: string) => {
+    const r = e.currentTarget.closest<HTMLElement>(".docrow")?.getBoundingClientRect();
+    const x = Math.max(8, Math.min((r?.right ?? e.clientX) - 224, window.innerWidth - 240));
+    const y = Math.max(8, Math.min((r?.top ?? e.clientY) + 2, window.innerHeight - 360));
+    setRowMenu({ id, x, y });
+  };
+
   const replaceAll = (find: string, repl: string) => {
     if (!find) return;
     // SCR-12 — recursive: nested blocks (subpages) are rewritten too.
@@ -1434,6 +1473,34 @@ export function App() {
           <button type="button" className="titlebar-nav-btn" data-testid="window-forward" title="Forward (⌥⌘→)" aria-label="Forward" disabled={fwdStack.length === 0} onClick={goForward}>▸</button>
         </span>
       </div>
+      {/* CMP-13 — the document row menu, anchored at the row it came from.
+          Mounted at the root and fixed-positioned so it escapes the sidebar's
+          own scroll container and every popover's stacking context. */}
+      {rowDoc !== undefined && rowMenu !== null ? (
+        <DocRowMenu
+          title={rowDoc.title}
+          starred={localStars.includes(rowDoc.id) || leon.starred.includes(rowDoc.id)}
+          pos={{ x: rowMenu.x, y: rowMenu.y }}
+          collections={[...leon.collections, ...localCollections].map((c) => ({ id: c.id, name: c.name }))}
+          onClose={() => setRowMenu(null)}
+          onOpenTab={() => openDocById(rowDoc.id)}
+          onOpenWindow={() => window.open(location.href.split("#")[0] + "#" + rowDoc.id, "_blank")}
+          onStar={() => setLocalStars((s) => (s.includes(rowDoc.id) ? s.filter((x) => x !== rowDoc.id) : [...s, rowDoc.id]))}
+          onCopy={(as) => {
+            const md = serializeMarkdown(rowDoc.blocks);
+            void navigator.clipboard.writeText(as === "md" ? md : toPlainText(md)).catch(() => {});
+          }}
+          onCopyLink={() => { void navigator.clipboard.writeText("#" + rowDoc.id).catch(() => {}); }}
+          onDuplicate={() => duplicateDocAt(rowDoc.id)}
+          onMove={(colId) => moveDocToCollection(colId, rowDoc.id)}
+          onExport={(fmt) => {
+            const name = rowDoc.title.replace(/\s+/g, "-").toLowerCase();
+            if (fmt === "pdf") window.print();
+            else downloadText(name + (fmt === "md" ? ".md" : ".textbundle"), serializeMarkdown(rowDoc.blocks));
+          }}
+          onDelete={() => deleteDocAt(rowDoc.id)}
+        />
+      ) : null}
       <div className={"app" + (infoOpen ? "" : " info-off") + (sideOpen ? "" : " side-off") + (present ? " present" : "")}>
       <Splitter varName="--side-w" min={200} max={420} get={sideW} />
       <aside className="sidebar">
@@ -1606,16 +1673,37 @@ export function App() {
           <Section id="vault" label="Leon vault">
             {DOCS.map((d, i) => (
               shown(d) ? (
-                <button
-                  key={d.id}
-                  data-testid={"doc-" + d.id}
-                  className={i === docIdx ? "on" : ""}
-                  onClick={(e) => openDoc(i, false, e.currentTarget)}
-                  onDragOver={(e) => { if (e.dataTransfer.types.includes("text/leon-doc")) e.preventDefault(); }}
-                  onDrop={(e) => { const src = e.dataTransfer.getData("text/leon-doc"); if (src) { e.preventDefault(); insertDocRef(src, d.id); } }}
-                >
-                  <span className="trunc">{d.title}</span>
-                </button>
+                /* CMP-13 — the row is a WRAPPER carrying the row button and its
+                   hover ⋯ as siblings: a button cannot nest a button, so this
+                   is the tab strip's own answer. Both keep .sidebar nav button's
+                   geometry (a descendant selector); the ⋯ is re-scoped out of
+                   it in CSS exactly like .nav-add / .sec-head. */
+                <div className="docrow" key={d.id}>
+                  <button
+                    data-testid={"doc-" + d.id}
+                    className={i === docIdx ? "on" : ""}
+                    onClick={(e) => openDoc(i, false, e.currentTarget)}
+                    onContextMenu={(e) => openRowMenu(e, d.id)}
+                    onDragOver={(e) => { if (e.dataTransfer.types.includes("text/leon-doc")) e.preventDefault(); }}
+                    onDrop={(e) => { const src = e.dataTransfer.getData("text/leon-doc"); if (src) { e.preventDefault(); insertDocRef(src, d.id); } }}
+                  >
+                    {localStars.includes(d.id) || leon.starred.includes(d.id)
+                      ? <span className="docrow-star" aria-hidden="true">★</span>
+                      : null}
+                    <span className="trunc">{d.title}</span>
+                  </button>
+                  <button
+                    className="docrow-more"
+                    data-docrow-trigger
+                    data-testid={"docrow-more-" + d.id}
+                    title="Document menu"
+                    aria-haspopup="menu"
+                    aria-expanded={rowMenu?.id === d.id}
+                    onClick={(e) => openRowMenu(e, d.id)}
+                  >
+                    ⋯
+                  </button>
+                </div>
               ) : null
             ))}
           </Section>
@@ -1632,16 +1720,32 @@ export function App() {
                       const d = allDocs[i];
                       if (!d || !shown(d)) return null;
                       return (
-                        <button
-                          key={id}
-                          data-testid={"doc-" + id}
-                          className={i === docIdx ? "on" : ""}
-                          onClick={(e) => openDoc(i, false, e.currentTarget)}
-                          onDragOver={(e) => { if (e.dataTransfer.types.includes("text/leon-doc")) e.preventDefault(); }}
-                          onDrop={(e) => { const src = e.dataTransfer.getData("text/leon-doc"); if (src) { e.preventDefault(); insertDocRef(src, id); } }}
-                        >
-                          <span className="trunc">{leon.docs[ci]?.title ?? id}</span>
-                        </button>
+                        <div className="docrow" key={id}>
+                          <button
+                            data-testid={"doc-" + id}
+                            className={i === docIdx ? "on" : ""}
+                            onClick={(e) => openDoc(i, false, e.currentTarget)}
+                            onContextMenu={(e) => openRowMenu(e, id)}
+                            onDragOver={(e) => { if (e.dataTransfer.types.includes("text/leon-doc")) e.preventDefault(); }}
+                            onDrop={(e) => { const src = e.dataTransfer.getData("text/leon-doc"); if (src) { e.preventDefault(); insertDocRef(src, id); } }}
+                          >
+                            {localStars.includes(id) || leon.starred.includes(id)
+                              ? <span className="docrow-star" aria-hidden="true">★</span>
+                              : null}
+                            <span className="trunc">{leon.docs[ci]?.title ?? id}</span>
+                          </button>
+                          <button
+                            className="docrow-more"
+                            data-docrow-trigger
+                            data-testid={"docrow-more-" + id}
+                            title="Document menu"
+                            aria-haspopup="menu"
+                            aria-expanded={rowMenu?.id === id}
+                            onClick={(e) => openRowMenu(e, id)}
+                          >
+                            ⋯
+                          </button>
+                        </div>
                       );
                     })}
                   </div>

@@ -2188,6 +2188,68 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("workspace-menu")).toHaveCount(0);
   });
 
+  // CMP-13 — the document row menu: the hover ⋯ and a right-click open the same
+  // surface, and every row acts on the row it came from. The steps above trash,
+  // star and re-navigate, so no doc id is stable here — take the first visible
+  // row and drive it from there.
+  await step("row menu opens from hover and right-click and acts on its row", async () => {
+    await page.keyboard.press("Escape"); // clear any surface a failed prior step left open
+    const row = page
+      .locator(".docrow:visible")
+      .filter({ has: page.locator('[data-testid^="doc-"]') })
+      .first();
+    await row.scrollIntoViewIfNeeded();
+    const title = ((await row.locator(".trunc").innerText()) || "").trim();
+    if (title === "") throw new Error("the first document row has no title");
+    const docId = (await row.locator('[data-testid^="doc-"]').first().getAttribute("data-testid")) ?? "";
+    if (docId === "") throw new Error("the first document row has no testid");
+    const rowAt = () => page.locator(".docrow").filter({ has: page.getByTestId(docId) }).first();
+
+    // The ⋯ is hidden at rest and revealed by hovering the row — opacity only,
+    // so nothing reflows when it appears.
+    await expect(row.locator(".docrow-more")).toHaveCSS("opacity", "0");
+    await row.hover();
+    await expect(row.locator(".docrow-more")).toHaveCSS("opacity", "1");
+    await row.locator(".docrow-more").click();
+    const menu = page.getByTestId("docrow-menu");
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveAttribute("role", "menu");
+    await expect(page.getByTestId("docrow-menu-head").locator(".trunc")).toHaveText(title);
+
+    // Star flips the row glyph and the menu's own label together.
+    const hadStar = await rowAt().locator(".docrow-star").count();
+    await page.getByTestId("docrow-star").click();
+    await expect(menu).toHaveCount(0); // a pick closes the menu
+    await expect(rowAt().locator(".docrow-star")).toHaveCount(hadStar === 0 ? 1 : 0);
+
+    // A right-click reopens it, now labelled for the opposite action.
+    await page.getByTestId(docId).click({ button: "right" });
+    await expect(menu).toBeVisible();
+    await expect(page.getByTestId("docrow-star")).toHaveText(hadStar === 0 ? "Unstar" : "Star");
+
+    // Copy As expands in place — an accordion, never a nested popover.
+    await page.getByTestId("docrow-copyas").click();
+    await expect(page.getByTestId("docrow-copyas-md")).toBeVisible();
+    await page.getByTestId("docrow-copyas-md").click();
+    await expect(menu).toHaveCount(0);
+
+    // Duplicate adds a "(copy)" row beside the original…
+    await page.getByTestId(docId).click({ button: "right" });
+    await page.getByTestId("docrow-dup").click();
+    const copy = page.locator(".docrow").filter({ hasText: title + " (copy)" });
+    await expect(copy).toHaveCount(1);
+
+    // …and Delete takes that copy away again, so the step leaves no residue for
+    // the share step below (which is last and cold-starts the app).
+    await copy.locator('[data-testid^="doc-"]').first().click({ button: "right" });
+    await page.getByTestId("docrow-del").click();
+    await expect(copy).toHaveCount(0);
+
+    await page.getByTestId(docId).click({ button: "right" });
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+  });
+
   // FEAT-64 — the share sheet: the web share target receives a posted payload
   // on a cold start (?share=), lists it in the inbox, and inserts it into the
   // open doc. This is the LAST step: its navigation resets the app, and the

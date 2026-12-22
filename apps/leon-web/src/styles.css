@@ -2437,3 +2437,48 @@ button.rem-row:hover { background: var(--lift); }
   font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--meta);
 }
 .share-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+/* CMP-13 — the document row: a wrapper carries the row button and its hover
+   ⋯ as SIBLINGS (the tab strip's precedent — a button cannot nest a button),
+   so both keep .sidebar nav button's geometry through the descendant rule and
+   the ⋯ is re-scoped out of it exactly like .nav-add / .sec-head above.
+   The title reserves the ⋯'s lane statically, so revealing it animates opacity
+   alone and never shifts layout. */
+.docrow { position: relative; }
+.docrow .trunc { padding-right: 22px; }
+.docrow-star { color: var(--accent); font-size: 11px; }
+.sidebar nav .docrow-more {
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; padding: 0; justify-content: center;
+  align-items: center; border-left: 0; border-radius: 6px;
+  color: var(--meta); font-size: 13px; line-height: 1;
+  opacity: 0; pointer-events: none;
+  transition: opacity 140ms cubic-bezier(0.22, 1, 0.36, 1),
+              background 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.docrow:hover .docrow-more,
+.docrow-more:focus-visible,
+.docrow-more[aria-expanded="true"] { opacity: 1; pointer-events: auto; }
+.docrow-more:hover { background: var(--rowsh); color: var(--ink); }
+
+/* The popover reuses the whiteboard context menu's metrics and its wb-ctx-in
+   reveal — one motion language across every chrome surface. Fixed positioning
+   lets it escape the sidebar's own scroll container. */
+.docrow-menu {
+  position: fixed; z-index: 90; min-width: 216px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 10px; padding: 4px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  animation: wb-ctx-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.docrow-menu-head {
+  padding: 5px 8px 7px; margin-bottom: 3px; border-bottom: 1px solid var(--line);
+  font-family: var(--app); font-size: 11px; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--meta);
+}
+.docrow-caret { margin-left: auto; color: var(--meta); font-size: 10px; }
+.docrow-sub { padding-left: 20px; font-size: 12px; }
+.docrow-empty { padding: 7px 8px; font-size: 11.5px; color: var(--meta); }
+@media (prefers-reduced-motion: reduce) {
+  .docrow-menu { animation: none; }
+  .sidebar nav .docrow-more { transition: none; }
+}
