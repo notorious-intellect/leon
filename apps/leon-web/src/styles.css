@@ -1529,6 +1529,49 @@ kbd {
   .wb-menu-row { transition: none; }
   .wb-zen-chip { transition: none; }
 }
+/* FEAT-38 — generation: the Generate section expands an inline mermaid
+   source panel (the chevron rotates on the house curve); the flowchart hint
+   floats beside the selection. Chrome motion stays in the house vocabulary
+   (140-160 ms, one curve), each with a reduced-motion fallback. */
+.wb-chev {
+  color: var(--meta); font-size: 13px; line-height: 1;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wb-chev.open { transform: rotate(90deg); }
+.wb-gen-pop {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 2px 2px 4px;
+  animation: wb-ctx-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wb-gen-field {
+  width: 100%; box-sizing: border-box; resize: vertical;
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 8px; font-family: ui-monospace, monospace; font-size: 12px;
+}
+.wb-gen-run {
+  align-self: flex-end; padding: 5px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--lift); color: var(--ink);
+  font: inherit; font-size: 12px; cursor: pointer;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wb-gen-run:hover { background: var(--accent); color: #211a10; }
+.wb-gen-run:disabled { opacity: 0.45; cursor: default; }
+.wb-gen-run:disabled:hover { background: var(--lift); color: var(--ink); }
+.wb-flow-hint {
+  position: absolute; z-index: 5; pointer-events: none;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--side); color: var(--meta);
+  font-size: 11px; white-space: nowrap;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+  animation: wb-ctx-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-chev { transition: none; }
+  .wb-gen-pop { animation: none; }
+  .wb-gen-run { transition: none; }
+  .wb-flow-hint { animation: none; }
+}
 
 .wb-canvas-actions {
   position: absolute; left: 14px; bottom: 14px; z-index: 2;

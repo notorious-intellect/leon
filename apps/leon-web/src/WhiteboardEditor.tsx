@@ -17,6 +17,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { type WhiteboardBlock, type WbElement } from "@leon/core";
 import { EASE } from "./panels.tsx";
 import { diamondPts, elBody, ptsToStr } from "./wb-shapes.tsx";
+import { mermaidLayout, NODE_H, NODE_W } from "./mermaid.ts";
 
 type Tool =
   | "hand" | "select" | "rect" | "diamond" | "ellipse" | "arrow" | "line"
@@ -149,6 +150,8 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     setCtx(null);
     setSnap(false);
     setZen(false);
+    setGenOpen(false);
+    setGenSrc("");
     setExportOpen(false);
     setGrid(true);
     setDraft(null);
@@ -313,6 +316,10 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
   const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
   const [snap, setSnap] = useState(false);
   const [zen, setZen] = useState(false);
+  // FEAT-38 — the Generate section: the mermaid source panel's open state
+  // and its buffer (session state, like the grid).
+  const [genOpen, setGenOpen] = useState(false);
+  const [genSrc, setGenSrc] = useState("");
   // CMP-54 — find-on-canvas matches any element whose text contains the
   // query (case-insensitive); connectors, strokes and text-less shapes
   // never match.
@@ -406,6 +413,85 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
       .write([new ClipboardItem({ "image/svg+xml": blob })])
       .catch(() => navigator.clipboard.writeText(s))
       .catch(() => {});
+  };
+  // FEAT-38 — Generate: mermaid flowchart text becomes editable whiteboard
+  // shapes. mermaid.ts already lays the graph out for the diagram block; the
+  // same layout feeds the canvas — one note per node, anchored connectors for
+  // the arrows — placed clear of existing content, in one undoable commit.
+  const generateMermaid = (src: string) => {
+    const m = mermaidLayout(src);
+    if (m.nodes.length === 0) {
+      setToolErr("Not a mermaid flowchart — try: graph TD; A[Start] --> B[End]");
+      return;
+    }
+    // Place the cluster clear of existing content (the placement ref when
+    // the canvas is empty), mirroring the diagram block's own layout.
+    let ox = placeRef.current.x;
+    let oy = placeRef.current.y;
+    if (els.length > 0) {
+      let mx = 0;
+      for (const e of els) {
+        if (e.kind !== "connector") mx = Math.max(mx, e.x + e.w);
+      }
+      ox = mx + 80;
+      oy = 40;
+    }
+    const idOf = new Map<string, string>();
+    for (const n of m.nodes) idOf.set(n.id, newId());
+    const nodes: WbElement[] = m.nodes.map((n) => ({
+      id: idOf.get(n.id)!,
+      kind: "note",
+      x: n.x + ox,
+      y: n.y + oy,
+      w: NODE_W,
+      h: NODE_H,
+      text: n.label,
+    }));
+    const conns: WbElement[] = m.edges.map((e) => ({
+      id: newId(),
+      kind: "connector",
+      from: idOf.get(e.from)!,
+      to: idOf.get(e.to)!,
+      x: 0,
+      y: 0,
+      w: 0,
+      h: 0,
+      arrow: true,
+    }));
+    commit([...els, ...nodes, ...conns]);
+    setSel(nodes.map((n) => n.id));
+    setMore(false);
+    setGenOpen(false);
+    setGenSrc("");
+  };
+  // FEAT-38 — flowchart growth: ⌘↓ grows a connected shape below the
+  // selection, ⌘↑ above it (the canvas hint advertises the shortcut). The
+  // new node mirrors the selected element's kind and size; one commit, and
+  // the selection moves to the new node so growth can chain.
+  const growFlow = (dir: "up" | "down") => {
+    const src = els.find((e) => e.id === sel[0]);
+    if (src === undefined || src.kind === "connector") return;
+    const w = Math.max(40, src.w);
+    const h = Math.max(30, src.h);
+    const y = dir === "down" ? src.y + src.h + 60 : src.y - h - 60;
+    const id = newId();
+    const node: WbElement =
+      src.kind === "note" || src.kind === "frame"
+        ? { id, kind: src.kind, x: src.x, y, w, h, text: "" }
+        : { id, kind: "shape", shape: src.shape ?? "rect", x: src.x, y, w, h };
+    const conn: WbElement = {
+      id: newId(),
+      kind: "connector",
+      from: dir === "down" ? src.id : id,
+      to: dir === "down" ? id : src.id,
+      x: 0,
+      y: 0,
+      w: 0,
+      h: 0,
+      arrow: true,
+    };
+    commit([...els, node, conn]);
+    setSel([id]);
   };
   // CMP-40 — reset fits all content into view (craft): a bbox over the
   // elements (connectors resolved through their endpoints), centred and
@@ -768,6 +854,13 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
       if (tk) { e.preventDefault(); setTool(tk); return; }
     }
     if ((e.key === "Delete" || e.key === "Backspace") && sel.length > 0) { e.preventDefault(); delSel(); return; }
+    // FEAT-38 — ⌘↑↓ grows a flowchart from the selection (the canvas hint
+    // advertises it); bare arrows keep nudging.
+    if ((e.metaKey || e.ctrlKey) && (e.key === "ArrowDown" || e.key === "ArrowUp") && sel.length > 0) {
+      e.preventDefault();
+      growFlow(e.key === "ArrowDown" ? "down" : "up");
+      return;
+    }
     if (sel.length > 0 && e.key.startsWith("Arrow")) {
       e.preventDefault();
       nudge(
@@ -1239,6 +1332,51 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                         <span className="wb-pop-label">Ungroup</span>
                         <span className="wb-badge" aria-hidden>⇧⌘G</span>
                       </button>
+                      {/* FEAT-38 — Generate: mermaid text becomes shapes;
+                          the row expands an inline source panel (the sweeps
+                          show the expand chevron). The section header sits
+                          above the row, like the Arrange/Group headers. */}
+                      <div className="wb-pop-sep">Generate</div>
+                      <button
+                        type="button"
+                        className="wb-tool-pop"
+                        data-testid="wb-gen"
+                        aria-expanded={genOpen}
+                        onClick={() => setGenOpen(!genOpen)}
+                      >
+                        <span className="wb-pop-label">Mermaid to Excalidraw</span>
+                        <span className={"wb-chev" + (genOpen ? " open" : "")} aria-hidden>›</span>
+                      </button>
+                      {genOpen ? (
+                        <div className="wb-gen-pop" data-testid="wb-gen-pop">
+                          <textarea
+                            className="wb-gen-field"
+                            data-testid="wb-gen-field"
+                            aria-label="Mermaid flowchart source"
+                            rows={3}
+                            placeholder={"graph TD;\nA[Start] --> B[Ship it]"}
+                            value={genSrc}
+                            onChange={(ev) => setGenSrc(ev.currentTarget.value)}
+                            onKeyDown={(ev) => {
+                              if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) {
+                                ev.preventDefault();
+                                generateMermaid(genSrc);
+                              } else if (ev.key === "Escape") {
+                                setGenOpen(false);
+                              }
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="wb-gen-run"
+                            data-testid="wb-gen-run"
+                            disabled={genSrc.trim().length === 0}
+                            onClick={() => generateMermaid(genSrc)}
+                          >
+                            Generate
+                          </button>
+                        </div>
+                      ) : null}
                     </div>
                   ) : null}
                 </div>
@@ -1576,6 +1714,26 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                 ) : null}
               </div>
             ) : null}
+            {/* FEAT-38 — the flowchart hint floats beside the selection
+                (sweep 60). pointer-events:none so it never steals canvas
+                clicks; zen mode hides it with the rest of the chrome. */}
+            {sel.length > 0 && !zen ? (() => {
+              const selEls = els.filter((e) => sel.includes(e.id) && e.kind !== "connector");
+              if (selEls.length === 0) return null;
+              let x1 = -Infinity; let y0 = Infinity; let y1 = -Infinity;
+              for (const e of selEls) {
+                x1 = Math.max(x1, e.x + e.w);
+                y0 = Math.min(y0, e.y);
+                y1 = Math.max(y1, e.y + e.h);
+              }
+              const left = x1 * zoom + pan.x + 10;
+              const top = ((y0 + y1) / 2) * zoom + pan.y - 12;
+              return (
+                <div className="wb-flow-hint" data-testid="wb-flow-hint" style={{ left, top }} aria-hidden>
+                  ⌘↑↓ grow a flowchart
+                </div>
+              );
+            })() : null}
             {/* CMP-67 — right-click context menu, anchored at the click point.
                 Rows reuse the hamburger popover's metrics and its grey
                 right-aligned kbd shortcuts; dividers split the clipboard,

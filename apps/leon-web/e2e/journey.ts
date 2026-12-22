@@ -1094,6 +1094,55 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(editor).toHaveCount(0);
   });
 
+  // 14k. FEAT-38: generation — mermaid text becomes editable shapes through
+  // the More-tools Generate section (non-flowchart input reports an error),
+  // and ⌘↑↓ grows a connected flowchart from the selection while the canvas
+  // hint advertises the shortcut.
+  await step("generate mermaid shapes and grow a flowchart", async () => {
+    await page.keyboard.press("/");
+    await expect(page.getByTestId("slash-menu")).toBeVisible();
+    await page.getByTestId("slash-whiteboard").click();
+    await page.getByTestId("wb-preview-empty").first().dblclick();
+    const editor = page.locator('[data-testid="wb-editor"]');
+    await expect(editor).toBeVisible();
+    // The Generate section header and the expandable mermaid row.
+    await page.getByTestId("wb-more").click();
+    await page.getByTestId("wb-gen").click();
+    await expect(page.getByTestId("wb-gen-pop")).toBeVisible();
+    await expect(page.getByTestId("wb-gen")).toHaveAttribute("aria-expanded", "true");
+    // Empty state: Generate stays disabled until the source has content.
+    await expect(page.getByTestId("wb-gen-run")).toBeDisabled();
+    await page.getByTestId("wb-gen-field").fill("graph TD;\nA[Start] --> B[Ship it]");
+    await expect(page.getByTestId("wb-gen-run")).toBeEnabled();
+    await page.getByTestId("wb-gen-run").click();
+    await expect(page.getByTestId("wb-count")).toContainText("3 elements");
+    await expect(editor.locator(".wb-note")).toHaveCount(2);
+    await expect(editor.locator(".wb-link")).toHaveCount(1);
+    await expect(editor).toContainText("Start");
+    // Error state: non-flowchart input reports instead of committing.
+    await page.getByTestId("wb-more").click();
+    await page.getByTestId("wb-gen").click();
+    await page.getByTestId("wb-gen-field").fill("not a flowchart ~~~");
+    await page.getByTestId("wb-gen-run").click();
+    await expect(page.getByTestId("wb-error")).toBeVisible();
+    await expect(page.getByTestId("wb-count")).toContainText("3 elements");
+    await page.getByTestId("wb-more").click();
+    // Flowchart growth: select a note — the hint advertises ⌘↑↓ — then grow.
+    await editor.locator(".wb-note").first().click();
+    await expect(page.getByTestId("wb-flow-hint")).toBeVisible();
+    await page.keyboard.press("Meta+ArrowDown");
+    await expect(page.getByTestId("wb-count")).toContainText("5 elements");
+    await expect(editor.locator(".wb-note")).toHaveCount(3);
+    await expect(editor.locator(".wb-link")).toHaveCount(2);
+    // ⌘↑ grows upstream from the new node; undo removes the last growth.
+    await page.keyboard.press("Meta+ArrowUp");
+    await expect(page.getByTestId("wb-count")).toContainText("7 elements");
+    await page.getByTestId("wb-undo").click();
+    await expect(page.getByTestId("wb-count")).toContainText("5 elements");
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
+  });
+
   // 15. Drag-reorder editing feature (P18 value inside a journey).
   await step("drag reorder moves block rows", async () => {
     const b0 = page.locator('[data-testid="block-0"]');
