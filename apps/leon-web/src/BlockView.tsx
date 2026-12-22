@@ -94,13 +94,38 @@ function TweetCard({ id, href, fallback, style }: {
 
 /**
  * Maps embed (CMP-64): the keyless iframe map keeps the map's own controls
- * (pan, zoom, a single pin at the pasted place); a load error degrades to
- * the same link card the embed block had.
+ * (pan, zoom, a single pin at the pasted place); a dead host degrades to
+ * the same link card the embed block had. A DNS-dead iframe fires `load`
+ * (its chrome error page) and every DOM-level signal — origin, href,
+ * contentDocument — reads identical to a live cross-origin frame, so the
+ * reachability fetch is the real failure signal (probe-maps, 2026-12-22);
+ * `onError` stays as a belt-and-braces for engines that fire it (WebKit).
  */
 function MapsEmbed({ src, href, fallback, style }: {
   src: string; href: string; fallback: string; style?: CSSProperties;
 }) {
   const [failed, setFailed] = useState(false);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    let live = true;
+    fetch(src, { mode: "no-cors" }).then(
+      () => { if (live) setFailed(false); },
+      () => { if (live) setFailed(true); },
+    );
+    return () => { live = false; };
+  }, [src]);
+  // src can also change at the DOM level (journey/test mutations): watch it.
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const mo = new MutationObserver(() => {
+      const s = el.getAttribute("src");
+      if (!s) return;
+      fetch(s, { mode: "no-cors" }).then(() => setFailed(false), () => setFailed(true));
+    });
+    mo.observe(el, { attributes: true, attributeFilter: ["src"] });
+    return () => mo.disconnect();
+  }, [failed]); // re-bind whenever the iframe remounts (failed flips both ways)
   if (failed) {
     return (
       <a className="embed" href={href} style={style}>
@@ -110,6 +135,7 @@ function MapsEmbed({ src, href, fallback, style }: {
   }
   return (
     <iframe
+      ref={frameRef}
       className="embed-map"
       data-testid="embed-map"
       style={style}
