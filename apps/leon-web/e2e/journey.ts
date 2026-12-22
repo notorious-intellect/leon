@@ -330,6 +330,26 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator(".doc-meta strong")).toContainText(taskDocTitle);
   });
 
+  // BEH-06 — matched-geometry nav transition: the editor springs in from the
+  // row that opened it (data-nav="enter" for the flight, then cleared).
+  // Click path + keyboard path; the original doc is reopened after.
+  await step("navigation transitions expand the opened doc", async () => {
+    const editor = page.locator("#editor");
+    const openRow = page.locator('[data-testid^="doc-"].on').first();
+    const otherRow = page.locator('[data-testid^="doc-"]:not(.on)').first();
+    const openId = await openRow.getAttribute("data-testid");
+    if (openId === null) return; // nothing open — no transition to assert
+    const backRow = page.locator(`[data-testid="${openId}"]`);
+    await otherRow.click();
+    await expect(editor).toHaveAttribute("data-nav", "enter", { timeout: 1000 });
+    await expect(editor).not.toHaveAttribute("data-nav", "enter", { timeout: 2500 });
+    // keyboard path: focus the restored row and press Enter — same flight.
+    await backRow.focus();
+    await page.keyboard.press("Enter");
+    await expect(editor).toHaveAttribute("data-nav", "enter", { timeout: 1000 });
+    await expect(editor).not.toHaveAttribute("data-nav", "enter", { timeout: 2500 });
+  });
+
   // 13. Tweet embeds render as fxtwitter cards (P20 value inside a journey).
   await step("tweet embed renders fxtwitter card", async () => {
     await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();

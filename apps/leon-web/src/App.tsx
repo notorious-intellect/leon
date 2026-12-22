@@ -599,9 +599,17 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allDocs]);
 
-  const openDoc = (i: number, fromHash = false) => {
+  // BEH-06 — matched-geometry nav transition state: the row that triggered
+  // the open (its rect anchors the editor's spring-in), the running
+  // animation, and the editor element itself.
+  const editorRef = useRef<HTMLElement | null>(null);
+  const navTrigger = useRef<HTMLElement | null>(null);
+  const navAnim = useRef<Animation | null>(null);
+
+  const openDoc = (i: number, fromHash = false, trigger?: HTMLElement | null) => {
     const d = allDocs[i];
     if (!d) return;
+    navTrigger.current = trigger ?? null;
     setDocIdx(i);
     setBlocks(d.blocks.map((b) => ({ ...b })));
     setEditing(null);
@@ -626,10 +634,47 @@ export function App() {
     }
   };
 
-  const openDocById = (docId: string | undefined) => {
+  const openDocById = (docId: string | undefined, trigger?: HTMLElement | null) => {
     const i = allDocs.findIndex((d) => d.id === docId);
-    if (i >= 0) openDoc(i);
+    openDoc(i, false, trigger);
   };
+
+  // BEH-06 — matched-geometry page expand: the editor springs in from the
+  // row that opened it (transform-origin at the trigger's centre, scale +
+  // opacity, 350 ms spring-ish ease ≈ craft's .35/.85). No trigger (deep
+  // link, hash, programmatic) expands from the title instead. Reduced
+  // motion cuts the whole transition. data-nav="enter" marks the flight so
+  // journeys and probes can assert it without racing the animation.
+  useEffect(() => {
+    const el = editorRef.current;
+    if (!el) return;
+    const src = navTrigger.current?.getBoundingClientRect();
+    navTrigger.current = null;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const dst = el.getBoundingClientRect();
+    let from: string;
+    let origin: string;
+    if (src && dst.width > 0) {
+      origin = `${src.left + src.width / 2 - dst.left}px ${src.top + src.height / 2 - dst.top}px`;
+      from = "scale(0.96)";
+    } else {
+      origin = "50% 10%";
+      from = "scale(0.985)";
+    }
+    navAnim.current?.cancel();
+    el.dataset.nav = "enter";
+    const anim = el.animate(
+      [
+        { transform: from, transformOrigin: origin, opacity: 0 },
+        { transform: "scale(1)", transformOrigin: origin, opacity: 1 },
+      ],
+      { duration: 350, easing: "cubic-bezier(0.34, 1.3, 0.64, 1)" },
+    );
+    navAnim.current = anim;
+    const done = () => { if (navAnim.current === anim) delete el.dataset.nav; };
+    anim.onfinish = done;
+    anim.oncancel = done;
+  }, [docIdx]);
 
   /** Open by id after a vault mutation: the allDocs memo recomputes on the next
    *  render, so synchronous lookups would still see the stale array. */
@@ -926,7 +971,7 @@ export function App() {
                     key={id}
                     data-testid={"starred-" + id}
                     className={i === docIdx ? "on" : ""}
-                    onClick={() => openDoc(i)}
+                    onClick={(e) => openDoc(i, false, e.currentTarget)}
                   >
                     <span className="trunc">{d.title}</span>
                   </button>
@@ -967,7 +1012,7 @@ export function App() {
                   key={d.id}
                   data-testid={"doc-" + d.id}
                   className={i === docIdx ? "on" : ""}
-                  onClick={() => openDoc(i)}
+                  onClick={(e) => openDoc(i, false, e.currentTarget)}
                 >
                   <span className="trunc">{d.title}</span>
                 </button>
@@ -991,7 +1036,7 @@ export function App() {
                           key={id}
                           data-testid={"doc-" + id}
                           className={i === docIdx ? "on" : ""}
-                          onClick={() => openDoc(i)}
+                          onClick={(e) => openDoc(i, false, e.currentTarget)}
                         >
                           <span className="trunc">{leon.docs[ci]?.title ?? id}</span>
                         </button>
@@ -1013,7 +1058,7 @@ export function App() {
                     data-testid={"task-" + t.id}
                     className="task-row"
                     title={`${taskLabel(t.markdown)} — ${t.location?.title ?? ""}`}
-                    onClick={() => openDocById(t.location?.documentId)}
+                    onClick={(e) => openDocById(t.location?.documentId, e.currentTarget)}
                   >
                     <span className={"tick" + (done ? " on" : "")}>{done ? "☑" : "☐"}</span>
                     <span className="trunc">{taskLabel(t.markdown)}</span>
@@ -1032,7 +1077,7 @@ export function App() {
                   data-testid={"reminder-" + r.id}
                   className="task-row"
                   title={`${r.title ?? r.text ?? r.id} — ${r.location?.title ?? ""}`}
-                  onClick={() => openDocById(r.location?.documentId)}
+                  onClick={(e) => openDocById(r.location?.documentId, e.currentTarget)}
                 >
                   <span className="tick">⏰</span>
                   <span className="trunc">{r.title ?? r.text ?? r.id}</span>
@@ -1174,6 +1219,7 @@ export function App() {
           </main>
         ) : (
           <main
+            ref={editorRef}
             id="editor"
             data-testid="editor"
             className={(doc.styling ? "styled" : "") + (styling.pageWidthType === "full" ? " wide" : "")}
