@@ -704,6 +704,32 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(pill).toHaveCount(0);
   });
 
+  // CMP-03: the block row's right-click opens the very menu the toolbar's ⋯
+  // opens — one surface, two entry points — and it acts on the row under the
+  // cursor rather than on whatever was selected before it.
+  await step("block row right-click opens the same menu as its toolbar", async () => {
+    await page.keyboard.press("Escape"); // clear any surface a failed prior step left open
+    await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    const rows = page.locator('#editor > .col > div[data-testid^="block-"]');
+    await rows.first().waitFor();
+    const row = rows.nth(2);
+    await row.scrollIntoViewIfNeeded();
+    await row.click({ button: "right" });
+    const menu = page.locator('[data-testid="block-menu"]');
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveAttribute("role", "menu");
+    // The right-click IS the selection — that is what makes the menu act here.
+    await expect(row).toHaveClass(/selected/);
+    // Copy rides the pill's own seam and closes the surface behind it.
+    await menu.locator('[data-testid="bm-copy"]').click();
+    await expect(menu).toHaveCount(0);
+    // Escape closes it; the right-click opens it again.
+    await row.click({ button: "right" });
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+  });
+
   // 13j. CMP-55: the drop placeholder — an animated dashed insertion slot
   // marks the landing edge mid-drag; the drop reorders and the slot leaves.
   await step("drop placeholder marks the insert slot", async () => {

@@ -413,6 +413,30 @@ export function App() {
     return () => window.removeEventListener("resize", measure);
   }, [sel, blocks]);
 
+  /** CMP-03 — the block menu now has two entry points (the ⋯ and a right-click
+   *  on the row), so it carries the close path both of them expect: Escape, and
+   *  a pointerdown outside it that is not the ⋯ itself — the toggle owns its own
+   *  close. Capture phase, because React's own handlers run after it. */
+  useEffect(() => {
+    if (!blockMenu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); setBlockMenu(false); }
+    };
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      if (t === null) return;
+      if (t.closest('[data-testid="bt-more"]') !== null) return;
+      if (t.closest('[data-testid="block-menu"]') !== null) return;
+      setBlockMenu(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown, true);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown, true);
+    };
+  }, [blockMenu]);
+
   /** CMP-50 pill actions — block-scoped; the edit bar (BEH-02) acts on the
    *  text selection. Copy serializes the single block; duplicate re-ids it;
    *  delete clears the selection so the pill leaves with it. */
@@ -2108,6 +2132,14 @@ export function App() {
                       return next;
                     });
                   }}
+                  // CMP-03 — right-click targets the row under the cursor:
+                  // select it, then open the SAME block menu the ⋯ opens. One
+                  // surface, two entry points, exactly like the row menu.
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    setSel([i]);
+                    setBlockMenu(true);
+                  }}
                   onClick={(e) => {
                     const link = (e.target as HTMLElement).closest<HTMLElement>("[data-wikilink]");
                     if (link) {
@@ -2188,6 +2220,10 @@ export function App() {
               >
                 <button role="menuitem" data-testid="bm-up" onClick={() => moveBlock(-1)}>↑ Move up</button>
                 <button role="menuitem" data-testid="bm-down" onClick={() => moveBlock(1)}>↓ Move down</button>
+                {/* CMP-03 — Copy rides the pill's own copyBlock seam, so the
+                    right-click surface carries the two universal captured
+                    entries (Copy, Duplicate) beside the move/delete pair. */}
+                <button role="menuitem" data-testid="bm-copy" onClick={() => { copyBlock(); setBlockMenu(false); }}>⧉ Copy</button>
                 <button role="menuitem" data-testid="bm-dup" onClick={() => { dupBlock(); setBlockMenu(false); }}>⊕ Duplicate</button>
                 <button role="menuitem" data-testid="bm-del" onClick={delBlock}>⌫ Delete block</button>
               </div>
