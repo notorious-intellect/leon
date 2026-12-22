@@ -873,6 +873,24 @@ kbd {
   background: var(--hatch); border: 1px solid var(--accent);
 }
 #editor > .col > div.selected { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+/* CMP-56: the group range decoration — a focus ring spanning the whole
+   contiguous selection. Springs in on mount (overshoot bezier = spring
+   emphasis); geometry follows the marquee live, so the ring grows with the
+   drag. Direct child of #editor so verify.ts row counts stay honest. */
+#editor > .sel-range {
+  position: absolute; pointer-events: none; z-index: 25;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent),
+    0 8px 28px color-mix(in srgb, var(--accent) 22%, transparent);
+  animation: sel-range-in 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes sel-range-in {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #editor > .sel-range { animation: none; }
+}
 
 /* the floating edit bar — idea parks block actions at the bottom of the
    document pane; LEON keeps the same job, centred over the main pane. */

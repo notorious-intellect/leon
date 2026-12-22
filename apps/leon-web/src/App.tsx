@@ -323,6 +323,30 @@ export function App() {
   /** BEH-08: ⌘A reads the block count from a ref — the key effect has [] deps. */
   const blocksLenRef = useRef(0);
   useEffect(() => { blocksLenRef.current = blocks.length; }, [blocks]);
+  /** CMP-56: the group range decoration — spans the first→last selected row
+   *  when the selection is ONE contiguous range (marquee and ⌘A both produce
+   *  one). Editor-relative coords, so it rides document scroll with #editor
+   *  and grows live with the marquee drag. Non-contiguous → washes only. */
+  const [selRange, setSelRange] = useState<{ top: number; height: number } | null>(null);
+  useEffect(() => {
+    const measure = () => {
+      if (sel.length < 2) { setSelRange(null); return; }
+      const sorted = [...sel].sort((a, b) => a - b);
+      for (let k = 1; k < sorted.length; k++) {
+        if (sorted[k] !== (sorted[k - 1] as number) + 1) { setSelRange(null); return; }
+      }
+      const editor = document.querySelector("#editor");
+      const rows = document.querySelectorAll('[data-testid^="block-"]');
+      const first = rows.item(sorted[0] as number)?.getBoundingClientRect();
+      const last = rows.item(sorted[sorted.length - 1] as number)?.getBoundingClientRect();
+      const er = editor?.getBoundingClientRect();
+      if (!first || !last || !er) { setSelRange(null); return; }
+      setSelRange({ top: first.top - er.top, height: last.bottom - first.top });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [sel, blocks]);
 
   // --- feature shell state ----------------------------------------------------
   const [panelTab, setPanelTab] = useState<PanelTab>("info");
@@ -1193,6 +1217,13 @@ export function App() {
                   width: Math.abs(marquee.x1 - marquee.x0),
                   height: Math.abs(marquee.y1 - marquee.y0),
                 }}
+              />
+            )}
+            {selRange !== null && (
+              <div
+                className="sel-range"
+                data-testid="sel-range"
+                style={{ top: selRange.top, height: selRange.height }}
               />
             )}
           </main>

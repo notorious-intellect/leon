@@ -513,6 +513,42 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator("#editor > .col > div.selected")).toHaveCount(0);
   });
 
+  // 13h. CMP-56: the selection range decoration — a spring-in ring spanning
+  // the contiguous selected group; it tracks the marquee live and leaves with
+  // the selection.
+  await step("selection range decoration spans the group", async () => {
+    await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    await page.locator('[data-testid="block-0"]').scrollIntoViewIfNeeded();
+    const eb = await page.locator('[data-testid="editor"]').boundingBox();
+    const r0 = await page.locator('[data-testid="block-0"]').boundingBox();
+    const r5 = await page.locator('[data-testid="block-5"]').boundingBox();
+    if (!eb || !r0 || !r5) throw new Error("range decoration: missing geometry");
+    const range = page.locator('[data-testid="sel-range"]');
+    // drag blocks 0→5 and hold: the ring must already span the group mid-drag
+    await page.mouse.move(Math.max(eb.x + 4, r0.x - 24), r0.y + 4);
+    await page.mouse.down();
+    await page.mouse.move(r5.x + r5.width / 2, r5.y + r5.height / 2, { steps: 6 });
+    await expect(range).toBeVisible();
+    const rb = await range.boundingBox();
+    if (!rb) throw new Error("range decoration: no box");
+    // the ring wraps the selected band: top at block-0, bottom at block-5
+    if (Math.abs(rb.y - r0.y) > 6 || rb.y + rb.height < r5.y + r5.height - 6) {
+      throw new Error(`range geometry off: ${JSON.stringify({ rb, r0y: r0.y, r5b: r5.y + r5.height })}`);
+    }
+    await page.mouse.up();
+    await expect(range).toHaveCount(1);
+    // Escape removes the decoration with the selection
+    await page.keyboard.press("Escape");
+    await expect(range).toHaveCount(0);
+    // ⌘A spans the whole document — taller than the six-row band
+    await page.keyboard.press("Meta+a");
+    await expect(range).toBeVisible();
+    const full = await range.boundingBox();
+    if (!full || full.height <= rb.height) throw new Error("Cmd+A range not taller than marquee range");
+    await page.keyboard.press("Escape");
+    await expect(range).toHaveCount(0);
+  });
+
   // 14. Whiteboard blocks render an SVG canvas (P17 value inside a journey).
   await step("whiteboard block renders svg canvas", async () => {
     await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
