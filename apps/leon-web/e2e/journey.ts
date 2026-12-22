@@ -334,12 +334,16 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   await step("tweet embed renders fxtwitter card", async () => {
     await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
     const card = page.locator('[data-testid="tweet-card"]');
-    if ((await card.count()) > 0) {
-      await expect(card.first()).toContainText("@jack");
-    } else {
-      // offline: the same block degrades to its plain link
-      await expect(page.locator('a.embed[href*="jack/status/20"]').first()).toBeVisible();
-    }
+    const anchor = page.locator('a.embed[href*="jack/status/20"]');
+    // the fxtwitter fetch may land mid-assertion: retry the whole branch
+    // until the block settles into the loaded card or its link fallback.
+    await expect(async () => {
+      if ((await card.count()) > 0) {
+        await expect(card.first()).toContainText("@jack");
+      } else {
+        await expect(anchor).toBeVisible();
+      }
+    }).toPass({ timeout: 5000 });
   });
 
   // 13b. Google Maps embed (CMP-64): a maps URL renders the interactive
