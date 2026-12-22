@@ -277,6 +277,18 @@ table.table th { background: var(--lift); }
 .richurl span { font-family: var(--app); font-size: 11px; color: var(--meta); letter-spacing: .05em; }
 .embed::before { content: "🧩"; }
 
+/* CMP-64 — maps embed: the iframe map fills the block column (square per
+   house style); a load error falls back to the .embed link card. */
+.embed-map {
+  display: block; width: 100%; height: 320px;
+  border: 1px solid var(--line); border-radius: 0; margin: 8px 0;
+  background: var(--lift);
+}
+.embed-empty {
+  border: 1px dashed var(--line); border-radius: 0;
+  color: var(--meta); font-size: 13px; padding: 18px 16px; margin: 8px 0;
+}
+
 /* fxtwitter tweet card (P20): author row + text; degrades to .embed link */
 .tweet {
   display: flex;

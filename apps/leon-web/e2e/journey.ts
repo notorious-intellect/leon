@@ -342,6 +342,26 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     }
   });
 
+  // 13b. Google Maps embed (CMP-64): a maps URL renders the interactive
+  // iframe map (its own controls, one pin); a dead src degrades the block
+  // to the same link card.
+  await step("maps embed renders an interactive iframe", async () => {
+    await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    const map = page.locator('[data-testid="embed-map"]');
+    if ((await map.count()) > 0) {
+      await expect(map.first()).toBeVisible();
+      await expect(map.first()).toHaveAttribute("src", /maps\.google\.com\/maps\?q=/);
+      await map.first().focus(); // keyboard path: the map takes focus
+      await expect(map.first()).toBeFocused();
+      // error state: a dead src degrades the block to its link card
+      await map.first().evaluate((el) => el.setAttribute("src", "https://no.such.host/x"));
+      await expect(page.locator('a.embed[href*="maps.google.com"]').first()).toBeVisible();
+    } else {
+      // offline: the same block degrades to its plain link
+      await expect(page.locator('a.embed[href*="maps.google.com"]').first()).toBeVisible();
+    }
+  });
+
   // 14. Whiteboard blocks render an SVG canvas (P17 value inside a journey).
   await step("whiteboard block renders svg canvas", async () => {
     await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();

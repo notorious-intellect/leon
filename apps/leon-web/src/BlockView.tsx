@@ -12,6 +12,7 @@ import { inlineMarkdown, renderLeonFragment, serializeEdited } from "./leon-md.t
 import { mermaidLayout, NODE_H, NODE_W } from "./mermaid.ts";
 import { highlightCode } from "./highlight.ts";
 import { EmojiGrid, EmojiSuggest, type PopAnchor } from "./EmojiPicker.tsx";
+import { mapsEmbedSrc } from "./maps.ts";
 
 interface Props {
   block: Block;
@@ -86,6 +87,37 @@ function TweetCard({ id, href, fallback, style }: {
         <span className="tweet-text">{tw.text}</span>
       </span>
     </a>
+  );
+}
+
+/**
+ * Maps embed (CMP-64): the keyless iframe map keeps the map's own controls
+ * (pan, zoom, a single pin at the pasted place); a load error degrades to
+ * the same link card the embed block had.
+ */
+function MapsEmbed({ src, href, fallback, style }: {
+  src: string; href: string; fallback: string; style?: CSSProperties;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <a className="embed" href={href} style={style}>
+        {fallback}
+      </a>
+    );
+  }
+  return (
+    <iframe
+      className="embed-map"
+      data-testid="embed-map"
+      style={style}
+      src={src}
+      title={fallback}
+      loading="lazy"
+      referrerPolicy="no-referrer-when-downgrade"
+      allowFullScreen
+      onError={() => setFailed(true)}
+    />
   );
 }
 
@@ -487,9 +519,25 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
 
     case "embed": {
       const tw = /(?:x|twitter|fxtwitter)\.com\/\w+\/status\/(\d+)/i.exec(block.url);
-      return tw ? (
-        <TweetCard id={tw[1] ?? ""} href={block.url} fallback={block.title ?? block.url} style={indent(block)} />
-      ) : (
+      if (tw) {
+        return (
+          <TweetCard id={tw[1] ?? ""} href={block.url} fallback={block.title ?? block.url} style={indent(block)} />
+        );
+      }
+      if (!block.url) {
+        return (
+          <div className="embed-empty" data-testid="embed-empty" style={indent(block)}>
+            🧩 Paste a link to embed
+          </div>
+        );
+      }
+      const mapSrc = mapsEmbedSrc(block.url);
+      if (mapSrc) {
+        return (
+          <MapsEmbed src={mapSrc} href={block.url} fallback={block.title ?? block.url} style={indent(block)} />
+        );
+      }
+      return (
         <a className="embed" href={block.url} style={indent(block)}>
           {block.title ?? block.url}
         </a>

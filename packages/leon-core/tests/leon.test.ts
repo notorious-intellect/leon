@@ -152,10 +152,10 @@ describe("PlainTextSearch importer", () => {
     expect(counts.status).toBe(1);
     expect(counts.progress).toBe(1);
     expect(counts.toc).toBe(1);
-    expect(counts.embed).toBe(2);
+    expect(counts.embed).toBe(3); // tweet + example link + Google Maps embed (CMP-64)
     expect(counts.whiteboard).toBe(1);
     expect(counts.accordion).toBe(1);
-    expect(doc.blocks.length).toBe(28);
+    expect(doc.blocks.length).toBe(29);
   });
 
   test("structural details survive import", () => {
