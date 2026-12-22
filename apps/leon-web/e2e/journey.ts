@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { type Block, serializeMarkdown } from "@leon/core";
+import type { LeonConfig } from "../src/config.ts";
 
 // Journey hooks declared here too (App.tsx declares the same shape): the
 // root tsconfig checks this file via scripts/verify.ts without App.tsx in
@@ -15,6 +16,7 @@ declare global {
     __leonBlocks?: Block[];
     __leonRenderMs?: number;
     __leonBridge?: { tauri: boolean; attached: boolean; contract: { events: string[]; command: string } };
+    __leonConfig?: LeonConfig;
     __leonHighlightMs?: number;
   }
 }
@@ -899,6 +901,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   // 14f. CMP-40: canvas grid toggles (⌘' and the pill button) and the zoom
   // reset fits all content into view instead of snapping back to identity.
   await step("canvas grid toggles and reset fits content", async () => {
+    await page.keyboard.press("Escape"); // clear any whiteboard a failed prior step left open
     await page.keyboard.press("/");
     await expect(page.getByTestId("slash-menu")).toBeVisible();
     await page.getByTestId("slash-whiteboard").click();
@@ -925,6 +928,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   // ⌘]/⌘[ permute wire order, ⌘G binds members so one click selects the
   // group, and duplicate/cut/paste round-trip the element count.
   await step("arrange, group and clipboard reorder elements", async () => {
+    await page.keyboard.press("Escape"); // clear any whiteboard a failed prior step left open
     await page.keyboard.press("/");
     await expect(page.getByTestId("slash-menu")).toBeVisible();
     await page.getByTestId("slash-whiteboard").click();
@@ -1003,6 +1007,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   // (swatches, width, opacity, layers, actions) and the ⌥/ inspector reports
   // the scene and closes with its ✕.
   await step("properties panels style the selection and inspect the scene", async () => {
+    await page.keyboard.press("Escape"); // clear any whiteboard a failed prior step left open
     await page.keyboard.press("/");
     await expect(page.getByTestId("slash-menu")).toBeVisible();
     await page.getByTestId("slash-whiteboard").click();
@@ -1046,6 +1051,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   // canvas, reset clears the board and ⌘Z restores it, and the help row
   // opens the help note.
   await step("canvas menu finds, recolours, resets and helps", async () => {
+    await page.keyboard.press("Escape"); // clear any whiteboard a failed prior step left open
     await page.keyboard.press("/");
     await expect(page.getByTestId("slash-menu")).toBeVisible();
     await page.getByTestId("slash-whiteboard").click();
@@ -1110,6 +1116,7 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   // behind an exit chip, Copy as PNG/SVG fill the clipboard, and the grid
   // and properties rows toggle their surfaces.
   await step("context menu copies, pastes, snaps and zens", async () => {
+    await page.keyboard.press("Escape"); // clear any whiteboard a failed prior step left open
     await page.keyboard.press("/");
     await expect(page.getByTestId("slash-menu")).toBeVisible();
     await page.getByTestId("slash-whiteboard").click();
@@ -1608,6 +1615,20 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     expect(faceInfo.fams).toContain("Source Serif 4");
     const fam = await page.locator(".doc-meta strong").evaluate((el) => getComputedStyle(el).fontFamily);
     expect(fam).toContain("Fraunces");
+  });
+
+  // 20b4. FEAT-63 — config service: the environment model, feature flags and
+  // the SyncV2 config ride the window hook; dev keeps the QA tool (the gated
+  // button's run is pinned by probe-feat63, the flags by tests/config.test.ts).
+  await step("config service gates surfaces by environment", async () => {
+    const cfg = await page.evaluate(() => window.__leonConfig ?? null);
+    expect(cfg).not.toBeNull();
+    expect(cfg?.environment).toBe("development");
+    expect(cfg?.flags.stressTools).toBe(true);
+    expect(cfg?.flags.spellcheck).toBe(true);
+    expect(cfg?.syncV2.snapshotUrl).toBe("/leon-live.json");
+    expect(cfg?.syncV2.apiUrl).toBe(null);
+    await expect(page.getByTestId("stress-btn")).toBeVisible();
   });
 
   // 20c. FEAT-40 — state restoration: the tab model (order + active doc)

@@ -67,12 +67,13 @@ export function textOf(b: unknown): string {
   return "";
 }
 
-export function SettingsView({ darkMode, setDarkMode, measure, setMeasure, spellcheck, setSpellcheck, spellLang, setSpellLang, docs, tabBar, setTabBar, onNewTemplate, onClose }: {
+export function SettingsView({ darkMode, setDarkMode, measure, setMeasure, spellcheck, setSpellcheck, spellLang, setSpellLang, docs, tabBar, setTabBar, onNewTemplate, onClose, spellcheckEnabled = true }: {
   darkMode: boolean | null;
   setDarkMode: (v: boolean | null) => void;
   measure: number;
   setMeasure: (v: number) => void;
   spellcheck: boolean;
+  spellcheckEnabled?: boolean;
   setSpellcheck: (v: boolean) => void;
   spellLang: string;
   setSpellLang: (v: string) => void;
@@ -289,6 +290,7 @@ export function SettingsView({ darkMode, setDarkMode, measure, setMeasure, spell
                 <option value="pt">Português</option>
               </select>
             </Row>
+            {spellcheckEnabled && (<>
             <div className="set-ghead">Spelling</div>
             <Row label="Spelling">
               <span className="set-seg">
@@ -296,6 +298,7 @@ export function SettingsView({ darkMode, setDarkMode, measure, setMeasure, spell
                 <button data-testid="spellcheck-off" className={spellcheck ? "" : "on"} onClick={() => setSpellcheck(false)}>Off</button>
               </span>
             </Row>
+            </>)}
             <Row label="Spell check language">
               <select className="set-select" data-testid="spell-lang" value={spellLang} onChange={(e) => setSpellLang(e.target.value)} aria-label="Spell check language">
                 <option value="en">English</option>

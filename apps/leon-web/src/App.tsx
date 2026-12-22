@@ -35,6 +35,7 @@ import { WhiteboardEditor } from "./WhiteboardEditor.tsx";
 import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
 import { deriveWindowTitle } from "./windowModel.ts";
+import { config, type LeonConfig } from "./config.ts";
 import {
   attachBridge,
   BRIDGE_CONTRACT,
@@ -79,6 +80,7 @@ declare global {
     __leonRenderMs?: number;
     __leonHighlightMs?: number;
     __leonBridge?: { tauri: boolean; attached: boolean; contract: { events: string[]; command: string } };
+    __leonConfig?: LeonConfig;
   }
 }
 
@@ -181,8 +183,9 @@ function useLeonSpace(): LeonState {
   useEffect(() => {
     let alive = true;
     (async () => {
+      if (!config.flags.syncV2) return; // FEAT-63 — the sync flag gates the snapshot fetch
       try {
-        const r = await fetch("/leon-live.json");
+        const r = await fetch(config.syncV2.snapshotUrl);
         if (!r.ok) throw new Error(String(r.status));
         const snap = (await r.json()) as LeonSnapshot;
         if (!alive) return;
@@ -578,6 +581,12 @@ export function App() {
       contract: { events: [...BRIDGE_CONTRACT.events], command: BRIDGE_CONTRACT.command },
     };
   }, [bridgeAttached]);
+
+  // FEAT-63 — the config service rides the same window-hook pattern so the
+  // probe and journey can pin environment + flags without a build-time read.
+  useEffect(() => {
+    window.__leonConfig = config;
+  }, []);
   const leon = useLeonSpace();
   const systemDark = useDarkMode();
   const dark = darkOverride ?? systemDark;
@@ -1691,9 +1700,11 @@ export function App() {
           <button data-testid="settings-btn" onClick={() => { setTemplatesOpen(false); setSettingsView(true); setCalendarOpen(false); }}>
             Settings
           </button>
-          <button data-testid="stress-btn" onClick={runStress}>
-            Load 1 000-block doc
-          </button>
+          {config.flags.stressTools && (
+            <button data-testid="stress-btn" onClick={runStress}>
+              Load 1 000-block doc
+            </button>
+          )}
           {stressMs !== null && <span data-testid="render-ms">render {stressMs.toFixed(0)} ms</span>}
         </div>
       </aside>
@@ -1824,6 +1835,7 @@ export function App() {
               setMeasure={setMeasure}
               spellcheck={spellcheck}
               setSpellcheck={setSpellcheck}
+              spellcheckEnabled={config.flags.spellcheck}
               spellLang={spellLang}
               setSpellLang={setSpellLang}
               docs={leon.docs}
@@ -1968,7 +1980,7 @@ export function App() {
                   <BlockView
                     block={b}
                     editing={editing === i}
-                    spellcheck={spellcheck}
+                    spellcheck={spellcheck && config.flags.spellcheck}
                     spellLang={spellLang}
                     onCommit={b.type === "text" ? rowHandlers[i]!.onCommit : undefined}
                     onCancel={rowHandlers[i]!.onCancel}
