@@ -2330,6 +2330,38 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(menu).toHaveCount(0);
   });
 
+  // FEAT-56 — trash & recovery: a deleted document lands in the bin with its
+  // retention countdown, and the keyboard puts it back. Driven from the first
+  // visible row, as the step above does — no doc id is stable this late.
+  await step("trash recovers a deleted document", async () => {
+    await page.keyboard.press("Escape"); // clear any surface a failed prior step left open
+    const row = page
+      .locator(".docrow:visible")
+      .filter({ has: page.locator('[data-testid^="doc-"]') })
+      .first();
+    await row.scrollIntoViewIfNeeded();
+    const docId = (await row.locator('[data-testid^="doc-"]').first().getAttribute("data-testid")) ?? "";
+    if (docId === "") throw new Error("the first document row has no testid");
+    // The sidebar row's testid is "doc-" + the document id; the bin's rows key
+    // off the bare id, so strip the prefix before building bin testids.
+    const id = docId.startsWith("doc-") ? docId.slice(4) : docId;
+    await row.click({ button: "right" });
+    await expect(page.getByTestId("docrow-menu")).toBeVisible();
+    await page.getByTestId("docrow-del").click();
+    await expect(page.getByTestId(docId)).toHaveCount(0); // out of the sidebar
+    // The bin holds it, counting down — and the keyboard restores it.
+    await page.getByTestId("trash-btn").click();
+    await expect(page.getByTestId("trash-view")).toBeVisible();
+    await expect(page.getByTestId("trash-row-" + id)).toBeVisible();
+    await expect(page.getByTestId("trash-when-" + id)).toHaveText("30 days left");
+    await page.getByTestId("trash-restore-" + id).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("trash-row-" + id)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("trash-view")).toHaveCount(0);
+    await expect(page.getByTestId(docId)).toHaveCount(1); // back in the vault
+  });
+
   // FEAT-64 — the share sheet: the web share target receives a posted payload
   // on a cold start (?share=), lists it in the inbox, and inserts it into the
   // open doc. This is the LAST step: its navigation resets the app, and the

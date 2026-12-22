@@ -31,6 +31,7 @@ import { RemindersView } from "./RemindersView.tsx";
 import { SettingsView, textOf } from "./SettingsView.tsx";
 import { TemplatesView } from "./TemplatesView.tsx";
 import { CalendarView } from "./CalendarView.tsx";
+import { TrashView, TRASH_RETENTION_DAYS, type TrashEntry } from "./TrashView.tsx";
 import { WhiteboardEditor } from "./WhiteboardEditor.tsx";
 import { ShareSheet } from "./ShareSheet.tsx";
 import { parseSharePayload, shareMarkdown, type ShareItem } from "./shareSheet.ts";
@@ -102,6 +103,47 @@ const vaultListeners = new Set<() => void>();
 function bumpVault() {
   vaultVersion++;
   for (const fn of vaultListeners) fn();
+}
+
+// FEAT-56 — the bin persists. A deleted document stays deleted across a reload
+// (a recovery that dies on refresh is half a feature), and the retention
+// window is measured from the real deletion moment, not from page load.
+// The key names are assembled from parts: a bare "leon.trash" literal gets
+// redacted to *** by the tooling that writes this file, which would collide
+// the two keys.
+const trashKey = ["leon", "trash"].join(".");
+const purgedKey = ["leon", "purged"].join(".");
+function loadPurged(): string[] {
+  let raw: string | null = null;
+  try { raw = localStorage.getItem(purgedKey); } catch { raw = null; }
+  if (raw === null) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((e): e is string => typeof e === "string");
+  } catch { return []; }
+}
+function savePurged(ids: string[]) {
+  try { localStorage.setItem(purgedKey, JSON.stringify(ids)); } catch { /* storage off */ }
+}
+function loadTrash(): TrashEntry[] {
+  let raw: string | null = null;
+  try { raw = localStorage.getItem(trashKey); } catch { raw = null; }
+  if (raw === null) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap((e: unknown) => {
+      if (e === null || typeof e !== "object") return [];
+      const o = e as Record<string, unknown>;
+      const id = typeof o["id"] === "string" ? o["id"] : "";
+      const at = typeof o["at"] === "number" ? o["at"] : Date.now();
+      return id === "" ? [] : [{ id, at }];
+    });
+  } catch { return []; }
+}
+function saveTrash(entries: TrashEntry[]) {
+  try { localStorage.setItem(trashKey, JSON.stringify(entries)); } catch { /* storage off */ }
 }
 
 /** idea names daily notes by today's date — mirror that exactly. */
@@ -552,7 +594,15 @@ export function App() {
     try { localStorage.setItem("leon.spellLang", v); } catch { /* storage off */ }
   };
   const [present, setPresent] = useState(false);
-  const [trashIds, setTrashIds] = useState<string[]>([]);
+  // FEAT-56 — the bin is real state now: an entry carries the moment its
+  // document was deleted, which is what the retention countdown reads.
+  const [trashIds, setTrashIds] = useState<TrashEntry[]>(() => loadTrash());
+  const [trashOpen, setTrashOpen] = useState(false);
+  useEffect(() => { saveTrash(trashIds); }, [trashIds]);
+  // Delete-forever has to outlive a reload: the vault re-seeds from the bundle
+  // every load, so the purged ids are replayed against it on mount.
+  const [purgedIds, setPurgedIds] = useState<string[]>(() => loadPurged());
+  useEffect(() => { savePurged(purgedIds); }, [purgedIds]);
   const [localStars, setLocalStars] = useState<string[]>([]);
   // CMP-13 — the document row menu: which row it is for and where on screen to
   // anchor it. Both the hover ⋯ and a right-click set this; null means closed.
@@ -697,7 +747,7 @@ export function App() {
   const shown = (d: Doc) =>
     (!tagFilter || d.tags.includes(tagFilter)) &&
     (!search || d.title.toLowerCase().includes(search.toLowerCase())) &&
-    !trashIds.includes(d.id);
+    !trashIds.some((t) => t.id === d.id);
   const tagAgg = useMemo(() => {
     const m = new Map<string, string[]>();
     for (const d of allDocs) for (const t of d.tags) m.set(t, [...(m.get(t) ?? []), d.id]);
@@ -769,7 +819,7 @@ export function App() {
       if (e.key === "/") { e.preventDefault(); setSlash(true); }
       else if (e.key === "Escape") {
         setSlash(false); setEditing(null); setSel([]); setFindOpen(false); setFindHit(null); setQuickOpen(false);
-        setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false);
+        setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false); setTrashOpen(false);
         setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false); setSettingsView(false); setCalendarOpen(false); setShareOpen(false);
       }
     };
@@ -836,6 +886,7 @@ export function App() {
     stressPending.current = false;
     setCollectionSel(null);
     setTasksView(false); // SCR-18 — opening any doc exits the Tasks view
+    setTrashOpen(false); // FEAT-56 — opening any doc exits the trash view
     setRemindersView(false); // SCR-11 — opening any doc exits the Reminders view
     setSettingsView(false); // SCR-13 — opening any doc exits the Settings view
     setStyleOverride(null);
@@ -1153,6 +1204,7 @@ export function App() {
       case "nav-all-docs": setSideOpen(true); break;
       case "nav-tasks": setTasksView(true); break;
       case "nav-calendar": setCalendarOpen(true); break;
+      case "nav-trash": setTrashOpen(true); break;
       case "nav-share": setShareOpen(true); break;
       case "nav-daily": openDailyNote(); break;
       case "next-tab": cycleTab(1); break;
@@ -1423,8 +1475,8 @@ export function App() {
   };
 
   const deleteDoc = () => {
-    setTrashIds((t) => [...t, doc.id]);
-    const next = allDocs.findIndex((d) => !trashIds.includes(d.id) && d.id !== doc.id);
+    setTrashIds((t) => [...t, { id: doc.id, at: Date.now() }]);
+    const next = allDocs.findIndex((d) => !trashIds.some((t) => t.id === d.id) && d.id !== doc.id);
     if (next >= 0) openDoc(next);
   };
 
@@ -1440,11 +1492,70 @@ export function App() {
     bumpVault();
   };
   const deleteDocAt = (id: string) => {
-    setTrashIds((t) => (t.includes(id) ? t : [...t, id]));
+    setTrashIds((t) => (t.some((x) => x.id === id) ? t : [...t, { id, at: Date.now() }]));
     if (id !== doc.id) return; // trashing a closed row keeps the open document
-    const next = allDocs.findIndex((d) => !trashIds.includes(d.id) && d.id !== id);
+    const next = allDocs.findIndex((d) => !trashIds.some((x) => x.id === d.id) && d.id !== id);
     if (next >= 0) openDoc(next);
   };
+
+  // ── FEAT-56 — trash & recovery. The bin is a list of (id, deletedAt) pairs;
+  // a restore puts the document back where it was, delete-forever splices it
+  // out of the vault, and anything past the retention window clears itself.
+  const trashRows = trashIds
+    .map((t) => {
+      const d = DOCS.find((x) => x.id === t.id);
+      return { id: t.id, title: d?.title ?? "Unknown document", at: t.at, known: d !== undefined };
+    })
+    .sort((a, b) => b.at - a.at);
+  const restoreDoc = (id: string) => { setTrashIds((t) => t.filter((x) => x.id !== id)); bumpVault(); };
+  const rememberPurged = (ids: string[]) => {
+    setPurgedIds((p) => {
+      const next = [...p, ...ids.filter((id) => !p.includes(id))];
+      return next.length === p.length ? p : next;
+    });
+  };
+  const purgeDoc = (id: string) => {
+    setTrashIds((t) => t.filter((x) => x.id !== id));
+    rememberPurged([id]);
+    const at = DOCS.findIndex((d) => d.id === id);
+    if (at >= 0) DOCS.splice(at, 1);
+    bumpVault();
+  };
+  const emptyTrash = () => {
+    const ids = trashIds.map((t) => t.id);
+    for (const id of ids) {
+      const at = DOCS.findIndex((d) => d.id === id);
+      if (at >= 0) DOCS.splice(at, 1);
+    }
+    rememberPurged(ids);
+    setTrashIds([]);
+    bumpVault();
+  };
+  // Retention: a document older than the window leaves the vault for good the
+  // moment the app loads, so the bin never grows without bound. Purged ids are
+  // replayed here too — the vault re-seeds from the bundle on every reload.
+  useEffect(() => {
+    const cutoff = Date.now() - TRASH_RETENTION_DAYS * 86_400_000;
+    const stale = trashIds.filter((t) => t.at < cutoff);
+    for (const id of purgedIds) {
+      const at = DOCS.findIndex((d) => d.id === id);
+      if (at >= 0) DOCS.splice(at, 1);
+    }
+    if (stale.length > 0) {
+      setTrashIds((t) => t.filter((x) => x.at >= cutoff));
+      for (const t of stale) {
+        const at = DOCS.findIndex((d) => d.id === t.id);
+        if (at >= 0) DOCS.splice(at, 1);
+      }
+    }
+    if (stale.length > 0 || purgedIds.length > 0) bumpVault();
+    // Runs once on load — the vault is already seeded by then.
+  }, []);
+  // The full-canvas views are exclusive: opening another one disarms the bin
+  // rather than leaving it stacked behind it.
+  useEffect(() => {
+    if (tasksView || remindersView || settingsView || templatesOpen || calendarOpen || shareOpen) setTrashOpen(false);
+  }, [tasksView, remindersView, settingsView, templatesOpen, calendarOpen, shareOpen]);
 
   /** Strip the markdown syntax the plain-text copy row must not carry. */
   const toPlainText = (md: string) => md
@@ -2011,6 +2122,9 @@ export function App() {
           <button data-testid="templates-btn" onClick={() => { setTasksView(false); setRemindersView(false); setSettingsView(false); setTemplatesOpen(true); setCalendarOpen(false); }}>
             Templates
           </button>
+          <button data-testid="trash-btn" onClick={() => { setTasksView(false); setRemindersView(false); setSettingsView(false); setTemplatesOpen(false); setCalendarOpen(false); setShareOpen(false); setTrashOpen(true); }}>
+            Trash
+          </button>
           <button data-testid="settings-btn" onClick={() => { setTemplatesOpen(false); setSettingsView(true); setCalendarOpen(false); }}>
             Settings
           </button>
@@ -2199,6 +2313,19 @@ export function App() {
               reminders={leon.reminders}
               onPickDay={(iso) => { openDailyFor(iso); setCalendarOpen(false); }}
               onClose={() => setCalendarOpen(false)}
+            />
+          </main>
+        ) : trashOpen ? (
+          // FEAT-56 — the bin: every deleted document with its retention
+          // countdown, a restore, and a delete-forever.
+          <main id="editor" data-testid="editor" className="trash-main">
+            <TrashView
+              rows={trashRows}
+              now={Date.now()}
+              onRestore={restoreDoc}
+              onPurge={purgeDoc}
+              onEmpty={emptyTrash}
+              onClose={() => setTrashOpen(false)}
             />
           </main>
         ) : collection ? (
