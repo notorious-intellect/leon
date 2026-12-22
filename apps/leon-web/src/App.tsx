@@ -30,6 +30,7 @@ import { TasksView } from "./TasksView.tsx";
 import { RemindersView } from "./RemindersView.tsx";
 import { SettingsView, textOf } from "./SettingsView.tsx";
 import { TemplatesView } from "./TemplatesView.tsx";
+import { CalendarView } from "./CalendarView.tsx";
 import { WhiteboardEditor } from "./WhiteboardEditor.tsx";
 import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
@@ -443,6 +444,8 @@ export function App() {
   // SCR-11 — the full-canvas Reminders view (sidebar ⤢ button or ⌥⌘5).
   const [remindersView, setRemindersView] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  // SCR-02 — the full-canvas Calendar view (sidebar ↗ or ⌥⌘6).
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [drawingOpen, setDrawingOpen] = useState(false);
   const [drawingIdx, setDrawingIdx] = useState<number | null>(null);
   // SCR-23 — whiteboard editor window (in-app overlay; indexes the same block list).
@@ -637,18 +640,20 @@ export function App() {
       // SCR-18 — ⌥⌘4 toggles the Tasks view; alt+4 types "⁄" on US layouts,
       // so both keys count as the shortcut. Opening either full-canvas view
       // closes the other — one surface at a time.
-      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "4" || e.key === "⁄")) { e.preventDefault(); setTasksView((v) => !v); setRemindersView(false); setSettingsView(false); setTemplatesOpen(false); return; }
+      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "4" || e.key === "⁄")) { e.preventDefault(); setTasksView((v) => !v); setRemindersView(false); setSettingsView(false); setTemplatesOpen(false); setCalendarOpen(false); return; }
       // SCR-11 — ⌥⌘5 toggles the Reminders view; alt+5 types "%" on US layouts.
-      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "5" || e.key === "%")) { e.preventDefault(); setRemindersView((v) => !v); setTasksView(false); setSettingsView(false); setTemplatesOpen(false); return; }
+      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "5" || e.key === "%")) { e.preventDefault(); setRemindersView((v) => !v); setTasksView(false); setSettingsView(false); setTemplatesOpen(false); setCalendarOpen(false); return; }
+      // SCR-02 — ⌥⌘6 toggles the Calendar view; alt+6 types "™" on US layouts.
+      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "6" || e.key === "™")) { e.preventDefault(); setCalendarOpen((v) => !v); setTasksView(false); setRemindersView(false); setSettingsView(false); setTemplatesOpen(false); return; }
       // SCR-13 — ⌘, opens the Settings view; the full-canvas views are
       // mutually exclusive, so opening Settings clears Tasks/Reminders.
-      if (e.metaKey && !e.altKey && e.key === ",") { e.preventDefault(); setSettingsView((v) => !v); setTasksView(false); setRemindersView(false); setTemplatesOpen(false); return; }
+      if (e.metaKey && !e.altKey && e.key === ",") { e.preventDefault(); setSettingsView((v) => !v); setTasksView(false); setRemindersView(false); setTemplatesOpen(false); setCalendarOpen(false); return; }
       if (inField) return;
       if (e.key === "/") { e.preventDefault(); setSlash(true); }
       else if (e.key === "Escape") {
         setSlash(false); setEditing(null); setSel([]); setFindOpen(false); setFindHit(null); setQuickOpen(false);
         setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false);
-        setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false); setSettingsView(false);
+        setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false); setSettingsView(false); setCalendarOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -1089,7 +1094,13 @@ export function App() {
             </button>
           </Section>
 
-          <Section id="calendar" label={new Date().toLocaleString(undefined, { month: "long" }) + " " + new Date().getFullYear()}>
+          <Section id="calendar" label={new Date().toLocaleString(undefined, { month: "long" }) + " " + new Date().getFullYear()} aside={
+            // SCR-02 — opens the full-canvas Calendar view (⌥⌘6).
+            <button className="nav-add" data-testid="calendar-btn" title="Open Calendar view (⌥⌘6)"
+              onClick={() => { setTemplatesOpen(false); setTasksView(false); setRemindersView(false); setSettingsView(false); setCalendarOpen(true); }}>
+              ↗
+            </button>
+          }>
             <CalendarMini
               days={(leon.daysDates ?? []) as string[]}
               dues={leon.reminders.filter((r) => r.due).map((r) => ({ day: (r.due ?? "").slice(0, 10), label: r.title ?? r.text ?? "" }))}
@@ -1195,7 +1206,7 @@ export function App() {
             className="nav-add"
             data-testid="tasks-open"
             title="Open Tasks view (⌥⌘4)"
-            onClick={() => { setTemplatesOpen(false); setRemindersView(false); setSettingsView(false); setTasksView(true); }}
+            onClick={() => { setTemplatesOpen(false); setRemindersView(false); setSettingsView(false); setTasksView(true); setCalendarOpen(false); }}
           >
             ↗
           </button>
@@ -1226,7 +1237,7 @@ export function App() {
               className="nav-add"
               data-testid="reminders-open"
               title="Open Reminders view (⌥⌘5)"
-              onClick={() => { setTemplatesOpen(false); setTasksView(false); setSettingsView(false); setRemindersView(true); }}
+              onClick={() => { setTemplatesOpen(false); setTasksView(false); setSettingsView(false); setRemindersView(true); setCalendarOpen(false); }}
             >
               ↗
             </button>
@@ -1269,10 +1280,10 @@ export function App() {
           <button data-testid="import-toggle" aria-pressed={importOpen} onClick={() => setImportOpen((v) => !v)}>
             Import
           </button>
-          <button data-testid="templates-btn" onClick={() => { setTasksView(false); setRemindersView(false); setSettingsView(false); setTemplatesOpen(true); }}>
+          <button data-testid="templates-btn" onClick={() => { setTasksView(false); setRemindersView(false); setSettingsView(false); setTemplatesOpen(true); setCalendarOpen(false); }}>
             Templates
           </button>
-          <button data-testid="settings-btn" onClick={() => { setTemplatesOpen(false); setSettingsView(true); }}>
+          <button data-testid="settings-btn" onClick={() => { setTemplatesOpen(false); setSettingsView(true); setCalendarOpen(false); }}>
             Settings
           </button>
           <button data-testid="stress-btn" onClick={runStress}>
@@ -1402,7 +1413,7 @@ export function App() {
               docs={leon.docs}
               tabBar={showTabBar}
               setTabBar={setShowTabBar}
-              onNewTemplate={() => setTemplatesOpen(true)}
+              onNewTemplate={() => { setCalendarOpen(false); setTemplatesOpen(true); }}
               onClose={() => setSettingsView(false)}
             />
           </main>
@@ -1430,6 +1441,19 @@ export function App() {
               onCreate={(title, markdown) => { createFromTemplate(title, markdown); setTemplatesOpen(false); }}
               onManage={() => { setTemplatesOpen(false); setSettingsView(true); }}
               onClose={() => setTemplatesOpen(false)}
+            />
+          </main>
+        ) : calendarOpen ? (
+          // SCR-02 — the calendar view replaces the doc canvas with the month
+          // grid + filterable upcoming day cards. Picking a day opens (or
+          // creates) that day's daily note and closes the view.
+          <main id="editor" data-testid="editor" className="cal-main">
+            <CalendarView
+              days={(leon.daysDates ?? []) as string[]}
+              tasks={leon.tasks}
+              reminders={leon.reminders}
+              onPickDay={(iso) => { openDailyFor(iso); setCalendarOpen(false); }}
+              onClose={() => setCalendarOpen(false)}
             />
           </main>
         ) : collection ? (

@@ -1677,6 +1677,48 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     if ((await page.locator('[data-testid^="block-"]').count()) < 3) throw new Error("template body empty");
   });
 
+  // 24b. SCR-02 — the calendar view: today's card is highlighted and carries
+  // the Events chip; the filter group hides/shows layers; Show Previous Days
+  // extends the list; a composed task lands as a chip; a focused badge +
+  // Enter opens the day note (the keyboard path) and closes the view.
+  await step("calendar filters, composes tasks and opens day notes", async () => {
+    const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const now = new Date();
+    const todayIso = isoOf(now);
+    const tomIso = isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+    await page.getByTestId("calendar-btn").click();
+    await expect(page.getByTestId("cal-view")).toBeVisible();
+    const todayCard = page.getByTestId("cal-card-" + todayIso);
+    await expect(todayCard).toHaveClass(/today/);
+    await expect(todayCard.locator(".cal-badge-today")).toHaveText("Today");
+    await expect(todayCard).toContainText("Team sync");
+    // the Events filter hides synced events; turning it back on restores them
+    await page.getByTestId("cal-filter-events").click();
+    await expect(todayCard).not.toContainText("Team sync");
+    await page.getByTestId("cal-filter-events").click();
+    await expect(todayCard).toContainText("Team sync");
+    // Show Previous Days extends the card list by a fortnight
+    const before = await page.getByTestId("cal-cards").locator(".cal-card").count();
+    await page.getByTestId("cal-previous").click();
+    await expect(page.getByTestId("cal-cards").locator(".cal-card")).toHaveCount(before + 14);
+    await page.getByTestId("cal-previous").click();
+    // compose a task on tomorrow's card: it lands as a chip
+    await page.getByTestId("cal-add-" + tomIso).click();
+    await page.getByTestId("cal-addinput-" + tomIso).fill("Calendar probe task");
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("cal-card-" + tomIso)).toContainText("Calendar probe task");
+    // keyboard path: focus a badge and press Enter — opens the day note, closes
+    await page.getByTestId("cal-badge-" + tomIso).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("cal-view")).toHaveCount(0);
+    await expect(page.getByTestId("daily-head")).toBeVisible();
+    // Hand off to the publish step: its assistant summarizes the OPEN
+    // document, so leave a content-bearing doc open rather than the freshly
+    // created (empty) day note.
+    await page.getByTestId("doc-doc-demo-0001").click();
+    await expect(page.locator(".doc-meta")).toBeVisible();
+  });
+
   // 25. Share popover + assistant panel (idea toolbar chrome).
   await step("publish popover and assistant panel", async () => {
     await page.getByTestId("info-share").click();
