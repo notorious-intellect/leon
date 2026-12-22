@@ -1,7 +1,7 @@
 // leon-md.ts — render idea text-block markdown fragments (the wire form
 // idea uses inside `text` blocks) to HTML for DISPLAY: <callout> wrappers,
 // <highlight color> tags, `#` headings, `-`/`1.` lists, `>` quotes,
-// bold/italic/code/links. Editing stays raw markdown (BlockView textarea);
+// bold/italic/code/links, sub/sup ($$_2$$ / $$^2$$ — CMP-66). Editing stays raw markdown (BlockView textarea);
 // this is matching how the idea app renders its own docs. Pure function,
 // no React — unit-tested in tests/leon-md.test.ts.
 //
@@ -28,6 +28,10 @@ export function inlineMarkdown(raw: string): string {
   s = esc(s)
     .replace(/\[\[([^\]]+)\]\]/g, (_m, t: string) => `<a class="wikilink" data-wikilink="${t}">${t}</a>`)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
+    // CMP-66 — Craft's inline-equation shortcuts: $$_2$$ → <sub>, $$^2$$ → <sup>.
+    // Content is already esc()'d above, so wire text can never leak raw HTML here.
+    .replace(/\$\$_([^$\s]+)\$\$/g, "<sub>$1</sub>")
+    .replace(/\$\$\^([^$\s]+)\$\$/g, "<sup>$1</sup>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/__([^_]+)__/g, "<strong>$1</strong>")
     .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")

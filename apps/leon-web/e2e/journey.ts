@@ -98,6 +98,23 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     expect(md).toBe("Journey edit ✓");
   });
 
+  // 3b. Sub/superscript shortcuts commit raw and render as inline marks (CMP-66).
+  await step("subscript & superscript render inline", async () => {
+    const { blocks } = await snapshot(page);
+    const idx = blocks.findIndex((b) => b.type === "text");
+    await page.getByTestId("block-" + idx).click();
+    await page.getByTestId("edit-area").fill("H$$_2$$O · x$$^2$$");
+    await page.locator("header h1").click(); // blur → commit
+    const md = await page.evaluate(
+      (i) => (window.__leonBlocks?.[i] as { markdown?: string })?.markdown,
+      idx,
+    );
+    expect(md).toBe("H$$_2$$O · x$$^2$$"); // the wire form round-trips raw
+    const row = page.getByTestId("block-" + idx);
+    await expect(row.locator("sub")).toHaveText("2");
+    await expect(row.locator("sup")).toHaveText("2");
+  });
+
   // 4. "/" slash menu inserts a LEON-exclusive block (math).
   await step("slash menu inserts math block", async () => {
     const { blocks } = await snapshot(page);

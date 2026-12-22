@@ -546,6 +546,8 @@ export function FormatTab({ block, onFormat, onPatch }: {
           <button data-testid="fmt-italic" title="Italic" onClick={() => wrap("*", "*")}>I</button>
           <button data-testid="fmt-strike" title="Strikethrough" onClick={() => wrap("~~", "~~")}><s>S</s></button>
           <button data-testid="fmt-code" title="Code" onClick={() => wrap("`", "`")}><code>`x`</code></button>
+          <button data-testid="fmt-sub" title="Subscript" onClick={() => wrap("$$_", "$$")}>x₂</button>
+          <button data-testid="fmt-sup" title="Superscript" onClick={() => wrap("$$^", "$$")}>x²</button>
           {([["task", "☑", "Checklist"], ["bullet", "•", "Bulleted list"], ["numbered", "1.", "Numbered list"], ["toggle", "▸", "Toggle list"]] as const).map(([s, glyph, title]) => (
             <button
               key={s}
@@ -695,6 +697,8 @@ export function EditBar({ block, onFormat, onPageCard, onMove }: {
           <span className="bar-sep" />
           <button data-testid="ebar-bold" onClick={() => onFormat({ markdown: `**${tb.markdown}**` })}>B</button>
           <button data-testid="ebar-italic" onClick={() => onFormat({ markdown: `*${tb.markdown}*` })}>I</button>
+          <button data-testid="ebar-sub" title="Subscript" onClick={() => onFormat({ markdown: `$$_${tb.markdown}$$` })}>x₂</button>
+          <button data-testid="ebar-sup" title="Superscript" onClick={() => onFormat({ markdown: `$$^${tb.markdown}$$` })}>x²</button>
           <span className="bar-sep" />
           {(["bullet", "numbered", "task"] as const).map((s) => (
             <button key={s} className={tb.listStyle === s ? "on" : ""} data-testid={"ebar-list-" + s}

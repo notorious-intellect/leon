@@ -46,6 +46,16 @@ describe("leon-md fragment renderer", () => {
     expect(out).not.toContain("<script>");
   });
 
+  test("subscript & superscript shortcuts render inline marks", () => {
+    expect(inlineMarkdown("H$$_2$$O and x$$^2$$")).toBe("H<sub>2</sub>O and x<sup>2</sup>");
+  });
+
+  test("sub/sup content stays escaped, single-token only", () => {
+    expect(inlineMarkdown("$$_<b>2$$")).toBe("<sub>&lt;b&gt;2</sub>");
+    // whitespace ends the mark — prose "$$ and $$" must not merge across it
+    expect(inlineMarkdown("$$ x $$")).toBe("$$ x $$");
+  });
+
   test("every real text block in the live snapshot renders without raw markup", () => {
     const snap = JSON.parse(
       readFileSync(new URL("../apps/leon-web/public/leon-live.json", import.meta.url).pathname, "utf8"),
