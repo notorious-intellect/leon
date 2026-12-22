@@ -239,8 +239,13 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
   });
 
   // 5. Export markdown panel shows exactly serializeMarkdown(live blocks).
+  //    SCR-07 — the format panel opens first; its Markdown row hands off to
+  //    the serializer panel (the export-area testid is unchanged).
   await step("export markdown panel matches serializer", async () => {
+    await page.getByTestId("export-btn").click();
+    await expect(page.getByTestId("export-panel")).toBeVisible();
     await page.getByTestId("export-md").click();
+    await expect(page.getByTestId("export-panel")).toHaveCount(0);
     const area = page.getByTestId("export-area");
     await expect(area).toBeVisible();
     const val = await area.inputValue();

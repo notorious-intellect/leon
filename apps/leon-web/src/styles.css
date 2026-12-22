@@ -2097,3 +2097,42 @@ button.rem-row:hover { background: var(--lift); }
   .cal-grid-full, .cal-cards, .cal-card, .cal-view .cal-chip { animation: none; }
   .cal-cell, .cal-nav, .cal-close, .cal-previous, .cal-add, .cal-dn, .cal-badge-date { transition: none; }
 }
+
+/* --- SCR-07 — the export panel ------------------------------------------------
+   idea's format list as a modal: nine icon+label rows (PDF, Markdown, Print,
+   Image, MS Word, E-mail, Duplicate, Link…, Advanced) plus an Advanced drawer
+   carrying the scope selector (document / collection / space), the CSV row and
+   the four sync-target chips. Motion rides the house language: the modal
+   enters on the io-panel popover curve (0.16s y-8, literal EASE); rows reveal
+   with @keyframes wb-ctx-in at 160ms staggered 12ms each; hover/press run
+   140ms; prefers-reduced-motion kills the row reveal. */
+.exp-modal { width: min(440px, 92vw); gap: 2px; padding: 16px 18px 14px; }
+.exp-modal:focus { outline: none; }
+.exp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.exp-head h2 { margin: 0; font-family: var(--disp); font-size: 16px; }
+.exp-head button { padding: 2px 8px; }
+.exp-sub { margin: 2px 0 10px; font-family: var(--app); font-size: 10px; color: var(--meta); }
+.exp-modal .exp-row {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 7px 10px; border: 1px solid transparent; border-radius: 8px;
+  background: none; color: var(--ink); font-family: var(--app); font-size: 12.5px;
+  text-align: left; cursor: pointer;
+  animation: wb-ctx-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: background 140ms var(--ease), border-color 140ms var(--ease);
+}
+.exp-modal .exp-row:hover { background: var(--callout); border-color: var(--line); }
+.exp-modal .exp-row:active { transform: scale(0.99); }
+.exp-row .exp-ico { width: 18px; text-align: center; color: var(--accent); font-size: 13px; flex: none; }
+.exp-row .exp-label { font-weight: 600; }
+.exp-row .exp-hint { margin-left: auto; color: var(--meta); font-size: 10px; }
+.exp-row-sub { padding-left: 28px; }
+.exp-adv { display: flex; flex-direction: column; gap: 6px; padding: 8px 0 2px 28px; }
+.exp-scope { display: flex; align-items: center; gap: 8px; font-family: var(--app); font-size: 11px; color: var(--meta); }
+.exp-scope select { border: 1px solid var(--line); background: var(--lift); color: var(--ink); font-family: var(--app); font-size: 11px; padding: 3px 6px; }
+.exp-syncs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.exp-chip { border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font-family: var(--app); font-size: 10px; padding: 4px 10px; cursor: pointer; transition: background 140ms var(--ease), border-color 140ms var(--ease); animation: wb-ctx-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.exp-chip:hover { background: var(--callout); border-color: var(--accent); }
+.exp-status { min-height: 15px; margin: 10px 0 0; font-family: var(--app); font-size: 10px; color: var(--meta); }
+@media (prefers-reduced-motion: reduce) {
+  .exp-modal .exp-row, .exp-chip { animation: none; }
+}

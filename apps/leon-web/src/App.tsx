@@ -39,6 +39,7 @@ import {
   InsertTab, OutlineNav, AttachmentsNav, PublishPopover, QuickOpen, StyleTab, TabStrip,
   DrawingModal, EASE, INSERT_GROUPS, type Comment, type HistoryEntry,
 } from "./panels.tsx";
+import { ExportPanel, type ExportScope } from "./ExportPanel.tsx";
 
 /** BEH-08: a live marquee drag — client coords for the rect, the editor origin
  *  it is painted against, and the row bands hit-tested at pointerdown (they
@@ -446,6 +447,7 @@ export function App() {
   const [templatesOpen, setTemplatesOpen] = useState(false);
   // SCR-02 — the full-canvas Calendar view (sidebar ↗ or ⌥⌘6).
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [drawingOpen, setDrawingOpen] = useState(false);
   const [drawingIdx, setDrawingIdx] = useState<number | null>(null);
   // SCR-23 — whiteboard editor window (in-app overlay; indexes the same block list).
@@ -949,6 +951,26 @@ export function App() {
     ...allDocs.filter((d) => collectionMoves[d.id] === c.id && !(c.documentIds ?? []).includes(d.id)).map((d) => d.id),
   ];
 
+  // SCR-07 — export scopes: the open doc's live blocks, its collection's
+  // members (latest move wins — effectiveDocIds), or the whole space. null
+  // means the open doc belongs to no collection (the panel's empty state).
+  const scopeBlocks = (scope: ExportScope): Block[] | null => {
+    if (scope === "document") return blocks;
+    if (scope === "space") return allDocs.flatMap((d) => (d.id === doc.id ? blocks : d.blocks));
+    const col = [...leon.collections, ...localCollections].find((c) => effectiveDocIds(c).includes(doc.id));
+    if (!col) return null;
+    return effectiveDocIds(col).flatMap((id) => {
+      const d = allDocs.find((x) => x.id === id);
+      return d ? (d.id === doc.id ? blocks : d.blocks) : [];
+    });
+  };
+
+  const duplicateDoc = () => {
+    const d: Doc = { id: "dup-" + newId(), title: doc.title + " (copy)", tags: [...doc.tags], blocks: structuredClone(blocks) };
+    DOCS.push(d);
+    bumpVault();
+  };
+
   // SCR-22 — drag a drive card onto a document row: the card is inserted
   // into the target as a page block titled after the source, and opens.
   const insertDocRef = (srcId: string, targetId: string) => {
@@ -1274,8 +1296,8 @@ export function App() {
           )}
         </nav>
         <div className="tools">
-          <button data-testid="export-md" onClick={() => setExportMd(serializeMarkdown(blocks))}>
-            Export markdown
+          <button data-testid="export-btn" onClick={() => setExportOpen(true)} title="Export (PDF · Markdown · Word · …)">
+            Export
           </button>
           <button data-testid="import-toggle" aria-pressed={importOpen} onClick={() => setImportOpen((v) => !v)}>
             Import
@@ -1691,6 +1713,16 @@ export function App() {
             </motion.section>
           )}
         </AnimatePresence>
+
+        <ExportPanel
+          open={exportOpen}
+          onClose={() => setExportOpen(false)}
+          docTitle={doc.title}
+          blocks={blocks}
+          scopeBlocks={scopeBlocks}
+          onExportMarkdown={(md) => { setExportMd(md); setExportOpen(false); }}
+          onDuplicate={duplicateDoc}
+        />
 
         <AnimatePresence>
           {importOpen && (
