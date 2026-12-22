@@ -174,6 +174,19 @@ async function runFeatureCriteria(page: Page, base: string): Promise<FeatureCrit
   // full-bleed while the reading column stays inside it.
   await page.locator("nav button", { hasText: "GLBR" }).first().click();
   await page.waitForTimeout(150);
+  // BEH-06: opening a doc springs #editor in (350 ms; data-nav="enter"
+  // marks the flight) — let it land so P5/P7/P8 measure the settled
+  // column instead of a flight frame.
+  await page
+    .waitForFunction(
+      () => {
+        const e = document.querySelector("#editor");
+        return e !== null && !e.hasAttribute("data-nav");
+      },
+      undefined,
+      { timeout: 2000 },
+    )
+    .catch(() => { /* a stuck flight fails P7's centre honestly */ });
   const styled = await page.evaluate(() => {
     const e = document.querySelector("#editor") as HTMLElement;
     const col = document.querySelector("#editor > .col") as HTMLElement;
