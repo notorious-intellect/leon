@@ -433,6 +433,40 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("drawing-modal")).toBeHidden();
   });
 
+  // 13d. Table formula engine (FEAT-47): "=" cells evaluate live against the
+  // table's own cell pool — A2+B2 renders 3, SUM(A2:B3) skips the text cell
+  // and renders 6, and an out-of-grid reference degrades to #REF.
+  await step("table formula engine evaluates cells live", async () => {
+    await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    const table = page.locator("table.table").first();
+    await expect(table).toBeVisible();
+    await expect(table.getByTestId("formula-cell").nth(0)).toHaveText("3");
+    await expect(table.getByTestId("formula-cell").nth(1)).toHaveText("6");
+    await expect(table.getByTestId("formula-error").first()).toHaveText("#REF");
+  });
+
+  // 13e. The same cells are keyboard-editable: focus + Enter opens the cell
+  // editor, Enter commits the rewritten markdown (the cell re-evaluates
+  // live), Escape cancels without touching the block.
+  await step("table cells edit by keyboard", async () => {
+    await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    const table = page.locator("table.table").first();
+    await table.locator('td[data-formula="=A2+B2"]').first().focus();
+    await page.keyboard.press("Enter");
+    const input = table.getByTestId("table-cell-input");
+    await expect(input).toBeVisible();
+    await input.fill("=A2*B2");
+    await page.keyboard.press("Enter");
+    await expect(table.locator('td[data-formula="=A2*B2"]').first()).toHaveText("2");
+    // Escape cancels: open the editor, change the value, Escape leaves it alone.
+    await table.locator('td[data-formula="=A2+B2"]').first().focus();
+    await page.keyboard.press("Enter");
+    await input.fill("=nope");
+    await page.keyboard.press("Escape");
+    await expect(input).toBeHidden();
+    await expect(table.locator('td[data-formula="=A2+B2"]').first()).toHaveText("2");
+  });
+
   // 14. Whiteboard blocks render an SVG canvas (P17 value inside a journey).
   await step("whiteboard block renders svg canvas", async () => {
     await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();

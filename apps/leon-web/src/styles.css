@@ -254,6 +254,20 @@ figure.code pre.shiki { background-color: #17110b !important; }
 table.table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
 table.table th, table.table td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
 table.table th { background: var(--lift); }
+/* FEAT-47: formula cells + the keyboard cell editor. Formula results swap
+   instantly (data surface, no spring); the error marker is the only hot
+   colour in the grid. */
+table.table .formula-cell { text-align: right; font-variant-numeric: tabular-nums; }
+table.table .formula-error { text-align: right; font-variant-numeric: tabular-nums; color: #e07856; }
+table.table [tabindex="0"] { cursor: text; }
+table.table [tabindex="0"]:hover { background: var(--hover); }
+table.table [tabindex="0"]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+table.table .cell-editing { padding: 0; }
+.table-cell-input {
+  width: 100%; min-width: 60px; border: 0; background: transparent;
+  font: inherit; color: inherit; padding: 4px 10px;
+  outline: 2px solid var(--accent); outline-offset: -2px;
+}
 
 .collection-name {
   font-family: var(--app); font-size: 11px; letter-spacing: .06em;

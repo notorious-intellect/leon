@@ -7,7 +7,7 @@
 
 import { type CSSProperties, memo, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { drawingViewBox, strokeToPath, type AudioBlock, type Block, type DrawingBlock, type DrawingStroke, type TextBlock } from "@leon/core";
+import { drawingViewBox, strokeToPath, type AudioBlock, type Block, type DrawingBlock, type DrawingStroke, evalCell, setTableCell, tableGrid, type TableBlock, type TextBlock } from "@leon/core";
 import { inlineMarkdown, renderLeonFragment, serializeEdited } from "./leon-md.ts";
 import { mermaidLayout, NODE_H, NODE_W } from "./mermaid.ts";
 import { highlightCode } from "./highlight.ts";
@@ -26,6 +26,8 @@ interface Props {
   onCancel?: () => void;
   /** Drawing blocks: open the ink editor modal (FEAT-54). */
   onEdit?: () => void;
+  /** Table blocks: commit a rewritten markdown grid (FEAT-47 cell edit). */
+  onMarkdown?: (markdown: string) => void;
 }
 
 function indent(block: Block): CSSProperties | undefined {
@@ -410,7 +412,85 @@ function DrawingView({ block, style, onEdit }: { block: DrawingBlock; style?: CS
   );
 }
 
-function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommit, onCancel, onEdit }: Props) {
+/**
+ * Table view (FEAT-47): a pipe-table block renders as a grid whose "=" cells
+ * are formulas evaluated live against the table's own cell pool (formula.ts)
+ * — results swap instantly (data surface, no spring, catalog motion field);
+ * a bad formula degrades to its marker, never a crash. Cells are
+ * keyboard-editable: focus a cell and press Enter to open the cell editor,
+ * Enter commits (rewriting the block's markdown, so the wire format and the
+ * leon round-trip stay verbatim), Escape cancels. The empty-table state is
+ * unchanged.
+ */
+function TableView({ block, onMarkdown, style }: {
+  block: TableBlock; onMarkdown?: (markdown: string) => void; style?: CSSProperties;
+}) {
+  const grid = tableGrid(block.markdown);
+  const [editing, setEditing] = useState<{ r: number; c: number } | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // autoFocus never fires inside the row tree (FEAT-46 lesson): focus on open.
+  useEffect(() => {
+    if (editing && inputRef.current) { inputRef.current.focus(); inputRef.current.select(); }
+  }, [editing]);
+  if (grid.length === 0) return <p className="unknown" style={style}>empty table</p>;
+  const commit = (r: number, c: number, value: string) => {
+    setEditing(null);
+    onMarkdown?.(setTableCell(block.markdown, r, c, value));
+  };
+  const openEditor = (r: number, c: number) => setEditing({ r, c });
+  const cell = (raw: string, r: number, c: number, tag: "th" | "td") => {
+    const Cell = tag;
+    if (editing && editing.r === r && editing.c === c) {
+      return (
+        <Cell key={c} className="cell-editing">
+          <input
+            ref={inputRef}
+            className="table-cell-input"
+            data-testid="table-cell-input"
+            defaultValue={raw}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); commit(r, c, (e.target as HTMLInputElement).value); }
+              else if (e.key === "Escape") { e.stopPropagation(); setEditing(null); }
+            }}
+            onBlur={(e) => commit(r, c, e.target.value)}
+          />
+        </Cell>
+      );
+    }
+    const formula = raw.startsWith("=");
+    const res = formula ? evalCell(raw, grid) : null;
+    const cls = res ? (res.kind === "error" ? "formula-error" : "formula-cell") : undefined;
+    return (
+      <Cell
+        key={c}
+        className={cls}
+        title={formula ? raw : undefined}
+        data-formula={formula ? raw : undefined}
+        data-testid={res ? (res.kind === "error" ? "formula-error" : "formula-cell") : undefined}
+        tabIndex={0}
+        onClick={() => openEditor(r, c)}
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); openEditor(r, c); } }}
+      >
+        {res ? res.text : raw}
+      </Cell>
+    );
+  };
+  const [head, ...body] = grid;
+  return (
+    <table className="table" style={style}>
+      <thead>
+        <tr>{head.map((c, i) => cell(c, 0, i, "th"))}</tr>
+      </thead>
+      <tbody>
+        {body.map((row, r) => (
+          <tr key={r}>{row.map((c, i) => cell(c, r + 1, i, "td"))}</tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommit, onCancel, onEdit, onMarkdown }: Props) {
   // Focus-on-open: React's autoFocus is mount-only, and the display↔edit swap
   // reuses the row's DOM node, so it never fires. An effect on the editing flag
   // focuses the editor and parks the caret at the end (typing appends); the
@@ -562,31 +642,8 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
     case "code":
       return <CodeBlock block={block} />;
 
-    case "table": {
-      const rows = block.markdown.split("\n").filter((l) => l.trim().includes("|"));
-      const cells = (l: string) => l.split("|").map((c) => c.trim()).slice(1, -1);
-      // A separator row is every-cell dashes/colons (| --- | :--: |); an
-      // all-empty row (|  |  |) is real content — idea renders empty grids.
-      const isSep = (l: string) => {
-        const cs = cells(l);
-        return cs.length > 0 && cs.every((c) => /^:?-+:?$/.test(c));
-      };
-      const body = rows.filter((l) => !isSep(l));
-      if (body.length === 0) return <p className="unknown" style={indent(block)}>empty table</p>;
-      const [head, ...rest] = body;
-      return (
-        <table className="table" style={indent(block)}>
-          <thead>
-            <tr>{cells(head).map((c, i) => <th key={i}>{c}</th>)}</tr>
-          </thead>
-          <tbody>
-            {rest.map((l, r) => (
-              <tr key={r}>{cells(l).map((c, i) => <td key={i}>{c}</td>)}</tr>
-            ))}
-          </tbody>
-        </table>
-      );
-    }
+    case "table":
+      return <TableView block={block} onMarkdown={onMarkdown} style={indent(block)} />;
 
     case "collection": {
       const propKeys = Array.from(new Set(block.items.flatMap((it) => Object.keys(it.properties))));

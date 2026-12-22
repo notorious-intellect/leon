@@ -564,7 +564,12 @@ export function App() {
 
   /** Stable per-row handlers so memoised BlockViews skip unrelated renders. */
   const rowHandlers = useMemo(
-    () => blocks.map((_, i) => ({ onCommit: (md: string) => commitEdit(i, md), onCancel: cancelEdit })),
+    () => blocks.map((_, i) => ({
+      onCommit: (md: string) => commitEdit(i, md),
+      onCancel: cancelEdit,
+      /** Table blocks: commit a rewritten markdown grid (FEAT-47 cell edit). */
+      onMarkdown: (md: string) => setBlocks((bs) => bs.map((b, j) => (j === i ? ({ ...b, markdown: md }) as Block : b))),
+    })),
     [blocks, commitEdit, cancelEdit],
   );
 
@@ -1096,6 +1101,7 @@ export function App() {
                     spellLang={spellLang}
                     onCommit={b.type === "text" ? rowHandlers[i]!.onCommit : undefined}
                     onCancel={rowHandlers[i]!.onCancel}
+                    onMarkdown={b.type === "table" ? rowHandlers[i]!.onMarkdown : undefined}
                     onEdit={b.type === "drawing" ? () => { setDrawingIdx(i); setDrawingOpen(true); } : undefined}
                   />
                 </div>
