@@ -68,8 +68,8 @@ A verdict belongs to the tested commit; a new commit needs a fresh check.
   `{id,type,textStyle,styling,markdown,content[]}` → `importLeonDoc` → leon
   `Doc`s with verbatim `styling`. Limits: 50 req/10 s per IP, 100/60 s per
   space, 20 000 blocks/60 s. `scripts/leon-api.ts` snapshots the space to
-  `apps/leon-web/public/leon-live.json`; the app renders the live space
-  (vite proxy) with snapshot fallback — feature-first per the user directive.
+  `apps/leon-web/public/leon-live.json`; the app renders the committed
+  snapshot — feature-first per the user directive.
 - **Live Realm — LOCATED.** On-device "Repos" (2.2 MB in idea settings)
   materialized `…/com.lukilabs.lukiapp/LukiMain_<spaceId>_<uuid>.realm`
   (4,718,592 B, mtime 2026-12-17 11:50 — the on-device sync wrote it). The

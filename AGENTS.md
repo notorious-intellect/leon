@@ -1,6 +1,6 @@
 # AGENTS.md — leon
 
-Block-model reimplementation of my app idea. Why: `docs/decisions.md`; what is
+A new block-model document app, idea-compatible. Why: `docs/decisions.md`; what is
 proven: `docs/success-criteria.md` + `.evidence/verdict.json`.
 
 ## Commands
@@ -12,7 +12,7 @@ bun run typecheck  # tsc --noEmit: root project + apps/leon-web
 bun run bench      # perf budgets → benches/report.json (exit 1 on miss)
 bun run verify     # THE trigger: typecheck + test + bench + LOC budget +
                    # playwright journey → .evidence/verdict.json (§3 format)
-bun run dev        # vite dev server for apps/leon-web (:5173, live idea proxy)
+bun run dev        # vite dev server for apps/leon-web (:5173, snapshot mode)
 bun run build      # production bundle
 bun scripts/leon-api.ts  # refresh public/leon-live.json from the live idea space
 ```
@@ -26,6 +26,7 @@ bun scripts/leon-api.ts  # refresh public/leon-live.json from the live idea spac
 - Rules live in types/lints/tests, not prose — keep this file short.
 - `noUncheckedIndexedAccess` is on repo-wide: prefer `.at(-1)?.x` over `[len-1].x`.
 - leon-core `src/` budget: ≤ 2 000 LOC — `verify` checks it on every run.
-- Feature first: match the idea app before extending (user directive
-  2026-12-17). idea surface = dev-proxy live space + committed snapshot
-  fallback; per-doc `styling` renders like idea (`leon-style.ts`).
+- Feature first: complete the idea-compatible surface before extending (user
+  directive 2026-12-17). idea surface = the committed snapshot
+  (`public/leon-live.json`, refreshed by `bun scripts/leon-api.ts`); per-doc
+  `styling` renders like idea (`leon-style.ts`).

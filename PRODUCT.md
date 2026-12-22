@@ -16,8 +16,8 @@ Tim on macOS, working over his real idea space.
 
 A local-first document and knowledge app that matches my app idea's document
 experience — styling, WYSIWYG editing, daily notes, collections, tasks,
-wiki-links — over the user's own vault. Success means measured matching
-idea: every screen, component and feature checked off by machine gates.
+wiki-links — over the user's own vault. Success means measured coverage
+of idea: every screen, component and feature checked off by machine gates.
 
 ## Positioning
 

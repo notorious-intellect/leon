@@ -97,7 +97,7 @@ document is set like a printed page — locked measure, pressed type, one ration
 ink. The app is a galley: rails, hairlines, letterspaced mono section caps, and
 rows that press in under the finger. Nothing glows; everything is ruled.
 
-LEON is my app idea's reference-built rebuild — my app idea's spirit, a new soul. The
+LEON is a new app in the idea tradition — its spirit, a new soul. The
 3-pane structure and its journeys survive, the vendored idea graphics (covers,
 washi tape, block icons, backdrop photographs) survive, light + dark duality
 survives, and the performance budgets survive (1000 blocks < 250ms). The chrome
