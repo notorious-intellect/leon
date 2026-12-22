@@ -1820,6 +1820,58 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     if (before === after) throw new Error(`measure had no effect: ${before} -> ${after}`);
   });
 
+  // 23c. FEAT-59 — the Connections pane is the tenth Settings pane: an
+  // add/edit form (name + kind + secret), a masked key list, an empty state
+  // on a fresh store, an error state on a bad add, revoke, and a keyboard
+  // path (the form submits on Enter). The secret never shows in full at rest.
+  await step("connections pane manages API keys", async () => {
+    await page.getByTestId("settings-btn").click();
+    await expect(page.getByTestId("set-view")).toBeVisible();
+    await page.getByTestId("set-nav-connections").click();
+    await expect(page.getByTestId("set-pane-connections")).toBeVisible();
+    // empty state on a fresh store
+    await expect(page.getByTestId("conn-empty")).toBeVisible();
+    // add a key; the secret masks to its last four characters
+    await page.getByTestId("conn-name").fill("Prod MCP");
+    await page.getByTestId("conn-kind").selectOption("mcp");
+    await page.getByTestId("conn-key").fill("key-prod-aaaa");
+    await page.getByTestId("conn-add").click();
+    await expect(page.getByTestId("conn-empty")).toHaveCount(0);
+    await expect(page.locator(".conn-row")).toHaveCount(1);
+    await expect(page.locator(".conn-rowkey")).toContainText("aaaa");
+    // error state on a nameless add
+    await page.getByTestId("conn-add").click();
+    await expect(page.getByTestId("conn-error")).toBeVisible();
+    // a second key clears the error
+    await page.getByTestId("conn-name").fill("Staging REST");
+    await page.getByTestId("conn-kind").selectOption("rest");
+    await page.getByTestId("conn-key").fill("key-stg-bbbb");
+    await page.getByTestId("conn-add").click();
+    await expect(page.getByTestId("conn-error")).toHaveCount(0);
+    await expect(page.locator(".conn-row")).toHaveCount(2);
+    // edit in place: the first key's secret changes, the mask follows
+    await page.locator(".conn-row").first().getByTestId(/^conn-edit-/).click();
+    await page.getByTestId("conn-key").fill("key-prod-cccc");
+    await page.getByTestId("conn-add").click();
+    await expect(page.locator(".conn-row").first().locator(".conn-rowkey")).toContainText("cccc");
+    // revoke both, back to the empty state
+    await page.locator(".conn-row").first().getByTestId(/^conn-revoke-/).click();
+    await page.locator(".conn-row").first().getByTestId(/^conn-revoke-/).click();
+    await expect(page.getByTestId("conn-empty")).toBeVisible();
+    // keyboard path: the add form submits on Enter
+    await page.getByTestId("conn-name").focus();
+    await page.keyboard.type("KB key");
+    await page.getByTestId("conn-key").focus();
+    await page.keyboard.type("key-kb-dddd");
+    await page.getByTestId("conn-add").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("conn-empty")).toHaveCount(0);
+    await expect(page.locator(".conn-row")).toHaveCount(1);
+    // close Settings the way the neighbouring steps do
+    await page.getByTestId("settings-close").click();
+    await expect(page.getByTestId("set-view")).toHaveCount(0);
+  });
+
   // 24. SCR-19 — the templates gallery is a full-canvas grid: cards carry a
   // title, a derived preview and a category tag; the filter narrows them and
   // a no-match query shows the empty state; a focused card + Enter creates

@@ -19,6 +19,7 @@
 
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { ConnectionsPane } from "./ConnectionsPane.tsx";
 
 const PANES: { id: string; label: string; group: "Space Settings" | "General Settings" }[] = [
   { id: "templates", label: "Templates", group: "Space Settings" },
@@ -30,6 +31,7 @@ const PANES: { id: string; label: string; group: "Space Settings" | "General Set
   { id: "appearance", label: "Appearance & Sound", group: "General Settings" },
   { id: "language", label: "Language & Spelling", group: "General Settings" },
   { id: "advanced", label: "Advanced", group: "General Settings" },
+  { id: "connections", label: "Connections", group: "General Settings" },
 ];
 
 const ACCENTS = ["#e06c5a", "#e0a45a", "#8fbf5a", "#5abf8f", "#5a8fe0", "#9a5ae0"];
@@ -331,6 +333,8 @@ export function SettingsView({ darkMode, setDarkMode, measure, setMeasure, spell
             <div className="set-empty">Editing preferences follow the space defaults.</div>
           </>
         )}
+
+        {pane === "connections" && <ConnectionsPane />}
       </div>
     </div>
   );

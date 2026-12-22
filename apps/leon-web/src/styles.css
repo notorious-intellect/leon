@@ -2397,3 +2397,27 @@ button.rem-row:hover { background: var(--lift); }
 .share-insert { flex: none; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--accent); font-size: 12px; padding: 4px 10px; cursor: pointer; transition: background 160ms var(--ease), color 160ms var(--ease); }
 .share-insert:hover { background: var(--accent); color: var(--chk); }
 @media (prefers-reduced-motion: reduce) { .share-sheet { animation: none; } .share-insert { transition: none; } }
+
+/* FEAT-59 — Connections & API-key management pane (the tenth Settings pane).
+   The add/edit form reuses the .set-* vocabulary; these rules cover the
+   masked key list, the actions row, the empty state and the error state.
+   Tokens are the documented :root set — the older .set-* hover rules consume
+   --foreground, which is never declared, so .conn-* sticks to
+   --ink/--meta/--line/--lift. Row hover rides the 140 ms house curve;
+   prefers-reduced-motion kills it. */
+.conn-list { display: flex; flex-direction: column; gap: 6px; max-width: 640px; overflow-y: auto; }
+.conn-actions { display: flex; gap: 8px; padding: 10px 2px; }
+.conn-row {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  background: var(--lift); border: 1px solid var(--line); border-radius: 8px;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.conn-row:hover { background: color-mix(in srgb, var(--ink) 5%, var(--lift)); }
+.conn-rowname { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.conn-rowtitle { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conn-rowkind { font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--meta); }
+.conn-rowkey { flex: 0 0 auto; font-size: 12.5px; color: var(--meta); letter-spacing: 0.04em; }
+.conn-rowbtns { flex: 0 0 auto; display: flex; gap: 6px; }
+.conn-error { font-size: 12.5px; color: #e07a5f; padding: 8px 2px 0; max-width: 640px; }
+.conn-empty { font-size: 12.5px; color: var(--meta); padding: 14px 2px; max-width: 640px; }
+@media (prefers-reduced-motion: reduce) { .conn-row { transition: none; } }
