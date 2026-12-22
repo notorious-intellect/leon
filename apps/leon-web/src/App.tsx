@@ -257,7 +257,7 @@ function Section({ id, label, count, aside, children }: {
     return !o;
   });
   return (
-    <div className={"nav-group sec" + (open ? " open" : " shut")}>
+    <div className={"nav-group sec" + (open ? " open" : " shut")} data-sec={id}>
       <div className="sec-cap">
         <button className="nav-sep sec-head" data-testid={"sec-" + id} aria-expanded={open} onClick={toggle}>
           <span className="trunc">{label}</span>
@@ -434,6 +434,26 @@ export function App() {
   const [vaultVersion, setVaultVersion] = useState(0);
   const [search, setSearch] = useState("");
   const [findOpen, setFindOpen] = useState(false);
+  // CMP-46 — the four-icon view switcher's active pane; idea swaps the
+  // sidebar body between TOC / Tasks / Attachments / Find, LEON's sections
+  // persist, so the switcher reveals and focuses the matching one instead.
+  const [switcher, setSwitcher] = useState<"toc" | "tasks" | "attachments" | "find">("toc");
+  const jumpToSwitcher = (key: "toc" | "tasks" | "attachments" | "find") => {
+    setSwitcher(key);
+    if (key === "find") {
+      setFindOpen(true);
+      // FindBar mounts on this very press — defer focus by a frame.
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLInputElement>('[data-testid="find-input"]')?.focus();
+      });
+      return;
+    }
+    const sec = key === "toc" ? "outline" : key;
+    const el = document.querySelector<HTMLElement>('[data-sec="' + sec + '"]');
+    if (el === null) return;
+    if (el.classList.contains("shut")) el.querySelector<HTMLButtonElement>(".sec-head")?.click();
+    requestAnimationFrame(() => el.scrollIntoView({ block: "nearest" }));
+  };
   // SCR-12 — the block row the find bar's current match tints.
   const [findHit, setFindHit] = useState<number | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
@@ -1082,6 +1102,39 @@ export function App() {
           />
         </header>
         <nav>
+          {/* CMP-46 — idea docks a four-icon row under the document header
+              and swaps the sidebar body between it; LEON's sections
+              persist, so the switcher reveals and focuses the matching
+              section instead. The active icon wears the filled pill. */}
+          <div className="view-switcher" data-testid="view-switcher" role="tablist" aria-label="Sidebar views">
+            {([
+              ["toc", "☰", "Table of contents"],
+              ["tasks", "☑", "Tasks"],
+              ["attachments", "⌇", "Attachments"],
+              ["find", "⌕", "Find"],
+            ] as const).map(([key, glyph, label], i) => (
+              <button
+                key={key}
+                role="tab"
+                aria-selected={switcher === key}
+                className={"vs-icon" + (switcher === key ? " on" : "")}
+                data-testid={"switcher-" + key}
+                title={label}
+                style={{ animationDelay: `${i * 16}ms` }}
+                onClick={() => jumpToSwitcher(key)}
+                onKeyDown={(e) => {
+                  const order = ["toc", "tasks", "attachments", "find"] as const;
+                  const at = order.indexOf(key);
+                  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+                  e.preventDefault();
+                  const next = order[(at + (e.key === "ArrowRight" ? 1 : 3)) % 4];
+                  document.querySelector<HTMLButtonElement>('[data-testid="switcher-' + next + '"]')?.focus();
+                }}
+              >
+                <span aria-hidden="true">{glyph}</span>
+              </button>
+            ))}
+          </div>
           <Section id="outline" label="Outline">
             <OutlineNav
               blocks={blocks}

@@ -2180,3 +2180,36 @@ button.rem-row:hover { background: var(--lift); }
 @media (prefers-reduced-motion: reduce) {
   .assistant-pill { animation: none; }
 }
+
+/* --- CMP-46 — sidebar view switcher ------------------------------------------
+   idea docks a four-icon row (TOC / Tasks / Attachments / Find) under its
+   document header and swaps the sidebar body between them; LEON's sections
+   persist, so the switcher reveals and focuses the matching section instead.
+   The active icon wears the filled pill. Motion: each icon reveals once on
+   @keyframes tasks-in (160ms) with a 16ms stagger, pill colour transitions
+   ride 140ms on the literal house curve; prefers-reduced-motion kills both. */
+.view-switcher { display: flex; gap: 4px; padding: 6px 10px 8px; }
+/* Scoped + classed so the sidebar's row-button template (.sidebar nav button,
+   .sidebar nav button.on — width:100%, border-left, box-shadow) never
+   repaints the pill row. */
+.view-switcher .vs-icon {
+  width: 30px; height: 26px; flex: 0 0 auto; border-radius: 8px;
+  border: 1px solid transparent; background: transparent; color: var(--meta);
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 0; text-align: center; font-size: 14px; line-height: 1; cursor: pointer; padding: 0;
+  animation: tasks-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: background 140ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.view-switcher .vs-icon.on {
+  background: var(--accent); color: var(--chk); border-color: var(--accent);
+  box-shadow: none; font-weight: 400;
+}
+@media (hover: hover) and (pointer: fine) {
+  .view-switcher .vs-icon:hover { color: var(--ink); background: var(--lift); }
+  .view-switcher .vs-icon.on:hover { background: var(--accent); color: var(--chk); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-switcher .vs-icon { animation: none; }
+}
