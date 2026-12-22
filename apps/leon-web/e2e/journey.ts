@@ -796,6 +796,31 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     expect(gAfter).toBe(gBefore + 1);
   });
 
+  // 14f. CMP-40: canvas grid toggles (⌘' and the pill button) and the zoom
+  // reset fits all content into view instead of snapping back to identity.
+  await step("canvas grid toggles and reset fits content", async () => {
+    await page.keyboard.press("/");
+    await expect(page.getByTestId("slash-menu")).toBeVisible();
+    await page.getByTestId("slash-whiteboard").click();
+    await page.locator('[data-testid="wb-preview-empty"]').dblclick();
+    const editor = page.locator('[data-testid="wb-editor"]');
+    await expect(editor).toBeVisible();
+    const gridRect = page.locator('[data-testid="wb-canvas"] rect[fill="url(#wb-dots)"]');
+    await expect(gridRect).toHaveCount(1);
+    await page.keyboard.press("Meta+Quote");
+    await expect(gridRect).toHaveCount(0);
+    await page.getByTestId("wb-grid").click();
+    await expect(gridRect).toHaveCount(1);
+    // One 200×90 note: the fit must clamp at 200% (600% would overflow).
+    await page.getByTestId("wb-empty-add").click();
+    await page.getByTestId("wb-zoom-out").click();
+    await page.getByTestId("wb-zoom").click();
+    const t = (await page.locator('[data-testid="wb-canvas"] > g[transform]').getAttribute("transform")) ?? "";
+    expect(t).toContain("scale(2)");
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
+  });
+
   // 15. Drag-reorder editing feature (P18 value inside a journey).
   await step("drag reorder moves block rows", async () => {
     const b0 = page.locator('[data-testid="block-0"]');

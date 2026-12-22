@@ -130,6 +130,7 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     setHelp(false);
     setMore(false);
     setExportOpen(false);
+    setGrid(true);
     setDraft(null);
     setDrag(null);
     setPanDrag(null);
@@ -182,6 +183,9 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
   // SCR-21: export the board as a standalone SVG (computed styles inlined so
   // the file survives outside the app) or a 2× PNG raster of the same markup.
   const [exportOpen, setExportOpen] = useState(false);
+  // CMP-40 — canvas grid toggle (⌘'). Session state: the ::whiteboard:
+  // directive carries elements only, so the grid choice is not persisted.
+  const [grid, setGrid] = useState(true);
   const svgMarkup = (): string | null => {
     const svg = svgRef.current;
     if (!svg) return null;
@@ -238,7 +242,37 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
   };
-  const resetView = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
+  // CMP-40 — reset fits all content into view (craft): a bbox over the
+  // elements (connectors resolved through their endpoints), centred and
+  // clamped to the 0.5–2 zoom range; an empty board falls back to identity.
+  const resetView = () => {
+    if (els.length === 0) { setZoom(1); setPan({ x: 0, y: 0 }); return; }
+    let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    const grow = (x: number, y: number) => {
+      if (x < x1) x1 = x;
+      if (y < y1) y1 = y;
+      if (x > x2) x2 = x;
+      if (y > y2) y2 = y;
+    };
+    for (const el of els) {
+      if (el.kind === "connector") {
+        grow(el.x, el.y);
+        const a = byId.get(el.from ?? "");
+        const b = byId.get(el.to ?? "");
+        if (a) { grow(a.x, a.y); grow(a.x + (a.w || 0), a.y + (a.h || 0)); }
+        if (b) { grow(b.x, b.y); grow(b.x + (b.w || 0), b.y + (b.h || 0)); }
+        if (el.x2 !== undefined) grow(el.x2, el.y2 ?? el.y);
+        continue;
+      }
+      grow(el.x, el.y);
+      grow(el.x + (el.w || 0), el.y + (el.h || 0));
+    }
+    const bw = Math.max(x2 - x1, 1);
+    const bh = Math.max(y2 - y1, 1);
+    const z = Math.min(2, Math.max(0.5, Math.min(VW / bw, VH / bh)));
+    setZoom(Math.round(z * 100) / 100);
+    setPan({ x: VW / 2 - (x1 + bw / 2) * z, y: VH / 2 - (y1 + bh / 2) * z });
+  };
   const nudge = (dx: number, dy: number) => {
     if (sel.length === 0) return;
     commit(els.map((e) => (sel.includes(e.id) ? shiftEl(e, dx, dy) : e)));
@@ -478,7 +512,7 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     commit(els.map((e) => (e.id === id ? { ...e, text: v } : e)));
   };
 
-  // Keyboard path: Esc / ⌘W close, ⌘Z / ⇧⌘Z undo-redo, tool shortcuts,
+  // Keyboard path: Esc / ⌘W close, ⌘Z / ⇧⌘Z undo-redo, ⌘' grid, tool shortcuts,
   // Delete removes, arrows nudge the selection. The listener registers once
   // per `open` and reads through a ref: App's own window keydown handler
   // setStates on Escape, and React flushes discrete events synchronously — a
@@ -490,6 +524,7 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     if ((e.metaKey || e.ctrlKey) && k === "w") { e.preventDefault(); onClose(); return; }
     if ((e.metaKey || e.ctrlKey) && k === "z" && !e.shiftKey) { e.preventDefault(); undo(); return; }
     if ((e.metaKey || e.ctrlKey) && (k === "y" || (k === "z" && e.shiftKey))) { e.preventDefault(); redo(); return; }
+    if ((e.metaKey || e.ctrlKey) && k === "'") { e.preventDefault(); setGrid((g) => !g); return; }
     if (editingId !== null) return;
     if (!e.metaKey && !e.ctrlKey && !e.altKey) {
       const tk = TOOL_KEYS[k];
@@ -590,7 +625,7 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                     <path d="M 0 0 L 10 5 L 0 10 z" className="wb-arrowhead" />
                   </marker>
                 </defs>
-                <rect width={VW} height={VH} fill="url(#wb-dots)" />
+                {grid ? <rect width={VW} height={VH} fill="url(#wb-dots)" /> : null}
                 <g transform={`translate(${pan.x} ${pan.y}) scale(${zoom})`}>
                   {els.map((e) => {
                     if (e.kind !== "connector") return null;
@@ -850,6 +885,9 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                 </div>
               </div>
               <div className="wb-canvas-actions" data-testid="wb-canvas-actions" role="group" aria-label="Canvas actions">
+                <button type="button" className="btn" data-testid="wb-grid" aria-label="Toggle grid" aria-pressed={grid} title="Toggle grid ⌘'" onClick={() => setGrid((g) => !g)}>
+                  ▦
+                </button>
                 <button type="button" className="btn" data-testid="wb-zoom-out" aria-label="Zoom out" onClick={() => zoomBy(-0.25)}>
                   −
                 </button>
@@ -857,7 +895,7 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                   type="button"
                   className="btn wb-zoom"
                   data-testid="wb-zoom"
-                  aria-label={"Reset view, currently " + Math.round(zoom * 100) + "%"}
+                  aria-label={"Fit content in view, currently " + Math.round(zoom * 100) + "%"}
                   onClick={resetView}
                 >
                   <span aria-live="polite">{Math.round(zoom * 100)}%</span>
