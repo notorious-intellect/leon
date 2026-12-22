@@ -1,4 +1,0 @@
-interface:
-  display_name: Impeccable
-  short_description: Use when the user wants to design, redesign, shape, critique, review, polish, simplify,...
-  default_prompt: Use Impeccable to redesign, critique, review, or polish this frontend.
