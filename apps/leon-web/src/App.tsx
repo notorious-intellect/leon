@@ -26,6 +26,7 @@ import demoJson from "../../../packages/leon-core/tests/fixtures/vault/document_
 import dailyJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-daily-0002.json";
 import plainJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-plain-0003.json";
 import { BlockView } from "./BlockView.tsx";
+import { WhiteboardEditor } from "./WhiteboardEditor.tsx";
 import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
 import {
@@ -413,6 +414,9 @@ export function App() {
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [drawingOpen, setDrawingOpen] = useState(false);
   const [drawingIdx, setDrawingIdx] = useState<number | null>(null);
+  // SCR-23 — whiteboard editor window (in-app overlay; indexes the same block list).
+  const [wbOpen, setWbOpen] = useState(false);
+  const [wbIdx, setWbIdx] = useState<number | null>(null);
   const [publishOpen, setPublishOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [darkOverride, setDarkOverride] = useState<boolean | null>(true);
@@ -1305,7 +1309,13 @@ export function App() {
                     onCommit={b.type === "text" ? rowHandlers[i]!.onCommit : undefined}
                     onCancel={rowHandlers[i]!.onCancel}
                     onMarkdown={b.type === "table" ? rowHandlers[i]!.onMarkdown : undefined}
-                    onEdit={b.type === "drawing" ? () => { setDrawingIdx(i); setDrawingOpen(true); } : undefined}
+                    onEdit={
+                      b.type === "drawing"
+                        ? () => { setDrawingIdx(i); setDrawingOpen(true); }
+                        : b.type === "whiteboard"
+                          ? () => { setWbIdx(i); setWbOpen(true); }
+                          : undefined
+                    }
                   />
                 </div>
               ))}
@@ -1563,6 +1573,17 @@ export function App() {
         const db = drawingIdx !== null ? blocks[drawingIdx] : undefined;
         return db && db.type === "drawing" ? (
           <DrawingModal open={drawingOpen} block={db} onPatch={(p) => { if (drawingIdx !== null) patchBlockAt(drawingIdx, p); }} onClose={() => setDrawingOpen(false)} />
+        ) : null;
+      })()}
+      {(() => {
+        const wb = wbIdx !== null ? blocks[wbIdx] : undefined;
+        return wb && wb.type === "whiteboard" ? (
+          <WhiteboardEditor
+            open={wbOpen}
+            block={wb}
+            onPatch={(elements) => { if (wbIdx !== null) patchBlockAt(wbIdx, { elements }); }}
+            onClose={() => setWbOpen(false)}
+          />
         ) : null;
       })()}
       <PublishPopover open={publishOpen} docTitle={doc.title} onClose={() => setPublishOpen(false)} />

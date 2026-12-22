@@ -808,7 +808,20 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
           style={indent(block)}
           viewBox="0 0 800 400"
           role="img"
+          tabIndex={0}
+          data-testid="wb-preview"
           aria-label={"Whiteboard, " + block.elements.length + " elements"}
+          onDoubleClick={onEdit}
+          onKeyDown={
+            onEdit
+              ? (e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onEdit();
+                  }
+                }
+              : undefined
+          }
         >
           {block.elements
             .filter((e) => e.kind === "connector")

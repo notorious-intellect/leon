@@ -664,6 +664,48 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator("main#editor svg.wb").first()).toBeVisible();
   });
 
+  // 14c. SCR-23 — the whiteboard editor window: dblclick opens, drag/text
+  // edits persist through undo-redo, Esc closes, keyboard path reopens.
+  await step("whiteboard editor window opens and edits persist", async () => {
+    const wb = page.locator("svg.wb").first();
+    await wb.dblclick();
+    const editor = page.locator('[data-testid="wb-editor"]');
+    await expect(editor).toBeVisible();
+    // select a note/shape element (not the connector line) and drag it
+    const el = page.locator('[data-testid^="wb-el-"]:not(.wb-link)').first();
+    await el.click();
+    await expect(el).toHaveClass(/wb-sel/);
+    const before = await el.boundingBox();
+    if (!before) throw new Error("whiteboard element has no bounding box");
+    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(before.x + before.width / 2 + 60, before.y + before.height / 2 + 40, { steps: 4 });
+    await page.mouse.up();
+    const after = await el.boundingBox();
+    if (!after) throw new Error("whiteboard element lost its bounding box");
+    if (Math.abs(after.x - before.x) < 30) throw new Error("drag did not move the element");
+    // double-click edits the text; Enter commits
+    await el.dblclick();
+    const ta = page.locator('[data-testid="wb-text"]');
+    await expect(ta).toBeVisible();
+    await ta.fill("edited note");
+    await ta.press("Enter");
+    await expect(ta).toHaveCount(0);
+    // undo then redo restores the commit
+    await page.locator('[data-testid="wb-undo"]').click();
+    await page.locator('[data-testid="wb-redo"]').click();
+    // Esc closes; the block preview reflects the committed edit
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
+    await expect(page.locator("svg.wb").first()).toContainText("edited note");
+    // keyboard path: focus the preview, Enter reopens, ⌘W closes
+    await wb.focus();
+    await page.keyboard.press("Enter");
+    await expect(editor).toBeVisible();
+    await page.keyboard.press("Meta+w");
+    await expect(editor).toHaveCount(0);
+  });
+
   // 15. Drag-reorder editing feature (P18 value inside a journey).
   await step("drag reorder moves block rows", async () => {
     const b0 = page.locator('[data-testid="block-0"]');

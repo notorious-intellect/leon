@@ -1220,3 +1220,81 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* --- SCR-23 — whiteboard editor window ------------------------------------ */
+/* In-app overlay: same window on web and Tauri. Overrides .modal-scrim/.modal
+   geometry for a large canvas surface; house buttons come via .modal button. */
+.wb-scrim { align-items: center; padding-top: 0; }
+.modal.wb-editor {
+  width: min(1100px, 94vw); height: 80vh; max-height: 80vh;
+  padding: 0; overflow: hidden; gap: 0;
+}
+.wb-titlebar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--side);
+}
+.wb-title { font-family: var(--disp); font-size: 14px; text-shadow: var(--press); }
+.wb-count { margin-right: auto; font-size: 12px; color: var(--meta); }
+.wb-error {
+  padding: 6px 12px; font-size: 12.5px; color: var(--accent);
+  background: var(--callout); border-bottom: 1px solid var(--line);
+}
+.wb-stage { position: relative; flex: 1; min-height: 0; }
+.wb-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  background: var(--paper); touch-action: none;
+}
+.wb-dot { fill: var(--line); }
+.wb-canvas .wb-note rect { fill: #f3e3ae; stroke: #caa53d; stroke-width: 1.5; }
+.wb-canvas .wb-shape rect { fill: var(--lift); stroke: var(--accent); stroke-width: 1.5; }
+.wb-canvas text { fill: #211a10; font-size: 15px; font-family: var(--body); }
+.wb-canvas .wb-shape text { fill: var(--ink); }
+.wb-canvas .wb-link { stroke: var(--accent); stroke-width: 2; cursor: pointer; }
+.wb-canvas .wb-link.wb-sel { stroke-width: 3; }
+.wb-canvas .wb-sel rect { stroke-width: 3; }
+/* Selection feedback — one small pop on the app's spring curve (Emil: the
+   motion language stays single; the global reduced-motion rule above cuts it). */
+.wb-canvas .wb-sel { animation: wb-sel-in 140ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes wb-sel-in { from { opacity: .35; } to { opacity: 1; } }
+.wb-canvas .wb-dragging { cursor: grabbing; }
+.wb-canvas .wb-resize { fill: var(--accent); cursor: nwse-resize; }
+.wb-canvas textarea {
+  width: 100%; height: 100%; border: 0; resize: none; padding: 8px 12px;
+  background: transparent; color: #211a10; font: 14px/1.4 var(--body); outline: none;
+}
+/* Floating tool strip — top centre, craft-style pill. */
+.wb-toolbar {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 6px; z-index: 2;
+  padding: 6px 10px; background: var(--side); border: 1px solid var(--line);
+  border-radius: 999px; box-shadow: 0 8px 28px rgba(0, 0, 0, .45);
+}
+.wb-toolbar button {
+  border: 1px solid var(--line); background: transparent; border-radius: 999px;
+  padding: 4px 10px; cursor: pointer; font: inherit; font-size: 12.5px; color: var(--ink);
+}
+.wb-toolbar button:hover:not(:disabled) { border-color: var(--accent); }
+.wb-toolbar button:disabled { opacity: .4; cursor: default; }
+.wb-sep { width: 1px; height: 18px; background: var(--line); }
+.wb-zoom {
+  min-width: 44px; text-align: center; font-size: 12px;
+  color: var(--meta); font-variant-numeric: tabular-nums;
+}
+.wb-help-wrap {
+  position: absolute; right: 14px; bottom: 14px;
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-end; z-index: 2;
+}
+.wb-help-btn { width: 34px; height: 34px; border-radius: 50%; padding: 0; }
+.wb-help {
+  max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5;
+  background: var(--side); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .45); color: var(--ink);
+}
+.wb-help strong { display: block; margin-bottom: 4px; font-family: var(--disp); }
+.wb-help p { margin: 0; color: var(--meta); }
+.wb-empty {
+  position: absolute; inset: 0; display: grid; place-content: center; gap: 12px;
+  text-align: center; color: var(--meta); pointer-events: none;
+}
+.wb-empty p { margin: 0; font-size: 15px; }
+.wb-empty button { pointer-events: auto; justify-self: center; }
