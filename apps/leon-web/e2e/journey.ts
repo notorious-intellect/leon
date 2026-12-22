@@ -365,6 +365,27 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(view).toHaveCount(0);
   });
 
+  // SCR-11 — full-canvas Reminders list: date groups + inline composer.
+  await step("reminders view composes inline and groups by date", async () => {
+    await page.locator('[data-testid="reminders-open"]').click();
+    const view = page.locator('[data-testid="rem-view"]');
+    await expect(view).toBeVisible();
+    // The snapshot carries no reminders — the empty state stands in.
+    await expect(page.locator('[data-testid="rem-empty"]')).toBeVisible();
+    // Inline composer (no modal): a new reminder lands under Today's group
+    // with its clock glyph and time badge.
+    await page.locator('[data-testid="rem-compose-text"]').fill("Water the plants");
+    await page.locator('[data-testid="rem-compose-time"]').fill("09:30");
+    await page.locator('[data-testid="rem-compose-add"]').click();
+    await expect(page.locator('[data-testid="rem-empty"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid^="rem-row-"]')).toHaveCount(1);
+    await expect(page.locator('[data-testid^="rem-time-"]').first()).toHaveText("09:30");
+    await expect(page.locator('[data-testid^="rem-group-"]').first()).toContainText("Today");
+    // × closes the view; the sidebar Reminders section stays (it is the nav row).
+    await page.locator('[data-testid="rem-close"]').click();
+    await expect(view).toHaveCount(0);
+  });
+
   // BEH-06 — matched-geometry nav transition: the editor springs in from the
   // row that opened it (data-nav="enter" for the flight, then cleared).
   // Click path + keyboard path; the original doc is reopened after.

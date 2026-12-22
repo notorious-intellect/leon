@@ -27,6 +27,7 @@ import dailyJson from "../../../packages/leon-core/tests/fixtures/vault/document
 import plainJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-plain-0003.json";
 import { BlockView } from "./BlockView.tsx";
 import { TasksView } from "./TasksView.tsx";
+import { RemindersView } from "./RemindersView.tsx";
 import { WhiteboardEditor } from "./WhiteboardEditor.tsx";
 import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
@@ -108,10 +109,7 @@ export interface LeonTask {
   taskInfo?: { state?: string; date?: string };
   location?: { type?: string; title?: string; documentId?: string };
 }
-interface LeonReminder {
-  id: string; title?: string; text?: string; due?: string;
-  location?: { documentId?: string; title?: string };
-}
+export interface LeonReminder { id: string; title?: string; text?: string; due?: string; location?: { documentId?: string; title?: string }; }
 interface LeonSnapshot {
   fetchedAt?: string;
   folders?: LeonFolder[];
@@ -416,6 +414,8 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   // SCR-18 — the full-canvas Tasks view (sidebar ⤢ button or ⌥⌘4).
   const [tasksView, setTasksView] = useState(false);
+  // SCR-11 — the full-canvas Reminders view (sidebar ⤢ button or ⌥⌘5).
+  const [remindersView, setRemindersView] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [drawingOpen, setDrawingOpen] = useState(false);
   const [drawingIdx, setDrawingIdx] = useState<number | null>(null);
@@ -584,14 +584,17 @@ export function App() {
       }
       if (e.key === "\\") { e.preventDefault(); setSlash(true); return; } // idea: \ opens the insert menu anywhere
       // SCR-18 — ⌥⌘4 toggles the Tasks view; alt+4 types "⁄" on US layouts,
-      // so both keys count as the shortcut.
-      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "4" || e.key === "⁄")) { e.preventDefault(); setTasksView((v) => !v); return; }
+      // so both keys count as the shortcut. Opening either full-canvas view
+      // closes the other — one surface at a time.
+      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "4" || e.key === "⁄")) { e.preventDefault(); setTasksView((v) => !v); setRemindersView(false); return; }
+      // SCR-11 — ⌥⌘5 toggles the Reminders view; alt+5 types "%" on US layouts.
+      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "5" || e.key === "%")) { e.preventDefault(); setRemindersView((v) => !v); setTasksView(false); return; }
       if (inField) return;
       if (e.key === "/") { e.preventDefault(); setSlash(true); }
       else if (e.key === "Escape") {
         setSlash(false); setEditing(null); setSel([]); setFindOpen(false); setQuickOpen(false);
         setSettingsOpen(false); setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false);
-        setAssistantOpen(false); setPresent(false); setTasksView(false);
+        setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -636,6 +639,7 @@ export function App() {
     stressPending.current = false;
     setCollectionSel(null);
     setTasksView(false); // SCR-18 — opening any doc exits the Tasks view
+    setRemindersView(false); // SCR-11 — opening any doc exits the Reminders view
     setStyleOverride(null);
     // A fresh document starts at the top — switching docs mid-scroll would
     // otherwise leave you mid-sheet in the new one (the journey caught this:
@@ -1130,8 +1134,18 @@ export function App() {
             </Section>
           )}
 
-          {leon.reminders.length > 0 && (
-            <Section id="reminders" label="Reminders" count={leon.reminders.length}>
+          <Section id="reminders" label="Reminders" count={leon.reminders.length} aside={
+            // SCR-11 — the section stays visible at count 0: idea's nav lists
+            // Reminders always, and the ⤢ button is the full-canvas entry.
+            <button
+              className="nav-add"
+              data-testid="reminders-open"
+              title="Open Reminders view (⌥⌘5)"
+              onClick={() => { setTasksView(false); setRemindersView(true); }}
+            >
+              ↗
+            </button>
+          }>
               {leon.reminders.map((r) => (
                 <button
                   key={r.id}
@@ -1146,7 +1160,6 @@ export function App() {
                 </button>
               ))}
             </Section>
-          )}
 
           {tagAgg.length > 0 && (
             <Section id="tags" label="Tags" count={tagAgg.length}>
@@ -1268,7 +1281,15 @@ export function App() {
           )}
         </AnimatePresence>
 
-        {tasksView ? (
+        {remindersView ? (
+          <main id="editor" data-testid="editor" className="rem-main">
+            <RemindersView
+              reminders={leon.reminders}
+              onOpenDoc={(id) => openDocById(id)}
+              onClose={() => setRemindersView(false)}
+            />
+          </main>
+        ) : tasksView ? (
           <main id="editor" data-testid="editor" className="tasks-main">
             <TasksView
               tasks={leon.tasks}
