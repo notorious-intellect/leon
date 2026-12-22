@@ -16,7 +16,16 @@ export const diamondPts = (b: { x: number; y: number; w: number; h: number }) =>
 
 /** Per-kind SVG body — one shape language for editor and preview. */
 export function elBody(e: WbElement): ReactNode {
-  const style = { fill: e.fill, stroke: e.stroke, strokeWidth: e.strokeWidth };
+  // CMP-53 — the properties panel writes the optional style fields; each is
+  // undefined until set, so untouched elements render exactly as before.
+  const style = {
+    fill: e.fill,
+    stroke: e.stroke,
+    strokeWidth: e.strokeWidth,
+    strokeDasharray: e.strokeStyle === "dashed" ? "10 6" : e.strokeStyle === "dotted" ? "2 5" : undefined,
+    strokeLinecap: e.strokeStyle === "dotted" ? ("round" as const) : undefined,
+    strokeLinejoin: e.edges === "round" ? ("round" as const) : e.edges === "sharp" ? ("miter" as const) : undefined,
+  };
   if (e.kind === "draw") {
     return (
       <polyline
@@ -52,11 +61,14 @@ export function elBody(e: WbElement): ReactNode {
     if (e.shape === "ellipse") {
       return <ellipse className="wb-shape-el" cx={e.x + e.w / 2} cy={e.y + e.h / 2} rx={e.w / 2} ry={e.h / 2} style={style} />;
     }
-    return <rect className="wb-shape-el" x={e.x} y={e.y} width={e.w} height={e.h} rx={4} style={style} />;
+    // CMP-53 edges: sharp squares the corners, round softens them; absent
+    // keeps leon's 4px default.
+    const rx = e.edges === "round" ? 10 : e.edges === "sharp" ? 0 : 4;
+    return <rect className="wb-shape-el" x={e.x} y={e.y} width={e.w} height={e.h} rx={rx} style={style} />;
   }
   return (
     <>
-      <rect className="wb-note-el" x={e.x} y={e.y} width={e.w} height={e.h} rx={8} style={style} />
+      <rect className="wb-note-el" x={e.x} y={e.y} width={e.w} height={e.h} rx={e.edges === "round" ? 12 : e.edges === "sharp" ? 2 : 8} style={style} />
       {e.text ? <text x={e.x + 12} y={e.y + 26}>{e.text}</text> : null}
     </>
   );

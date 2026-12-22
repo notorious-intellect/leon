@@ -51,6 +51,16 @@ const TOOL_KEYS: Record<string, Tool> = {
 const VW = 1200;
 const VH = 800;
 
+// CMP-53 — the properties panels' swatch and width sets (craft's
+// shape-actions panel vocabulary).
+const STROKES = ["#1e1e1e", "#e03131", "#2f9e44", "#1971c2", "#f08c00"];
+const FILLS = ["#ffc9c9", "#b2f2bb", "#a5d8ff", "#ffec99"];
+const WIDTHS: [string, number][] = [
+  ["thin", 1.5],
+  ["bold", 2.5],
+  ["xbold", 4],
+];
+
 type Drag = {
   ids: string[];
   mode: "move" | "resize";
@@ -250,6 +260,22 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     if (sel.length === 0) return;
     commit(els.map((e) => (sel.includes(e.id) && e.groupId !== undefined ? { ...e, groupId: undefined } : e)));
   };
+  // CMP-53 — the first selected element drives the panels' checked states
+  // and the inspector's geometry fields; every control patches the whole
+  // selection in one commit, so multi-select styling works like craft's.
+  const selFirst = els.find((e) => e.id === (sel[0] ?? ""));
+  const patchSel = (fn: (el: WbElement) => WbElement) =>
+    commit(els.map((e) => (sel.includes(e.id) ? fn(e) : e)));
+  const setGeom = (id: string, key: "x" | "y" | "w" | "h" | "rotation", n: number) => {
+    commit(els.map((e) => {
+      if (e.id !== id) return e;
+      if (key === "x") return { ...e, x: n };
+      if (key === "y") return { ...e, y: n };
+      if (key === "w") return { ...e, w: n };
+      if (key === "h") return { ...e, h: n };
+      return { ...e, rotation: n };
+    }));
+  };
 
   const zoomBy = (d: number) =>
     setZoom((z) => Math.min(2, Math.max(0.5, Math.round((z + d) * 100) / 100)));
@@ -259,6 +285,12 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
   // CMP-40 — canvas grid toggle (⌘'). Session state: the ::whiteboard:
   // directive carries elements only, so the grid choice is not persisted.
   const [grid, setGrid] = useState(true);
+  // CMP-53 — the grid step is a session-state number the inspector edits
+  // (same reasoning as the grid toggle: the directive carries elements only).
+  const [gridStep, setGridStep] = useState(24);
+  // CMP-53 — right inspector (⌥/) and the link editor inside the left panel.
+  const [inspector, setInspector] = useState(false);
+  const [linkAdding, setLinkAdding] = useState(false);
   const svgMarkup = (): string | null => {
     const svg = svgRef.current;
     if (!svg) return null;
@@ -597,6 +629,10 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
   const onKeyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   onKeyRef.current = (e: KeyboardEvent) => {
     const k = e.key.toLowerCase();
+    // CMP-53 — the inspector's inputs type digits and URLs; the tool keys
+    // and arrange shortcuts must not fire while a field has focus.
+    const tgt = e.target instanceof HTMLElement ? e.target : null;
+    if (tgt !== null && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.isContentEditable)) return;
     if (e.key === "Escape") { onClose(); return; }
     if ((e.metaKey || e.ctrlKey) && k === "w") { e.preventDefault(); onClose(); return; }
     if ((e.metaKey || e.ctrlKey) && k === "z" && !e.shiftKey) { e.preventDefault(); undo(); return; }
@@ -613,6 +649,13 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     if ((e.metaKey || e.ctrlKey) && (k === "]" || k === "[")) {
       e.preventDefault();
       reorderSel(e.altKey ? (k === "]" ? "front" : "back") : k === "]" ? "fwd" : "bwd");
+      return;
+    }
+    // CMP-53 — ⌥/ toggles the properties inspector (craft's context-menu
+    // Properties entry); it works with or without a selection.
+    if (e.altKey && !e.metaKey && !e.ctrlKey && e.key === "/") {
+      e.preventDefault();
+      setInspector((v) => !v);
       return;
     }
     if (!e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -699,7 +742,7 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                 onWheel={(e) => setPan((p) => ({ x: p.x - e.deltaX, y: p.y - e.deltaY }))}
               >
                 <defs>
-                  <pattern id="wb-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <pattern id="wb-dots" width={gridStep} height={gridStep} patternUnits="userSpaceOnUse">
                     <circle className="wb-dot" cx="2" cy="2" r="1.5" />
                   </pattern>
                   <marker
@@ -713,6 +756,16 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                   >
                     <path d="M 0 0 L 10 5 L 0 10 z" className="wb-arrowhead" />
                   </marker>
+                  {/* CMP-53 — hand-drawn sloppiness: turbulence displacement
+                      filters, one per level above architect (the crisp default). */}
+                  <filter id="wb-rough-1" x="-8%" y="-8%" width="116%" height="116%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves={2} seed={7} result="n1" />
+                    <feDisplacementMap in="SourceGraphic" in2="n1" scale={1.8} xChannelSelector="R" yChannelSelector="G" />
+                  </filter>
+                  <filter id="wb-rough-2" x="-8%" y="-8%" width="116%" height="116%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves={2} seed={13} result="n2" />
+                    <feDisplacementMap in="SourceGraphic" in2="n2" scale={3.6} xChannelSelector="R" yChannelSelector="G" />
+                  </filter>
                 </defs>
                 {grid ? <rect width={VW} height={VH} fill="url(#wb-dots)" /> : null}
                 <g transform={`translate(${pan.x} ${pan.y}) scale(${zoom})`}>
@@ -747,6 +800,11 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                         x2={bx}
                         y2={by}
                         markerEnd={e.arrow ? "url(#wb-arrowhead)" : undefined}
+                        stroke={e.stroke}
+                        strokeWidth={e.strokeWidth}
+                        strokeDasharray={e.strokeStyle === "dashed" ? "10 6" : e.strokeStyle === "dotted" ? "2 5" : undefined}
+                        opacity={e.opacity !== undefined ? e.opacity / 100 : undefined}
+                        filter={e.sloppiness === "artist" ? "url(#wb-rough-1)" : e.sloppiness === "cartoonist" ? "url(#wb-rough-2)" : undefined}
                       />
                     );
                   })}
@@ -776,8 +834,14 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                         }
                         onPointerDown={(ev) => onElDown(ev, e.id)}
                         onDoubleClick={editable ? () => setEditingId(e.id) : undefined}
+                        transform={e.rotation !== undefined && e.rotation !== 0 ? `rotate(${e.rotation} ${e.x + e.w / 2} ${e.y + e.h / 2})` : undefined}
+                        opacity={e.opacity !== undefined ? e.opacity / 100 : undefined}
+                        filter={e.sloppiness === "artist" ? "url(#wb-rough-1)" : e.sloppiness === "cartoonist" ? "url(#wb-rough-2)" : undefined}
                       >
                         {elBody(e)}
+                        {e.link !== undefined ? (
+                          <text className="wb-link-badge" x={e.x + e.w - 18} y={e.y - 6} fontSize={12} aria-hidden="true">🔗</text>
+                        ) : null}
                         {isSel && sel.length === 1 && e.kind !== "draw" ? (
                           <rect
                             className="wb-resize"
@@ -1045,7 +1109,291 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                   </button>
                 </div>
               </div>
-              <div className="wb-help-wrap">
+              {/* CMP-53 — left properties panel: styles the selection. Craft
+                docks it over the canvas edge; it appears with ≥1 selection
+                and every control patches the whole selection in one commit. */}
+            {sel.length > 0 ? (
+              <div className="wb-props" data-testid="wb-props" role="group" aria-label="Selected shape actions">
+                <div className="wb-pop-sep">Stroke</div>
+                <div className="wb-sw-row">
+                  {STROKES.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      className={"wb-swatch" + (selFirst?.stroke === c ? " on" : "")}
+                      style={{ background: c }}
+                      data-testid={"wb-stroke-" + c.slice(1)}
+                      aria-label={"Stroke " + c}
+                      title={"Stroke " + c}
+                      onClick={() => patchSel((el) => ({ ...el, stroke: c }))}
+                    />
+                  ))}
+                  <label className="wb-swatch-custom" title="Custom stroke colour">
+                    <input
+                      type="color"
+                      data-testid="wb-stroke-custom"
+                      aria-label="Custom stroke colour"
+                      defaultValue="#1e1e1e"
+                      onChange={(ev) => patchSel((el) => ({ ...el, stroke: ev.target.value }))}
+                    />
+                  </label>
+                </div>
+                <div className="wb-pop-sep">Background</div>
+                <div className="wb-sw-row">
+                  <button
+                    type="button"
+                    className={"wb-swatch wb-swatch-none" + (selFirst?.fill === undefined || selFirst?.fill === "none" ? " on" : "")}
+                    data-testid="wb-fill-none"
+                    aria-label="Transparent background"
+                    title="Transparent"
+                    onClick={() => patchSel((el) => ({ ...el, fill: "none" }))}
+                  />
+                  {FILLS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      className={"wb-swatch" + (selFirst?.fill === c ? " on" : "")}
+                      style={{ background: c }}
+                      data-testid={"wb-fill-" + c.slice(1)}
+                      aria-label={"Background " + c}
+                      title={"Background " + c}
+                      onClick={() => patchSel((el) => ({ ...el, fill: c }))}
+                    />
+                  ))}
+                  <label className="wb-swatch-custom" title="Custom background colour">
+                    <input
+                      type="color"
+                      data-testid="wb-fill-custom"
+                      aria-label="Custom background colour"
+                      defaultValue="#ffc9c9"
+                      onChange={(ev) => patchSel((el) => ({ ...el, fill: ev.target.value }))}
+                    />
+                  </label>
+                </div>
+                <div className="wb-pop-sep">Stroke width</div>
+                <div className="wb-mini-row">
+                  {WIDTHS.map(([lab, n]) => (
+                    <button
+                      key={lab}
+                      type="button"
+                      className={"wb-mini" + ((selFirst?.strokeWidth ?? 1.5) === n ? " on" : "")}
+                      data-testid={"wb-w-" + lab}
+                      aria-label={"Stroke " + lab}
+                      onClick={() => patchSel((el) => ({ ...el, strokeWidth: n }))}
+                    >
+                      {lab === "xbold" ? "Extra bold" : lab.charAt(0).toUpperCase() + lab.slice(1)}
+                    </button>
+                  ))}
+                </div>
+                <div className="wb-pop-sep">Stroke style</div>
+                <div className="wb-mini-row">
+                  {(["solid", "dashed", "dotted"] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className={"wb-mini" + ((selFirst?.strokeStyle ?? "solid") === s ? " on" : "")}
+                      data-testid={"wb-style-" + s}
+                      aria-label={"Stroke " + s}
+                      onClick={() => patchSel((el) => ({ ...el, strokeStyle: s }))}
+                    >
+                      {s.charAt(0).toUpperCase() + s.slice(1)}
+                    </button>
+                  ))}
+                </div>
+                <div className="wb-pop-sep">Sloppiness</div>
+                <div className="wb-mini-row">
+                  {(["architect", "artist", "cartoonist"] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className={"wb-mini" + ((selFirst?.sloppiness ?? "architect") === s ? " on" : "")}
+                      data-testid={"wb-sloppy-" + s}
+                      aria-label={s}
+                      onClick={() => patchSel((el) => ({ ...el, sloppiness: s }))}
+                    >
+                      {s.charAt(0).toUpperCase() + s.slice(1)}
+                    </button>
+                  ))}
+                </div>
+                <div className="wb-pop-sep">Edges</div>
+                <div className="wb-mini-row">
+                  {(["sharp", "round"] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className={"wb-mini" + ((selFirst?.edges ?? "sharp") === s ? " on" : "")}
+                      data-testid={"wb-edges-" + s}
+                      aria-label={s + " edges"}
+                      onClick={() => patchSel((el) => ({ ...el, edges: s }))}
+                    >
+                      {s.charAt(0).toUpperCase() + s.slice(1)}
+                    </button>
+                  ))}
+                </div>
+                <div className="wb-pop-sep">Opacity</div>
+                <input
+                  type="range"
+                  className="wb-range"
+                  data-testid="wb-opacity"
+                  min={0}
+                  max={100}
+                  value={selFirst?.opacity ?? 100}
+                  aria-label="Opacity"
+                  onChange={(ev) => patchSel((el) => ({ ...el, opacity: Number(ev.target.value) }))}
+                />
+                <div className="wb-pop-sep">Layers</div>
+                <div className="wb-act-row">
+                  {(
+                    [
+                      { tid: "wb-pp-front", label: "Bring to front", sc: "⌘⌥]", fn: "front" },
+                      { tid: "wb-pp-fwd", label: "Bring forward", sc: "⌘]", fn: "fwd" },
+                      { tid: "wb-pp-bwd", label: "Send backward", sc: "⌘[", fn: "bwd" },
+                      { tid: "wb-pp-back", label: "Send to back", sc: "⌘⌥[", fn: "back" },
+                    ] as const
+                  ).map((a) => (
+                    <button
+                      key={a.tid}
+                      type="button"
+                      className="wb-mini"
+                      data-testid={a.tid}
+                      aria-label={a.label + " " + a.sc}
+                      title={a.label + " " + a.sc}
+                      onClick={() => reorderSel(a.fn)}
+                    >
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="wb-pop-sep">Actions</div>
+                <div className="wb-act-row">
+                  <button type="button" className="wb-mini" data-testid="wb-pp-dup" aria-label="Duplicate selection" onClick={dupSel}>
+                    ⧉ Duplicate
+                  </button>
+                  <button type="button" className="wb-mini" data-testid="wb-pp-del" aria-label="Delete selection" onClick={delSel}>
+                    ⌫ Delete
+                  </button>
+                  {selFirst?.link !== undefined ? (
+                    <span className="wb-link-row" data-testid="wb-link-row">
+                      🔗 {selFirst.link}
+                      <button type="button" className="wb-mini" data-testid="wb-pp-unlink" aria-label="Remove link" onClick={() => patchSel((el) => ({ ...el, link: undefined }))}>
+                        ✕
+                      </button>
+                    </span>
+                  ) : linkAdding ? (
+                    <input
+                      className="wb-link-input"
+                      data-testid="wb-link-input"
+                      placeholder="https://…"
+                      aria-label="Link URL"
+                      autoFocus
+                      onKeyDown={(ev) => {
+                        ev.stopPropagation();
+                        if (ev.key === "Enter") {
+                          const v = ev.currentTarget.value.trim();
+                          patchSel((el) => (v === "" ? { ...el, link: undefined } : { ...el, link: v }));
+                          setLinkAdding(false);
+                        } else if (ev.key === "Escape") {
+                          setLinkAdding(false);
+                        }
+                      }}
+                      onBlur={(ev) => {
+                        const v = ev.currentTarget.value.trim();
+                        if (v !== "") patchSel((el) => ({ ...el, link: v }));
+                        setLinkAdding(false);
+                      }}
+                    />
+                  ) : (
+                    <button type="button" className="wb-mini" data-testid="wb-pp-link" aria-label="Add link" onClick={() => setLinkAdding(true)}>
+                      🔗 Add link
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : null}
+            {inspector ? (
+              <div className="wb-inspector" data-testid="wb-inspector" role="group" aria-label="Canvas and shape properties">
+                <div className="wb-insp-head">
+                  <strong>Properties</strong>
+                  <button type="button" className="wb-insp-close" data-testid="wb-insp-close" aria-label="Close properties" onClick={() => setInspector(false)}>
+                    ✕
+                  </button>
+                </div>
+                <div className="wb-pop-sep">Scene</div>
+                <div className="wb-insp-row">
+                  Elements <span data-testid="wb-scene-count">{els.length}</span>
+                </div>
+                <div className="wb-insp-row">
+                  Canvas <span data-testid="wb-scene-w">{VW} × {VH}</span>
+                </div>
+                {grid ? (
+                  <>
+                    <div className="wb-pop-sep">Canvas</div>
+                    <label className="wb-insp-row">
+                      Grid step
+                      <input
+                        type="number"
+                        className="wb-num"
+                        data-testid="wb-grid-step"
+                        min={8}
+                        max={96}
+                        step={4}
+                        value={gridStep}
+                        aria-label="Grid step"
+                        onChange={(ev) => {
+                          const n = Number(ev.target.value);
+                          if (Number.isFinite(n)) setGridStep(Math.max(8, Math.min(96, n)));
+                        }}
+                      />
+                    </label>
+                  </>
+                ) : null}
+                {selFirst !== undefined && selFirst.kind !== "connector" && sel.length === 1 ? (
+                  <>
+                    <div className="wb-pop-sep">Shape · {selFirst.kind}</div>
+                    {(
+                      [
+                        ["X", "x", "wb-px"],
+                        ["Y", "y", "wb-py"],
+                        ["W", "w", "wb-pw"],
+                        ["H", "h", "wb-ph"],
+                      ] as const
+                    ).map(([lab, key, tid]) => (
+                      <label key={tid} className="wb-insp-row">
+                        {lab}
+                        <input
+                          type="number"
+                          className="wb-num"
+                          data-testid={tid}
+                          value={Math.round(selFirst[key])}
+                          aria-label={lab}
+                          onChange={(ev) => {
+                            const n = Number(ev.target.value);
+                            if (Number.isFinite(n)) setGeom(selFirst.id, key, n);
+                          }}
+                        />
+                      </label>
+                    ))}
+                    <label className="wb-insp-row">
+                      ∠
+                      <input
+                        type="number"
+                        className="wb-num"
+                        data-testid="wb-prot"
+                        value={Math.round(selFirst.rotation ?? 0)}
+                        min={-180}
+                        max={180}
+                        aria-label="Rotation"
+                        onChange={(ev) => {
+                          const n = Number(ev.target.value);
+                          if (Number.isFinite(n)) setGeom(selFirst.id, "rotation", n);
+                        }}
+                      />
+                    </label>
+                  </>
+                ) : null}
+              </div>
+            ) : null}
+            <div className="wb-help-wrap">
                 {help ? (
                   <div className="wb-help" data-testid="wb-help" role="note">
                     <strong>Whiteboard help</strong>
@@ -1053,8 +1401,8 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                       Pick a tool (keys 1–0, H) and draw: drag shapes and arrows,
                       freehand with Draw, click for Text and Image. Hand pans,
                       lasso multi-selects, the eraser deletes. Double-click edits
-                      text, arrows nudge, ⌘Z undoes. Esc or ⌘W closes — every
-                      edit is saved to the block.
+                      text, arrows nudge, ⌘Z undoes. ⌥/ opens the properties
+                      panels. Esc or ⌘W closes — every edit is saved to the block.
                     </p>
                   </div>
                 ) : null}

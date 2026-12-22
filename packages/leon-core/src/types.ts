@@ -159,7 +159,16 @@ export interface WbElement {
   fill?: string;
   stroke?: string;
   strokeWidth?: number;
-  groupId?: string; // BEH-05 — elements sharing a groupId move as one unit
+  groupId?: string;
+  // CMP-53 — properties-panel fields (craft's shape-actions panel): opacity
+  // 0–100, stroke style, rotation degrees, hand-drawn sloppiness, corner
+  // treatment and a link URL. All optional; absent = the CSS defaults.
+  opacity?: number;
+  strokeStyle?: string;
+  rotation?: number;
+  sloppiness?: string;
+  edges?: string;
+  link?: string; // BEH-05 — elements sharing a groupId move as one unit
 }
 
 export interface WhiteboardBlock extends BaseBlock {

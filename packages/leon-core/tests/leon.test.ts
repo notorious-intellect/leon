@@ -317,6 +317,34 @@ describe("whiteboard element normaliser (CMP-51 fields)", () => {
     expect(outEls.map((e) => e.groupId)).toEqual(["grp1", "grp1"]);
   });
 
+  test("CMP-53: properties-panel fields survive normalisation and the round-trip", () => {
+    const w: LeonBlockJson[] = [
+      {
+        id: "wbp",
+        type: "whiteboard",
+        elements: [
+          { id: "p1", kind: "shape", shape: "rect", x: 0, y: 0, w: 10, h: 10, opacity: 42, strokeStyle: "dashed", rotation: 12, sloppiness: "artist", edges: "round", link: "https://example.com" },
+        ],
+      },
+    ];
+    const els = elsOf(importLeonBlocks(w));
+    expect(els[0]?.opacity).toBe(42);
+    expect(els[0]?.strokeStyle).toBe("dashed");
+    expect(els[0]?.rotation).toBe(12);
+    expect(els[0]?.sloppiness).toBe("artist");
+    expect(els[0]?.edges).toBe("round");
+    expect(els[0]?.link).toBe("https://example.com");
+    // toLeonBlocks serialises elements wholesale — every field survives too.
+    const out = toLeonBlocks(importLeonBlocks(w));
+    const outEls = (out[0] as { elements: WbElement[] }).elements;
+    expect(outEls[0]?.opacity).toBe(42);
+    expect(outEls[0]?.strokeStyle).toBe("dashed");
+    expect(outEls[0]?.rotation).toBe(12);
+    expect(outEls[0]?.sloppiness).toBe("artist");
+    expect(outEls[0]?.edges).toBe("round");
+    expect(outEls[0]?.link).toBe("https://example.com");
+  });
+
   test("unknown kinds degrade to notes, unknown shapes drop", () => {
     const els = elsOf(blocks);
     expect(els[6]?.kind).toBe("note");

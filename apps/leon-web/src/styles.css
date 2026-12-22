@@ -1362,6 +1362,77 @@ kbd {
 
 /* Bottom-left canvas actions (zoom · undo/redo · delete) — Excalidraw's
    placement; the pill chrome matches the tool strip. */
+/* CMP-53 — properties panels: the left shape-actions panel docks over the
+   canvas edge and the right inspector toggles with ⌥/. Panels slide in on
+   mount (transform + opacity only — the app's one motion language, the
+   literal cubic-bezier per the motion-token rule); reduced motion disables. */
+.wb-props {
+  position: absolute; left: 10px; top: 10px; z-index: 6;
+  width: 172px; max-height: calc(100% - 20px); overflow-y: auto;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 4px 4px 8px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.14);
+  animation: wb-panel-in-l 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wb-inspector {
+  position: absolute; right: 10px; top: 10px; z-index: 6;
+  width: 196px; max-height: calc(100% - 20px); overflow-y: auto;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 4px 4px 8px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.14);
+  animation: wb-panel-in-r 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes wb-panel-in-l { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes wb-panel-in-r { from { opacity: 0; transform: translateX(10px); } }
+.wb-sw-row { display: flex; flex-wrap: wrap; gap: 5px; padding: 4px 6px 8px; }
+.wb-swatch {
+  width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--line);
+  cursor: pointer; padding: 0; background: var(--paper);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wb-swatch:hover { transform: scale(1.12); }
+.wb-swatch.on { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wb-swatch-none { background: repeating-conic-gradient(var(--line) 0% 25%, transparent 0% 50%) 50% / 8px 8px; }
+.wb-swatch-custom input[type="color"] {
+  width: 20px; height: 20px; padding: 0; border: 1px solid var(--line);
+  border-radius: 6px; background: none; cursor: pointer;
+}
+.wb-mini-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 6px 8px; }
+.wb-mini {
+  font-size: 10.5px; line-height: 1.2; padding: 3px 7px; border-radius: 6px;
+  border: 1px solid var(--line); background: none; color: var(--foreground);
+  cursor: pointer;
+  transition: background 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wb-mini:hover { border-color: var(--accent); }
+.wb-mini.on { background: var(--accent); border-color: var(--accent); color: #211a10; }
+.wb-range { display: block; width: calc(100% - 12px); margin: 4px 6px 8px; accent-color: var(--accent); }
+.wb-act-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 6px 8px; }
+.wb-link-row {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px;
+  color: var(--meta); max-width: 100%; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.wb-link-input {
+  flex: 1; min-width: 0; font-size: 11px; padding: 3px 6px;
+  border: 1px solid var(--line); border-radius: 6px;
+  background: var(--paper); color: var(--foreground);
+}
+.wb-insp-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 2px; font-size: 12px; }
+.wb-insp-head strong { font-weight: 600; }
+.wb-insp-close { border: none; background: none; cursor: pointer; font-size: 12px; color: var(--meta); }
+.wb-insp-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--meta); padding: 3px 6px;
+}
+.wb-num {
+  width: 60px; font-size: 11px; padding: 2px 4px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--paper); color: var(--foreground);
+}
+.wb-link-badge { fill: var(--meta); }
+@media (prefers-reduced-motion: reduce) {
+  .wb-props, .wb-inspector { animation: none; }
+  .wb-swatch, .wb-mini { transition: none; }
+}
+
 .wb-canvas-actions {
   position: absolute; left: 14px; bottom: 14px; z-index: 2;
   display: flex; align-items: center; gap: 5px;

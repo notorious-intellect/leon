@@ -187,6 +187,19 @@ function importLeonBlock(c: LeonBlockJson): Block {
         if (sw !== undefined) b.strokeWidth = sw;
         const gid = asString(o.groupId);
         if (gid) b.groupId = gid;
+        // CMP-53 — the properties-panel fields ride the same whitelist.
+        const op = asNumber(o.opacity);
+        if (op !== undefined) b.opacity = op;
+        const ro = asNumber(o.rotation);
+        if (ro !== undefined) b.rotation = ro;
+        const ss = asString(o.strokeStyle);
+        if (ss) b.strokeStyle = ss;
+        const sl = asString(o.sloppiness);
+        if (sl) b.sloppiness = sl;
+        const ed = asString(o.edges);
+        if (ed) b.edges = ed;
+        const lk = asString(o.link);
+        if (lk) b.link = lk;
         return b;
       });
       const b: WhiteboardBlock = { id, type: "whiteboard", elements: els };

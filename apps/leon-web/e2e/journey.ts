@@ -889,6 +889,48 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(editor).toHaveCount(0);
   });
 
+  // 14h. CMP-53: the properties panels — the left panel styles the selection
+  // (swatches, width, opacity, layers, actions) and the ⌥/ inspector reports
+  // the scene and closes with its ✕.
+  await step("properties panels style the selection and inspect the scene", async () => {
+    await page.keyboard.press("/");
+    await expect(page.getByTestId("slash-menu")).toBeVisible();
+    await page.getByTestId("slash-whiteboard").click();
+    await page.getByTestId("wb-preview-empty").first().dblclick();
+    const editor = page.locator('[data-testid="wb-editor"]');
+    await expect(editor).toBeVisible();
+    await page.getByTestId("wb-empty-add").click();
+    const note = page.locator('[data-testid^="wb-el-"]').first();
+    await note.click();
+    // The panel appears with a selection and hides without one.
+    await expect(page.getByTestId("wb-props")).toBeVisible();
+    await page.locator('[data-testid="wb-canvas"] rect[fill="url(#wb-dots)"]').click();
+    await expect(page.getByTestId("wb-props")).toHaveCount(0);
+    await note.click();
+    // Swatches, width and opacity land on the element's markup.
+    await page.getByTestId("wb-stroke-e03131").click();
+    await page.getByTestId("wb-w-bold").click();
+    await page.getByTestId("wb-opacity").fill("50");
+    const markup = ((await note.evaluate((el) => el.outerHTML)) ?? "").replace(/\s+/g, "");
+    // The CSSOM serialises colours as rgb() and spaces after colons —
+    // compare on the whitespace-stripped serialisation.
+    expect(markup).toContain("stroke:rgb(224,49,49)");
+    expect(markup).toContain("stroke-width:2.5");
+    expect(await note.getAttribute("opacity")).toBe("0.5");
+    // Layers row permutes wire order; duplicate adds one.
+    await page.getByTestId("wb-pp-front").click();
+    await page.getByTestId("wb-pp-dup").click();
+    expect(await page.locator('[data-testid^="wb-el-"]').count()).toBe(2);
+    // The inspector opens with ⌥/, reports the scene and closes with its ✕.
+    await page.keyboard.press("Alt+/");
+    await expect(page.getByTestId("wb-inspector")).toBeVisible();
+    await expect(page.getByTestId("wb-scene-count")).toHaveText("2");
+    await page.getByTestId("wb-insp-close").click();
+    await expect(page.getByTestId("wb-inspector")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
+  });
+
   // 15. Drag-reorder editing feature (P18 value inside a journey).
   await step("drag reorder moves block rows", async () => {
     const b0 = page.locator('[data-testid="block-0"]');
