@@ -611,6 +611,67 @@ textarea::placeholder, input::placeholder {
   position: absolute; top: 2px; right: 2px; width: 6px; height: 6px;
   border-radius: 50%; background: var(--accent);
 }
+
+/* --- CMP-52 — notification centre (bell popover) -----------------------------
+   The tab-strip bell opens a "Notifications" popover anchored to the right
+   zone: segmented Activity / Reminders tabs, placeholder rows, centred empty
+   copy and one accent pill action per tab. Entry is a 160 ms opacity +
+   translateY(-4px) rise on the literal house curve; reduced motion swaps the
+   animation and every transition out. */
+.tabbar-right { position: relative; }
+.notif-pop {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 35;
+  width: 320px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  background: var(--lift); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+  animation: notif-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes notif-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.notif-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.notif-head strong { font-family: var(--app); font-size: 12px; letter-spacing: .04em; color: var(--ink); }
+.notif-head-btns { display: flex; gap: 2px; }
+.notif-hbtn {
+  border: none; background: none; color: var(--meta); font-size: 12px; line-height: 1;
+  padding: 3px 5px; border-radius: 6px; cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+.notif-hbtn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+.notif-seg {
+  display: flex; gap: 2px; padding: 2px; border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.notif-tab {
+  flex: 1; border: none; background: none; color: var(--meta); font-family: var(--app);
+  font-size: 11px; padding: 5px 8px; border-radius: 6px; cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+.notif-tab.on { background: var(--accent); color: var(--chk); }
+.notif-body { display: flex; flex-direction: column; gap: 8px; }
+.notif-skel { height: 30px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.notif-empty { margin: 2px 0; text-align: center; color: var(--meta); font-size: 12px; line-height: 1.55; }
+.notif-pill {
+  align-self: center; border: none; border-radius: 999px; padding: 6px 14px;
+  background: var(--accent); color: var(--chk); font-family: var(--app); font-size: 11px;
+  cursor: pointer; transition: filter 140ms var(--ease), transform 140ms var(--ease);
+}
+.notif-pill:hover { filter: brightness(1.07); }
+.notif-pill:active { transform: scale(.97); }
+.notif-link {
+  align-self: center; border: none; background: none; color: var(--accent);
+  font-family: var(--app); font-size: 11px; text-decoration: underline; cursor: pointer;
+}
+.notif-foot { border-top: 1px solid var(--line); padding-top: 8px; }
+.notif-mute {
+  width: 100%; text-align: left; border: none; background: none; color: var(--meta);
+  font-family: var(--app); font-size: 11px; padding: 5px 6px; border-radius: 6px; cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+.notif-mute:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  .notif-pop { animation: none; }
+  .notif-hbtn, .notif-tab, .notif-pill, .notif-mute { transition: none; }
+}
+
 .tabstrip {
   display: flex; gap: 4px; overflow-x: auto; flex: 1; min-width: 0;
   padding: 0 6px;

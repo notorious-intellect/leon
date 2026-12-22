@@ -1557,6 +1557,9 @@ export function App() {
           onToggleMute={() => setMuted((v) => !v)}
           infoOpen={infoOpen}
           onToggleInfo={() => setInfoOpen((v) => !v)}
+          onNewTab={openNextTab}
+          onCreateReminder={() => { setRemindersView(true); setTasksView(false); setSettingsView(false); setTemplatesOpen(false); setCalendarOpen(false); }}
+          onLearnReminders={() => { setSettingsView(true); setTasksView(false); setRemindersView(false); setTemplatesOpen(false); setCalendarOpen(false); }}
         />
         <div className="doc-toolbar">
           <button

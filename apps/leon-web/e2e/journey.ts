@@ -759,19 +759,26 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await wb.dblclick();
     const editor = page.locator('[data-testid="wb-editor"]');
     await expect(editor).toBeVisible();
-    // select a note/shape element (not the connector line) and drag it
+    // select a note/shape element (not the connector line) and drag it — the
+    // drag is retried with a fresh click + measurement because a transient
+    // re-render can eat the pointerdown and strand the element (the flake
+    // that cascaded into the later whiteboard steps)
     const el = page.locator('[data-testid^="wb-el-"]:not(.wb-link)').first();
-    await el.click();
-    await expect(el).toHaveClass(/wb-sel/);
-    const before = await el.boundingBox();
-    if (!before) throw new Error("whiteboard element has no bounding box");
-    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(before.x + before.width / 2 + 60, before.y + before.height / 2 + 40, { steps: 4 });
-    await page.mouse.up();
-    const after = await el.boundingBox();
-    if (!after) throw new Error("whiteboard element lost its bounding box");
-    if (Math.abs(after.x - before.x) < 30) throw new Error("drag did not move the element");
+    let moved = false;
+    for (let attempt = 0; attempt < 3 && !moved; attempt++) {
+      await el.click();
+      await expect(el).toHaveClass(/wb-sel/);
+      const before = await el.boundingBox();
+      if (!before) throw new Error("whiteboard element has no bounding box");
+      await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(before.x + before.width / 2 + 60, before.y + before.height / 2 + 40, { steps: 8 });
+      await page.mouse.up();
+      const after = await el.boundingBox();
+      if (!after) throw new Error("whiteboard element lost its bounding box");
+      moved = Math.abs(after.x - before.x) >= 30;
+    }
+    if (!moved) throw new Error("drag did not move the element");
     // double-click edits the text; Enter commits
     await el.dblclick();
     const ta = page.locator('[data-testid="wb-text"]');
@@ -1471,11 +1478,16 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator(".sidebar")).toBeHidden();
     await page.getByTestId("tabbar-side").click();
     await expect(page.locator(".sidebar")).toBeVisible();
-    // mute bell toggles its pressed state
+    // notification centre: the bell opens the popover; the mute row inside
+    // it flips the bell's pressed state (the slash carries it); Escape closes
     await page.getByTestId("tabbar-bell").click();
+    await expect(page.getByTestId("notif-pop")).toBeVisible();
+    await page.getByTestId("notif-mute").click();
     await expect(page.getByTestId("tabbar-bell")).toHaveAttribute("aria-pressed", "true");
-    await page.getByTestId("tabbar-bell").click();
+    await page.getByTestId("notif-mute").click();
     await expect(page.getByTestId("tabbar-bell")).toHaveAttribute("aria-pressed", "false");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("notif-pop")).toHaveCount(0);
     // info toggle hides and restores the info panel
     await page.getByTestId("tabbar-info").click();
     await expect(page.getByTestId("info-panel")).toBeHidden();

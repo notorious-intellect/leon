@@ -7,7 +7,7 @@
 // Sources: idea capture 2026-12-18 (right panel tab strip, Style tab
 // rows, info panel segments, toolbar pills) + docs.example.com.
 
-import { Fragment, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { drawingViewBox, recognizeShape, REGISTRY, menuLabel, type Block, type Doc, type DrawingBlock, type TextBlock } from "@leon/core";
 import { BACKDROPS, CARD_ASSETS, COVERS, DOC_COLORS, STYLES, TEXT_COLORS, WASHIS } from "./style-assets.ts";
@@ -19,7 +19,7 @@ export const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 // --- tab strip ---------------------------------------------------------------
 
-export function TabStrip({ tabs, active, onPick, onClose, showPills, sideOpen, onToggleSide, sideDot, onHome, muted, onToggleMute, infoOpen, onToggleInfo }: {
+export function TabStrip({ tabs, active, onPick, onClose, showPills, sideOpen, onToggleSide, sideDot, onHome, muted, onToggleMute, infoOpen, onToggleInfo, onNewTab, onCreateReminder, onLearnReminders }: {
   tabs: { id: string; title: string }[];
   active: string;
   onPick: (id: string) => void;
@@ -33,12 +33,19 @@ export function TabStrip({ tabs, active, onPick, onClose, showPills, sideOpen, o
   onToggleMute: () => void;
   infoOpen: boolean;
   onToggleInfo: () => void;
+  onNewTab: () => void;
+  onCreateReminder: () => void;
+  onLearnReminders: () => void;
 }) {
   // SCR-17 — macOS-style tab bar: window chrome flanks the document pills
   // (sidebar toggle + notification dot · Home · pills · mute bell · info
   // toggle). The ✕ rides hover on inactive pills and stays visible on the
   // active one; View ▸ Tab Bar (Settings ▸ Appearance) hides the pills,
   // the chrome remains.
+  // CMP-52 — the bell is the notification centre's trigger: it opens the
+  // popover; the slash carries the muted state (the mute row lives inside).
+  const [notifOpen, setNotifOpen] = useState(false);
+  const bellRef = useRef<HTMLButtonElement | null>(null);
   return (
     <div className="tabbar" data-testid="tab-bar">
       <div className="tabbar-side">
@@ -76,12 +83,16 @@ export function TabStrip({ tabs, active, onPick, onClose, showPills, sideOpen, o
         </div>
       )}
       <div className="tabbar-right">
+        <button className="tabbar-btn" data-testid="tabbar-plus" title="New tab" onClick={onNewTab}>
+          ＋
+        </button>
         <button
           className="tabbar-btn"
           data-testid="tabbar-bell"
-          title={muted ? "Unmute notifications" : "Mute notifications"}
+          ref={bellRef}
+          title={muted ? "Notification centre (muted)" : "Notification centre"}
           aria-pressed={muted}
-          onClick={onToggleMute}
+          onClick={() => setNotifOpen((v) => !v)}
         >
           {muted ? "🔕" : "🔔"}
         </button>
@@ -93,6 +104,125 @@ export function TabStrip({ tabs, active, onPick, onClose, showPills, sideOpen, o
           onClick={onToggleInfo}
         >
           ▥<span className="tabbar-chev" aria-hidden>▾</span>
+        </button>
+        {notifOpen && (
+          <NotifCentre
+            muted={muted}
+            onToggleMute={onToggleMute}
+            onCreateReminder={onCreateReminder}
+            onLearnReminders={onLearnReminders}
+            onClose={() => setNotifOpen(false)}
+            ignoreRef={bellRef}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+// --- notification centre (CMP-52) ----------------------------------------------
+// The tab-strip bell is the centre's trigger: it opens a "Notifications"
+// popover with Activity / Reminders segmented tabs, placeholder rows, centred
+// empty copy and one accent pill action per tab (idea capture 2026-12-21).
+// Leon is local-first — the activity feed has no transport yet, so the empty
+// state IS the honest state, and "Enable Push Notifications" is a device
+// preference flag. Mute moved inside: the bell's slash carries the state.
+export function NotifCentre({ muted, onToggleMute, onCreateReminder, onLearnReminders, onClose, ignoreRef }: {
+  muted: boolean;
+  onToggleMute: () => void;
+  onCreateReminder: () => void;
+  onLearnReminders: () => void;
+  onClose: () => void;
+  /** the bell button — a pointerdown on it must not close before its click toggles */
+  ignoreRef: { current: HTMLButtonElement | null };
+}) {
+  const [tab, setTab] = useState<"activity" | "reminders">("activity");
+  const [pushOn, setPushOn] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node | null;
+      if (t === null) return;
+      if (ref.current !== null && ref.current.contains(t)) return;
+      if (ignoreRef.current !== null && ignoreRef.current.contains(t)) return;
+      closeRef.current();
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeRef.current(); };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+  return (
+    <div className="notif-pop" data-testid="notif-pop" ref={ref} role="dialog" aria-label="Notifications">
+      <div className="notif-head">
+        <strong>Notifications</strong>
+        <span className="notif-head-btns">
+          <button className="notif-hbtn" data-testid="notif-add" title="New notification" aria-label="New notification">＋</button>
+          <button className="notif-hbtn" data-testid="notif-more" title="More options" aria-label="More options">…</button>
+          <button className="notif-hbtn" data-testid="notif-info" title="About notifications" aria-label="About notifications">ℹ</button>
+        </span>
+      </div>
+      <div className="notif-seg" role="tablist" aria-label="Notification sections">
+        <button
+          role="tab"
+          aria-selected={tab === "activity"}
+          className={"notif-tab" + (tab === "activity" ? " on" : "")}
+          data-testid="notif-tab-activity"
+          onClick={() => setTab("activity")}
+        >
+          Activity
+        </button>
+        <button
+          role="tab"
+          aria-selected={tab === "reminders"}
+          className={"notif-tab" + (tab === "reminders" ? " on" : "")}
+          data-testid="notif-tab-reminders"
+          onClick={() => setTab("reminders")}
+        >
+          Reminders
+        </button>
+      </div>
+      {tab === "activity" ? (
+        <div className="notif-body">
+          <div className="notif-skel" aria-hidden />
+          <div className="notif-skel" aria-hidden />
+          <div className="notif-skel" aria-hidden />
+          <p className="notif-empty" data-testid="notif-activity-empty">
+            No notifications yet — You&apos;ll be notified here when someone mentions you, writes a comment on your document or replies to your comments
+          </p>
+          <button className="notif-pill" data-testid="notif-push" onClick={() => setPushOn(true)}>
+            {pushOn ? "Push Notifications Enabled" : "Enable Push Notifications"}
+          </button>
+        </div>
+      ) : (
+        <div className="notif-body">
+          <div className="notif-skel" aria-hidden />
+          <div className="notif-skel" aria-hidden />
+          <p className="notif-empty" data-testid="notif-reminders-empty">
+            Create a reminder to never forget tasks or ideas
+          </p>
+          <button className="notif-pill" data-testid="notif-create" onClick={() => { onCreateReminder(); onClose(); }}>
+            Create Reminder
+          </button>
+          <button className="notif-link" data-testid="notif-learn" onClick={() => { onLearnReminders(); onClose(); }}>
+            Learn More About Reminders
+          </button>
+        </div>
+      )}
+      <div className="notif-foot">
+        <button
+          className="notif-mute"
+          data-testid="notif-mute"
+          aria-pressed={muted}
+          title={muted ? "Unmute notifications" : "Mute notifications"}
+          onClick={onToggleMute}
+        >
+          {muted ? "🔕 Notifications muted" : "🔔 Notifications on"}
         </button>
       </div>
     </div>
