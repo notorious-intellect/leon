@@ -1,7 +1,0 @@
-/Users/tim/Repos/leon/apps/leon-desktop/src-tauri/target/debug/build/objc2-uniform-type-identifiers/bd794e6f3a3adda9/out/objc2_uniform_type_identifiers-bd794e6f3a3adda9.d: /Users/tim/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/lib.rs /Users/tim/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/generated/mod.rs /Users/tim/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/generated/UTType.rs
-
-/Users/tim/Repos/leon/apps/leon-desktop/src-tauri/target/debug/build/objc2-uniform-type-identifiers/bd794e6f3a3adda9/out/libobjc2_uniform_type_identifiers-bd794e6f3a3adda9.rmeta: /Users/tim/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/lib.rs /Users/tim/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/generated/mod.rs /Users/tim/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/generated/UTType.rs
-
-/Users/tim/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/lib.rs:
-/Users/tim/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/generated/mod.rs:
-/Users/tim/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/generated/UTType.rs:
