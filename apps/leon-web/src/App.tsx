@@ -348,6 +348,55 @@ export function App() {
     return () => window.removeEventListener("resize", measure);
   }, [sel, blocks]);
 
+  /** CMP-50: the floating block toolbar — anchored to the top-right of the
+   *  topmost selected row. `right` is the distance from #editor's right edge,
+   *  so no transform is spent on alignment and the spring-in owns transform.
+   *  Clamped below the editor's top edge so block-0's pill stays visible. */
+  const [pill, setPill] = useState<{ top: number; right: number } | null>(null);
+  const [blockMenu, setBlockMenu] = useState(false);
+  useEffect(() => {
+    const measure = () => {
+      if (sel.length === 0) { setPill(null); setBlockMenu(false); return; }
+      const anchor = Math.min(...sel);
+      const editor = document.querySelector("#editor");
+      const row = document.querySelector('[data-testid="block-' + anchor + '"]');
+      const er = editor?.getBoundingClientRect();
+      const rr = row?.getBoundingClientRect();
+      if (!er || !rr) { setPill(null); return; }
+      setPill({ top: Math.max(4, rr.top - er.top - 40), right: er.right - rr.right });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [sel, blocks]);
+
+  /** CMP-50 pill actions — block-scoped; the edit bar (BEH-02) acts on the
+   *  text selection. Copy serializes the single block; duplicate re-ids it;
+   *  delete clears the selection so the pill leaves with it. */
+  const pillAnchor = sel.length > 0 ? Math.min(...sel) : -1;
+  const pillBlock = pillAnchor >= 0 ? blocks[pillAnchor] : undefined;
+  const copyBlock = () => {
+    if (pillBlock) void navigator.clipboard.writeText(serializeMarkdown([pillBlock])).catch(() => {});
+  };
+  const dupBlock = () => setBlocks((bs) => {
+    const b = bs[pillAnchor];
+    return b ? [...bs.slice(0, pillAnchor + 1), { ...b, id: newId() }, ...bs.slice(pillAnchor + 1)] : bs;
+  });
+  const moveBlock = (dir: -1 | 1) => setBlocks((bs) => {
+    const j = pillAnchor + dir;
+    if (j < 0 || j >= bs.length) return bs;
+    const next = bs.slice();
+    const moved = next.splice(pillAnchor, 1)[0] as Block;
+    next.splice(j, 0, moved);
+    return next;
+  });
+  const delBlock = () => { setBlocks((bs) => bs.filter((_, j) => j !== pillAnchor)); setSel([]); };
+  const editBlock = () => {
+    if (!pillBlock) return;
+    if (pillBlock.type === "drawing") { setDrawingIdx(pillAnchor); setDrawingOpen(true); }
+    else setEditing(pillAnchor);
+  };
+
   // --- feature shell state ----------------------------------------------------
   const [panelTab, setPanelTab] = useState<PanelTab>("info");
   const [infoOpen, setInfoOpen] = useState(true);
@@ -1225,6 +1274,35 @@ export function App() {
                 data-testid="sel-range"
                 style={{ top: selRange.top, height: selRange.height }}
               />
+            )}
+            {pill !== null && (
+              <div
+                className="block-toolbar"
+                data-testid="block-toolbar"
+                style={{ top: pill.top, right: pill.right }}
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                {(pillBlock?.type === "text" || pillBlock?.type === "drawing") && (
+                  <button data-testid="bt-edit" onClick={editBlock} title="Edit block" aria-label="Edit block">✎</button>
+                )}
+                <button data-testid="bt-copy" onClick={copyBlock} title="Copy block" aria-label="Copy block">⧉</button>
+                <button data-testid="bt-dup" onClick={dupBlock} title="Duplicate block" aria-label="Duplicate block">⊕</button>
+                <button data-testid="bt-more" onClick={() => setBlockMenu((m) => !m)} title="Block menu" aria-label="Block menu" aria-expanded={blockMenu}>⋯</button>
+              </div>
+            )}
+            {pill !== null && blockMenu && (
+              <div
+                className="block-menu"
+                data-testid="block-menu"
+                role="menu"
+                style={{ top: pill.top + 38, right: pill.right }}
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <button role="menuitem" data-testid="bm-up" onClick={() => moveBlock(-1)}>↑ Move up</button>
+                <button role="menuitem" data-testid="bm-down" onClick={() => moveBlock(1)}>↓ Move down</button>
+                <button role="menuitem" data-testid="bm-dup" onClick={() => { dupBlock(); setBlockMenu(false); }}>⊕ Duplicate</button>
+                <button role="menuitem" data-testid="bm-del" onClick={delBlock}>⌫ Delete block</button>
+              </div>
             )}
           </main>
         )}

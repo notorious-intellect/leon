@@ -549,6 +549,35 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(range).toHaveCount(0);
   });
 
+  // 13i. CMP-50: the floating block toolbar — a block-scoped pill (copy /
+  // duplicate / edit / ⋯ menu) anchored to the selection, not the text bar.
+  await step("block toolbar pill acts on the selection", async () => {
+    await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    await page.locator('[data-testid="block-0"]').scrollIntoViewIfNeeded();
+    const pill = page.locator('[data-testid="block-toolbar"]');
+    await expect(pill).toHaveCount(0); // no selection, no pill
+    const rows = page.locator('#editor > .col > div[data-testid^="block-"]');
+    const before = await rows.count();
+    await page.keyboard.press("Meta+a");
+    await expect(pill).toBeVisible();
+    await page.locator('[data-testid="bt-dup"]').click();
+    await expect(pill).toBeVisible(); // the selection survives the duplicate
+    if ((await rows.count()) !== before + 1) throw new Error("duplicate did not grow the doc");
+    // the ⋯ menu opens and deletes the anchor block, clearing the selection
+    await page.locator('[data-testid="bt-more"]').click();
+    const menu = page.locator('[data-testid="block-menu"]');
+    await expect(menu).toBeVisible();
+    await page.locator('[data-testid="bm-del"]').click();
+    await expect(menu).toHaveCount(0);
+    await expect(pill).toHaveCount(0);
+    if ((await rows.count()) !== before) throw new Error("delete did not restore the count");
+    // keyboard path: select, then Escape removes the pill
+    await page.keyboard.press("Meta+a");
+    await expect(pill).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(pill).toHaveCount(0);
+  });
+
   // 14. Whiteboard blocks render an SVG canvas (P17 value inside a journey).
   await step("whiteboard block renders svg canvas", async () => {
     await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();

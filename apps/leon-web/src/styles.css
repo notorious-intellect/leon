@@ -891,6 +891,43 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   #editor > .sel-range { animation: none; }
 }
+/* CMP-50: the floating block toolbar — a rounded pill anchored to the
+   selected block's top-right; springs in, reduced-motion safe. The ⋯ menu
+   drops beneath it. Both are direct children of #editor so verify.ts row
+   counts stay honest. */
+#editor > .block-toolbar {
+  position: absolute; z-index: 35;
+  display: flex; align-items: center; gap: 2px; padding: 3px;
+  background: var(--side); border: 1px solid var(--line);
+  border-radius: 9px; box-shadow: var(--press);
+  animation: block-pop-in 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#editor > .block-toolbar button {
+  font-family: var(--app); font-size: 13px; line-height: 1; color: var(--ink);
+  background: transparent; border: 1px solid transparent; border-radius: 6px;
+  width: 26px; height: 24px; cursor: pointer;
+}
+#editor > .block-toolbar button:hover { border-color: var(--line); background: var(--lift); }
+#editor > .block-menu {
+  position: absolute; z-index: 36;
+  display: flex; flex-direction: column; gap: 1px; padding: 4px;
+  background: var(--side); border: 1px solid var(--line);
+  border-radius: 9px; box-shadow: var(--press);
+  animation: block-pop-in 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#editor > .block-menu button {
+  font-family: var(--app); font-size: 12px; line-height: 1; color: var(--ink);
+  text-align: left; background: transparent; border: 0; border-radius: 6px;
+  padding: 6px 10px; cursor: pointer; white-space: nowrap;
+}
+#editor > .block-menu button:hover { background: var(--lift); }
+@keyframes block-pop-in {
+  from { opacity: 0; transform: translateY(-5px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #editor > .block-toolbar, #editor > .block-menu { animation: none; }
+}
 
 /* the floating edit bar — idea parks block actions at the bottom of the
    document pane; LEON keeps the same job, centred over the main pane. */
