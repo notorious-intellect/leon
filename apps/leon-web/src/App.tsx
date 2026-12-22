@@ -40,6 +40,7 @@ import {
   DrawingModal, EASE, INSERT_GROUPS, type Comment, type HistoryEntry,
 } from "./panels.tsx";
 import { ExportPanel, type ExportScope } from "./ExportPanel.tsx";
+import { WorkspaceMenu } from "./WorkspaceMenu.tsx";
 
 /** BEH-08: a live marquee drag — client coords for the rect, the editor origin
  *  it is painted against, and the row bands hit-tested at pointerdown (they
@@ -329,6 +330,10 @@ export function App() {
   const [exportMd, setExportMd] = useState<string | null>(null);
   const [importText, setImportText] = useState("");
   const [importOpen, setImportOpen] = useState(false);
+  // CMP-47 — the workspace menu (idea's header ⋯ NSMenu dropdown) and the
+  // source label the Import ▸ rows stamp onto the re-import area.
+  const [wsMenuOpen, setWsMenuOpen] = useState(false);
+  const [importHint, setImportHint] = useState<string | null>(null);
   const words = useMemo(() => serializeMarkdown(blocks).split(/\s+/).filter(Boolean).length, [blocks]);
   const [stressMs, setStressMs] = useState<number | null>(null);
   const stressT0 = useRef(0);
@@ -806,6 +811,40 @@ export function App() {
     if (d) setPendingOpenId(d.id);
   };
 
+  /** CMP-47 — the workspace-menu seams: every row rides a real surface. */
+  const dailyDocs = allDocs.filter((d) => d.isDailyNote === true);
+  const downloadText = (name: string, text: string) => {
+    const url = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.click();
+    URL.revokeObjectURL(url);
+  };
+  const wsDaily = () => { openDailyNote(); setWsMenuOpen(false); };
+  const wsImportSource = (format: string) => {
+    setImportHint(format);
+    setImportOpen(true);
+    setWsMenuOpen(false);
+    // The import area mounts on this very press — defer focus by a frame.
+    requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>('[data-testid="import-area"]')?.focus());
+  };
+  const wsExportPdf = () => { window.print(); setWsMenuOpen(false); };
+  const wsExportTextbundle = () => {
+    downloadText(doc.title.replace(/\s+/g, "-").toLowerCase() + ".textbundle", serializeMarkdown(blocks));
+    setWsMenuOpen(false);
+  };
+  const wsDailyAll = () => {
+    downloadText("daily-notes.md", dailyDocs.map((d) => "# " + d.title + "\n\n" + serializeMarkdown(d.blocks)).join("\n\n"));
+    setWsMenuOpen(false);
+  };
+  const wsDailyRange = (from: string, to: string) => {
+    const inRange = dailyDocs.filter((d) => {
+      const iso = dailyIso(d.title);
+      return iso !== null && iso >= from && iso <= to;
+    });
+    downloadText("daily-notes.md", inRange.map((d) => "# " + d.title + "\n\n" + serializeMarkdown(d.blocks)).join("\n\n"));
+    setWsMenuOpen(false);
+  };
+
   /** SCR-04 — the date stepper: open (or create) the neighbour day's note. */
   const stepDaily = (delta: number) => {
     const base = dailyIso(doc.title) ?? TODAY;
@@ -1092,6 +1131,28 @@ export function App() {
           <div className="brandrow">
             <h1>LEON</h1>
             <span className="vault">Notorious Intellect</span>
+            <button
+              className="ws-menu-btn" data-ws-trigger
+              data-testid="workspace-menu-btn"
+              aria-haspopup="menu" aria-expanded={wsMenuOpen}
+              title="Workspace menu"
+              onClick={() => setWsMenuOpen((v) => !v)}
+            >
+              ⋯
+            </button>
+            <WorkspaceMenu
+              open={wsMenuOpen}
+              onClose={() => setWsMenuOpen(false)}
+              onDaily={wsDaily}
+              onImportSource={wsImportSource}
+              onExportMarkdown={() => { setExportOpen(true); setWsMenuOpen(false); }}
+              onExportPdf={wsExportPdf}
+              onExportTextbundle={wsExportTextbundle}
+              onDailyAll={wsDailyAll}
+              onDailyRange={wsDailyRange}
+              dailyCount={dailyDocs.length}
+              stats={{ docs: allDocs.length, blocks: blocks.length, words, dailies: dailyDocs.length }}
+            />
           </div>
           <input
             className="search"
@@ -1798,7 +1859,7 @@ export function App() {
             <motion.section className="panel io-panel" data-testid="io-import"
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8, transition: { duration: 0.1, ease: EASE }}}
               transition={{ duration: 0.16, ease: EASE }}>
-              <h2>Re-import markdown</h2>
+              <h2>{importHint === null ? "Re-import markdown" : "Import — " + importHint}</h2>
               <textarea
                 data-testid="import-area"
                 value={importText}
