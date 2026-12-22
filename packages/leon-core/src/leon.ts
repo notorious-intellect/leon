@@ -278,6 +278,8 @@ function exportBlock(b: Block): LeonBlockJson | LeonBlockJson[] {
       if (b.title) o.title = b.title;
       return o as LeonBlockJson;
     }
+    case "audio":
+      return { id: b.id, type: "file", fileName: b.url.split("/").pop() ?? "", url: b.url, mimeType: "audio/mpeg" };
     case "whiteboard": {
       const o: Record<string, unknown> = { id: b.id, type: "whiteboard", elements: b.elements };
       return o as LeonBlockJson;

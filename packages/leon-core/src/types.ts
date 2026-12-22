@@ -107,6 +107,13 @@ export interface EmbedBlock extends BaseBlock {
   title?: string;
 }
 
+/** Audio media: a playable sound — a voice memo or a linked track. */
+export interface AudioBlock extends BaseBlock {
+  type: "audio";
+  url: string;
+  title?: string;
+}
+
 /** One canvas item on a whiteboard: a sticky note, a shape, or a connector. */
 export interface WbElement {
   id: string;
@@ -175,6 +182,7 @@ export type Block =
   | DiagramBlock
   | DiffBlock
   | EmbedBlock
+  | AudioBlock
   | WhiteboardBlock
   | TocBlock
   | StatusBlock
@@ -245,6 +253,7 @@ export const LEON_FALLBACK_LABEL: Record<BlockType, string> = {
   image: "Image",
   file: "File",
   video: "File",
+  audio: "Audio",
   diagram: "Code",
   diff: "Code",
   embed: "Embed",

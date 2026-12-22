@@ -7,7 +7,7 @@
 
 import { type CSSProperties, memo, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { type Block, type TextBlock } from "@leon/core";
+import { type AudioBlock, type Block, type TextBlock } from "@leon/core";
 import { inlineMarkdown, renderLeonFragment, serializeEdited } from "./leon-md.ts";
 import { mermaidLayout, NODE_H, NODE_W } from "./mermaid.ts";
 import { highlightCode } from "./highlight.ts";
@@ -118,6 +118,111 @@ function MapsEmbed({ src, href, fallback, style }: {
       allowFullScreen
       onError={() => setFailed(true)}
     />
+  );
+}
+
+/**
+ * Audio block (FEAT-55): an inline player — play/pause, a progress bar
+ * and a time readout over a hidden <audio> element. An empty url is the
+ * voice-memo card: MediaRecorder records a memo (session-local blob) or
+ * the mic-error state shows. A load error degrades to the link card.
+ */
+function AudioBlockView({ block, style }: { block: AudioBlock; style?: CSSProperties }) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const recRef = useRef<MediaRecorder | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [memoUrl, setMemoUrl] = useState<string | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [micError, setMicError] = useState(false);
+
+  const src = memoUrl ?? block.url;
+
+  function startRecord() {
+    if (recording) { recRef.current?.stop(); return; }
+    // a machine with no mic device can leave getUserMedia pending forever:
+    // fail fast to the mic-error state after 3 s.
+    const timer = setTimeout(() => setMicError(true), 3000);
+    navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+      clearTimeout(timer);
+      const rec = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        setMemoUrl(URL.createObjectURL(new Blob(chunks)));
+        stream.getTracks().forEach((t) => t.stop());
+        setRecording(false);
+      };
+      recRef.current = rec;
+      rec.start();
+      setRecording(true);
+      setMicError(false);
+    }).catch(() => { clearTimeout(timer); setMicError(true); });
+  }
+
+  function toggle() {
+    const a = audioRef.current;
+    if (!a) return;
+    if (playing) a.pause();
+    else void a.play();
+  }
+
+  if (!src) {
+    return (
+      <div className="audio-empty" data-testid="audio-empty" style={style}>
+        <button className="audio-record" data-testid="audio-record" onClick={startRecord}>
+          {recording ? "⏹ Stop" : "🎙 Record memo"}
+        </button>
+        <span className="audio-hint">
+          {recording ? "Recording…" : micError ? "Microphone unavailable" : "Record a voice memo"}
+        </span>
+      </div>
+    );
+  }
+
+  if (failed) {
+    return (
+      <a className="embed" href={src} style={style} data-testid="audio-error">
+        {block.title ?? src}
+      </a>
+    );
+  }
+
+  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+  return (
+    <div className="audio" data-testid="audio" style={style}>
+      <audio
+        ref={audioRef}
+        src={src}
+        preload="metadata"
+        onError={() => setFailed(true)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => { setPlaying(false); setProgress(0); }}
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+        onTimeUpdate={(e) => {
+          const a = e.currentTarget;
+          setProgress(a.duration > 0 ? a.currentTime / a.duration : 0);
+        }}
+      />
+      <button
+        className="audio-play"
+        data-testid="audio-play"
+        aria-label={playing ? "Pause" : "Play"}
+        onClick={toggle}
+      >
+        {playing ? "⏸" : "▶"}
+      </button>
+      <div className="audio-progress" data-testid="audio-progress">
+        <div className="audio-progress-fill" data-testid="audio-progress-fill" style={{ width: `${progress * 100}%` }} />
+      </div>
+      <span className="audio-time" data-testid="audio-time">
+        {mmss(progress * duration)} / {mmss(duration)}
+      </span>
+    </div>
   );
 }
 
@@ -542,6 +647,10 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
           {block.title ?? block.url}
         </a>
       );
+    }
+
+    case "audio": {
+      return <AudioBlockView block={block} style={indent(block)} />;
     }
 
     case "whiteboard": {

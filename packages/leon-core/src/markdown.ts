@@ -13,7 +13,7 @@
 
 import {
   type Block, type BlockStatus, type CollectionBlock, type CollectionItem,
-  type Decoration, type EmbedBlock, type FileBlock,
+  type AudioBlock, type Decoration, type EmbedBlock, type FileBlock,
   type FontFamily, type ImageBlock, type LineStyle, type RichUrlBlock,
   type StatusBlock, type TextBlock, type TextStyle, type TocBlock,
   type WbElement, type WhiteboardBlock,
@@ -43,6 +43,7 @@ const PROGRESS_DIRECTIVE = /^::progress:(\d+)::$/;
 const RICHURL_DIRECTIVE = /^::richurl:(.+)::$/;
 const IMAGE_DIRECTIVE = /^::image:(.+)::$/;
 const EMBED_DIRECTIVE = /^::embed:(.+)::$/;
+const AUDIO_DIRECTIVE = /^::audio:(.+)::$/;
 const WHITEBOARD_DIRECTIVE = /^::whiteboard:(.+)::$/;
 const COLLECTION_DIRECTIVE = /^::collection:(.+)::$/;
 const FILE_DIRECTIVE = /^::file:(.+)::$/;
@@ -248,6 +249,15 @@ function parseLines(lines: string[], offset: number): Block[] {
       flush(); style = null;
       const p = (mEmbed[1] as string).split("|");
       const b: EmbedBlock = { id: newId(), type: "embed", ...ind, url: p[0] as string };
+      if (p[1] !== undefined && p[1] !== "") b.title = p[1];
+      out.push(b);
+      continue;
+    }
+    const mAudio = AUDIO_DIRECTIVE.exec(t);
+    if (mAudio) {
+      flush(); style = null;
+      const p = (mAudio[1] as string).split("|");
+      const b: AudioBlock = { id: newId(), type: "audio", ...ind, url: p[0] as string };
       if (p[1] !== undefined && p[1] !== "") b.title = p[1];
       out.push(b);
       continue;
@@ -512,6 +522,7 @@ function serializeBlock(b: Block): string {
     }
     case "video": return done(["::video:" + b.url + "::"]);
     case "embed": return done(["::embed:" + pipeJoin([b.url, b.title]) + "::"]);
+    case "audio": return done(["::audio:" + pipeJoin([b.url, b.title]) + "::"]);
     case "whiteboard": return done(["::whiteboard:" + JSON.stringify(b.elements) + "::"]);
     case "toc": return done(["::toc" + (b.maxLevel !== undefined ? ":" + b.maxLevel : "") + "::"]);
     case "status": return done(["::status:" + b.status + (b.label !== undefined ? "=" + b.label : "") + "::"]);

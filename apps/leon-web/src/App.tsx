@@ -180,6 +180,7 @@ function freshBlock(t: BlockType): Block {
     case "image": return { id, type: "image", url: "https://example.com/i.png", altText: "image" };
     case "file": return { id, type: "file", fileName: "file.pdf" };
     case "video": return { id, type: "video", url: "https://example.com/v.mp4" };
+    case "audio": return { id, type: "audio", url: "", title: "Voice memo" };
     case "diagram": return { id, type: "diagram", mermaid: "graph TD;\n  A --> B" };
     case "diff": return { id, type: "diff", code: "+ added\n- removed" };
     case "embed": return { id, type: "embed", url: "https://example.com", title: "Embed" };

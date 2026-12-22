@@ -12,7 +12,7 @@ export interface TypeDef {
 }
 
 export const ALL_TYPES: BlockType[] = [
-  "text", "line", "code", "table", "collection", "math", "richUrl", "image", "file", "video",
+  "text", "line", "code", "table", "collection", "math", "richUrl",  "image", "file", "video", "audio",
   "diagram", "diff", "embed", "whiteboard", "toc", "status", "progress", "accordion", "page", "unknown",
 ];
 
@@ -23,7 +23,7 @@ export const EXCLUSIVE_TYPES: BlockType[] = [
 
 const ICONS: Record<BlockType, string> = {
   text: "📝", line: "➖", code: "💻", table: "📊", collection: "🗃️", math: "∑", richUrl: "🔗",
-  image: "🖼️", file: "📎", video: "🎬", diagram: "📈", diff: "🔀", embed: "🧩",
+  image: "🖼️", file: "📎", video: "🎬", audio: "🎙️", diagram: "📈", diff: "🔀", embed: "🧩",
   whiteboard: "🎨",
   toc: "🗂️", status: "🚦", progress: "📶", accordion: "🪗", page: "📄", unknown: "❓",
 };
@@ -43,6 +43,7 @@ export const REGISTRY: Record<BlockType, TypeDef> = {
   image: def("image"),
   file: def("file"),
   video: def("video"),
+  audio: def("audio", { leonFallback: "file" }),
   diagram: def("diagram", { exclusive: true, leonFallback: "code" }),
   diff: def("diff", { exclusive: true, leonFallback: "code" }),
   embed: def("embed", { exclusive: true, leonFallback: "richUrl" }),

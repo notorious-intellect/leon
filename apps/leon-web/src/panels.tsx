@@ -385,6 +385,7 @@ export const INSERT_GROUPS: InsertGroup[] = [
     mkItem("media-image", "Image", "image"),
     mkItem("media-file", "File", "file"),
     mkItem("video", "Video", "video"),
+    mkItem("audio", "Audio", "audio"),
   ]},
   { id: "lists", label: "Lists", items: [
     mkItem("list-bullet", "Bulleted list", "text", { listStyle: "bullet" }, "•"),

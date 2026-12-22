@@ -362,6 +362,41 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     }
   });
 
+  // 13c. Audio block (FEAT-55): inline player — Space toggles play/pause
+  // and the progress bar advances; a dead src degrades to the link card.
+  await step("audio block plays with inline controls", async () => {
+    await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    const play = page.getByTestId("audio-play");
+    if ((await play.count()) > 0) {
+      await expect(play.first()).toBeVisible();
+      await play.first().focus(); // keyboard path: Space toggles playback
+      await play.first().press(" ");
+      await expect(play.first()).toHaveAttribute("aria-label", "Pause");
+      await page.waitForFunction(() => {
+        const el = document.querySelector('[data-testid="audio-progress-fill"]');
+        return el instanceof HTMLElement && el.style.width !== "" && el.style.width !== "0%";
+      }, null, { timeout: 3000 });
+      await play.first().press(" ");
+      await expect(play.first()).toHaveAttribute("aria-label", "Play");
+      // voice-memo card: an audio block with no url offers the mic recorder;
+      // headless has no audio device, so the 3s guard shows the error state
+      // (a real mic records a memo — pinned by the headed probe).
+      await page.keyboard.press("Escape");
+      await page.keyboard.type("\\");
+      await expect(page.getByTestId("slash-menu")).toBeVisible();
+      await page.getByTestId("slash-audio").click();
+      await page.waitForTimeout(200);
+      const rec = page.getByTestId("audio-record");
+      if ((await rec.count()) > 0) {
+        await rec.first().click();
+        await expect(page.locator(".audio-hint").first()).toHaveText("Microphone unavailable", { timeout: 5000 });
+      }
+    } else {
+      // offline: the same block degrades to its plain link
+      await expect(page.getByTestId("audio-error").first()).toBeVisible();
+    }
+  });
+
   // 14. Whiteboard blocks render an SVG canvas (P17 value inside a journey).
   await step("whiteboard block renders svg canvas", async () => {
     await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();

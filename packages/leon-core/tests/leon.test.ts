@@ -153,9 +153,10 @@ describe("PlainTextSearch importer", () => {
     expect(counts.progress).toBe(1);
     expect(counts.toc).toBe(1);
     expect(counts.embed).toBe(3); // tweet + example link + Google Maps embed (CMP-64)
+    expect(counts.audio).toBe(1); // voice-memo track (FEAT-55)
     expect(counts.whiteboard).toBe(1);
     expect(counts.accordion).toBe(1);
-    expect(doc.blocks.length).toBe(29);
+    expect(doc.blocks.length).toBe(30);
   });
 
   test("structural details survive import", () => {

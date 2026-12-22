@@ -289,6 +289,38 @@ table.table th { background: var(--lift); }
   color: var(--meta); font-size: 13px; padding: 18px 16px; margin: 8px 0;
 }
 
+/* FEAT-55 — audio block: inline player (play/pause + progress + time);
+   the voice-memo card and the mic-error state share the dashed card. */
+.audio {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--line); border-radius: 0;
+  padding: 10px 12px; margin: 8px 0; background: var(--lift);
+}
+.audio-play {
+  width: 34px; height: 34px; flex: none;
+  border: 1px solid var(--line); border-radius: 0;
+  background: var(--card); color: var(--ink);
+  font-size: 14px; cursor: pointer;
+}
+.audio-play:active { transform: scale(0.97); }
+.audio-progress {
+  flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden;
+}
+.audio-progress-fill { height: 100%; background: var(--accent); width: 0; }
+.audio-time { flex: none; color: var(--meta); font-size: 12px; font-variant-numeric: tabular-nums; }
+.audio-empty {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px dashed var(--line); border-radius: 0;
+  padding: 14px 16px; margin: 8px 0;
+}
+.audio-record {
+  border: 1px solid var(--line); border-radius: 0;
+  background: var(--card); color: var(--ink);
+  font-size: 13px; padding: 6px 12px; cursor: pointer;
+}
+.audio-record:active { transform: scale(0.97); }
+.audio-hint { color: var(--meta); font-size: 13px; }
+
 /* fxtwitter tweet card (P20): author row + text; degrades to .embed link */
 .tweet {
   display: flex;
