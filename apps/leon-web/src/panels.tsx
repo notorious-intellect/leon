@@ -12,6 +12,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { drawingViewBox, recognizeShape, REGISTRY, menuLabel, type Block, type Doc, type DrawingBlock, type TextBlock } from "@leon/core";
 import { BACKDROPS, CARD_ASSETS, COVERS, DOC_COLORS, STYLES, TEXT_COLORS, WASHIS } from "./style-assets.ts";
 import { DrawingStrokeShape } from "./BlockView.tsx";
+import { textOf } from "./SettingsView";
 
 // Shared easing — one curve for every overlay so motion reads as one system.
 export const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -1201,19 +1202,29 @@ export function AssistantPanel({ open, blocks, onClose }: { open: boolean; block
 
 // --- collections view ----------------------------------------------------------
 
+// SCR-22 — snapshot docs carry no plainTextContent; textOf walks the block
+// tree, so word counts and excerpts work for imported docs too.
+const docText = (m: Doc) => (m.plainTextContent ?? "").trim() || textOf(m.blocks).trim();
 // SCR-03 — member word count for the length sorts (the gallery meta reuses it).
-const docWords = (m: Doc) => (m.plainTextContent ?? "").trim().split(/\s+/).filter(Boolean).length;
+const docWords = (m: Doc) => docText(m).split(/\s+/).filter(Boolean).length;
+// SCR-22 — preview length scales with content: longer docs get more excerpt
+// lines, which is what makes the masonry grid's columns stagger.
+const cardClamp = (m: Doc) => { const w = docWords(m); return w >= 300 ? 5 : w >= 120 ? 4 : w >= 40 ? 3 : 2; };
 
-export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove, folderOf }: {
+export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove, folderOf, collections, onMoveTo }: {
   name: string;
   docIds: string[];
   docs: Doc[];
   onOpenDoc: (id: string) => void;
   onRemove: () => void;
   folderOf: (id: string) => string | undefined;
+  collections: { id: string; name: string }[];
+  onMoveTo: (docId: string, colId: string) => void;
 }) {
   const [mode, setMode] = useState<"table" | "gallery" | "kanban">("table");
   const [q, setQ] = useState("");
+  // SCR-22 — per-card Move… popover (idea's card hover actions).
+  const [moveMenu, setMoveMenu] = useState<string | null>(null);
   // SCR-03 — idea's collections are database-style views over the same
   // items: sort and group controls reorder/bucket members without leaving
   // the view; the search field stays the text filter.
@@ -1262,7 +1273,7 @@ export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove, folder
     let h = 0; for (const ch of m.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     return RIM[h % RIM.length]!;
   };
-  const excerpt = (m: Doc) => (m.plainTextContent ?? "").replace(/\s+/g, " ").trim().slice(0, 110);
+  const excerpt = (m: Doc) => docText(m).replace(/\s+/g, " ").slice(0, cardClamp(m) * 52);
   return (
     <div className="collection-view" data-testid="collection-view">
       <div className="row">
@@ -1324,20 +1335,35 @@ export function CollectionView({ name, docIds, docs, onOpenDoc, onRemove, folder
         {mode === "gallery" && (
           <div className="template-grid">
             {sorted.map((m, i) => (
-              <button
-                key={m.id}
-                className={"style-card" + (sel === m.id ? " sel" : "")}
-                style={{ backgroundImage: `url("${CARD_ASSETS[i % CARD_ASSETS.length]}")`, "--card-accent": cardAccent(m) } as CSSProperties}
-                data-testid={"colcard-" + m.id}
-                onClick={() => setSel(m.id)}
-                onDoubleClick={() => onOpenDoc(m.id)}
-              >
-                <span className="card-body">
-                  <span className="card-title">{m.title}</span>
-                  <span className="card-excerpt">{excerpt(m)}</span>
-                  <span className="card-meta">{docWords(m)} words</span>
+              <div key={m.id} className="card-wrap">
+                <button
+                  className={"style-card" + (sel === m.id ? " sel" : "")}
+                  data-testid={"colcard-" + m.id}
+                  draggable
+                  onDragStart={(e) => { e.dataTransfer.setData("text/leon-doc", m.id); e.dataTransfer.effectAllowed = "copy"; }}
+                  style={{ backgroundImage: `url("${CARD_ASSETS[i % CARD_ASSETS.length]}")`, "--card-accent": cardAccent(m), "--clamp": cardClamp(m) } as CSSProperties}
+                  onClick={() => setSel(m.id)}
+                  onDoubleClick={() => onOpenDoc(m.id)}
+                >
+                  <span className="card-body">
+                    <span className="card-title">{m.title}</span>
+                    <span className="card-excerpt">{excerpt(m)}</span>
+                    <span className="card-meta">{docWords(m)} words</span>
+                  </span>
+                </button>
+                {/* SCR-22 — hover actions: Open and a Move… popover. */}
+                <span className="card-hovers">
+                  <button data-testid={"card-open-" + m.id} onClick={() => onOpenDoc(m.id)}>Open</button>
+                  <button data-testid={"card-move-" + m.id} onClick={() => setMoveMenu(moveMenu === m.id ? null : m.id)}>Move…</button>
                 </span>
-              </button>
+                {moveMenu === m.id && (
+                  <span className="card-move-pop" data-testid={"card-movepop-" + m.id}>
+                    {collections.map((c) => (
+                      <button key={c.id} data-testid={"move-to-" + m.id + "-" + c.id} onClick={() => { onMoveTo(m.id, c.id); setMoveMenu(null); }}>{c.name}</button>
+                    ))}
+                  </span>
+                )}
+              </div>
             ))}
           </div>
         )}

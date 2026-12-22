@@ -1661,6 +1661,62 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("collection-view")).toHaveCount(0);
   });
 
+  // SCR-22 — drive cards: masonry grid (CSS columns with staggered preview
+  // heights), hover elevation + hover actions (Open · Move…), and
+  // drag-to-insert — a card dropped onto a document row inserts a page
+  // block titled after the card and opens the target.
+  await step("drive cards masonry, hover actions and drag-to-insert", async () => {
+    await page.getByTestId("col-local-col-1").click();
+    await expect(page.getByTestId("collection-view")).toBeVisible();
+    await page.getByTestId("colmode-gallery").click();
+    const grid = page.locator('.collection-view .template-grid');
+    const wrap = grid.locator(".card-wrap").first();
+    await expect(wrap).toBeVisible();
+    const cols = await grid.evaluate((el) => getComputedStyle(el).columnCount);
+    if (cols === "auto" || Number(cols) < 2) throw new Error("gallery is not a masonry grid (" + cols + ")");
+    const card = wrap.locator(".style-card");
+    const cardId = (await card.getAttribute("data-testid"))!;
+    const docId = cardId.slice("colcard-".length);
+    const title = ((await wrap.locator(".card-title").textContent()) ?? "").trim();
+    const clamp = await card.evaluate((el) => getComputedStyle(el).getPropertyValue("--clamp").trim());
+    if (!["2", "3", "4", "5"].includes(clamp)) throw new Error("card preview clamp missing (" + clamp + ")");
+    // Hover: actions are hidden until the card is hovered, then Open works.
+    await expect(wrap.locator(".card-hovers")).toHaveCSS("opacity", "0");
+    await wrap.hover();
+    await expect(wrap.locator(".card-hovers")).toHaveCSS("opacity", "1");
+    await wrap.getByTestId("card-open-" + docId).click();
+    await expect(page.getByTestId("collection-view")).toHaveCount(0);
+    // Move… popover lists collections and toggles closed without moving.
+    await page.getByTestId("col-local-col-1").click();
+    await page.getByTestId("colmode-gallery").click();
+    const wrap2 = grid.locator(".card-wrap").first();
+    await wrap2.getByTestId("card-move-" + docId).click();
+    const pop = wrap2.getByTestId("card-movepop-" + docId);
+    await expect(pop).toBeVisible();
+    if ((await pop.locator("button").count()) < 1) throw new Error("move-to popover is empty");
+    await wrap2.getByTestId("card-move-" + docId).click();
+    await expect(pop).toHaveCount(0);
+    // A second collection lets the move commit take the member out of col-1.
+    await page.getByTestId("collection-new").click();
+    await expect(page.getByTestId("col-local-col-2")).toBeVisible();
+    await page.getByTestId("col-local-col-1").click();
+    await page.getByTestId("colmode-gallery").click();
+    const wrap3 = grid.locator(".card-wrap").first();
+    await wrap3.getByTestId("card-move-" + docId).click();
+    await wrap3.getByTestId("card-movepop-" + docId).locator("button").last().click();
+    await expect(pop).toHaveCount(0);
+    await expect(grid.locator(".card-wrap")).toHaveCount(0);
+    // Drag-to-insert: dropping the col-2 card onto a document row inserts
+    // a page block titled after the source and opens the target.
+    await page.getByTestId("col-local-col-2").click();
+    await page.getByTestId("colmode-gallery").click();
+    await expect(grid.locator(".card-wrap").first()).toBeVisible();
+    await page.dragAndDrop('[data-testid="' + cardId + '"]', '[data-testid="doc-doc-daily-0002"]');
+    await expect(page.getByTestId("doc-doc-daily-0002")).toHaveClass(/on/);
+    const lastRow = page.locator('[data-testid^="block-"]').last();
+    await expect(lastRow.locator(".page")).toContainText(title);
+  });
+
   // 27c. Info ▸ Actions ▸ Move to… reassigns the open document (feature S-info-panel).
   await step("info move-to reassigns a collection", async () => {
     await page.getByTestId("collection-new").click(); // col-2 forms around the open doc

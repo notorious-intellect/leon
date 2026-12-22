@@ -762,7 +762,25 @@ textarea::placeholder, input::placeholder {
 .quick-rowtext { display: flex; flex-direction: column; gap: 1px; min-width: 0; width: 100%; }
 .quick-sub { font-size: 11px; color: var(--meta); }
 .quick-snip { font-size: 11px; color: var(--meta); }
-.template-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+/* SCR-22 — masonry drive grid: cards of staggered preview heights flow
+   into columns (idea's All Docs view), instead of a uniform row grid. */
+.template-grid { columns: 3 200px; column-gap: 8px; display: block; }
+.template-grid > .style-card, .template-grid > .card-wrap { break-inside: avoid; margin-bottom: 8px; }
+.template-grid > .card-wrap { position: relative; }
+.template-grid > .card-wrap > .style-card { width: 100%; transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+.template-grid > .card-wrap > .style-card:hover { transform: translateY(-2px); box-shadow: 0 3px 0 var(--line), 0 8px 16px rgba(0, 0, 0, .16); }
+.card-hovers { position: absolute; top: 6px; right: 6px; z-index: 2; display: flex; gap: 4px; opacity: 0; transition: opacity 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+.card-wrap:hover .card-hovers, .card-hovers:focus-within { opacity: 1; }
+.card-hovers button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 11px; padding: 2px 7px; cursor: pointer; }
+.card-hovers button:hover { border-color: var(--accent); }
+.card-move-pop { position: absolute; top: 30px; right: 6px; z-index: 3; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); background: var(--paper); padding: 4px; box-shadow: 0 6px 18px rgba(0, 0, 0, .22); animation: wb-ctx-in 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+.card-move-pop button { border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 12px; text-align: left; padding: 4px 8px; cursor: pointer; }
+.card-move-pop button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .template-grid > .card-wrap > .style-card, .card-hovers { transition: none; }
+  .template-grid > .card-wrap > .style-card:hover { transform: none; }
+  .card-move-pop { animation: none; }
+}
 /* SCR-03 — collection sort/group controls + view-change enter motion. */
 .collection-view select { border: 1px solid var(--line); border-radius: 0; padding: 5px 8px; font: inherit; font-size: 12.5px; background: var(--paper); color: inherit; outline: none; }
 .collection-view select:hover { border-color: var(--accent); }
@@ -1010,7 +1028,7 @@ kbd {
 .template-grid .style-card .card-excerpt {
   font-family: var(--app); font-size: 11px; color: var(--meta); line-height: 1.45;
   background: transparent; padding: 0;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: var(--clamp, 3); -webkit-box-orient: vertical; overflow: hidden;
 }
 .template-grid .style-card .card-meta {
   font-family: var(--app); font-size: 11px; color: var(--meta);

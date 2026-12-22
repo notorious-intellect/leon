@@ -904,13 +904,25 @@ export function App() {
 
   // "Move to…" (idea's Info action): membership lives in an overlay, so imported
   // collections stay read-only; a document belongs to its latest target.
-  const moveDocToCollection = (colId: string) => {
-    setCollectionMoves((m) => ({ ...m, [doc.id]: colId }));
+  // SCR-22 — generalized: the info panel moves the open doc; drive cards
+  // pass their own doc id.
+  const moveDocToCollection = (colId: string, id?: string) => {
+    setCollectionMoves((m) => ({ ...m, [id ?? doc.id]: colId }));
   };
   const effectiveDocIds = (c: LeonCollection) => [
     ...(c.documentIds ?? []).filter((id) => !collectionMoves[id] || collectionMoves[id] === c.id),
     ...allDocs.filter((d) => collectionMoves[d.id] === c.id && !(c.documentIds ?? []).includes(d.id)).map((d) => d.id),
   ];
+
+  // SCR-22 — drag a drive card onto a document row: the card is inserted
+  // into the target as a page block titled after the source, and opens.
+  const insertDocRef = (srcId: string, targetId: string) => {
+    const src = allDocs.find((d) => d.id === srcId);
+    if (!src) return;
+    openDocById(targetId);
+    const b = { ...freshBlock("page"), title: src.title } as Block;
+    setBlocks((bs) => [...bs, b]);
+  };
 
   const restoreHistory = (h: HistoryEntry) => {
     setBlocks(h.blocks.map((b) => ({ ...b })));
@@ -1108,6 +1120,8 @@ export function App() {
                   data-testid={"doc-" + d.id}
                   className={i === docIdx ? "on" : ""}
                   onClick={(e) => openDoc(i, false, e.currentTarget)}
+                  onDragOver={(e) => { if (e.dataTransfer.types.includes("text/leon-doc")) e.preventDefault(); }}
+                  onDrop={(e) => { const src = e.dataTransfer.getData("text/leon-doc"); if (src) { e.preventDefault(); insertDocRef(src, d.id); } }}
                 >
                   <span className="trunc">{d.title}</span>
                 </button>
@@ -1132,6 +1146,8 @@ export function App() {
                           data-testid={"doc-" + id}
                           className={i === docIdx ? "on" : ""}
                           onClick={(e) => openDoc(i, false, e.currentTarget)}
+                          onDragOver={(e) => { if (e.dataTransfer.types.includes("text/leon-doc")) e.preventDefault(); }}
+                          onDrop={(e) => { const src = e.dataTransfer.getData("text/leon-doc"); if (src) { e.preventDefault(); insertDocRef(src, id); } }}
                         >
                           <span className="trunc">{leon.docs[ci]?.title ?? id}</span>
                         </button>
@@ -1361,6 +1377,8 @@ export function App() {
               folderOf={(id) => folderNames.get(id)}
               onOpenDoc={(id) => openDocById(id)}
               onRemove={() => setCollectionSel(null)}
+              collections={[...leon.collections, ...localCollections].map((c) => ({ id: c.id, name: c.name }))}
+              onMoveTo={(docId, colId) => moveDocToCollection(colId, docId)}
             />
           </main>
         ) : (
