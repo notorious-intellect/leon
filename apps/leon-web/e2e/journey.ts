@@ -330,6 +330,41 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator(".doc-meta strong")).toContainText(taskDocTitle);
   });
 
+  // SCR-18 — full-canvas Tasks view: segments, source-doc groups, logbook.
+  await step("tasks view segments, groups and logbook", async () => {
+    await page.locator('[data-testid="tasks-open"]').click();
+    const view = page.locator('[data-testid="tasks-view"]');
+    await expect(view).toBeVisible();
+    // Inbox = open, undated tasks; the snapshot carries 6 across 2 docs.
+    await expect(page.locator('[data-testid^="tasks-row-"]')).toHaveCount(6);
+    await expect(page.locator('[data-testid^="tasks-gtitle-"]')).toHaveCount(2);
+    // Nothing is due today — the empty state stands in for it.
+    await page.locator('[data-testid="tasks-seg-today"]').click();
+    await expect(page.locator('[data-testid="tasks-empty"]')).toBeVisible();
+    // All shows every task; the Logbook is the completed slice.
+    await page.locator('[data-testid="tasks-seg-all"]').click();
+    await expect(page.locator('[data-testid^="tasks-row-"]')).toHaveCount(7);
+    await page.locator('[data-testid="tasks-seg-logbook"]').click();
+    await expect(page.locator('[data-testid^="tasks-row-"]')).toHaveCount(1);
+    // Completing the first inbox task moves it into the Logbook; unchecking
+    // it there returns it. Plain clicks — check()/uncheck() re-resolve
+    // .first() after the row leaves the segment and retry forever.
+    await page.locator('[data-testid="tasks-seg-inbox"]').click();
+    await page.locator('[data-testid^="tasks-check-"]').first().click();
+    await page.locator('[data-testid="tasks-seg-logbook"]').click();
+    await expect(page.locator('[data-testid^="tasks-row-"]')).toHaveCount(2);
+    await page.locator('[data-testid^="tasks-check-"]').first().click();
+    await page.locator('[data-testid="tasks-seg-inbox"]').click();
+    // Search narrows the list; the group ⋯ menu opens the source doc and
+    // closes the view — the next step asserts against the open doc.
+    await page.locator('[data-testid="tasks-search"]').fill("reminders");
+    await expect(page.locator('[data-testid^="tasks-row-"]')).toHaveCount(1);
+    await page.locator('[data-testid="tasks-search"]').fill("");
+    await page.locator('[data-testid^="tasks-gmore-"]').first().click();
+    await page.locator('[data-testid^="tasks-gopen-"]').first().click();
+    await expect(view).toHaveCount(0);
+  });
+
   // BEH-06 — matched-geometry nav transition: the editor springs in from the
   // row that opened it (data-nav="enter" for the flight, then cleared).
   // Click path + keyboard path; the original doc is reopened after.

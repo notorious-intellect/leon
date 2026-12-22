@@ -1661,3 +1661,86 @@ kbd {
 .wb-empty-hint { margin: 0; font-size: 11.5px; color: var(--meta); }
 /* The export sheet opens upward — it hangs off the bottom-left actions pill. */
 .wb-export-pop { top: auto; bottom: calc(100% + 8px); }
+
+/* SCR-18 — the full-canvas Tasks view: segmented filters, source-doc
+   groups, logbook. List enter/exit rides the house motion language —
+   160 ms on the literal cubic-bezier, transform/opacity only; popovers
+   reuse @keyframes wb-ctx-in (CMP-67 vocabulary, as FEAT-37 did). */
+.tasks-main { display: block; padding: 18px 22px; overflow: auto; }
+.tasks-view { display: flex; flex-direction: column; gap: 12px; max-width: 760px; margin: 0 auto; }
+.tasks-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tasks-head strong { font-size: 17px; }
+.tasks-seg { display: flex; gap: 2px; background: var(--side); border: 1px solid var(--line); border-radius: 9px; padding: 2px; }
+.tasks-seg button {
+  border: 0; background: transparent; color: var(--meta); font: inherit; font-size: 12.5px;
+  padding: 4px 10px; border-radius: 7px; cursor: pointer;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tasks-seg button:hover { color: var(--ink); }
+.tasks-seg button.on { background: var(--lift); color: var(--ink); font-weight: 600; }
+.tasks-head .search { flex: 1; min-width: 120px; }
+.tasks-gmode, .tasks-more-wrap > button, .tasks-close {
+  border: 1px solid var(--line); background: transparent; color: var(--meta);
+  font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 8px; cursor: pointer;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tasks-gmode:hover, .tasks-more-wrap > button:hover, .tasks-close:hover { color: var(--ink); border-color: var(--accent); }
+.tasks-gmode[aria-pressed="true"] { color: var(--ink); }
+.tasks-close { font-size: 15px; line-height: 1; padding: 3px 9px; }
+.tasks-more-wrap, .tasks-gmenu-wrap { position: relative; }
+.tasks-pop-scrim { position: fixed; inset: 0; z-index: 8; }
+.tasks-more-pop, .tasks-gmenu-pop {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 9;
+  display: flex; flex-direction: column; gap: 2px; min-width: 160px;
+  background: var(--side); border: 1px solid var(--line); border-radius: 10px;
+  padding: 5px; box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+  animation: wb-ctx-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tasks-more-pop button, .tasks-gmenu-pop button {
+  border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 12.5px;
+  text-align: left; padding: 6px 9px; border-radius: 7px; cursor: pointer;
+}
+.tasks-more-pop button:hover, .tasks-gmenu-pop button:hover { background: var(--lift); }
+.tasks-more-pop button.on { color: var(--accent); font-weight: 600; }
+.tasks-empty { margin: 28px 0; text-align: center; color: var(--meta); font-size: 13px; }
+.tasks-list { animation: tasks-in 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+.tasks-group { margin-bottom: 14px; }
+.tasks-ghead { display: flex; align-items: center; gap: 8px; padding: 4px 2px 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.tasks-gtitle {
+  border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer; padding: 2px 4px; border-radius: 6px;
+  transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tasks-gtitle:hover { color: var(--accent); }
+.tasks-gcount { color: var(--meta); font-size: 11.5px; }
+.tasks-gmenu-wrap { margin-left: auto; }
+.tasks-row {
+  display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 8px;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tasks-row:hover { background: var(--lift); }
+.tasks-row input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; flex: 0 0 auto; }
+.tasks-label {
+  border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13.5px;
+  text-align: left; cursor: pointer; padding: 0; flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tasks-row.done .tasks-label { color: var(--meta); text-decoration: line-through; }
+.task-due {
+  flex: 0 0 auto; font-size: 11px; color: var(--meta);
+  border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px;
+}
+.task-ref {
+  flex: 0 0 auto; font-size: 11px; color: var(--meta); font-family: var(--app);
+  background: var(--side); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
+  max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@keyframes tasks-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tasks-list, .tasks-more-pop, .tasks-gmenu-pop { animation: none; }
+  .tasks-seg button, .tasks-gmode, .tasks-more-wrap > button, .tasks-close,
+  .tasks-gtitle, .tasks-row { transition: none; }
+}

@@ -26,6 +26,7 @@ import demoJson from "../../../packages/leon-core/tests/fixtures/vault/document_
 import dailyJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-daily-0002.json";
 import plainJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-plain-0003.json";
 import { BlockView } from "./BlockView.tsx";
+import { TasksView } from "./TasksView.tsx";
 import { WhiteboardEditor } from "./WhiteboardEditor.tsx";
 import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
@@ -102,9 +103,9 @@ ensureDailyDoc();
 
 interface LeonFolder { id: string; name: string }
 interface LeonCollection { id: string; name: string; documentIds?: string[] }
-interface LeonTask {
+export interface LeonTask {
   id: string; markdown: string;
-  taskInfo?: { state?: string };
+  taskInfo?: { state?: string; date?: string };
   location?: { type?: string; title?: string; documentId?: string };
 }
 interface LeonReminder {
@@ -413,6 +414,8 @@ export function App() {
   const [findOpen, setFindOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // SCR-18 — the full-canvas Tasks view (sidebar ⤢ button or ⌥⌘4).
+  const [tasksView, setTasksView] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [drawingOpen, setDrawingOpen] = useState(false);
   const [drawingIdx, setDrawingIdx] = useState<number | null>(null);
@@ -580,12 +583,15 @@ export function App() {
         return;
       }
       if (e.key === "\\") { e.preventDefault(); setSlash(true); return; } // idea: \ opens the insert menu anywhere
+      // SCR-18 — ⌥⌘4 toggles the Tasks view; alt+4 types "⁄" on US layouts,
+      // so both keys count as the shortcut.
+      if (e.altKey && (e.metaKey || e.ctrlKey) && (e.key === "4" || e.key === "⁄")) { e.preventDefault(); setTasksView((v) => !v); return; }
       if (inField) return;
       if (e.key === "/") { e.preventDefault(); setSlash(true); }
       else if (e.key === "Escape") {
         setSlash(false); setEditing(null); setSel([]); setFindOpen(false); setQuickOpen(false);
         setSettingsOpen(false); setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false);
-        setAssistantOpen(false); setPresent(false);
+        setAssistantOpen(false); setPresent(false); setTasksView(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -629,6 +635,7 @@ export function App() {
     setStressMs(null);
     stressPending.current = false;
     setCollectionSel(null);
+    setTasksView(false); // SCR-18 — opening any doc exits the Tasks view
     setStyleOverride(null);
     // A fresh document starts at the top — switching docs mid-scroll would
     // otherwise leave you mid-sheet in the new one (the journey caught this:
@@ -1094,7 +1101,16 @@ export function App() {
           )}
 
           {leon.tasks.length > 0 && (
-            <Section id="tasks" label="Tasks" count={leon.tasks.length}>
+            <Section id="tasks" label="Tasks" count={leon.tasks.length} aside={
+          <button
+            className="nav-add"
+            data-testid="tasks-open"
+            title="Open Tasks view (⌥⌘4)"
+            onClick={() => setTasksView(true)}
+          >
+            ↗
+          </button>
+        }>
               {leon.tasks.map((t) => {
                 const done = t.taskInfo?.state === "done";
                 return (
@@ -1252,7 +1268,15 @@ export function App() {
           )}
         </AnimatePresence>
 
-        {collection ? (
+        {tasksView ? (
+          <main id="editor" data-testid="editor" className="tasks-main">
+            <TasksView
+              tasks={leon.tasks}
+              onOpenDoc={(id) => openDocById(id)}
+              onClose={() => setTasksView(false)}
+            />
+          </main>
+        ) : collection ? (
           <main id="editor" data-testid="editor" className="collection-main">
             <CollectionView
               name={collection.name}
