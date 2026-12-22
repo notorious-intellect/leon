@@ -117,6 +117,9 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     // Edit round-trip: reopen the committed block — the editor renders
     // <sub>/<sup> — and blur without change must serialize back to $$ form.
     await page.getByTestId("block-" + idx).click();
+    // Focus lands on the editor when it opens; the blur→commit round-trip
+    // below only works if the editor holds focus (autoFocus never fires).
+    await expect(page.getByTestId("edit-area")).toBeFocused();
     await expect(row.locator("sub")).toHaveText("2");
     await page.locator("header h1").click(); // blur → commit unchanged
     const md2 = await page.evaluate(
@@ -124,6 +127,29 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
       idx,
     );
     expect(md2).toBe("H$$_2$$O · x$$^2$$"); // serializeEdited keeps the marks
+  });
+
+  // 3c. Spell check is settings-driven: toggle + language land on the editor
+  // as spellCheck/lang attributes; Escape is the keyboard exit (FEAT-46).
+  await step("spell check follows settings", async () => {
+    const { blocks } = await snapshot(page);
+    const idx = blocks.findIndex((b) => b.type === "text");
+    const area = page.getByTestId("edit-area");
+    await page.getByTestId("settings-btn").click();
+    await expect(page.getByTestId("settings-modal")).toBeVisible();
+    await page.getByTestId("spellcheck-off").click();
+    await page.getByTestId("settings-close").click();
+    await page.getByTestId("block-" + idx).click();
+    await expect(area).toHaveAttribute("spellcheck", "false");
+    await page.getByTestId("settings-btn").click();
+    await page.getByTestId("spell-lang").selectOption("de");
+    await page.getByTestId("spellcheck-on").click();
+    await page.getByTestId("settings-close").click();
+    await page.getByTestId("block-" + idx).click();
+    await expect(area).toHaveAttribute("spellcheck", "true");
+    await expect(area).toHaveAttribute("lang", "de");
+    await area.press("Escape"); // keyboard path: cancel without committing
+    await expect(area).toHaveCount(0);
   });
 
   // 4. "/" slash menu inserts a LEON-exclusive block (math).

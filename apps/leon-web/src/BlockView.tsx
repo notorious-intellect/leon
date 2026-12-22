@@ -5,7 +5,7 @@
 // highlights, headings, lists, quotes, inline marks) — matching the idea
 // app, which renders its own docs' wire markup.
 
-import { type CSSProperties, memo, useEffect, useState } from "react";
+import { type CSSProperties, memo, useEffect, useRef, useState } from "react";
 import { type Block, type TextBlock } from "@leon/core";
 import { inlineMarkdown, renderLeonFragment, serializeEdited } from "./leon-md.ts";
 import { mermaidLayout, NODE_H, NODE_W } from "./mermaid.ts";
@@ -15,7 +15,10 @@ interface Props {
   block: Block;
   /** Text blocks only: true while the inline editor is open. */
   editing?: boolean;
-  /** Commit handler (inline textarea blur). */
+  /** Spell check (FEAT-46): settings-driven squiggles + language on the editor. */
+  spellcheck?: boolean;
+  spellLang?: string;
+  /** Commit handler (inline editor blur). */
   onCommit?: (markdown: string) => void;
   onCancel?: () => void;
 }
@@ -185,21 +188,47 @@ function CodeBlock({ block }: { block: Extract<Block, { type: "code" }> }) {
   );
 }
 
-function BlockViewInner({ block, editing = false, onCommit, onCancel }: Props) {
+function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommit, onCancel }: Props) {
+  // Focus-on-open: React's autoFocus is mount-only, and the display↔edit swap
+  // reuses the row's DOM node, so it never fires. An effect on the editing flag
+  // focuses the editor and parks the caret at the end (typing appends); the
+  // journey's reopen→blur round-trip depends on focus landing.
+  const editRef = useRef<HTMLDivElement | null>(null);
+  const textEditing = block.type === "text" && editing === true && onCommit != null;
+  useEffect(() => {
+    const el = editRef.current;
+    if (!textEditing || !el) return;
+    el.focus();
+    const sel = window.getSelection();
+    if (!sel) return;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    range.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }, [textEditing]);
   switch (block.type) {
     case "text": {
-      const editRef = { current: null as HTMLDivElement | null };
       const cancelled = { current: false };
       return editing && onCommit ? (
         <div
           className="edit wedit"
           data-testid="edit-area"
           contentEditable
+          spellCheck={spellcheck !== false}
+          lang={spellLang ?? "en"}
           suppressContentEditableWarning
-          autoFocus
-          ref={(el) => { editRef.current = el; }}
+          ref={editRef}
           dangerouslySetInnerHTML={html(inlineMarkdown(block.markdown))}
-          onBlur={(e) => { if (!cancelled.current) onCommit(serializeEdited(e.currentTarget)); }}
+          onBlur={(e) => {
+            // EditBar / info-panel / slash-menu buttons take focus on mousedown,
+            // but their action applies to THIS block — that is not "done
+            // editing", so the editor stays open. Any other blur target
+            // commits and closes.
+            const to = e.relatedTarget as Element | null;
+            if (to?.closest(".edit-bar, .slash, .info")) return;
+            if (!cancelled.current) onCommit(serializeEdited(e.currentTarget));
+          }}
           onKeyDown={(e) => {
             if (e.key === "Escape" && onCancel) {
               e.preventDefault();

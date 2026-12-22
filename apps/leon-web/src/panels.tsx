@@ -880,12 +880,16 @@ const SHORTCUTS: [string, string][] = [
   ["Enter", "Commit a block edit"],
 ];
 
-export function SettingsModal({ open, darkMode, setDarkMode, measure, setMeasure, onClose }: {
+export function SettingsModal({ open, darkMode, setDarkMode, measure, setMeasure, spellcheck, setSpellcheck, spellLang, setSpellLang, onClose }: {
   open: boolean;
   darkMode: boolean | null;
   setDarkMode: (v: boolean | null) => void;
   measure: number;
   setMeasure: (v: number) => void;
+  spellcheck: boolean;
+  setSpellcheck: (v: boolean) => void;
+  spellLang: string;
+  setSpellLang: (v: string) => void;
   onClose: () => void;
 }) {
   return (
@@ -908,6 +912,21 @@ export function SettingsModal({ open, darkMode, setDarkMode, measure, setMeasure
             <button data-testid="appearance-system" className={darkMode === null ? "on" : ""} onClick={() => setDarkMode(null)}>System</button>
             <button data-testid="appearance-light" className={darkMode === false ? "on" : ""} onClick={() => setDarkMode(false)}>Light</button>
             <button data-testid="appearance-dark" className={darkMode === true ? "on" : ""} onClick={() => setDarkMode(true)}>Dark</button>
+          </div>
+        </section>
+        <section>
+          <span className="info-sep">Spell check</span>
+          <div className="row">
+            <button data-testid="spellcheck-on" className={spellcheck ? "on" : ""} onClick={() => setSpellcheck(true)}>On</button>
+            <button data-testid="spellcheck-off" className={spellcheck ? "" : "on"} onClick={() => setSpellcheck(false)}>Off</button>
+            <select data-testid="spell-lang" value={spellLang} onChange={(e) => setSpellLang(e.target.value)} aria-label="Spell check language">
+              <option value="en">English</option>
+              <option value="de">Deutsch</option>
+              <option value="fr">Français</option>
+              <option value="es">Español</option>
+              <option value="it">Italiano</option>
+              <option value="pt">Português</option>
+            </select>
           </div>
         </section>
         <section>

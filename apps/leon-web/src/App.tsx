@@ -311,6 +311,22 @@ export function App() {
   const [publishOpen, setPublishOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [darkOverride, setDarkOverride] = useState<boolean | null>(true);
+  // Spell check (FEAT-46): persisted like measure — the text editor reads
+  // these as spellCheck + lang, so squiggles are settings-driven, language-aware.
+  const [spellcheck, setSpellcheckState] = useState<boolean>(() => {
+    try { return localStorage.getItem("leon.spellcheck") !== "0"; } catch { return true; }
+  });
+  const [spellLang, setSpellLangState] = useState<string>(() => {
+    try { return localStorage.getItem("leon.spellLang") || "en"; } catch { return "en"; }
+  });
+  const setSpellcheck = (v: boolean) => {
+    setSpellcheckState(v);
+    try { localStorage.setItem("leon.spellcheck", v ? "1" : "0"); } catch { /* storage off */ }
+  };
+  const setSpellLang = (v: string) => {
+    setSpellLangState(v);
+    try { localStorage.setItem("leon.spellLang", v); } catch { /* storage off */ }
+  };
   const [present, setPresent] = useState(false);
   const [trashIds, setTrashIds] = useState<string[]>([]);
   const [localStars, setLocalStars] = useState<string[]>([]);
@@ -1072,6 +1088,8 @@ export function App() {
                   <BlockView
                     block={b}
                     editing={editing === i}
+                    spellcheck={spellcheck}
+                    spellLang={spellLang}
                     onCommit={b.type === "text" ? rowHandlers[i]!.onCommit : undefined}
                     onCancel={rowHandlers[i]!.onCancel}
                   />
@@ -1272,6 +1290,10 @@ export function App() {
         setDarkMode={setDarkOverride}
         measure={measure}
         setMeasure={setMeasure}
+        spellcheck={spellcheck}
+        setSpellcheck={setSpellcheck}
+        spellLang={spellLang}
+        setSpellLang={setSpellLang}
         onClose={() => setSettingsOpen(false)}
       />
       <TemplatesModal open={templatesOpen} onCreate={createFromTemplate} onClose={() => setTemplatesOpen(false)} />
