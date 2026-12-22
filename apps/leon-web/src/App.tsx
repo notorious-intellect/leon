@@ -31,7 +31,7 @@ import { stressBlocks } from "./gen.ts";
 import {
   AssistantPanel, CalendarMini, CollectionView, EditBar, FindBar, FormatTab, InfoTab,
   InsertTab, OutlineNav, AttachmentsNav, PublishPopover, QuickOpen, SettingsModal, StyleTab, TabStrip,
-  TemplatesModal, EASE, INSERT_GROUPS, type Comment, type HistoryEntry,
+  TemplatesModal, DrawingModal, EASE, INSERT_GROUPS, type Comment, type HistoryEntry,
 } from "./panels.tsx";
 
 declare global {
@@ -181,6 +181,7 @@ function freshBlock(t: BlockType): Block {
     case "file": return { id, type: "file", fileName: "file.pdf" };
     case "video": return { id, type: "video", url: "https://example.com/v.mp4" };
     case "audio": return { id, type: "audio", url: "", title: "Voice memo" };
+    case "drawing": return { id, type: "drawing", strokes: [] };
     case "diagram": return { id, type: "diagram", mermaid: "graph TD;\n  A --> B" };
     case "diff": return { id, type: "diff", code: "+ added\n- removed" };
     case "embed": return { id, type: "embed", url: "https://example.com", title: "Embed" };
@@ -309,6 +310,8 @@ export function App() {
   const [quickOpen, setQuickOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [drawingOpen, setDrawingOpen] = useState(false);
+  const [drawingIdx, setDrawingIdx] = useState<number | null>(null);
   const [publishOpen, setPublishOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [darkOverride, setDarkOverride] = useState<boolean | null>(true);
@@ -464,7 +467,7 @@ export function App() {
       if (e.key === "/") { e.preventDefault(); setSlash(true); }
       else if (e.key === "Escape") {
         setSlash(false); setEditing(null); setFindOpen(false); setQuickOpen(false);
-        setSettingsOpen(false); setTemplatesOpen(false); setPublishOpen(false);
+        setSettingsOpen(false); setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false);
         setAssistantOpen(false); setPresent(false);
       }
     };
@@ -1093,6 +1096,7 @@ export function App() {
                     spellLang={spellLang}
                     onCommit={b.type === "text" ? rowHandlers[i]!.onCommit : undefined}
                     onCancel={rowHandlers[i]!.onCancel}
+                    onEdit={b.type === "drawing" ? () => { setDrawingIdx(i); setDrawingOpen(true); } : undefined}
                   />
                 </div>
               ))}
@@ -1298,6 +1302,12 @@ export function App() {
         onClose={() => setSettingsOpen(false)}
       />
       <TemplatesModal open={templatesOpen} onCreate={createFromTemplate} onClose={() => setTemplatesOpen(false)} />
+      {(() => {
+        const db = drawingIdx !== null ? blocks[drawingIdx] : undefined;
+        return db && db.type === "drawing" ? (
+          <DrawingModal open={drawingOpen} block={db} onPatch={(p) => { if (drawingIdx !== null) patchBlockAt(drawingIdx, p); }} onClose={() => setDrawingOpen(false)} />
+        ) : null;
+      })()}
       <PublishPopover open={publishOpen} docTitle={doc.title} onClose={() => setPublishOpen(false)} />
       <AssistantPanel open={assistantOpen} blocks={blocks} onClose={() => setAssistantOpen(false)} />
     </div>

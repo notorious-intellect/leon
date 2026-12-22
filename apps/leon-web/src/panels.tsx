@@ -7,10 +7,11 @@
 // Sources: idea capture 2026-12-18 (right panel tab strip, Style tab
 // rows, info panel segments, toolbar pills) + docs.example.com.
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { REGISTRY, menuLabel, type Block, type Doc, type TextBlock } from "@leon/core";
+import { drawingViewBox, recognizeShape, REGISTRY, menuLabel, type Block, type Doc, type DrawingBlock, type TextBlock } from "@leon/core";
 import { BACKDROPS, CARD_ASSETS, COVERS, DOC_COLORS, STYLES, TEXT_COLORS, WASHIS } from "./style-assets.ts";
+import { DrawingStrokeShape } from "./BlockView.tsx";
 
 // Shared easing — one curve for every overlay so motion reads as one system.
 export const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -361,6 +362,7 @@ export const INSERT_GROUPS: InsertGroup[] = [
     mkItem("rich-table", "Table", "table"),
     mkItem("smart-link", "Smart link", "richUrl"),
     mkItem("rich-whiteboard", "Whiteboard", "whiteboard"),
+    mkItem("drawing", "Drawing", "drawing"),
     mkItem("code", "Code block", "code"),
     mkItem("math", "Formula", "math"),
     mkItem("mermaid", "Mermaid", "diagram"),
@@ -997,6 +999,71 @@ export function TemplatesModal({ open, onCreate, onClose }: {
           </motion.div>
         </motion.div>
       )}
+    </AnimatePresence>
+  );
+}
+
+// --- drawing editor modal (FEAT-54) --------------------------------------------
+// The ink edit surface. Every stroke the editor adds runs through
+// recognizeShape, so the wire payload always carries the snapped primitive.
+// Keys 1–9 switch pen weight; Escape closes; the live stroke count is the
+// feedback loop. `block` may be undefined while a delete races an open modal.
+
+export function DrawingModal({ open, block, onPatch, onClose }: {
+  open: boolean;
+  block: DrawingBlock | undefined;
+  onPatch: (patch: Record<string, unknown>) => void;
+  onClose: () => void;
+}) {
+  const [pen, setPen] = useState(false);
+  const [note, setNote] = useState("");
+  const strokes = block?.strokes ?? [];
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.stopPropagation(); onClose(); }
+      else if (/^[1-9]$/.test(e.key)) { setPen(e.key === "1"); setNote("Pen weight " + e.key); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+  return (
+    <AnimatePresence>
+      {open && block ? (
+        <motion.div className="modal-scrim" data-testid="drawing-scrim" onClick={onClose}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15, ease: EASE }}>
+          <motion.div className="modal drawing-modal" data-testid="drawing-modal" role="dialog" aria-label="Drawing editor"
+            onClick={(e) => e.stopPropagation()}
+            initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98 }} transition={{ duration: 0.18, ease: EASE }}>
+            <h2>✏️ Drawing</h2>
+            <p className="drawing-modal-note" data-testid="drawing-modal-note">
+              {note || "Keys 1–9 set pen weight · the editor adds recognized strokes"}
+            </p>
+            <svg className="drawing-svg drawing-modal-canvas" viewBox={drawingViewBox(strokes)} role="img"
+              aria-label="Drawing canvas" data-testid="drawing-modal-canvas">
+              {strokes.map((s, i) => <DrawingStrokeShape key={i} s={s} />)}
+            </svg>
+            <div className="drawing-modal-row">
+              <button className="btn" data-testid="drawing-modal-stroke" onClick={() => {
+                // a straight horizontal gesture — the recognizer snaps it to a line
+                const pts: number[][] = [[40, 60], [120, 60], [220, 60], [320, 60], [420, 60], [520, 60]];
+                const shape = recognizeShape(pts);
+                onPatch({ strokes: [...strokes, { points: pts, ...(shape ? { shape } : {}), pen }] });
+                setNote("Stroke added — shape: " + (shape ?? "freehand"));
+              }}>＋ line stroke</button>
+              <button className="btn" data-testid="drawing-modal-pen" aria-pressed={pen}
+                onClick={() => { setPen(!pen); setNote(pen ? "Mouse pen off" : "Pen weight on"); }}>
+                {pen ? "✒️ pen" : "🖊 mouse"}
+              </button>
+              <span className="drawing-modal-count" data-testid="drawing-modal-count">
+                {strokes.length === 1 ? "1 stroke" : strokes.length + " strokes"}
+              </span>
+              <button className="btn" data-testid="drawing-modal-close" onClick={onClose}>Done</button>
+            </div>
+          </motion.div>
+        </motion.div>
+      ) : null}
     </AnimatePresence>
   );
 }

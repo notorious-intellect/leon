@@ -24,7 +24,7 @@ const rnd = (): number => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0)
 const pick = <T,>(a: readonly T[]): T => a[Math.floor(rnd() * a.length)] as T;
 
 const WORDS = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa", "leaf", "node", "leon", "block", "doc"];
-const FLAT_TYPES: BlockType[] = ["text", "line", "code", "table", "collection", "math", "richUrl", "image", "file", "video", "audio", "diagram", "diff", "embed", "whiteboard", "toc", "status", "progress", "unknown"];
+const FLAT_TYPES: BlockType[] = ["text", "line", "code", "table", "collection", "math", "richUrl", "image", "file", "video", "audio", "drawing", "diagram", "diff", "embed", "whiteboard", "toc", "status", "progress", "unknown"];
 
 function sentence(): string {
   const n = 3 + Math.floor(rnd() * 8);
@@ -47,6 +47,7 @@ function makeBlock(i: number): Block {
     case "file": return { ...base, type: "file", fileName: "f" + i + ".pdf", url: "https://x/f" + i, mimeType: "application/pdf", fileSize: 1024 * i, ...indent };
     case "video": return { ...base, type: "video", url: "https://x/v" + i + ".mp4", ...indent };
     case "audio": return { ...base, type: "audio", url: "https://x/a" + i + ".mp3", title: sentence(), ...indent };
+    case "drawing": return { ...base, type: "drawing", strokes: [{ points: [[20, 20], [120, 20], [120, 100], [20, 20]], shape: "rect" as const, pen: true }] };
     case "diagram": return { ...base, type: "diagram", mermaid: "graph TD;\n  A --> B", ...indent };
     case "diff": return { ...base, type: "diff", code: "+ added\n- removed\n  kept", language: "diff", ...indent };
     case "embed": return { ...base, type: "embed", url: "https://x/e" + i, title: sentence(), ...indent };

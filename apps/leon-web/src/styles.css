@@ -321,6 +321,22 @@ table.table th { background: var(--lift); }
 .audio-record:active { transform: scale(0.97); }
 .audio-hint { color: var(--meta); font-size: 13px; }
 
+/* drawing (ink) block (FEAT-54) */
+.drawing { position: relative; margin: 8px 0; }
+.drawing-svg { width: 100%; max-width: 640px; height: auto; display: block; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.drawing-svg .ink { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.drawing-svg .ink-pen { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.drawing-empty { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; color: var(--meta); font-size: 13px; }
+.drawing-edit { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+.drawing-edit:hover { background: var(--hover); }
+.drawing-broken { display: inline-block; margin-top: 4px; color: var(--meta); font-size: 12px; }
+.drawing-pencil { position: absolute; top: 6px; right: 6px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 2px 8px; font-size: 14px; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
+.drawing:hover .drawing-pencil, .drawing-pencil:focus, .drawing-pencil:focus-visible { opacity: 1; }
+.drawing-modal-canvas { margin: 10px 0; }
+.drawing-modal-note { color: var(--meta); font-size: 13px; margin: 4px 0; }
+.drawing-modal-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.drawing-modal-count { color: var(--meta); font-size: 13px; margin-left: auto; }
+
 /* fxtwitter tweet card (P20): author row + text; degrades to .embed link */
 .tweet {
   display: flex;

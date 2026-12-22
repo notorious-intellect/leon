@@ -114,6 +114,24 @@ export interface AudioBlock extends BaseBlock {
   title?: string;
 }
 
+/** One freehand ink stroke; `shape` is the recognizer's snapped primitive. */
+export interface DrawingStroke {
+  /** [x, y] pairs in canvas coordinates */
+  points: number[][];
+  /** shape-recognition verdict — renders as a primitive instead of a path */
+  shape?: "line" | "rect" | "ellipse";
+  /** drawn with a pen/stylus (pointerType "pen") → heavier stroke */
+  pen?: boolean;
+}
+
+/** Drawing & shape recognition (ink): freehand strokes on a canvas. */
+export interface DrawingBlock extends BaseBlock {
+  type: "drawing";
+  strokes: DrawingStroke[];
+  /** the wire payload failed to parse — renders the error card */
+  broken?: boolean;
+}
+
 /** One canvas item on a whiteboard: a sticky note, a shape, or a connector. */
 export interface WbElement {
   id: string;
@@ -183,6 +201,7 @@ export type Block =
   | DiffBlock
   | EmbedBlock
   | AudioBlock
+  | DrawingBlock
   | WhiteboardBlock
   | TocBlock
   | StatusBlock
@@ -254,6 +273,7 @@ export const LEON_FALLBACK_LABEL: Record<BlockType, string> = {
   file: "File",
   video: "File",
   audio: "Audio",
+  drawing: "Image",
   diagram: "Code",
   diff: "Code",
   embed: "Embed",

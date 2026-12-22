@@ -70,11 +70,11 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
 
   await page.goto(base, { waitUntil: "networkidle" });
 
-  // 1. App loads; the demo doc (27 blocks) is open by default.
-  await step("demo doc loaded (28 blocks)", async () => {
+  // 1. App loads; the demo doc (32 blocks) is open by default.
+  await step("demo doc loaded (32 blocks)", async () => {
     await expect(page.getByTestId("doc-doc-demo-0001")).toHaveClass(/on/);
     const { blocks } = await snapshot(page);
-    expect(blocks.length).toBe(28);
+    expect(blocks.length).toBe(32);
     await shot("01-demo-doc.png");
   });
 
@@ -395,6 +395,42 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
       // offline: the same block degrades to its plain link
       await expect(page.getByTestId("audio-error").first()).toBeVisible();
     }
+  });
+
+  // 13d/13e. Drawing (ink) block (FEAT-54): recognized primitives render as
+  // ink; the pencil opens the edit modal (keys 1–9 switch pen weight, Escape
+  // closes); a fresh Drawing from the slash menu shows the empty canvas; a
+  // corrupt payload renders the error badge.
+  await step("drawing block renders ink + edit modal", async () => {
+    await page.locator('[data-testid="doc-doc-demo-0001"]').first().click();
+    await expect(page.locator('[data-testid="drawing"]').first()).toBeVisible();
+    await expect(page.locator('[data-testid="drawing-stroke"]').first()).toBeVisible();
+    // error state: the corrupt fixture payload renders its badge
+    await expect(page.getByTestId("drawing-broken").first()).toBeVisible();
+    // keyboard path: pencil → Enter opens the modal; a pen-weight key switches weight
+    const pencil = page.getByTestId("drawing-pencil").first();
+    await pencil.focus();
+    await page.keyboard.press("Enter");
+    const modal = page.getByTestId("drawing-modal");
+    await expect(modal).toBeVisible();
+    await expect(modal.getByTestId("drawing-modal-count")).toHaveText("1 stroke");
+    await page.keyboard.press("2");
+    await expect(modal.getByTestId("drawing-modal-note")).toHaveText("Pen weight 2");
+    await modal.getByTestId("drawing-modal-stroke").click();
+    await expect(modal.getByTestId("drawing-modal-count")).toHaveText("2 strokes");
+    await page.keyboard.press("Escape");
+    await expect(modal).toBeHidden();
+  });
+  await step("fresh drawing shows empty canvas + draw button", async () => {
+    await page.keyboard.type("\\");
+    await expect(page.getByTestId("slash-menu")).toBeVisible();
+    await page.getByTestId("slash-drawing").click();
+    await page.waitForTimeout(200);
+    await expect(page.getByTestId("drawing-empty").first()).toBeVisible();
+    await page.getByTestId("drawing-edit").first().click();
+    await expect(page.getByTestId("drawing-modal")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("drawing-modal")).toBeHidden();
   });
 
   // 14. Whiteboard blocks render an SVG canvas (P17 value inside a journey).

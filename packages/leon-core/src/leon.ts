@@ -15,6 +15,7 @@ import {
   type UnknownBlock, type WbElement, type WhiteboardBlock,
 } from "./types.ts";
 import { asBoolean, asNumber, asString, clampIndent, newId } from "./util.ts";
+import { drawingSvgUrl } from "./drawing.ts";
 
 const TEXT_STYLES = new Set(["h1", "h2", "h3", "h4", "caption"]);
 const LIST_STYLES = new Set(["bullet", "numbered", "task", "toggle"]);
@@ -280,6 +281,8 @@ function exportBlock(b: Block): LeonBlockJson | LeonBlockJson[] {
     }
     case "audio":
       return { id: b.id, type: "file", fileName: b.url.split("/").pop() ?? "", url: b.url, mimeType: "audio/mpeg" };
+    case "drawing":
+      return { id: b.id, type: "image", url: drawingSvgUrl(b.strokes) };
     case "whiteboard": {
       const o: Record<string, unknown> = { id: b.id, type: "whiteboard", elements: b.elements };
       return o as LeonBlockJson;

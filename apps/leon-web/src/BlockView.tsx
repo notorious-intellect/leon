@@ -7,7 +7,7 @@
 
 import { type CSSProperties, memo, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { type AudioBlock, type Block, type TextBlock } from "@leon/core";
+import { drawingViewBox, strokeToPath, type AudioBlock, type Block, type DrawingBlock, type DrawingStroke, type TextBlock } from "@leon/core";
 import { inlineMarkdown, renderLeonFragment, serializeEdited } from "./leon-md.ts";
 import { mermaidLayout, NODE_H, NODE_W } from "./mermaid.ts";
 import { highlightCode } from "./highlight.ts";
@@ -24,6 +24,8 @@ interface Props {
   /** Commit handler (inline editor blur). */
   onCommit?: (markdown: string) => void;
   onCancel?: () => void;
+  /** Drawing blocks: open the ink editor modal (FEAT-54). */
+  onEdit?: () => void;
 }
 
 function indent(block: Block): CSSProperties | undefined {
@@ -327,7 +329,62 @@ function CodeBlock({ block }: { block: Extract<Block, { type: "code" }> }) {
   );
 }
 
-function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommit, onCancel }: Props) {
+// --- drawing (ink) surface (FEAT-54) ------------------------------------------
+// Recognized primitives render as crisp shapes (line/rect/ellipse); everything
+// else is smoothed freehand ink. The pencil button opens the block panel's
+// edit modal (DrawingModal, panels.tsx); `onEdit` is wired by App per row.
+
+export function DrawingStrokeShape({ s }: { s: DrawingStroke }) {
+  const cls = s.pen === true ? "ink-pen" : "ink";
+  const pts = s.points;
+  if (pts.length < 2) return null;
+  if (s.shape === "line") {
+    const a = pts[0] as number[];
+    const b = pts[pts.length - 1] as number[];
+    return <line className={cls} data-testid="drawing-stroke" x1={a[0] ?? 0} y1={a[1] ?? 0} x2={b[0] ?? 0} y2={b[1] ?? 0} />;
+  }
+  if (s.shape === "rect") {
+    const xs = pts.map((p) => p[0] ?? 0);
+    const ys = pts.map((p) => p[1] ?? 0);
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    return <rect className={cls} data-testid="drawing-stroke" x={x} y={y} width={Math.max(...xs) - x} height={Math.max(...ys) - y} rx={8} />;
+  }
+  if (s.shape === "ellipse") {
+    let cx = 0;
+    let cy = 0;
+    for (const p of pts) { cx += p[0] ?? 0; cy += p[1] ?? 0; }
+    cx /= pts.length;
+    cy /= pts.length;
+    const r = pts.reduce((acc, p) => acc + Math.hypot((p[0] ?? 0) - cx, (p[1] ?? 0) - cy), 0) / pts.length;
+    return <ellipse className={cls} data-testid="drawing-stroke" cx={cx} cy={cy} rx={r} ry={r} />;
+  }
+  return <path className={cls} data-testid="drawing-stroke" d={strokeToPath(pts)} />;
+}
+
+function DrawingView({ block, style, onEdit }: { block: DrawingBlock; style?: CSSProperties; onEdit?: () => void }) {
+  const n = block.strokes.length;
+  return (
+    <div className="drawing" data-testid="drawing" style={style}>
+      <svg className="drawing-svg" viewBox={drawingViewBox(block.strokes)} role="img"
+        aria-label={"Drawing, " + n + (n === 1 ? " stroke" : " strokes")} data-testid="drawing-svg">
+        {block.strokes.map((s, i) => <DrawingStrokeShape key={i} s={s} />)}
+      </svg>
+      {n === 0 && !block.broken ? (
+        <div className="drawing-empty" data-testid="drawing-empty">
+          <span className="drawing-empty-text">Empty canvas</span>
+          {onEdit ? <button className="drawing-edit" data-testid="drawing-edit" onClick={onEdit}>✏️ Draw</button> : null}
+        </div>
+      ) : null}
+      {block.broken ? <span className="drawing-broken" data-testid="drawing-broken">⚠ drawing data unreadable</span> : null}
+      {n > 0 && onEdit ? (
+        <button className="drawing-pencil" data-testid="drawing-pencil" aria-label="Edit drawing" onClick={onEdit}>✏️</button>
+      ) : null}
+    </div>
+  );
+}
+
+function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommit, onCancel, onEdit }: Props) {
   // Focus-on-open: React's autoFocus is mount-only, and the display↔edit swap
   // reuses the row's DOM node, so it never fires. An effect on the editing flag
   // focuses the editor and parks the caret at the end (typing appends); the
@@ -653,6 +710,8 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
       return <AudioBlockView block={block} style={indent(block)} />;
     }
 
+    case "drawing":
+      return <DrawingView block={block} style={indent(block)} onEdit={onEdit} />;
     case "whiteboard": {
       const byId = new Map(block.elements.map((e) => [e.id, e]));
       const cx = (e: (typeof block.elements)[number]) => e.x + e.w / 2;

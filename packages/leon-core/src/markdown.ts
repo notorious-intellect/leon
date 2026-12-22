@@ -13,7 +13,7 @@
 
 import {
   type Block, type BlockStatus, type CollectionBlock, type CollectionItem,
-  type AudioBlock, type Decoration, type EmbedBlock, type FileBlock,
+  type AudioBlock, type Decoration, type DrawingBlock, type DrawingStroke, type EmbedBlock, type FileBlock,
   type FontFamily, type ImageBlock, type LineStyle, type RichUrlBlock,
   type StatusBlock, type TextBlock, type TextStyle, type TocBlock,
   type WbElement, type WhiteboardBlock,
@@ -44,6 +44,7 @@ const RICHURL_DIRECTIVE = /^::richurl:(.+)::$/;
 const IMAGE_DIRECTIVE = /^::image:(.+)::$/;
 const EMBED_DIRECTIVE = /^::embed:(.+)::$/;
 const AUDIO_DIRECTIVE = /^::audio:(.+)::$/;
+const DRAWING_DIRECTIVE = /^::drawing:(.+)::$/;
 const WHITEBOARD_DIRECTIVE = /^::whiteboard:(.+)::$/;
 const COLLECTION_DIRECTIVE = /^::collection:(.+)::$/;
 const FILE_DIRECTIVE = /^::file:(.+)::$/;
@@ -259,6 +260,24 @@ function parseLines(lines: string[], offset: number): Block[] {
       const p = (mAudio[1] as string).split("|");
       const b: AudioBlock = { id: newId(), type: "audio", ...ind, url: p[0] as string };
       if (p[1] !== undefined && p[1] !== "") b.title = p[1];
+      out.push(b);
+      continue;
+    }
+    const mDraw = DRAWING_DIRECTIVE.exec(t);
+    if (mDraw) {
+      flush(); style = null;
+      let strokes: DrawingStroke[] = [];
+      let broken = false;
+      try {
+        const o = JSON.parse(mDraw[1] as string) as { strokes?: DrawingStroke[]; broken?: boolean };
+        if (Array.isArray(o.strokes)) strokes = o.strokes;
+        else broken = true;
+        if (o.broken === true) broken = true;
+      } catch {
+        broken = true;
+      }
+      const b: DrawingBlock = { id: newId(), type: "drawing", ...ind, strokes };
+      if (broken) b.broken = true;
       out.push(b);
       continue;
     }
@@ -523,6 +542,11 @@ function serializeBlock(b: Block): string {
     case "video": return done(["::video:" + b.url + "::"]);
     case "embed": return done(["::embed:" + pipeJoin([b.url, b.title]) + "::"]);
     case "audio": return done(["::audio:" + pipeJoin([b.url, b.title]) + "::"]);
+    case "drawing": {
+      const payload: Record<string, unknown> = { strokes: b.strokes };
+      if (b.broken === true) payload.broken = true;
+      return done(["::drawing:" + JSON.stringify(payload) + "::"]);
+    }
     case "whiteboard": return done(["::whiteboard:" + JSON.stringify(b.elements) + "::"]);
     case "toc": return done(["::toc" + (b.maxLevel !== undefined ? ":" + b.maxLevel : "") + "::"]);
     case "status": return done(["::status:" + b.status + (b.label !== undefined ? "=" + b.label : "") + "::"]);
