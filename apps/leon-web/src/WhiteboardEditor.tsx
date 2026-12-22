@@ -146,6 +146,9 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     setFinding(false);
     setFindQ("");
     setBg(undefined);
+    setCtx(null);
+    setSnap(false);
+    setZen(false);
     setExportOpen(false);
     setGrid(true);
     setDraft(null);
@@ -305,6 +308,11 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
   const [finding, setFinding] = useState(false);
   const [findQ, setFindQ] = useState("");
   const [bg, setBg] = useState<string | undefined>(undefined);
+  // CMP-67 — the right-click context menu (anchored at the click point),
+  // snap-to-objects and zen mode: session state, like the grid.
+  const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
+  const [snap, setSnap] = useState(false);
+  const [zen, setZen] = useState(false);
   // CMP-54 — find-on-canvas matches any element whose text contains the
   // query (case-insensitive); connectors, strokes and text-less shapes
   // never match.
@@ -366,6 +374,38 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
       setExportOpen(false);
     };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+  };
+  // CMP-67 — Copy as PNG / Copy as SVG put the rendered canvas on the
+  // clipboard (the toolbar's export rows download files; these paste).
+  const copyAsPng = () => {
+    const svgEl = svgRef.current;
+    const s = svgMarkup();
+    if (svgEl === null || s === null) return;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = VW * 2;
+      c.height = VH * 2;
+      const cx = c.getContext("2d");
+      if (cx === null) return;
+      const cssBg = getComputedStyle(svgEl).backgroundColor;
+      cx.fillStyle = cssBg === "rgba(0, 0, 0, 0)" || cssBg === "transparent" ? "#ffffff" : cssBg;
+      cx.fillRect(0, 0, c.width, c.height);
+      cx.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob((b) => {
+        if (b !== null) navigator.clipboard.write([new ClipboardItem({ "image/png": b })]).catch(() => {});
+      }, "image/png");
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+  };
+  const copyAsSvg = () => {
+    const s = svgMarkup();
+    if (s === null) return;
+    const blob = new Blob([s], { type: "image/svg+xml" });
+    navigator.clipboard
+      .write([new ClipboardItem({ "image/svg+xml": blob })])
+      .catch(() => navigator.clipboard.writeText(s))
+      .catch(() => {});
   };
   // CMP-40 — reset fits all content into view (craft): a bbox over the
   // elements (connectors resolved through their endpoints), centred and
@@ -483,9 +523,39 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
         : e)));
     }
   };
-  const endPointer = () => {
+  const endPointer = (ev: RPointerEvent) => {
     if (panDrag) { setPanDrag(null); return; }
     if (draft) { commitDraft(draft); setDraft(null); return; }
+    // CMP-67 — snap-to-objects: on release, align the dragged element (and
+    // its whole group, keeping the drag coherent) to other elements' edges
+    // and centres within 8 px.
+    if (drag !== null && drag.mode === "move" && snap) {
+      const p = toCanvas(ev.clientX, ev.clientY);
+      const o = drag.origs[drag.ids[0]!];
+      if (o !== undefined) {
+        const nx = o.x + (p.x - drag.sx);
+        const ny = o.y + (p.y - drag.sy);
+        const xs: number[] = [];
+        const ys: number[] = [];
+        for (const e of els) {
+          if (drag.ids.includes(e.id) || e.kind === "connector") continue;
+          xs.push(e.x, e.x + e.w / 2, e.x + e.w);
+          ys.push(e.y, e.y + e.h / 2, e.y + e.h);
+        }
+        const best = (v: number, cs: number[]) => {
+          let bv = v;
+          let bd = 8;
+          for (const c of cs) { const d = Math.abs(v - c); if (d < bd) { bd = d; bv = c; } }
+          return bv;
+        };
+        const dx = best(nx, xs) - nx;
+        const dy = best(ny, ys) - ny;
+        if (dx !== 0 || dy !== 0) {
+          const ids = drag.ids;
+          onPatch(els.map((e) => (ids.includes(e.id) ? { ...e, x: e.x + dx, y: e.y + dy } : e)));
+        }
+      }
+    }
     setDrag(null);
   };
 
@@ -653,6 +723,8 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
     // and arrange shortcuts must not fire while a field has focus.
     const tgt = e.target instanceof HTMLElement ? e.target : null;
     if (tgt !== null && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.isContentEditable)) return;
+    if (e.key === "Escape" && ctx !== null) { setCtx(null); return; }
+    if (e.key === "Escape" && zen) { setZen(false); return; }
     if (e.key === "Escape" && finding) { setFinding(false); return; }
     if (e.key === "Escape") { onClose(); return; }
     if ((e.metaKey || e.ctrlKey) && k === "w") { e.preventDefault(); onClose(); return; }
@@ -679,6 +751,11 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
       setInspector((v) => !v);
       return;
     }
+    // CMP-67 — ⌥S toggles snap-to-objects, ⌥Z toggles zen mode (the menu
+    // rows mirror both; e.code keeps the shortcut alive under Option's
+    // layout characters on macOS).
+    if (e.altKey && !e.metaKey && !e.ctrlKey && (e.code === "KeyS" || k === "s")) { e.preventDefault(); setSnap((v) => !v); return; }
+    if (e.altKey && !e.metaKey && !e.ctrlKey && (e.code === "KeyZ" || k === "z")) { e.preventDefault(); setZen((v) => !v); return; }
     // CMP-54 — ⌘F opens find-on-canvas.
     if ((e.metaKey || e.ctrlKey) && k === "f" && !e.shiftKey) {
       e.preventDefault();
@@ -724,7 +801,7 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
           transition={{ duration: 0.15, ease: EASE }}
         >
           <motion.div
-            className="modal wb-editor"
+            className={"modal wb-editor" + (zen ? " zen" : "")}
             data-testid="wb-editor"
             role="dialog"
             aria-label="Whiteboard editor"
@@ -811,7 +888,28 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                   `⚠ ${dangling.length} connector${dangling.length === 1 ? "" : "s"} missing an endpoint — delete or reconnect it`}
               </div>
             ) : null}
-            <div className={finding ? "wb-stage finding" : "wb-stage"} data-testid="wb-stage">
+            <div
+              className={finding ? "wb-stage finding" : "wb-stage"}
+              data-testid="wb-stage"
+              onContextMenu={(ev) => {
+                ev.preventDefault();
+                // CMP-67 — right-click anywhere on the stage opens the context
+                // menu at the click point; right-clicking an unselected element
+                // selects it first (a selected group keeps its selection).
+                const host = ev.currentTarget as HTMLElement;
+                const r = host.getBoundingClientRect();
+                const rows = sel.length > 0 ? 8 : 6;
+                const h = rows * 32 + 28;
+                const x = Math.max(4, Math.min(ev.clientX - r.left, r.width - 205));
+                const y = Math.max(4, Math.min(ev.clientY - r.top, r.height - h));
+                const hit = (ev.target as Element).closest?.("[data-testid^='wb-el-']");
+                const hid = hit?.getAttribute("data-testid")?.slice(6);
+                if (hid !== undefined && hid !== null && !sel.includes(hid)) setSel([hid]);
+                setMenu(false);
+                setCtx({ x, y });
+              }}
+              onPointerDown={() => setCtx(null)}
+            >
               <svg
                 ref={svgRef}
                 className={"wb-canvas tool-" + tool + (panDrag ? " panning" : "")}
@@ -1477,6 +1575,55 @@ export function WhiteboardEditor({ open, block, onPatch, onClose }: {
                   </>
                 ) : null}
               </div>
+            ) : null}
+            {/* CMP-67 — right-click context menu, anchored at the click point.
+                Rows reuse the hamburger popover's metrics and its grey
+                right-aligned kbd shortcuts; dividers split the clipboard,
+                view and properties groups. */}
+            {ctx !== null ? (
+              <div
+                className="wb-ctx-pop"
+                role="menu"
+                data-testid="wb-ctx"
+                style={{ left: ctx.x, top: ctx.y }}
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <button type="button" className="wb-menu-row" role="menuitem" data-testid="wb-ctx-paste" onClick={() => { pasteClip(); setCtx(null); }}>
+                  Paste<kbd>⌘V</kbd>
+                </button>
+                {sel.length > 0 ? (
+                  <>
+                    <button type="button" className="wb-menu-row" role="menuitem" data-testid="wb-ctx-png" onClick={() => { copyAsPng(); setCtx(null); }}>
+                      Copy as PNG<kbd>⇧⌥C</kbd>
+                    </button>
+                    <button type="button" className="wb-menu-row" role="menuitem" data-testid="wb-ctx-svg" onClick={() => { copyAsSvg(); setCtx(null); }}>
+                      Copy as SVG
+                    </button>
+                  </>
+                ) : null}
+                <div className="wb-ctx-div" />
+                <button type="button" className="wb-menu-row" role="menuitem" data-testid="wb-ctx-selectall" onClick={() => { setSel(els.map((x) => x.id)); setCtx(null); }}>
+                  Select all<kbd>⌘A</kbd>
+                </button>
+                <button type="button" className="wb-menu-row" role="menuitem" aria-pressed={grid} data-testid="wb-ctx-grid" onClick={() => { setGrid((g) => !g); setCtx(null); }}>
+                  Toggle grid<kbd>⌘'</kbd>
+                </button>
+                <button type="button" className="wb-menu-row" role="menuitem" aria-pressed={snap} data-testid="wb-ctx-snap" onClick={() => { setSnap((v) => !v); setCtx(null); }}>
+                  Snap to objects<kbd>⌥S</kbd>
+                </button>
+                <button type="button" className="wb-menu-row" role="menuitem" aria-pressed={zen} data-testid="wb-ctx-zen" onClick={() => { setZen((v) => !v); setCtx(null); }}>
+                  Zen mode<kbd>⌥Z</kbd>
+                </button>
+                <div className="wb-ctx-div" />
+                <button type="button" className="wb-menu-row" role="menuitem" aria-pressed={inspector} data-testid="wb-ctx-props" onClick={() => { setInspector((v) => !v); setCtx(null); }}>
+                  Canvas & Shape properties<kbd>⌥/</kbd>
+                </button>
+              </div>
+            ) : null}
+            {zen ? (
+              <button type="button" className="wb-zen-chip" data-testid="wb-zen-exit" onClick={() => setZen(false)}>
+                Exit zen
+              </button>
             ) : null}
             {finding ? (
               <div className="wb-find" data-testid="wb-find" role="search" aria-label="Find on canvas">

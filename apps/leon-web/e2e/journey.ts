@@ -994,6 +994,106 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(editor).toHaveCount(0);
   });
 
+  // 14j. CMP-67: the right-click context menu — the Paste row pastes the
+  // clipboard copy, snap-to-objects aligns a dragged element to another's
+  // edge within 8 px, Select all marks the board, zen mode hides the chrome
+  // behind an exit chip, Copy as PNG/SVG fill the clipboard, and the grid
+  // and properties rows toggle their surfaces.
+  await step("context menu copies, pastes, snaps and zens", async () => {
+    await page.keyboard.press("/");
+    await expect(page.getByTestId("slash-menu")).toBeVisible();
+    await page.getByTestId("slash-whiteboard").click();
+    await page.getByTestId("wb-preview-empty").first().dblclick();
+    const editor = page.locator('[data-testid="wb-editor"]');
+    await expect(editor).toBeVisible();
+    await page.getByTestId("wb-empty-add").click();
+    const note = page.locator('[data-testid^="wb-el-"]').first();
+    await note.dblclick();
+    const ta = page.locator('[data-testid="wb-text"]');
+    await ta.fill("ctx menu");
+    await ta.press("Enter");
+    // Copy the note, then paste it back through the menu's Paste row.
+    await page.keyboard.press("Meta+c");
+    await page.getByTestId("wb-canvas").click({ button: "right" });
+    await expect(page.getByTestId("wb-ctx")).toBeVisible();
+    await expect(page.locator('[data-testid="wb-ctx"] .wb-menu-row')).toHaveCount(8);
+    await page.getByTestId("wb-ctx-paste").click();
+    await expect(page.getByTestId("wb-count")).toContainText("2 elements");
+    await expect(page.getByTestId("wb-ctx")).toHaveCount(0);
+    // Snap to objects: drag the pasted note within 8 px of the first note's
+    // left edge — on release it snaps exactly onto it.
+    await page.getByTestId("wb-canvas").click({ button: "right" });
+    await page.getByTestId("wb-ctx-snap").click();
+    await page.getByTestId("wb-canvas").click({ button: "right" });
+    await expect(page.getByTestId("wb-ctx-snap")).toHaveAttribute("aria-pressed", "true");
+    const notes = page.locator('[data-testid^="wb-el-"]');
+    const rx = async (n: number) => Number((await notes.nth(n).locator("rect").first().getAttribute("x")) ?? "NaN");
+    const aBox = (await notes.nth(0).boundingBox())!;
+    const bBox = (await notes.nth(1).boundingBox())!;
+    await page.mouse.move(bBox.x + bBox.width / 2, bBox.y + bBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(aBox.x + bBox.width / 2 + 4, bBox.y + bBox.height / 2, { steps: 1 });
+    await page.mouse.up();
+    expect(Math.abs((await rx(1)) - (await rx(0)))).toBeLessThan(0.5);
+    // The Paste row pastes again; Select all marks the whole board.
+    await page.getByTestId("wb-canvas").click({ button: "right" });
+    await page.getByTestId("wb-ctx-paste").click();
+    await expect(page.getByTestId("wb-count")).toContainText("3 elements");
+    await page.getByTestId("wb-canvas").click({ button: "right" });
+    await page.getByTestId("wb-ctx-selectall").click();
+    await expect(page.locator(".wb-sel")).toHaveCount(3);
+    // Zen mode hides the chrome; the exit chip restores it.
+    await page.getByTestId("wb-canvas").click({ button: "right" });
+    await page.getByTestId("wb-ctx-zen").click();
+    await expect(page.getByTestId("wb-toolbar")).toBeHidden();
+    await expect(page.getByTestId("wb-zen-exit")).toBeVisible();
+    await page.getByTestId("wb-zen-exit").click();
+    await expect(page.getByTestId("wb-toolbar")).toBeVisible();
+    // Clipboard rows: PNG lands as an image, SVG as markup.
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(page.url()).origin });
+    await page.getByTestId("wb-canvas").click({ button: "right" });
+    await page.getByTestId("wb-ctx-png").click();
+    await expect
+      .poll(async () =>
+        page.evaluate(async () => {
+          try {
+            const items = await navigator.clipboard.read();
+            return items[0]?.types.includes("image/png") ?? false;
+          } catch {
+            return false;
+          }
+        }),
+      )
+      .toBe(true);
+    await page.getByTestId("wb-canvas").click({ button: "right" });
+    await page.getByTestId("wb-ctx-svg").click();
+    await expect
+      .poll(async () =>
+        page.evaluate(async () => {
+          try {
+            const items = await navigator.clipboard.read();
+            const it = items[0];
+            if (it === undefined) return false;
+            if (it.types.includes("image/svg+xml")) return (await (await it.getType("image/svg+xml")).text()).startsWith("<svg");
+            if (it.types.includes("text/plain")) return (await (await it.getType("text/plain")).text()).startsWith("<svg");
+            return false;
+          } catch {
+            return false;
+          }
+        }),
+      )
+      .toBe(true);
+    // The grid and properties rows toggle their surfaces.
+    await page.getByTestId("wb-canvas").click({ button: "right" });
+    await page.getByTestId("wb-ctx-grid").click();
+    await page.getByTestId("wb-canvas").click({ button: "right" });
+    await expect(page.getByTestId("wb-ctx-grid")).toHaveAttribute("aria-pressed", "false");
+    await page.getByTestId("wb-ctx-props").click();
+    await expect(page.getByTestId("wb-inspector")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
+  });
+
   // 15. Drag-reorder editing feature (P18 value inside a journey).
   await step("drag reorder moves block rows", async () => {
     const b0 = page.locator('[data-testid="block-0"]');
