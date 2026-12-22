@@ -32,6 +32,8 @@ import { SettingsView, textOf } from "./SettingsView.tsx";
 import { TemplatesView } from "./TemplatesView.tsx";
 import { CalendarView } from "./CalendarView.tsx";
 import { WhiteboardEditor } from "./WhiteboardEditor.tsx";
+import { ShareSheet } from "./ShareSheet.tsx";
+import { parseSharePayload, shareMarkdown, type ShareItem } from "./shareSheet.ts";
 import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
 import { deriveWindowTitle } from "./windowModel.ts";
@@ -491,6 +493,12 @@ export function App() {
   // SCR-23 — whiteboard editor window (in-app overlay; indexes the same block list).
   const [wbOpen, setWbOpen] = useState(false);
   const [wbIdx, setWbIdx] = useState<number | null>(null);
+  // FEAT-64 — share-sheet inbox: items other apps posted into leon (the web
+  // target rides the ?share= query param), the open sheet, and the banner for
+  // a share that could not be read.
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareItems, setShareItems] = useState<ShareItem[]>([]);
+  const [shareError, setShareError] = useState<string | null>(null);
   // FEAT-37 — legacy whiteboard migration dialog: the legacy block index
   // asking to be updated (null = closed).
   const [migIdx, setMigIdx] = useState<number | null>(null);
@@ -729,7 +737,7 @@ export function App() {
       else if (e.key === "Escape") {
         setSlash(false); setEditing(null); setSel([]); setFindOpen(false); setFindHit(null); setQuickOpen(false);
         setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false);
-        setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false); setSettingsView(false); setCalendarOpen(false);
+        setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false); setSettingsView(false); setCalendarOpen(false); setShareOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -752,6 +760,24 @@ export function App() {
     return () => window.removeEventListener("hashchange", apply);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allDocs]);
+
+  // FEAT-64 — share target: another app opened leon with ?share=<payload>.
+  // Parse it into the inbox, open the sheet (a cold-start share works
+  // end-to-end), and consume the param so a reload does not re-receive it
+  // (the house consume-once pattern). Runs once on mount.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const raw = q.get("share");
+    if (raw === null) return;
+    const item = parseSharePayload(raw);
+    if (item) setShareItems((xs) => [...xs, item]);
+    else setShareError(raw);
+    setShareOpen(true);
+    q.delete("share");
+    const qs = q.toString();
+    window.history.replaceState(null, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // BEH-06 — matched-geometry nav transition state: the row that triggered
   // the open (its rect anchors the editor's spring-in), the running
@@ -1039,6 +1065,13 @@ export function App() {
   const menuFormat = (patch: Record<string, unknown>) => {
     if (editing !== null) patchBlockAt(editing, patch);
   };
+  // FEAT-64 — inserting a shared item appends its markdown to the open doc
+  // (photos as an image's markdown, links/text/files as their raw payload).
+  const insertShare = (item: ShareItem) => {
+    setBlocks((bs) => [...bs, ...parseMarkdown(shareMarkdown(item))]);
+    bumpVault();
+  };
+
   const routeMenu = (id: string) => {
     switch (id) {
       case "new-tab": openNextTab(); break;
@@ -1087,6 +1120,7 @@ export function App() {
       case "nav-all-docs": setSideOpen(true); break;
       case "nav-tasks": setTasksView(true); break;
       case "nav-calendar": setCalendarOpen(true); break;
+      case "nav-share": setShareOpen(true); break;
       case "nav-daily": openDailyNote(); break;
       case "next-tab": cycleTab(1); break;
       case "prev-tab": cycleTab(-1); break;
@@ -1700,6 +1734,9 @@ export function App() {
           <button data-testid="settings-btn" onClick={() => { setTemplatesOpen(false); setSettingsView(true); setCalendarOpen(false); }}>
             Settings
           </button>
+          <button data-testid="share-btn" onClick={() => setShareOpen(true)} title="Share inbox — receive links, text, photos and files from any app">
+            Share
+          </button>
           {config.flags.stressTools && (
             <button data-testid="stress-btn" onClick={runStress}>
               Load 1 000-block doc
@@ -2264,6 +2301,15 @@ export function App() {
           />
         ) : null;
       })()}
+      {/* FEAT-64 — the share sheet: leon's share-target inbox, mounted as a
+          sibling overlay (house modal pattern; returns null when closed). */}
+      <ShareSheet
+        open={shareOpen}
+        items={shareItems}
+        error={shareError}
+        onInsert={insertShare}
+        onClose={() => setShareOpen(false)}
+      />
       {/* FEAT-37 — legacy whiteboard migration: the only two actions are
           Create new version (a current-framework copy directly below the
           original) and Cancel. Escape cancels; Create takes focus on open

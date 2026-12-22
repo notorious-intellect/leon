@@ -2376,3 +2376,24 @@ button.rem-row:hover { background: var(--lift); }
 /* Presentation mode owns the screen — the window chrome yields. */
 .window:has(.app.present) .titlebar { display: none; }
 @media (prefers-reduced-motion: reduce) { .titlebar-nav-btn { transition: none; } }
+
+/* FEAT-64 — share sheet: the share-target inbox. The sheet rides the house
+   modal chrome (.modal-scrim + .modal); the enter is a 160 ms
+   transform/opacity keyframe on the literal house curve, killed by
+   prefers-reduced-motion. */
+.share-sheet { animation: share-in 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes share-in { from { opacity: 0; transform: translateY(10px); } }
+.share-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.share-head h2 { margin: 0; font-family: var(--disp); font-size: 16px; }
+.share-head button { border: none; background: transparent; color: var(--meta); font-size: 14px; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+.share-head button:hover { background: var(--lift); color: var(--ink); }
+.share-empty, .share-error { font-size: 13px; margin: 0; }
+.share-empty { color: var(--meta); }
+.share-error { color: #e07a5f; }
+.share-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.share-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--lift); border: 1px solid var(--line); border-radius: 8px; }
+.share-glyph { flex: none; width: 20px; text-align: center; }
+.share-value { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.share-insert { flex: none; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--accent); font-size: 12px; padding: 4px 10px; cursor: pointer; transition: background 160ms var(--ease), color 160ms var(--ease); }
+.share-insert:hover { background: var(--accent); color: var(--chk); }
+@media (prefers-reduced-motion: reduce) { .share-sheet { animation: none; } .share-insert { transition: none; } }

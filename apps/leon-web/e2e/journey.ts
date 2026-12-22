@@ -2112,6 +2112,26 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.locator(".doc-meta strong")).toHaveText(beforeTitle);
   });
 
+  // FEAT-64 — the share sheet: the web share target receives a posted payload
+  // on a cold start (?share=), lists it in the inbox, and inserts it into the
+  // open doc. This is the LAST step: its navigation resets the app, and the
+  // render-budget re-arm below re-measures on the restored page.
+  await step("share sheet receives and inserts posted content", async () => {
+    const shareUrl = new URL(base);
+    shareUrl.searchParams.set("share", "https://craft.do/guide");
+    await page.goto(shareUrl.toString());
+    await page.waitForSelector('[data-testid="editor"]');
+    await expect(page.getByTestId("share-sheet")).toBeVisible();
+    await expect(page.locator(".share-row").first()).toContainText("https://craft.do/guide");
+    const before = await page.locator('[data-testid="editor"] [data-testid^="block-"]').count();
+    await page.locator(".share-insert").first().click();
+    await expect
+      .poll(async () => await page.locator('[data-testid="editor"] [data-testid^="block-"]').count(), { timeout: 10000 })
+      .toBeGreaterThan(before);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("share-scrim")).toHaveCount(0);
+  });
+
   // The restoration reload (step 20c) lands on a fresh page context and wipes
   // window.__leonRenderMs, so the final budget snapshot would read null.
   // Re-run the stress render on the restored page — the in-browser budget
