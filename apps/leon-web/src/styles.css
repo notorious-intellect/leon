@@ -2666,3 +2666,32 @@ button.rem-row:hover { background: var(--lift); }
   .sync-dot.spin { animation: none; }
   .sync-badge { transition: none; }
 }
+
+/* FEAT-42 — the conflict surface. The panel rides the house modal chrome
+   (.modal-scrim + .modal); the enter is the SAME 160 ms transform/opacity
+   keyframe on the literal house curve as the share sheet, so the two
+   overlays speak one motion language. Emil: transform/opacity only, and
+   everything killed under prefers-reduced-motion. The pick rules are scoped
+   through .conflict-panel because `.modal button` (0,1,1) would otherwise
+   outrank a bare class and swallow the hover fill. */
+.conflict-panel { animation: conflict-in 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes conflict-in { from { opacity: 0; transform: translateY(10px); } }
+.conflict-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.conflict-head h2 { margin: 0; font-family: var(--disp); font-size: 16px; text-shadow: var(--press); }
+.conflict-head button { border: none; background: transparent; color: var(--meta); font-size: 14px; cursor: pointer; padding: 2px 6px; }
+.conflict-head button:hover { background: var(--lift); color: var(--ink); }
+.conflict-errors { margin: 0; padding: 0 0 0 18px; font-size: 12.5px; color: #e07a5f; display: flex; flex-direction: column; gap: 4px; }
+.conflict-empty { font-size: 13px; margin: 0; color: var(--meta); }
+.conflict-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.conflict-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--lift); border: 1px solid var(--line); }
+.conflict-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.conflict-label { font-size: 12.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conflict-versions { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11.5px; }
+.conflict-mine, .conflict-theirs { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conflict-mine { color: var(--meta); }
+.conflict-theirs { color: var(--accent); }
+.conflict-cells { font-size: 11px; color: #e07a5f; }
+.conflict-panel .conflict-pick { flex: none; border: 1px solid var(--line); background: transparent; border-radius: 0; color: var(--ink); font: inherit; font-size: 12px; padding: 4px 10px; cursor: pointer; transition: background 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease); }
+.conflict-panel .conflict-pick:hover { background: var(--accent); border-color: var(--accent); color: var(--chk); }
+.conflict-all { display: flex; gap: 8px; justify-content: flex-end; }
+@media (prefers-reduced-motion: reduce) { .conflict-panel { animation: none; } .conflict-panel .conflict-pick { transition: none; } }

@@ -2420,6 +2420,53 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("sync-count")).toHaveCount(0);
   });
 
+  // FEAT-42 — block conflict resolution. The surface reconciles a document
+  // against the VAULT snapshot, so the step needs a document that has a
+  // remote counterpart; the leon-local seeds (doc-demo-0001 & co.) do not, and
+  // reconciling one is correctly a no-op. Derive a vault doc at runtime rather
+  // than hardcoding an id an earlier step's trash drain may have moved.
+  await step("a two-sided block edit raises a conflict a decision settles", async () => {
+    await page.keyboard.press("Escape"); // clear any surface a failed prior step left open
+    await page.getByTestId("search-input").fill(""); // an earlier step may have filtered rows
+    const target = await page.evaluate(() => {
+      const docs = (window as unknown as { __leonDocs?: { id: string; blocks: { id: string; type: string }[] }[] }).__leonDocs;
+      for (const d of docs ?? []) {
+        if (!/^[0-9A-Fa-f]{8}-/.test(d.id)) continue; // skip the leon-local seeds
+        const i = d.blocks.findIndex((b) => b.type === "text");
+        if (i >= 0) return { docId: d.id, blockId: d.blocks[i]!.id, index: i };
+      }
+      return null;
+    });
+    if (target === null) throw new Error("no vault document with a text block");
+    await page.getByTestId("doc-" + target.docId).click();
+    await expect(page.getByTestId("editor")).toBeVisible();
+    // Move the remote copy: rewrite the snapshot the resync fetches.
+    await page.route("**/leon-live.json", async (route) => {
+      const res = await route.fetch();
+      const body = (await res.json()) as { docs?: { block?: { content?: { id?: string; markdown?: string }[] } }[] };
+      for (const doc of body.docs ?? []) {
+        for (const b of doc.block?.content ?? []) {
+          if (b.id === target.blockId) b.markdown = "journey remote copy";
+        }
+      }
+      await route.fulfill({ response: res, body: JSON.stringify(body) });
+    });
+    await page.getByTestId("block-" + target.index).click();
+    await page.getByTestId("edit-area").fill("journey local copy");
+    await page.locator("header h1").click(); // blur → commit
+    await page.getByTestId("sync-badge").click(); // the badge is the reconcile trigger
+    await expect(page.getByTestId("conflict-panel")).toBeVisible();
+    await expect(page.getByTestId("conflict-row-" + target.blockId)).toBeVisible();
+    await expect(page.getByTestId("conflict-mine-" + target.blockId)).toBeVisible();
+    await expect(page.getByTestId("conflict-theirs-" + target.blockId)).toBeVisible();
+    await page.getByTestId("conflict-mine-" + target.blockId).click();
+    await expect(page.getByTestId("conflict-row-" + target.blockId)).toHaveCount(0);
+    await expect(page.getByTestId("block-" + target.index)).toContainText("journey local");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("conflict-panel")).toHaveCount(0);
+    await page.unroute("**/leon-live.json");
+  });
+
   // The restoration reload (step 20c) lands on a fresh page context and wipes
   // window.__leonRenderMs, so the final budget snapshot would read null.
   // Re-run the stress render on the restored page — the in-browser budget
