@@ -2733,3 +2733,34 @@ button.rem-row:hover { background: var(--lift); }
 .perm-remove { flex: none; border: none; background: transparent; color: var(--meta); font: inherit; font-size: 11.5px; cursor: pointer; padding: 2px 6px; transition: color 160ms var(--ease); }
 .perm-remove:hover { color: #e07a5f; }
 @media (prefers-reduced-motion: reduce) { .perm-panel { animation: none; } .perm-panel .perm-pick, .perm-remove { transition: none; } }
+
+/* ── FEAT-45 — the upload tray ─────────────────────────────────────────────
+   One enter animation on the house 160ms curve the share sheet, conflict
+   panel and permission panel already ride; the progress bar is a transform
+   (scaleX) so a 3 MB file never reflows the tray per chunk. */
+.up-tray {
+  position: fixed; right: 16px; bottom: 16px; z-index: 95; width: 300px;
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  animation: up-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes up-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.up-head { display: flex; align-items: center; gap: 8px; }
+.up-title { flex: 1; min-width: 0; font-size: 11.5px; color: var(--meta); text-transform: uppercase; letter-spacing: 0.04em; }
+.up-offline { font-size: 11px; color: #e0a45f; }
+.up-clear { flex: none; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 11px; padding: 2px 8px; cursor: pointer; border-radius: 0; transition: background 160ms var(--ease), color 160ms var(--ease); }
+.up-clear:hover { background: var(--accent); border-color: var(--accent); color: var(--chk); }
+.up-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; }
+.up-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--lift); border: 1px solid var(--line); }
+.up-glyph { flex: none; width: 14px; text-align: center; font-size: 12px; color: var(--meta); }
+.up-done .up-glyph { color: #6aa96a; }
+.up-error .up-glyph { color: #e07a5f; }
+.up-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.up-name { font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.up-meta { font-size: 11px; color: var(--meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.up-track { display: block; height: 3px; background: var(--line); overflow: hidden; }
+.up-bar { display: block; height: 100%; background: var(--accent); transform-origin: left center; transition: transform 160ms var(--ease); }
+.up-btn { flex: none; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 11px; padding: 2px 8px; cursor: pointer; border-radius: 0; transition: background 160ms var(--ease), color 160ms var(--ease); }
+.up-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--chk); }
+@media (prefers-reduced-motion: reduce) { .up-tray { animation: none; } .up-bar, .up-btn, .up-clear { transition: none; } }

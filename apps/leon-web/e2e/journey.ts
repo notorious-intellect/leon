@@ -2521,6 +2521,39 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("perm-panel")).toHaveCount(0);
   });
 
+  // 93. FEAT-45 — a dropped file is queued, uploaded and written as a file
+  // block whose name, mime and size come off the file itself.
+  await step("a dropped file is queued, uploaded and written as a file block", async () => {
+    await page.keyboard.press("Escape");
+    await page.getByTestId("search-input").fill("");
+    // Derive the document at runtime: earlier steps reorder and re-import.
+    const docId = await page.evaluate(() => {
+      const w = window as unknown as { __leonDocs?: { id: string }[] };
+      return w.__leonDocs?.[0]?.id ?? "";
+    });
+    await page.getByTestId("doc-" + docId).click();
+    await expect(page.getByTestId("editor")).toBeVisible();
+    // The empty state is the tray's absence.
+    await expect(page.getByTestId("upload-tray")).toHaveCount(0);
+    await page.evaluate(() => {
+      const dt = new DataTransfer();
+      dt.items.add(new File(["a".repeat(2048)], "journey-note.txt", { type: "text/plain" }));
+      const main = document.querySelector('[data-testid="editor"]');
+      if (main === null) throw new Error("no editor open");
+      main.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: dt }));
+      main.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt }));
+    });
+    const tray = page.getByTestId("upload-tray");
+    await expect(tray).toContainText("journey-note.txt", { timeout: 20000 });
+    await expect(tray).toContainText("2.0 KB", { timeout: 20000 });
+    await expect(page.getByTestId("editor").locator(".file").first())
+      .toContainText("journey-note.txt", { timeout: 20000 });
+    await expect(page.getByTestId("editor").locator(".file").first())
+      .toContainText("text/plain", { timeout: 20000 });
+    await page.getByTestId("upload-clear").click();
+    await expect(tray).toHaveCount(0);
+  });
+
   // The restoration reload (step 20c) lands on a fresh page context and wipes
   // window.__leonRenderMs, so the final budget snapshot would read null.
   // Re-run the stress render on the restored page — the in-browser budget

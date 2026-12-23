@@ -36,6 +36,21 @@ import { WhiteboardEditor } from "./WhiteboardEditor.tsx";
 import { ShareSheet } from "./ShareSheet.tsx";
 import { ConflictPanel } from "./ConflictPanel.tsx";
 import { PermissionsPanel } from "./PermissionsPanel.tsx";
+import { UploadTray } from "./UploadTray.tsx";
+import {
+  CHUNK,
+  cancel as cancelUpload,
+  canStart,
+  enqueue,
+  markDone,
+  markFailed,
+  markUploading,
+  retry as retryUpload,
+  resumeFrom,
+  setProgress,
+  without,
+  type UploadTask,
+} from "./uploadQueue.ts";
 import {
   computePermissions,
   grantRole,
@@ -979,7 +994,7 @@ export function App() {
       else if (e.key === "Escape") {
         setSlash(false); setEditing(null); setSel([]); setFindOpen(false); setFindHit(null); setQuickOpen(false);
         setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false); setTrashOpen(false);
-        setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false); setSettingsView(false); setCalendarOpen(false); setShareOpen(false); setConflictOpen(false); setPermOpen(false);
+        setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false); setSettingsView(false); setCalendarOpen(false); setShareOpen(false); setConflictOpen(false); setPermOpen(false); permKeep.current = false;
       }
     };
     window.addEventListener("keydown", onKey);
@@ -1576,6 +1591,141 @@ export function App() {
       : permRec.grants;
     writePerm({ grants, requests: resolveRequest(permRec.requests, id, state) });
   };
+
+  // ── FEAT-45 — the upload task scheduler ─────────────────────────────────
+  // idea's appFileUpload queues, resumes and retries; leon had no path for a
+  // dropped file at all, so a `file` block's url/mimeType/fileSize were never
+  // written and the only file block was a template stub. The queue holds the
+  // tasks, filesRef holds the File the bytes live in, and chunksRef keeps the
+  // chunks a failed attempt already read — that is what makes a retry resume
+  // instead of restart.
+  const [uploads, setUploads] = useState<UploadTask[]>([]);
+  const [online, setOnline] = useState(() => navigator.onLine);
+  const filesRef = useRef(new Map<string, File>());
+  const chunksRef = useRef(new Map<string, Blob[]>());
+  const runningRef = useRef(new Set<string>());
+  const cancelledRef = useRef(new Set<string>());
+  /** Which document a queued file belongs to — the one that was open when it
+   *  was dropped, which is not necessarily the one open when it finishes. */
+  const uploadDocRef = useRef(new Map<string, string>());
+
+  const patchUpload = (id: string, fn: (t: UploadTask) => UploadTask): void =>
+    setUploads((cur) => cur.map((t) => (t.id === id ? fn(t) : t)));
+
+  /** Read the file in chunks, keeping every chunk a previous attempt already
+   *  reached, then resolve the blob URL the finished block links to. */
+  const uploadTransfer = async (
+    task: UploadTask,
+    from: number,
+    onProgress: (done: number) => void,
+  ): Promise<string> => {
+    const file = filesRef.current.get(task.id);
+    if (file === undefined) throw new Error("the file is gone");
+    let parts = chunksRef.current.get(task.id) ?? [];
+    for (let off = from; off < file.size; off += CHUNK) {
+      const end = Math.min(file.size, off + CHUNK);
+      parts = [...parts, file.slice(off, end)];
+      chunksRef.current.set(task.id, parts);
+      onProgress(end);
+      // Yield between chunks so the tray paints progress instead of jumping.
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    return URL.createObjectURL(new Blob(parts, { type: task.mime }));
+  };
+
+  /** A finished upload writes the block its file describes: name, size and
+   *  mime come from the file itself, which is exactly what the FileBlock
+   *  renderer already expects to display. It lands in the document that was
+   *  open when the file was dropped, not whichever one is open now. */
+  const insertUploadedFile = (docId: string, t: UploadTask, url: string): void => {
+    const blk: Block = {
+      id: newId(), type: "file", fileName: t.name, url, mimeType: t.mime, fileSize: t.size,
+    };
+    if (docId === docIdRef.current) {
+      // The open document: the persist effect writes `blocks` back to the vault.
+      setBlocks((bs) => [...bs, blk]);
+      return;
+    }
+    // A document the user has navigated away from: write the vault entry the
+    // same way the persist effect does, so the block is not lost with it.
+    const d = DOCS.find((x) => x.id === docId);
+    if (d !== undefined) {
+      d.blocks = [...d.blocks, blk];
+      bumpVault();
+    }
+  };
+
+  const startUpload = (t: UploadTask, docId: string): void => {
+    runningRef.current.add(t.id);
+    patchUpload(t.id, (x) => markUploading(x, Date.now()));
+    void (async () => {
+      try {
+        const url = await uploadTransfer(t, resumeFrom(t), (done) =>
+          patchUpload(t.id, (x) => setProgress(x, done, Date.now())),
+        );
+        if (cancelledRef.current.has(t.id)) return;
+        patchUpload(t.id, (x) => markDone(x, Date.now()));
+        chunksRef.current.delete(t.id);
+        insertUploadedFile(docId, t, url);
+      } catch (e) {
+        if (cancelledRef.current.has(t.id)) return;
+        patchUpload(t.id, (x) =>
+          markFailed(x, e instanceof Error ? e.message : String(e), Date.now()),
+        );
+      } finally {
+        runningRef.current.delete(t.id);
+      }
+    })();
+  };
+
+  // The scheduler's clock. Re-check the gate on every queue and connectivity
+  // change AND on a 250 ms interval, so a failed task's backoff is honoured on
+  // a schedule rather than whenever the next render happens to land.
+  useEffect(() => {
+    const tick = (): void => {
+      for (const t of canStart(uploads, online, Date.now())) {
+        if (!runningRef.current.has(t.id)) {
+          startUpload(t, uploadDocRef.current.get(t.id) ?? docIdRef.current);
+        }
+      }
+    };
+    tick();
+    const id = setInterval(tick, 250);
+    return () => clearInterval(id);
+  }, [uploads, online]);
+
+  useEffect(() => {
+    const up = (): void => setOnline(true);
+    const down = (): void => setOnline(false);
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => {
+      window.removeEventListener("online", up);
+      window.removeEventListener("offline", down);
+    };
+  }, []);
+
+  /** A dropped or picked file enters the queue; nothing else about the
+   *  document changes until its upload finishes. */
+  const enqueueUpload = (file: File, docId: string): void => {
+    const t = enqueue({ name: file.name, size: file.size, mime: file.type }, Date.now());
+    filesRef.current.set(t.id, file);
+    uploadDocRef.current.set(t.id, docId);
+    setUploads((cur) => [...cur, t]);
+  };
+  const retryUploadTask = (id: string): void => patchUpload(id, (t) => retryUpload(t, Date.now()));
+  const cancelUploadTask = (id: string): void => {
+    cancelledRef.current.add(id);
+    patchUpload(id, (t) => cancelUpload(t, Date.now()));
+  };
+  const dismissUploadTask = (id: string): void => {
+    filesRef.current.delete(id);
+    chunksRef.current.delete(id);
+    uploadDocRef.current.delete(id);
+    setUploads((cur) => without(cur, id));
+  };
+  const clearFinishedUploads = (): void =>
+    setUploads((cur) => cur.filter((t) => t.state !== "done" && t.state !== "error"));
   const styling = useMemo(
     () => ({ ...(doc.styling ?? {}), ...(styleOverride ?? {}) }),
     [doc.styling, styleOverride],
@@ -2635,6 +2785,17 @@ export function App() {
             data-testid="editor"
             className={(doc.styling ? "styled" : "") + (styling.pageWidthType === "full" ? " wide" : "")}
             style={{ ...leonStyle(styling, dark), ...leonSeparatorVars(styling) }}
+            onDragOver={(e) => {
+              // A file drag belongs to the upload, not to a row's reorder slot;
+              // claiming the drop here is what makes the browser fire onDrop.
+              if (e.dataTransfer.types.includes("Files")) e.preventDefault();
+            }}
+            onDrop={(e) => {
+              const files = Array.from(e.dataTransfer.files);
+              if (files.length === 0) return;
+              e.preventDefault();
+              for (const f of files) enqueueUpload(f, doc.id);
+            }}
             onPointerDown={marqueeDown}
             onPointerMove={marqueeMove}
             onPointerUp={marqueeUp}
@@ -2657,6 +2818,9 @@ export function App() {
                   onDragStart={() => { dragFrom.current = i; setDraggingIdx(i); }}
                   onDragEnd={() => { setDraggingIdx(null); setDragOver(null); dragFrom.current = null; }}
                   onDragOver={(e) => {
+                    // A file drag is the upload's: the editor main takes it and
+                    // the row must not claim a reorder slot for it.
+                    if (e.dataTransfer.types.includes("Files")) return;
                     e.preventDefault();
                     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
                     const edge = e.clientY < r.top + r.height / 2 ? "top" : "bottom";
@@ -3041,7 +3205,15 @@ export function App() {
         onAdd={addPerm}
         onRequest={requestPermAccess}
         onResolveRequest={resolvePermRequest}
-        onClose={() => setPermOpen(false)}
+        onClose={() => { setPermOpen(false); permKeep.current = false; }}
+      />
+      <UploadTray
+        uploads={uploads}
+        online={online}
+        onRetry={retryUploadTask}
+        onDismiss={dismissUploadTask}
+        onCancel={cancelUploadTask}
+        onClearFinished={clearFinishedUploads}
       />
       {/* FEAT-37 — legacy whiteboard migration: the only two actions are
           Create new version (a current-framework copy directly below the
