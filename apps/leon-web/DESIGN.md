@@ -151,6 +151,7 @@ amber — the same doctrine, hotter light.
 - **Body** (Source Serif 4): the document prose, set inside the measure.
 - **Label** (IBM Plex Mono, 11px, letter-spacing .08em–.14em, uppercase): section caps (vault, collections, panels), counters, chips, find-bar labels.
 - **UI text** (Source Serif 4 / inherit, 12.5–13.5px): nav rows, buttons, inputs.
+- **Type ramp:** 11 · 12 · 12.5 · 13 · 13.5 · 14 · 16 · 32 — every literal font-size in the stylesheet is one of these steps (detect gate).
 
 ### Named Rules
 **The 11px Floor Rule.** Nothing interactive or content-bearing renders below 11px — the floor holds even in footers and dense panels. Density comes from tracking and case, not from shrinking type. (Sup/sub, sr-only and code contexts exempt.)
