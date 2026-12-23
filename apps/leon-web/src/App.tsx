@@ -39,6 +39,7 @@ import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
 import { stressBlocks } from "./gen.ts";
 import { deriveWindowTitle } from "./windowModel.ts";
 import { config, type LeonConfig } from "./config.ts";
+import { createSyncClient, type SyncOpKind, type SyncPhase, type SyncSnapshot } from "./syncClient.ts";
 import {
   attachBridge,
   BRIDGE_CONTRACT,
@@ -103,6 +104,59 @@ const vaultListeners = new Set<() => void>();
 function bumpVault() {
   vaultVersion++;
   for (const fn of vaultListeners) fn();
+}
+
+/** FEAT-41 — the delta sync client. One per page: every document mutation
+ *  enqueues a SyncOperation here, the queue survives a reload, and the
+ *  sidebar badge renders its phase. The transport is the same REST snapshot
+ *  the vault renders from — a local-first bundle holds no socket open, and
+ *  the protocol does not need one to be honest. */
+const syncClient = createSyncClient();
+
+/** What the badge says for each phase. "Synced" is the empty state: an idle
+ *  client with nothing queued has nothing to push. */
+const SYNC_LABEL: Record<SyncPhase, string> = {
+  idle: "Synced",
+  queued: "Queued",
+  syncing: "Syncing",
+  error: "Offline",
+};
+
+/** Subscribes React to the singleton so the badge re-renders on every phase
+ *  change. useSyncExternalStore is the textbook hook, but its getSnapshot
+ *  must be referentially stable and snapshot() builds a fresh object per
+ *  call — state plus an effect is what the rest of this file does. */
+function useSyncPhase(): SyncSnapshot {
+  const [snap, setSnap] = useState<SyncSnapshot>(() => syncClient.snapshot());
+  useEffect(() => syncClient.subscribe(() => setSnap(syncClient.snapshot())), []);
+  return snap;
+}
+
+/** FEAT-41 — every vault mutation is a delta. One helper so the call sites
+ *  read as intent, and the queue stays the single record of what is owed to
+ *  the remote. Idempotent by id: re-mutating a document queues its op, not
+ *  a second one for the same document. */
+function syncPush(kind: SyncOpKind, docId: string) {
+  syncClient.enqueue(kind, docId);
+}
+
+/** FEAT-41 — one resync round trip. begin() freezes the queue into a
+ *  transaction, the snapshot is fetched, and its own clock decides which
+ *  queued operations the remote already covers (superseded) and which are
+ *  still owed (applied). A failed fetch is the offline branch: the queue
+ *  survives intact and the badge says so. */
+async function runResync(): Promise<void> {
+  const tx = syncClient.begin();
+  try {
+    const r = await fetch(config.syncV2.snapshotUrl);
+    if (!r.ok) throw new Error(String(r.status));
+    const snap = (await r.json()) as LeonSnapshot;
+    const parsed = snap.fetchedAt === undefined ? Number.NaN : Date.parse(snap.fetchedAt);
+    syncClient.resync(Number.isFinite(parsed) ? parsed : Date.now());
+    syncClient.commit(tx);
+  } catch {
+    syncClient.fail("snapshot unreachable");
+  }
 }
 
 // FEAT-56 — the bin persists. A deleted document stays deleted across a reload
@@ -521,6 +575,9 @@ export function App() {
   const [collectionMoves, setCollectionMoves] = useState<Record<string, string>>({});
   const [vaultVersion, setVaultVersion] = useState(0);
   const [search, setSearch] = useState("");
+  // FEAT-41 — the badge reads the singleton's phase; this is its only React
+  // subscription, so every mutation re-renders the sidebar status for free.
+  const sync = useSyncPhase();
   const [findOpen, setFindOpen] = useState(false);
   // CMP-46 — the four-icon view switcher's active pane; idea swaps the
   // sidebar body between TOC / Tasks / Attachments / Find, LEON's sections
@@ -629,6 +686,28 @@ export function App() {
       d.blocks = blocks;
       bumpVault();
     }
+  }, [blocks]);
+
+  // FEAT-41 — editing the open document is a delta like any other, so it
+  // queues too. Opening a document replaces `blocks` with a copy of the SAME
+  // content, and switching documents replaces them wholesale, so the guard
+  // compares content, not identity: only a real edit to the document already
+  // on record enqueues. Without it, every click on a sidebar row would queue
+  // a no-op push and the badge would lie about how much is owed.
+  const queuedDoc = useRef<string | null>(null);
+  const queuedSig = useRef<string>("");
+  useEffect(() => {
+    const id = docIdRef.current;
+    if (id === "") return;
+    const sig = serializeMarkdown(blocks);
+    if (queuedDoc.current !== id) {
+      queuedDoc.current = id;
+      queuedSig.current = sig;
+      return;
+    }
+    if (sig === queuedSig.current) return;
+    queuedSig.current = sig;
+    syncPush("upsert", id);
   }, [blocks]);
 
   // Pane splitters: read the live pane width at drag start, then drive the
@@ -1456,6 +1535,7 @@ export function App() {
   const duplicateDoc = () => {
     const d: Doc = { id: "dup-" + newId(), title: doc.title + " (copy)", tags: [...doc.tags], blocks: structuredClone(blocks) };
     DOCS.push(d);
+    syncPush("upsert", d.id);
     bumpVault();
   };
 
@@ -1476,6 +1556,7 @@ export function App() {
 
   const deleteDoc = () => {
     setTrashIds((t) => [...t, { id: doc.id, at: Date.now() }]);
+    syncPush("delete", doc.id);
     const next = allDocs.findIndex((d) => !trashIds.some((t) => t.id === d.id) && d.id !== doc.id);
     if (next >= 0) openDoc(next);
   };
@@ -1488,11 +1569,14 @@ export function App() {
   const duplicateDocAt = (id: string) => {
     const src = allDocs.find((d) => d.id === id);
     if (src === undefined) return;
-    DOCS.push({ id: "dup-" + newId(), title: src.title + " (copy)", tags: [...src.tags], blocks: structuredClone(src.blocks) });
+    const copy: Doc = { id: "dup-" + newId(), title: src.title + " (copy)", tags: [...src.tags], blocks: structuredClone(src.blocks) };
+    DOCS.push(copy);
+    syncPush("upsert", copy.id);
     bumpVault();
   };
   const deleteDocAt = (id: string) => {
     setTrashIds((t) => (t.some((x) => x.id === id) ? t : [...t, { id, at: Date.now() }]));
+    syncPush("delete", id);
     if (id !== doc.id) return; // trashing a closed row keeps the open document
     const next = allDocs.findIndex((d) => !trashIds.some((x) => x.id === d.id) && d.id !== id);
     if (next >= 0) openDoc(next);
@@ -1507,7 +1591,7 @@ export function App() {
       return { id: t.id, title: d?.title ?? "Unknown document", at: t.at, known: d !== undefined };
     })
     .sort((a, b) => b.at - a.at);
-  const restoreDoc = (id: string) => { setTrashIds((t) => t.filter((x) => x.id !== id)); bumpVault(); };
+  const restoreDoc = (id: string) => { setTrashIds((t) => t.filter((x) => x.id !== id)); syncPush("upsert", id); bumpVault(); };
   const rememberPurged = (ids: string[]) => {
     setPurgedIds((p) => {
       const next = [...p, ...ids.filter((id) => !p.includes(id))];
@@ -1517,6 +1601,7 @@ export function App() {
   const purgeDoc = (id: string) => {
     setTrashIds((t) => t.filter((x) => x.id !== id));
     rememberPurged([id]);
+    syncPush("delete", id);
     const at = DOCS.findIndex((d) => d.id === id);
     if (at >= 0) DOCS.splice(at, 1);
     bumpVault();
@@ -1526,6 +1611,7 @@ export function App() {
     for (const id of ids) {
       const at = DOCS.findIndex((d) => d.id === id);
       if (at >= 0) DOCS.splice(at, 1);
+      syncPush("delete", id);
     }
     rememberPurged(ids);
     setTrashIds([]);
@@ -1640,6 +1726,7 @@ export function App() {
       blocks: parseMarkdown(markdown),
     };
     DOCS.push(d);
+    syncPush("upsert", d.id);
     bumpVault();
     setPendingOpenId(d.id);
   };
@@ -1752,6 +1839,34 @@ export function App() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
+          {/* FEAT-41 — the sync surface. The badge is the only place the
+              queue is visible: its phase, how many operations are owed, and
+              the button that pushes them. Idle with an empty queue is the
+              empty state ("Up to date"); a failed fetch is the error state
+              and leaves the queue intact. The badge is a real <button>, so
+              Tab + Enter/Space is the keyboard path. */}
+          <div className="syncbar" data-testid="sync-bar">
+            <button
+              className={"sync-badge" + (sync.phase === "error" ? " err" : "")}
+              data-testid="sync-badge"
+              title={sync.phase === "error" ? (sync.lastError ?? "Sync failed") : "Resync now"}
+              onClick={() => { void runResync(); }}
+            >
+              <span
+                className={"sync-dot" + (sync.phase === "syncing" ? " spin" : "")}
+                aria-hidden="true"
+              />
+              <span data-testid="sync-label">{SYNC_LABEL[sync.phase]}</span>
+              {sync.pending.length > 0 ? (
+                <span className="sync-count" data-testid="sync-count">{sync.pending.length}</span>
+              ) : sync.phase === "idle" ? (
+                <span className="sync-empty" data-testid="sync-empty">Up to date</span>
+              ) : null}
+            </button>
+            {sync.phase === "error" && sync.lastError !== null && (
+              <span className="sync-err" data-testid="sync-error">{sync.lastError}</span>
+            )}
+          </div>
         </header>
         <nav>
           {/* CMP-46 — idea docks a four-icon row under the document header

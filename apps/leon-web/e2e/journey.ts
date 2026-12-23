@@ -2395,6 +2395,31 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(page.getByTestId("share-scrim")).toHaveCount(0);
   });
 
+  // FEAT-41 — the delta sync surface. By this point the journey has already
+  // mutated documents (edits, duplicates, deletes, the trash drain), so the
+  // queue is genuinely non-empty: the step proves it accumulates from real
+  // work and that one keyboard push clears it.
+  await step("delta sync queues an edit and a keyboard push clears it", async () => {
+    await page.keyboard.press("Escape"); // clear any surface a failed prior step left open
+    await expect(page.getByTestId("sync-bar")).toBeVisible();
+    await page.getByTestId("doc-doc-demo-0001").click();
+    await expect(page.getByTestId("editor")).toBeVisible();
+    const { blocks } = await snapshot(page);
+    const idx = blocks.findIndex((b) => b.type === "text");
+    await page.getByTestId("block-" + idx).click();
+    await page.getByTestId("edit-area").fill("Sync journey edit ✓");
+    await page.locator("header h1").click(); // blur → commit
+    await expect(page.getByTestId("sync-label")).toHaveText("Queued");
+    await expect(page.getByTestId("sync-count")).toBeVisible();
+    // The badge is a real button: Tab-focus it and Enter pushes the queue.
+    await page.getByTestId("sync-badge").focus();
+    await expect(page.getByTestId("sync-badge")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("sync-label")).toHaveText("Synced");
+    await expect(page.getByTestId("sync-empty")).toHaveText("Up to date");
+    await expect(page.getByTestId("sync-count")).toHaveCount(0);
+  });
+
   // The restoration reload (step 20c) lands on a fresh page context and wipes
   // window.__leonRenderMs, so the final budget snapshot would read null.
   // Re-run the stress render on the restored page — the in-browser budget
