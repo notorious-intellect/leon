@@ -27,6 +27,7 @@ interface Props {
   onCancel?: () => void;
   /** Drawing blocks: open the ink editor modal (FEAT-54). */
   onEdit?: () => void;
+  onToggle?: (checked: boolean) => void;
   /** Table blocks: commit a rewritten markdown grid (FEAT-47 cell edit). */
   onMarkdown?: (markdown: string) => void;
 }
@@ -260,7 +261,7 @@ function AudioBlockView({ block, style }: { block: AudioBlock; style?: CSSProper
   );
 }
 
-function TextView({ block }: { block: TextBlock }) {
+function TextView({ block, onToggle }: { block: TextBlock; onToggle?: (checked: boolean) => void }) {
   const style: CSSProperties = { ...indent(block) };
   if (block.color) style.color = block.color;
   if (block.font) {
@@ -302,7 +303,7 @@ function TextView({ block }: { block: TextBlock }) {
     case "task":
       return (
         <label className="task" style={style}>
-          <input type="checkbox" checked={block.checked === true} readOnly />
+          <input type="checkbox" checked={block.checked === true} onChange={(e) => onToggle?.(e.target.checked)} />
           <span dangerouslySetInnerHTML={html(inlineMarkdown(md))} />
         </label>
       );
@@ -494,7 +495,7 @@ function TableView({ block, onMarkdown, style }: {
   );
 }
 
-function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommit, onCancel, onEdit, onMarkdown }: Props) {
+function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommit, onCancel, onEdit, onMarkdown, onToggle }: Props) {
   // Focus-on-open: React's autoFocus is mount-only, and the display↔edit swap
   // reuses the row's DOM node, so it never fires. An effect on the editing flag
   // focuses the editor and parks the caret at the end (typing appends); the
@@ -633,7 +634,7 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
             : null}
         </>
       ) : (
-        <TextView block={block} />
+        <TextView block={block} onToggle={onToggle} />
       );
     }
 

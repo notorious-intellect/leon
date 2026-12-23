@@ -1534,6 +1534,7 @@ export function App() {
     setSlash(false);
     if (!append && editing !== null) setEditing(editing + 1);
   };
+  const insertAt = (idx: number) => { const b = freshBlock('text') as Block; setBlocks((bs) => { const out = bs.slice(); out.splice(idx, 0, b); return out; }); setEditing(idx); };
 
   const runStress = () => {
     stressT0.current = performance.now();
@@ -2098,7 +2099,6 @@ export function App() {
           traffic lights, the live document title, and window-level back /
           forward nav. Presentation mode hides it (the sheet owns the screen). */}
       <div className="titlebar" data-testid="window-chrome">
-        <span className="lights" data-testid="window-lights" aria-hidden="true"><i /><i /><i /></span>
         <span className="titlebar-title" data-testid="window-title">{deriveWindowTitle(doc.title)}</span>
         <span className="titlebar-nav">
           <button type="button" className="titlebar-nav-btn" data-testid="window-back" title="Back (⌥⌘←)" aria-label="Back" disabled={backStack.length === 0} onClick={goBack}>◂</button>
@@ -2947,6 +2947,7 @@ export function App() {
                     if (canEdit) setEditing(i);
                   }}
                 >
+                  <button type="button" className="blk-plus" data-testid={"block-plus-" + i} title="Add block above" aria-label="Add block above" onClick={(e) => { e.stopPropagation(); insertAt(i); }}>+</button>
                   <span className="blk-badge" aria-hidden>{REGISTRY[b.type].icon}</span>
                   <BlockView
                     block={b}
@@ -2958,6 +2959,7 @@ export function App() {
                     // A read-only document carries no table write either: the
                     // cell editor commits through this one handler.
                     onMarkdown={canEdit && b.type === "table" ? rowHandlers[i]!.onMarkdown : undefined}
+                    onToggle={canEdit && b.type === "text" ? (checked) => setBlocks((bs) => bs.map((x, j) => (j === i && x.type === "text" ? { ...x, checked } : x))) : undefined}
                     onEdit={
                       b.type === "drawing"
                         ? () => { setDrawingIdx(i); setDrawingOpen(true); }
@@ -2987,6 +2989,7 @@ export function App() {
                   ))}
                 </div>
               ))}
+              <button type="button" className="doc-end-plus" data-testid="doc-end-plus" onClick={() => insertAt(blocks.length)}>+ Add block</button>
             </div>
             {marquee !== null && (
               <div
