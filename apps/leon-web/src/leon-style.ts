@@ -47,12 +47,15 @@ function backdropStyle(v: unknown, dark: boolean): CSSProperties {
     const a = start ? pickScheme(start, dark) : "";
     const b = end ? pickScheme(end, dark) : "";
     if (!a || !b) return {};
+    // Ink follows the lightest stop: a light gradient under cream ink is
+    // unreadable (detect: 1.2:1). Flip to ink when either stop is light.
+    const light = !isDarkColor(a) || !isDarkColor(b);
     const cssDir = dir
       ? dir.startsWith("to-") ? dir.replace(/^to-/, "to ")
       : /^\w+-to-\w+$/.test(dir) ? dir.replace(/^(\w+)-to-(\w+)$/, "to $2")
       : ""
       : "";
-    return { backgroundImage: `linear-gradient(${cssDir ? cssDir + ", " : ""}${a}, ${b})` };
+    return { backgroundImage: `linear-gradient(${cssDir ? cssDir + ", " : ""}${a}, ${b})`, ...(light ? { color: "#2b2118", "--meta": "#6b5a44", "--accent": "#a85f0e" } as CSSProperties : {}) };
   };
   if (typeof v === "string") {
     const t = v.trim();

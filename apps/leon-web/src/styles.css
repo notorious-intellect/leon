@@ -2838,3 +2838,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input:focus-vis
 .mg button.ann, .mg input.ann { pointer-events: auto; text-align: left; background: none; border: none; padding: 0; cursor: pointer; font: inherit; }
 .mg input.ann { border-bottom: 1px dashed var(--line); width: 100%; }
 .mg .ann:hover { color: var(--accent); }
+
+/* Gradient ink flip: --meta/--accent ride along, and dark chips keep light text. */
+.mg input.ann::placeholder { color: var(--meta); opacity: 1; }
+.callout { color: inherit; }
