@@ -18,6 +18,7 @@
 //   window.__leonRenderMs — stress-render wall time (in-browser budget)
 //   window.__leonHighlightMs — first code-block highlight wall time (CMP-05)
 
+import { List as PhosphorList, CheckSquare as PhosphorCheck, Paperclip as PhosphorClip, MagnifyingGlass as PhosphorSearch } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -509,6 +510,7 @@ export function App() {
   const [docIdx, setDocIdx] = useState(0);
   const [blocks, setBlocks] = useState<Block[]>(() => DOCS[0]!.blocks.map((b) => ({ ...b })));
   const [editing, setEditing] = useState<number | null>(null);
+  const [barPos, setBarPos] = useState<{ top: number; left: number } | null>(null);
   const [slash, setSlash] = useState(false);
 
   // idea: the slash palette dismisses on any click outside it.
@@ -674,11 +676,7 @@ export function App() {
       });
       return;
     }
-    const sec = key === "toc" ? "outline" : key;
-    const el = document.querySelector<HTMLElement>('[data-sec="' + sec + '"]');
-    if (el === null) return;
-    if (el.classList.contains("shut")) el.querySelector<HTMLButtonElement>(".sec-head")?.click();
-    requestAnimationFrame(() => el.scrollIntoView({ block: "nearest" }));
+    return;
   };
   // SCR-12 — the block row the find bar's current match tints.
   const [findHit, setFindHit] = useState<number | null>(null);
@@ -2037,6 +2035,12 @@ export function App() {
     setBlocks((bs) => rw(bs));
   };
 
+  useEffect(() => {
+    if (editing === null) { setBarPos(null); return; }
+    const measure = () => { const el = document.querySelector<HTMLElement>('[data-testid="block-' + editing + '"]'); if (!el) return; const r = el.getBoundingClientRect(); setBarPos({ top: Math.max(8, r.top - 44), left: r.left + r.width / 2 }); };
+    measure(); window.addEventListener('scroll', measure, true); window.addEventListener('resize', measure);
+    return () => { window.removeEventListener('scroll', measure, true); window.removeEventListener('resize', measure); };
+  }, [editing, blocks]);
   const formatBlock = (patch: Partial<TextBlock>) => {
     if (editing === null) return;
     setBlocks((bs) => bs.map((b, j) => (j === editing && b.type === "text" ? { ...b, ...patch } : b)));
@@ -2237,10 +2241,10 @@ export function App() {
               section instead. The active icon wears the filled pill. */}
           <div className="view-switcher" data-testid="view-switcher" role="tablist" aria-label="Sidebar views">
             {([
-              ["toc", "☰", "Table of contents"],
-              ["tasks", "☑", "Tasks"],
-              ["attachments", "⌇", "Attachments"],
-              ["find", "⌕", "Find"],
+              ["toc", <PhosphorList key="i" size={16} weight="regular" />, "Table of contents"],
+              ["tasks", <PhosphorCheck key="i" size={16} weight="regular" />, "Tasks"],
+              ["attachments", <PhosphorClip key="i" size={16} weight="regular" />, "Attachments"],
+              ["find", <PhosphorSearch key="i" size={16} weight="regular" />, "Find"],
             ] as const).map(([key, glyph, label], i) => (
               <button
                 key={key}
@@ -2264,6 +2268,7 @@ export function App() {
               </button>
             ))}
           </div>
+          {switcher === "toc" && (
           <Section id="outline" label="Outline">
             <OutlineNav
               blocks={blocks}
@@ -2276,7 +2281,8 @@ export function App() {
               }}
             />
           </Section>
-
+          )}
+          {switcher === "attachments" && (
           <Section id="attachments" label="Attachments">
             <AttachmentsNav
               blocks={blocks}
@@ -2289,6 +2295,7 @@ export function App() {
               }}
             />
           </Section>
+          )}
 
           <Section id="daily" label="Daily note">
             <button
@@ -2516,7 +2523,7 @@ export function App() {
             </Section>
           )}
 
-          {leon.tasks.length > 0 && (
+          {switcher === "tasks" && leon.tasks.length > 0 && (
             <Section id="tasks" label="Tasks" count={leon.tasks.length} aside={
           <button
             className="nav-add"
@@ -3050,6 +3057,7 @@ export function App() {
           {editing !== null && blocks[editing] !== undefined && (
             <EditBar
               block={blocks[editing]}
+              pos={barPos ?? undefined}
               onFormat={formatBlock}
               onPageCard={(card) => { patchBlockAt(editing, { textStyle: card ? "card" : "page" }); }}
               onMove={(dir) => {

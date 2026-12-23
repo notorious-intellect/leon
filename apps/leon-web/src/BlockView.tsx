@@ -585,36 +585,40 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
       const cancelled = { current: false };
       return editing && onCommit ? (
         <>
-          <div
-            className="edit wedit"
-            data-testid="edit-area"
-            contentEditable
-            spellCheck={spellcheck !== false}
-            lang={spellLang ?? "en"}
-            suppressContentEditableWarning
-            ref={editRef}
-            dangerouslySetInnerHTML={html(inlineMarkdown(block.markdown))}
-            onBlur={(e) => {
-              // EditBar / info-panel / slash-menu / emoji-popover buttons take
-              // focus on mousedown, but their action applies to THIS block —
-              // that is not "done editing", so the editor stays open. Any
-              // other blur target commits and closes.
-              const to = e.relatedTarget as Element | null;
-              if (to?.closest(".edit-bar, .slash, .info, .emoji-pop")) return;
-              if (!cancelled.current) onCommit(serializeEdited(e.currentTarget));
-            }}
-            onInput={() => detectEmoji()}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                // Unwind order: emoji grid → suggestion dropdown → cancel.
-                // stopPropagation keeps App's window-level Escape — which
-                // closes the editor — from seeing the unwind steps.
-                if (emojiGrid) { e.preventDefault(); e.stopPropagation(); setEmojiGrid(false); return; }
-                if (emojiQ !== null) { e.preventDefault(); e.stopPropagation(); setEmojiQ(null); return; }
-                if (onCancel) { e.preventDefault(); cancelled.current = true; onCancel(); }
-              }
-            }}
-          />
+          {(() => {
+            const tb = block as TextBlock;
+            const st: CSSProperties = { ...indent(tb) };
+            if (tb.color) st.color = tb.color;
+            const raw = tb.markdown;
+            const stripped = raw.replace(/^#{1,6}\s+/, "").replace(/^[-*]\s+/, "").replace(/^\d+[.)]\s+/, "");
+            const common = {
+              contentEditable: true, spellCheck: spellcheck !== false, lang: spellLang ?? "en",
+              suppressContentEditableWarning: true, ref: editRef,
+              dangerouslySetInnerHTML: html(inlineMarkdown(stripped)),
+              onBlur: (e: { relatedTarget: unknown; currentTarget: HTMLElement }) => {
+                const to = e.relatedTarget as Element | null;
+                if (to?.closest(".edit-bar, .slash, .info, .emoji-pop")) return;
+                if (!cancelled.current) onCommit(serializeEdited(e.currentTarget));
+              },
+              onInput: () => detectEmoji(),
+              onKeyDown: (e: { key: string; preventDefault: () => void; stopPropagation: () => void }) => {
+                if (e.key === "Escape") {
+                  if (emojiGrid) { e.preventDefault(); e.stopPropagation(); setEmojiGrid(false); return; }
+                  if (emojiQ !== null) { e.preventDefault(); e.stopPropagation(); setEmojiQ(null); return; }
+                  if (onCancel) { e.preventDefault(); cancelled.current = true; onCancel(); }
+                }
+              },
+            } as const;
+            if (tb.textStyle === "h1" || tb.textStyle === "h2" || tb.textStyle === "h3") {
+              const Tag = tb.textStyle as "h1" | "h2" | "h3";
+              return <Tag data-testid="edit-area" style={st} {...common} />;
+            }
+            if (tb.textStyle === "caption") return <p data-testid="edit-area" className="caption" style={st} {...common} />;
+            if (tb.listStyle === "bullet") return <div data-testid="edit-area" className="li" style={st} {...common} />;
+            if (tb.listStyle === "numbered") return <div data-testid="edit-area" className="li numbered" style={st} {...common} />;
+            if (tb.listStyle === "task") return <label className="task" style={st}><input type="checkbox" checked={tb.checked === true} onChange={(e) => onToggle?.(e.target.checked)} /><span data-testid="edit-area" {...common} /></label>;
+            return <div data-testid="edit-area" className="leon-md" style={st} {...common} />;
+          })()}
           {emojiQ !== null && emojiAnchor !== null && !emojiGrid
             ? createPortal(
                 <EmojiSuggest

@@ -452,6 +452,7 @@ table.table .cell-editing { padding: 0; }
 .unknown { color: var(--meta); font-size: 12px; }
 
 /* --- editing --------------------------------------------------------------- */
+ [contenteditable][data-testid="edit-area"] { outline: none; margin: 0; }
 textarea.edit, .wedit {
   width: 100%; min-height: 22px; font: inherit; font-size: 13.5px;
   border: none; border-radius: 0; padding: 0;
@@ -1176,7 +1177,7 @@ kbd {
 /* the floating edit bar — idea parks block actions at the bottom of the
    document pane; LEON keeps the same job, centred over the main pane. */
 .edit-bar {
-  position: fixed; left: calc(50% + var(--side-w, 244px) / 2); bottom: 18px;
+  position: fixed; left: 50%; bottom: 18px;
   transform: translateX(-50%); z-index: 40;
   display: flex; align-items: center; gap: 2px; padding: 4px 6px;
   background: var(--side); border: 1px solid var(--line); box-shadow: var(--press);

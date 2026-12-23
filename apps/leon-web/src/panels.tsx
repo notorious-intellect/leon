@@ -882,7 +882,8 @@ export function OutlineNav({ blocks, editing, onJump }: {
   );
 }
 
-export function EditBar({ block, onFormat, onPageCard, onMove }: {
+export function EditBar({ block, onFormat, onPageCard, onMove, pos }: {
+  pos?: { top: number; left: number };
   block: Block | undefined;
   onFormat: (patch: Partial<TextBlock>) => void;
   onPageCard: (card: boolean) => void;
@@ -901,7 +902,7 @@ export function EditBar({ block, onFormat, onPageCard, onMove }: {
     </>
   );
   return (
-    <motion.div className="edit-bar" data-testid="edit-bar"
+    <motion.div className="edit-bar" data-testid="edit-bar" style={pos ? { top: pos.top, left: pos.left, bottom: "auto", transform: "translateX(-50%)" } : undefined}
       initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6, transition: { duration: 0.1, ease: EASE }}}
       transition={{ duration: 0.15, ease: EASE }}>
       {isText ? (
