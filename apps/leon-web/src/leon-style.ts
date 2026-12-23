@@ -55,7 +55,7 @@ function backdropStyle(v: unknown, dark: boolean): CSSProperties {
       : /^\w+-to-\w+$/.test(dir) ? dir.replace(/^(\w+)-to-(\w+)$/, "to $2")
       : ""
       : "";
-    return { backgroundImage: `linear-gradient(${cssDir ? cssDir + ", " : ""}${a}, ${b})`, ...(light ? { color: "#2b2118", "--meta": "#55452f", "--accent": "#8a4d0c" } as CSSProperties : {}) };
+    return { backgroundImage: `linear-gradient(${cssDir ? cssDir + ", " : ""}${a}, ${b})`, ...(light ? { color: "#2b2118", "--meta": "#55452f", "--accent": "#8a4d0c", "--lift": "#efe6d4", "--line": "#c9bfa8", "--ink": "#2b2118" } as CSSProperties : {}) };
   };
   if (typeof v === "string") {
     const t = v.trim();

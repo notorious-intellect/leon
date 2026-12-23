@@ -209,7 +209,7 @@ details.folder[open] > summary::before { content: "▾ "; }
 #editor > .col {
   /* The measure drives the column, capped so P8's gutter always survives: the
      sheet never eats the canvas, whatever the dial says. */
-  max-width: min(max(600px, calc(var(--measure) * 1ch + 48px)), calc(100% - 64px));
+  max-width: min(640px, calc(100% - 64px));
   width: 100%; margin: 0 auto; padding: 6px 24px 48px;
 }
 
