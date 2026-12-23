@@ -446,7 +446,13 @@ table.table .cell-editing { padding: 0; }
 .accordion summary { cursor: pointer; padding: 8px 12px; font-weight: 500; }
 .accordion .children { padding: 4px 12px 10px 28px; border-top: 1px dashed var(--line); }
 
-.page { margin: 10px 0; border: 1px solid var(--line); border-radius: 0; background: var(--lift); padding: 10px 14px; }
+.page { margin: 10px 0; border: 1px solid var(--line); border-radius: 0; background: var(--lift); padding: 10px 14px; position: relative; }
+/* Preset surfaces only — the --lift ground never changes, so ink contrast
+   holds; an optional bgImage layers behind the rules via --page-img. */
+.page.bg-lined, .page.bg-grid { background-image: var(--page-img, none), linear-gradient(var(--lift), var(--lift)); background-size: cover, cover; background-position: center, center; }
+.page.bg-lined { background-image: var(--page-img, none), repeating-linear-gradient(transparent 0 27px, var(--line) 27px 28px), linear-gradient(var(--lift), var(--lift)); }
+.page.bg-grid { background-image: var(--page-img, none), linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px), linear-gradient(var(--lift), var(--lift)); background-size: cover, 28px 28px, 28px 28px, cover; }
+.page .children, .page .page-title { position: relative; z-index: 1; }
 .page.card { box-shadow: 0 1px 0 var(--line), 0 2px 0 var(--rowsh); border-color: var(--line); }
 .page-title { font-weight: 600; margin-bottom: 6px; }
 .page .children { padding-left: 10px; border-left: 2px solid var(--line); }
@@ -1338,8 +1344,8 @@ kbd {
 
 /* --- galley margin ------------------------------------------------------------- */
 .mg {
-  position: absolute; left: 8px; top: 6px; width: 64px;
-  display: flex; flex-direction: column; gap: 7px; pointer-events: none;
+  position: absolute; left: 8px; top: 6px; width: 110px;
+  display: flex; flex-direction: column; gap: 7px;
 }
 .ann {
   font-family: var(--app); font-size: 11px; line-height: 1.35;
@@ -2819,3 +2825,16 @@ button.rem-row:hover { background: var(--lift); }
 .pres-role, .pres-state { flex: none; font-size: 10px; color: var(--meta); }
 .pres-empty { font-size: 12px; color: var(--meta); padding: 6px 4px; }
 @media (prefers-reduced-motion: reduce) { .pres-caret, .pres-roster { animation: none; } }
+
+/* Gap + : a zero-height seam between blocks (and above first / below last).
+   The + floats on the seam on hover — never inside a block. */
+.gap { height: 22px; margin: -11px 0; position: relative; }
+.gap button { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--meta); font-size: 14px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .12s ease; z-index: 5; }
+#editor > .col:hover .gap button, .gap:hover button, .gap button:focus-visible { opacity: 1; }
+/* Focus rings: no ring on click, a clear ring on keyboard only. */
+button:focus, a:focus, [tabindex]:focus, input:focus, select:focus, textarea:focus { outline: none; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.mg button.ann, .mg input.ann { pointer-events: auto; text-align: left; background: none; border: none; padding: 0; cursor: pointer; font: inherit; }
+.mg input.ann { border-bottom: 1px dashed var(--line); width: 100%; }
+.mg .ann:hover { color: var(--accent); }

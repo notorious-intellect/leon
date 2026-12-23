@@ -700,6 +700,18 @@ export function FormatTab({ block, onFormat, onPatch }: {
         ) : (
           <span className="info-row muted">{menuLabel(block.type)} has no format controls — select a text block.</span>
         )}
+        {block.type === "page" && (
+          <section>
+            <span className="info-sep">Background</span>
+            <div className="row">
+              {(["plain", "lined", "grid"] as const).map((bg) => (
+                <button key={bg} className={((block as { bg?: string }).bg ?? "plain") === bg ? "on" : ""} data-testid={"fmt-bg-" + bg} onClick={() => onPatch?.({ bg })}>
+                  {bg[0].toUpperCase() + bg.slice(1)}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     );
   }
@@ -731,6 +743,16 @@ export function FormatTab({ block, onFormat, onPatch }: {
               {label}
             </button>
           ))}
+        </div>
+      </section>
+      <section>
+        <span className="info-sep">Turn into</span>
+        <div className="row">
+          <button className={!b.textStyle && !b.listStyle ? "on" : ""} data-testid="fmt-turn-text" onClick={() => onFormat({ textStyle: undefined, listStyle: undefined })}>Text</button>
+          <button className={b.listStyle === "bullet" ? "on" : ""} data-testid="fmt-turn-bullet" onClick={() => onFormat({ textStyle: undefined, listStyle: "bullet" })}>Bullet</button>
+          <button className={b.listStyle === "numbered" ? "on" : ""} data-testid="fmt-turn-numbered" onClick={() => onFormat({ textStyle: undefined, listStyle: "numbered" })}>Numbered</button>
+          <button className={b.listStyle === "task" ? "on" : ""} data-testid="fmt-turn-task" onClick={() => onFormat({ textStyle: undefined, listStyle: "task" })}>Task</button>
+          <button className={b.listStyle === "toggle" ? "on" : ""} data-testid="fmt-turn-toggle" onClick={() => onFormat({ textStyle: undefined, listStyle: "toggle" })}>Toggle</button>
         </div>
       </section>
       <section>

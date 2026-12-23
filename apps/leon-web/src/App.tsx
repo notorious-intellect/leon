@@ -19,7 +19,7 @@
 //   window.__leonHighlightMs — first code-block highlight wall time (CMP-05)
 
 import { List as PhosphorList, CheckSquare as PhosphorCheck, Paperclip as PhosphorClip, MagnifyingGlass as PhosphorSearch } from "@phosphor-icons/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { importLeonDoc, importPlainTextSearch, newId, parseMarkdown, REGISTRY, serializeMarkdown, type Block, type BlockType, type LeonBlockJson, type Doc, type TextBlock } from "@leon/core";
@@ -2056,6 +2056,19 @@ export function App() {
     setBlocks((bs) => bs.map((b, j) => (j === i ? ({ ...b, ...patch } as Block) : b)));
   };
 
+  /** Turn-into: retype a text block (style/listStyle) in place. */
+  const changeBlockType = (i: number, kind: "text" | "h1" | "h2" | "h3" | "bullet" | "numbered" | "task" | "toggle" | "quote") => {
+    setBlocks((bs) => bs.map((b, j) => {
+      if (j !== i || b.type !== "text") return b;
+      if (kind === "text") return { ...b, textStyle: undefined, listStyle: undefined, decorations: b.decorations?.filter((d) => d !== "quote") };
+      if (kind === "quote") return { ...b, decorations: [...(b.decorations ?? []), "quote" as const] };
+      if (kind === "h1" || kind === "h2" || kind === "h3") return { ...b, textStyle: kind, listStyle: undefined };
+      return { ...b, textStyle: undefined, listStyle: kind, checked: kind === "task" ? (b.checked ?? false) : b.checked };
+    }));
+    setEditing(i); setBlockMenu(false);
+  };
+  const TURN_INTO: [string, "text" | "h1" | "h2" | "h3" | "bullet" | "numbered" | "task" | "toggle" | "quote"][] = [["Text", "text"], ["Heading 1", "h1"], ["Heading 2", "h2"], ["Heading 3", "h3"], ["Bullet list", "bullet"], ["Numbered list", "numbered"], ["Task", "task"], ["Toggle", "toggle"], ["Quote", "quote"]];
+
   // FEAT-37 — "Create new version": a current-framework copy of a legacy
   // board, spliced in directly below the original. The original keeps its
   // legacy flag (and its Update Needed label) as a reference; the copy
@@ -2872,6 +2885,7 @@ export function App() {
               e.preventDefault();
               for (const f of files) enqueueUpload(f, doc.id);
             }}
+            onMouseDown={(e) => { if (!(e.target as HTMLElement).closest('[data-testid^="block-"]') && !(e.target as HTMLElement).closest(".edit-bar, .slash, .info, .gap, .block-menu, .block-toolbar")) { setEditing(null); setSel([]); } }}
             onPointerDown={marqueeDown}
             onPointerMove={marqueeMove}
             onPointerUp={marqueeUp}
@@ -2880,14 +2894,18 @@ export function App() {
             <div className="mg" data-testid="galley-margin">
               <span className="ann" data-testid="ann-count">{blocks.length} {blocks.length === 1 ? "block" : "blocks"}</span>
               <span className="ann">{words} words</span>
+              {blocks.filter((b) => b.comment).length > 0 && <button type="button" className="ann" data-testid="ann-comments" onClick={() => { const j = blocks.findIndex((b) => b.comment); if (j >= 0) { setEditing(j); document.querySelector('[data-testid="block-' + j + '"]')?.scrollIntoView({ block: "center" }); } }}>💬 {blocks.filter((b) => b.comment).length} comment{blocks.filter((b) => b.comment).length === 1 ? "" : "s"}</button>}
+              <input className="ann" data-testid="ann-note" placeholder="＋ note on selected block…" aria-label="Add a note to the selected block"
+                onKeyDown={(e) => { if (e.key === "Enter") { const v = (e.target as HTMLInputElement).value.trim(); const j = editing ?? (sel.length ? Math.min(...sel) : 0); if (v && blocks[j]) { patchBlockAt(j, { comment: v }); (e.target as HTMLInputElement).value = ""; } } }} />
             </div>
             <div className="col">
               {typeof styling.coverImage === "string" && styling.coverImage !== "" && (
                 <img className="doc-cover" data-testid="doc-cover" src={styling.coverImage} alt="cover" />
               )}
+              <div className="gap"><button type="button" data-testid="gap-plus-0" aria-label="Add block above first block" onClick={() => insertAt(0)}>+</button></div>
               {blocks.map((b, i) => (
+                <Fragment key={b.id}>
                 <div
-                  key={b.id}
                   data-testid={"block-" + i}
                   className={(editing === i ? " editing" : "") + (sel.includes(i) ? " selected" : "") + (findHit === i ? " find-hit" : "") + (draggingIdx === i ? " dragging" : "") + (dragOver !== null && dragOver.i === i ? (dragOver.edge === "top" ? " drop-top" : " drop-bottom") : "")}
                   draggable
@@ -2955,7 +2973,6 @@ export function App() {
                     if (canEdit) setEditing(i);
                   }}
                 >
-                  <button type="button" className="blk-plus" data-testid={"block-plus-" + i} title="Add block above" aria-label="Add block above" onClick={(e) => { e.stopPropagation(); insertAt(i); }}>+</button>
                   <span className="blk-badge" aria-hidden>{REGISTRY[b.type].icon}</span>
                   <BlockView
                     block={b}
@@ -2996,8 +3013,10 @@ export function App() {
                     </span>
                   ))}
                 </div>
+                <div className="gap"><button type="button" data-testid={"gap-plus-" + (i + 1)} aria-label={"Add block below block " + (i + 1)} onClick={() => insertAt(i + 1)}>+</button></div>
+                </Fragment>
               ))}
-              <button type="button" className="doc-end-plus" data-testid="doc-end-plus" onClick={() => insertAt(blocks.length)}>+ Add block</button>
+              <div className="gap"><button type="button" data-testid="gap-plus-end" aria-label="Add block below last block" onClick={() => insertAt(blocks.length)}>+</button></div>
             </div>
             {marquee !== null && (
               <div
@@ -3048,6 +3067,22 @@ export function App() {
                     entries (Copy, Duplicate) beside the move/delete pair. */}
                 <button role="menuitem" data-testid="bm-copy" onClick={() => { copyBlock(); setBlockMenu(false); }}>⧉ Copy</button>
                 <button role="menuitem" data-testid="bm-dup" onClick={() => { dupBlock(); setBlockMenu(false); }}>⊕ Duplicate</button>
+                {blocks[Math.min(...sel)]?.type === "text" && (
+                  <>
+                    <span className="info-sep">Turn into</span>
+                    {TURN_INTO.map(([label, kind]) => (
+                      <button key={kind} role="menuitem" data-testid={"bm-turn-" + kind} onClick={() => changeBlockType(Math.min(...sel), kind)}>{label}</button>
+                    ))}
+                  </>
+                )}
+                {blocks[Math.min(...sel)]?.type === "page" && (
+                  <>
+                    <span className="info-sep">Background</span>
+                    {(["plain", "lined", "grid"] as const).map((bg) => (
+                      <button key={bg} role="menuitem" data-testid={"bm-bg-" + bg} onClick={() => { patchBlockAt(Math.min(...sel), { bg }); setBlockMenu(false); }}>{bg[0].toUpperCase() + bg.slice(1)}</button>
+                    ))}
+                  </>
+                )}
                 <button role="menuitem" data-testid="bm-del" onClick={delBlock}>⌫ Delete block</button>
               </div>
             )}

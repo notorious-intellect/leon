@@ -973,7 +973,8 @@ function BlockViewInner({ block, editing = false, spellcheck, spellLang, onCommi
 
     case "page":
       return (
-        <div className={"page" + (block.textStyle === "card" ? " card" : "")} style={indent(block)}>
+        <div className={"page" + (block.textStyle === "card" ? " card" : "") + (block.bg === "lined" ? " bg-lined" : block.bg === "grid" ? " bg-grid" : "")}
+          style={{ ...indent(block), ...(block.bgImage ? { "--page-img": `url("${block.bgImage}")` } as React.CSSProperties : {}) }}>
           <div className="page-title">📄 {block.title}</div>
           <div className="children">
             {block.content.map((c) => <BlockView key={c.id} block={c} />)}

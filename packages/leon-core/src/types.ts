@@ -13,6 +13,8 @@ export type BlockStatus = "todo" | "doing" | "done" | "blocked";
 export interface BaseBlock {
   id: string;
   indentationLevel?: number;
+  /** Galley-margin annotation: a note pinned to this block. */
+  comment?: string;
 }
 
 export interface TextBlock extends BaseBlock {
@@ -206,6 +208,11 @@ export interface PageBlock extends BaseBlock {
   type: "page";
   title: string;
   textStyle?: "page" | "card";
+  /** Preset surface: plain, ruled lines, or a graph grid. Background
+   *  colour always stays the --lift token so ink contrast is guaranteed;
+   *  bgImage (if set) sits behind the rules, never over the text. */
+  bg?: "plain" | "lined" | "grid";
+  bgImage?: string;
   content: Block[];
 }
 
