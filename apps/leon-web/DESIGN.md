@@ -162,6 +162,9 @@ amber — the same doctrine, hotter light.
 
 ### Hierarchy
 - **Display** (Fraunces, 32px, 700, line-height 1.15, `text-shadow: var(--press)`): document titles and the brand mark. Pressed, not elevated.
+- **Small** (Source Serif 4, 12px, 400): meta rows, chips.
+- **Small** (Source Serif 4, 14px, 400): secondary text.
+- **Body** (Source Serif 4, 16px, 400): document prose, the reading column.
 - **Body** (Source Serif 4): the document prose, set inside the measure.
 - **Label** (IBM Plex Mono, 11px, letter-spacing .08em–.14em, uppercase): section caps (vault, collections, panels), counters, chips, find-bar labels.
 - **UI text** (Source Serif 4 / inherit, 12.5–13.5px): nav rows, buttons, inputs.
