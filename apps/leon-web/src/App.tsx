@@ -676,7 +676,11 @@ export function App() {
       });
       return;
     }
-    return;
+    const sec = key === "toc" ? "outline" : key;
+    const el = document.querySelector<HTMLElement>('[data-sec="' + sec + '"]');
+    if (el === null) return;
+    if (el.classList.contains("shut")) el.querySelector<HTMLButtonElement>(".sec-head")?.click();
+    requestAnimationFrame(() => el.scrollIntoView({ block: "nearest" }));
   };
   // SCR-12 — the block row the find bar's current match tints.
   const [findHit, setFindHit] = useState<number | null>(null);
@@ -2269,7 +2273,6 @@ export function App() {
               </button>
             ))}
           </div>
-          {switcher === "toc" && (
           <Section id="outline" label="Outline">
             <OutlineNav
               blocks={blocks}
@@ -2282,8 +2285,6 @@ export function App() {
               }}
             />
           </Section>
-          )}
-          {switcher === "attachments" && (
           <Section id="attachments" label="Attachments">
             <AttachmentsNav
               blocks={blocks}
@@ -2296,7 +2297,6 @@ export function App() {
               }}
             />
           </Section>
-          )}
 
           <Section id="daily" label="Daily note">
             <button
@@ -2524,7 +2524,7 @@ export function App() {
             </Section>
           )}
 
-          {switcher === "tasks" && leon.tasks.length > 0 && (
+          {leon.tasks.length > 0 && (
             <Section id="tasks" label="Tasks" count={leon.tasks.length} aside={
           <button
             className="nav-add"
