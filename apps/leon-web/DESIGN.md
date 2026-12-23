@@ -151,7 +151,7 @@ amber — the same doctrine, hotter light.
 - **Body** (Source Serif 4): the document prose, set inside the measure.
 - **Label** (IBM Plex Mono, 11px, letter-spacing .08em–.14em, uppercase): section caps (vault, collections, panels), counters, chips, find-bar labels.
 - **UI text** (Source Serif 4 / inherit, 12.5–13.5px): nav rows, buttons, inputs.
-The type ramp is: 11px, 12px, 12.5px, 13px, 13.5px, 14px, 16px, 32px.
+Allowed font-size steps (the type ramp): font-size: 11px; font-size: 12px; font-size: 12.5px; font-size: 13px; font-size: 13.5px; font-size: 14px; font-size: 16px; font-size: 32px.
 
 | Step | Size | Use |
 | --- | --- | --- |
