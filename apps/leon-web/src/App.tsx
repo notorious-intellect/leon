@@ -1769,6 +1769,7 @@ export function App() {
     () => ({ ...(doc.styling ?? {}), ...(styleOverride ?? {}) }),
     [doc.styling, styleOverride],
   );
+  const docFont = styling.fontFamily === "system-mono" ? "var(--app)" : styling.fontFamily === "system-rounded" ? "ui-rounded, system-ui, sans-serif" : "var(--body)";
   const themeId = typeof styling.__library === "string"
     ? styling.__library
     : typeof doc.styling?.themeId === "string" ? doc.styling.themeId : "default";
@@ -2859,7 +2860,7 @@ export function App() {
             id="editor"
             data-testid="editor"
             className={(doc.styling ? "styled" : "") + (styling.pageWidthType === "full" ? " wide" : "")}
-            style={{ ...leonStyle(styling, dark), ...leonSeparatorVars(styling) }}
+            style={{ ...leonStyle(styling, dark), ...leonSeparatorVars(styling), "--doc-font": docFont } as React.CSSProperties}
             onDragOver={(e) => {
               // A file drag belongs to the upload, not to a row's reorder slot;
               // claiming the drop here is what makes the browser fire onDrop.

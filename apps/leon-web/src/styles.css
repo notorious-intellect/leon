@@ -218,7 +218,8 @@ details.folder[open] > summary::before { content: "▾ "; }
 #editor > .col > div:hover { background: var(--lift); }
 #editor > .col > div.editing { cursor: text; }
 
-.text-wrap { white-space: pre-wrap; }
+.text-wrap { white-space: pre-wrap; font-family: var(--doc-font, var(--body)); }
+.text-wrap h1, .text-wrap h2 { font-family: var(--doc-font, var(--disp)); }
 .text-wrap p, .text-wrap h1, .text-wrap h2, .text-wrap h3, .text-wrap h4 { margin: 2px 0; white-space: pre-wrap; }
 .text-wrap h1 { font-family: var(--disp); font-size: 26px; text-shadow: var(--press); }
 .text-wrap h2 { font-family: var(--disp); font-size: 21px; text-shadow: var(--press2); }
