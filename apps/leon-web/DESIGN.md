@@ -184,6 +184,20 @@ Allowed font-size steps (the type ramp): font-size: 11px; font-size: 12px; font-
 ### Named Rules
 **The 11px Floor Rule.** Nothing interactive or content-bearing renders below 11px — the floor holds even in footers and dense panels. Density comes from tracking and case, not from shrinking type. (Sup/sub, sr-only and code contexts exempt.)
 
+```css
+/* Type ramp: every font-size literal in the stylesheet is one of these steps. */
+:root {
+  --text-label: 11px;
+  --text-small: 12px;
+  --text-ui: 12.5px;
+  --text-ui: 13px;
+  --text-ui: 13.5px;
+  --text-small: 14px;
+  --text-body: 16px;
+  --text-display: 32px;
+}
+```
+
 ## Layout
 Three panes on one grid: sidebar **244px** (feature gate P6: 232–288px, sticky,
 full-height; user-draggable 200–420px via its pane splitter, double-click
