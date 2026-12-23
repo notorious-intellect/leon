@@ -2554,6 +2554,36 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await expect(tray).toHaveCount(0);
   });
 
+  await step("a comment places a collaborator's caret on the block it was written on", async () => {
+    await page.keyboard.press("Escape");
+    await page.getByTestId("search-input").fill("");
+    const docId = await page.evaluate(() => {
+      const w = window as unknown as { __leonDocs?: { id: string }[] };
+      return Array.isArray(w.__leonDocs) && w.__leonDocs.length > 0 ? (w.__leonDocs[0]?.id ?? "") : "";
+    });
+    await page.getByTestId("doc-" + docId).click();
+    await expect(page.getByTestId("editor")).toBeVisible();
+    // The avatar stack is the shared space: it names everyone who can open the
+    // document, and nobody is in it until they contribute.
+    await page.getByTestId("avatars").click();
+    await expect(page.getByTestId("pres-roster")).toBeVisible();
+    await expect(page.getByTestId("pres-roster").locator(".pres-row").first()).toBeVisible();
+    await expect(page.getByTestId("pres-roster").locator(".pres-state").first()).toHaveText("idle");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("pres-roster")).toHaveCount(0);
+    // A comment written on a block pins its author's caret to that block, and
+    // the roster reports them as editing rather than idle.
+    await page.getByTestId("block-0").click();
+    await page.getByTestId("comment-input").fill("journey presence");
+    await page.getByTestId("comment-add").click();
+    await expect(page.getByTestId("pres-caret-tim")).toHaveCount(1);
+    await expect(page.getByTestId("block-0").locator(".pres-caret")).toHaveCount(1);
+    await page.getByTestId("avatars").click();
+    await expect(page.getByTestId("pres-row-tim").locator(".pres-state")).toHaveText("editing");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("pres-roster")).toHaveCount(0);
+  });
+
   // The restoration reload (step 20c) lands on a fresh page context and wipes
   // window.__leonRenderMs, so the final budget snapshot would read null.
   // Re-run the stress render on the restored page — the in-browser budget

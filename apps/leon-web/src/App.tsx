@@ -26,6 +26,7 @@ import demoJson from "../../../packages/leon-core/tests/fixtures/vault/document_
 import dailyJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-daily-0002.json";
 import plainJson from "../../../packages/leon-core/tests/fixtures/vault/document_doc-plain-0003.json";
 import { BlockView } from "./BlockView.tsx";
+import { caretsFor, isWorking, rosterFor } from "./presence.ts";
 import { TasksView } from "./TasksView.tsx";
 import { RemindersView } from "./RemindersView.tsx";
 import { SettingsView, textOf } from "./SettingsView.tsx";
@@ -994,7 +995,7 @@ export function App() {
       else if (e.key === "Escape") {
         setSlash(false); setEditing(null); setSel([]); setFindOpen(false); setFindHit(null); setQuickOpen(false);
         setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false); setTrashOpen(false);
-        setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false); setSettingsView(false); setCalendarOpen(false); setShareOpen(false); setConflictOpen(false); setPermOpen(false); permKeep.current = false;
+        setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false); setSettingsView(false); setCalendarOpen(false); setShareOpen(false); setConflictOpen(false); setPermOpen(false); permKeep.current = false; setPresOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -1562,6 +1563,45 @@ export function App() {
     () => computePermissions(permRec.grants, permRec.requests, doc.id),
     [permRec, doc.id],
   );
+
+  // ── FEAT-08 — the presence layer ────────────────────────────────────────
+  // idea shows live cursors; leon had avatars and nothing else, so a
+  // collaborator could never be seen working. The roster is the workspace
+  // contributors plus everyone granted on THIS document (FEAT-44's layer)
+  // plus everyone who has commented on it, and a caret sits at the block that
+  // person last touched. Real contributions drive it: no invented
+  // collaborators, no decorative motion, and an unanchored comment places
+  // nothing.
+  const [presOpen, setPresOpen] = useState(false);
+  const docComments = comments[doc.id];
+  const roster = useMemo(
+    () =>
+      rosterFor({
+        // The local user is always in a space they can open — the same name the
+        // comment author and the info tab's `author` prop already use. The
+        // snapshot carries no contributors, so without this the roster is empty
+        // on every document and the shared space has no one in it. rosterFor
+        // de-duplicates by name, so a contributor list that already names this
+        // person does not double them.
+        contributors: [
+          { name: leon.contributors[0]?.name ?? "Tim", role: "owner" },
+          ...leon.contributors,
+        ],
+        grants: permRec.grants,
+        authors: (docComments ?? []).map((c) => c.author),
+      }),
+    [leon.contributors, permRec.grants, docComments],
+  );
+  const carets = useMemo(() => caretsFor(docComments ?? [], roster), [docComments, roster]);
+  /** blockId -> row index, so a caret is drawn inside its own row. */
+  const caretRows = useMemo(() => {
+    const m = new Map<number, typeof carets>();
+    blocks.forEach((b, i) => {
+      const here = carets.filter((c) => c.blockId === b.id);
+      if (here.length > 0) m.set(i, here);
+    });
+    return m;
+  }, [blocks, carets]);
   /** A document whose grants dropped this principal is read-only: the edit
    *  affordance never opens and the row handlers carry no write, so the role
    *  picker is the only way back in. */
@@ -2615,11 +2655,39 @@ export function App() {
             ＋
           </button>
           <span className="doc-actions">
-            <span className="avatars" data-testid="avatars" title={leon.contributors.map((c) => c.name).join(", ")}>
-              {(leon.contributors.length ? leon.contributors : [{ name: "Tim", role: "owner" }])
-                .slice(0, 3)
-                .map((c) => <span key={c.name} className="avatar">{c.name.slice(0, 1).toUpperCase()}</span>)}
-            </span>
+            <button
+              className="avatars"
+              data-testid="avatars"
+              aria-expanded={presOpen}
+              title={roster.map((c) => c.name).join(", ")}
+              onClick={() => setPresOpen((v) => !v)}
+            >
+              {roster.slice(0, 3)
+                .map((c) => (
+                  <span key={c.slug} className="avatar" title={c.name} style={{ background: c.colour }}>
+                    {c.name.slice(0, 1).toUpperCase()}
+                  </span>
+                ))}
+            </button>
+            {/* FEAT-08 — the shared space: who can open this document, and who
+                is in it right now. Reachable by keyboard from the avatars. */}
+            {presOpen && (
+              <div className="pres-roster" data-testid="pres-roster">
+                <div className="pres-head">Shared space</div>
+                {roster.length === 0 ? (
+                  <div className="pres-empty" data-testid="pres-empty">No collaborators yet</div>
+                ) : (
+                  roster.map((c) => (
+                    <div key={c.slug} className="pres-row" data-testid={"pres-row-" + c.slug}>
+                      <span className="pres-swatch" style={{ background: c.colour }} aria-hidden />
+                      <span className="pres-name">{c.name}</span>
+                      <span className="pres-role">{c.role}</span>
+                      <span className="pres-state">{isWorking(c, carets) ? "editing" : "idle"}</span>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
             <button
               className="round"
               data-testid="info-toggle"
@@ -2903,6 +2971,20 @@ export function App() {
                           : undefined
                     }
                   />
+                  {/* FEAT-08 — a collaborator's caret, pinned to the block they
+                      last touched. Drawing it inside the row means it scrolls
+                      with the content instead of floating over it. */}
+                  {(caretRows.get(i) ?? []).map((c) => (
+                    <span
+                      key={c.slug}
+                      className="pres-caret"
+                      data-testid={"pres-caret-" + c.slug}
+                      style={{ background: c.colour }}
+                      title={`${c.name} is editing here`}
+                    >
+                      {c.initials}
+                    </span>
+                  ))}
                 </div>
               ))}
             </div>
@@ -3132,9 +3214,19 @@ export function App() {
               author={leon.contributors[0]?.name ?? "Tim"}
               collections={[...leon.collections, ...localCollections].map((c) => ({ id: c.id, name: c.name }))}
               onMove={moveDocToCollection}
-              onAddComment={(text) => setComments((c) => ({
-                ...c, [doc.id]: [...(c[doc.id] ?? []), { id: newId(), author: "Tim", text, at: Date.now() }],
-              }))}
+              // FEAT-08 — the comment anchors to the block the user is working
+              // on, so their presence caret lands where the comment does.
+              onAddComment={(text) => {
+                const anchor = editing ?? (sel.length > 0 ? sel[0] : undefined);
+                const blockId = anchor === undefined ? undefined : blocks[anchor]?.id;
+                setComments((c) => ({
+                  ...c,
+                  [doc.id]: [
+                    ...(c[doc.id] ?? []),
+                    { id: newId(), author: "Tim", text, at: Date.now(), blockId },
+                  ],
+                }));
+              }}
               onRestore={restoreHistory}
               onStar={() => setLocalStars((s) => (s.includes(doc.id) ? s.filter((x) => x !== doc.id) : [...s, doc.id]))}
               onDelete={deleteDoc}

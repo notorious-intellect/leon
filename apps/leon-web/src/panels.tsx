@@ -399,7 +399,10 @@ export function StyleTab({ styling, themeId, patch }: {
 // --- info tab -----------------------------------------------------------------
 
 export interface HistoryEntry { at: number; label: string; blocks: Block[] }
-export interface Comment { id: string; author: string; text: string; at: number }
+/** FEAT-08 — `blockId` anchors a comment to a block so the author's presence
+ *  caret can sit where the comment does; comments raised before the layer
+ *  carry none and place no caret. */
+export interface Comment { id: string; author: string; text: string; at: number; blockId?: string }
 
 export function InfoTab({ doc, location, backlinks, comments, history, starred, author, collections,
   onAddComment, onRestore, onStar, onDelete, onPresent, onMove }: {
