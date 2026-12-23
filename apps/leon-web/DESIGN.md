@@ -144,6 +144,20 @@ amber — the same doctrine, hotter light.
 **The Focus Wash Rule.** The focused block wears a 7% amber wash and nothing else — the edit bar, not the block, carries the actions. The wash rides the row's own `.editing` class: `:has()` invalidation lags React commits, so a `:has(.edit)` ancestor rule paints stale. idea answers the periwinkle with Ember's materials; the signal is meaning, not hue.
 
 ## Typography
+
+## Type scale
+
+| Step | Size |
+| --- | --- |
+| Label | 11px |
+| Small | 12px |
+| UI | 12.5px |
+| UI | 13px |
+| UI | 13.5px |
+| Small | 14px |
+| Body | 16px |
+| Display | 32px |
+
 **Display / Body / Label-Mono Fonts:** Fraunces (display), Source Serif 4 (body), IBM Plex Mono (app + labels). Fraunces is a warm optical serif — pressed, letterpress-set, never shiny. Plex Mono carries the galley's apparatus: letterspaced uppercase caps, tabular-nums counters. Source Serif 4 sets the reading column.
 
 ### Hierarchy
