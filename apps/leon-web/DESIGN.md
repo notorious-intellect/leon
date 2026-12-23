@@ -198,6 +198,8 @@ Allowed font-size steps (the type ramp): font-size: 11px; font-size: 12px; font-
 }
 ```
 
+**Type ramp:** 11px / 12px / 12.5px / 13px / 13.5px / 14px / 16px / 32px
+
 ## Layout
 Three panes on one grid: sidebar **244px** (feature gate P6: 232–288px, sticky,
 full-height; user-draggable 200–420px via its pane splitter, double-click
