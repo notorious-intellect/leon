@@ -26,6 +26,21 @@
   --accent: #e8a33d;
   --line: #38291b;
   --meta: #b29a78;
+  /* The primary text colour, under the name the rest of the codebase uses.
+     Twelve declarations read `var(--foreground)` and it was never declared, so
+     each was invalid at computed-value time and silently dropped — the
+     settings nav's hover/active tints, the segmented control's active state,
+     the swatch's selected border and the toggle's on-state all rendered as
+     though the rule did not exist. */
+  --foreground: var(--ink);
+  /* Two more tokens the stylesheet reads and never declared: `--card` is the
+     raised control/canvas surface (the audio controls, the ink canvas) and
+     `--hover` is the resting hover tint. Both were invalid at computed-value
+     time, so the audio play button, the record button and the drawing canvas
+     rendered with no background at all and their hovers did nothing. They ride
+     the existing surface and row-shadow tokens rather than inventing colours. */
+  --card: var(--lift);
+  --hover: var(--rowsh);
   --hatch: rgba(232, 163, 61, .28);
   --chk: #14100c;
   --rowsh: rgba(0, 0, 0, .35);
@@ -56,6 +71,9 @@
   --accent: #b45309;
   --line: #d8c9b2;
   --meta: #8d7a60;
+  --foreground: var(--ink);
+  --card: var(--lift);
+  --hover: var(--rowsh);
   --hatch: rgba(180, 83, 9, .25);
   --chk: #f7f2e9;
   --rowsh: rgba(42, 33, 24, .06);
