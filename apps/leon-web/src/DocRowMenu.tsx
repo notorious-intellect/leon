@@ -19,7 +19,7 @@
  * context menu and the workspace menu, so the artifact keeps ONE motion
  * language. prefers-reduced-motion kills both.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export type DocRowMenuProps = {
   title: string;
@@ -35,6 +35,7 @@ export type DocRowMenuProps = {
   onDuplicate: () => void;
   onMove: (collectionId: string) => void;
   onExport: (fmt: "md" | "textbundle" | "pdf") => void;
+  onPermissions: () => void;
   onDelete: () => void;
 };
 
@@ -43,6 +44,20 @@ type Sub = "copyas" | "move" | "export" | null;
 export function DocRowMenu(p: DocRowMenuProps) {
   const [sub, setSub] = useState<Sub>(null);
   const ref = useRef<HTMLDivElement>(null);
+  // The popover is anchored at the row it came from, and a row near the bottom
+  // or right edge of the window would push the menu's last rows out of the
+  // viewport. Measure once it is in the DOM and clamp it back inside — a
+  // LAYOUT effect, so the corrected anchor lands before the first paint and
+  // never flashes at the raw one.
+  const [pos, setPos] = useState(p.pos);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el === null) return;
+    setPos({
+      x: Math.max(8, Math.min(p.pos.x, window.innerWidth - el.offsetWidth - 8)),
+      y: Math.max(8, Math.min(p.pos.y, window.innerHeight - el.offsetHeight - 8)),
+    });
+  }, [p.pos.x, p.pos.y]);
   const closeRef = useRef(p.onClose);
   closeRef.current = p.onClose;
 
@@ -80,7 +95,7 @@ export function DocRowMenu(p: DocRowMenuProps) {
       role="menu"
       aria-label={p.title}
       data-testid="docrow-menu"
-      style={{ left: p.pos.x, top: p.pos.y }}
+      style={{ left: pos.x, top: pos.y }}
       onPointerDown={(e) => e.stopPropagation()}
     >
       {/* Which row this menu belongs to — the popover is anchored at the row,
@@ -164,6 +179,10 @@ export function DocRowMenu(p: DocRowMenuProps) {
           </button>
         </>
       ) : null}
+
+      <button type="button" className="wb-menu-row" role="menuitem" data-testid="docrow-perm" onClick={() => run(p.onPermissions)}>
+        Permissions…
+      </button>
 
       <div className="wb-ctx-div" />
 

@@ -35,6 +35,20 @@ import { TrashView, TRASH_RETENTION_DAYS, type TrashEntry } from "./TrashView.ts
 import { WhiteboardEditor } from "./WhiteboardEditor.tsx";
 import { ShareSheet } from "./ShareSheet.tsx";
 import { ConflictPanel } from "./ConflictPanel.tsx";
+import { PermissionsPanel } from "./PermissionsPanel.tsx";
+import {
+  computePermissions,
+  grantRole,
+  loadPermissions,
+  ME,
+  requestAccess,
+  resolveRequest,
+  revokePermission,
+  savePermissions,
+  type PermissionsRecord,
+  type RequestState,
+  type Role,
+} from "./permissions.ts";
 import { BlockConflictResolver, type BlockConflict, type ConflictSide, type MergeResult } from "./conflictResolver.ts";
 import { parseSharePayload, shareMarkdown, type ShareItem } from "./shareSheet.ts";
 import { leonSeparatorVars, leonStyle } from "./leon-style.ts";
@@ -681,6 +695,12 @@ export function App() {
   // until a resync has actually run.
   const [merge, setMerge] = useState<MergeResult | null>(null);
   const [conflictOpen, setConflictOpen] = useState(false);
+  // FEAT-44 — the permissions panel, and the document's permission record.
+  const [permOpen, setPermOpen] = useState(false);
+  const [permRec, setPermRec] = useState<PermissionsRecord>({ grants: [], requests: [] });
+  // Declared here, not beside the panel logic below: openDoc's close-on-switch
+  // reads it, and openDoc runs earlier in the component body.
+  const permKeep = useRef(false);
   // FEAT-37 — legacy whiteboard migration dialog: the legacy block index
   // asking to be updated (null = closed).
   const [migIdx, setMigIdx] = useState<number | null>(null);
@@ -959,7 +979,7 @@ export function App() {
       else if (e.key === "Escape") {
         setSlash(false); setEditing(null); setSel([]); setFindOpen(false); setFindHit(null); setQuickOpen(false);
         setTemplatesOpen(false); setPublishOpen(false); setDrawingOpen(false); setTrashOpen(false);
-        setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false); setSettingsView(false); setCalendarOpen(false); setShareOpen(false); setConflictOpen(false);
+        setAssistantOpen(false); setPresent(false); setTasksView(false); setRemindersView(false); setSettingsView(false); setCalendarOpen(false); setShareOpen(false); setConflictOpen(false); setPermOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -1024,6 +1044,8 @@ export function App() {
     if (loadAncestor(d.id) === null) saveAncestor(d.id, { blocks: d.blocks.map((b) => ({ ...b })), picks: {} });
     setMerge(null); // the last document's verdict does not carry over
     setConflictOpen(false);
+    setPermOpen(permKeep.current); // a doc switch closes the panel it raised
+    permKeep.current = false;
     setEditing(null);
     setSel([]);
     setSlash(false);
@@ -1507,6 +1529,53 @@ export function App() {
   };
 
   const doc = allDocs[docIdx] ?? DOCS[0]!;
+
+  // FEAT-44 — document permissions. The reference surface is a
+  // DocumentAccessRequest / Permission / PermissionsResult triple; the vault
+  // snapshot carries no contributor fields, so grants and requests are leon's
+  // own layer, persisted one record per document. The panel belongs to the
+  // document it was opened on: picking it from another row's menu opens that
+  // document first, and `permKeep` stops openDoc's close-on-switch from
+  // unmounting the panel it just raised.
+  const openPerm = (id: string): void => {
+    permKeep.current = true;
+    if (id !== docIdRef.current) openDocById(id);
+    setPermRec(loadPermissions(id));
+    setPermOpen(true);
+  };
+  const perm = useMemo(
+    () => computePermissions(permRec.grants, permRec.requests, doc.id),
+    [permRec, doc.id],
+  );
+  /** A document whose grants dropped this principal is read-only: the edit
+   *  affordance never opens and the row handlers carry no write, so the role
+   *  picker is the only way back in. */
+  const canEdit = perm.canEdit;
+  const writePerm = (rec: PermissionsRecord): void => {
+    setPermRec(rec);
+    savePermissions(doc.id, rec);
+  };
+  const setPermRole = (principal: string, role: Role): void => {
+    writePerm({ ...permRec, grants: grantRole(permRec.grants, principal, role) });
+  };
+  const removePerm = (principal: string): void => {
+    writePerm({ ...permRec, grants: revokePermission(permRec.grants, principal) });
+  };
+  const addPerm = (name: string): void => {
+    writePerm({ ...permRec, grants: grantRole(permRec.grants, name, "editor") });
+  };
+  const requestPermAccess = (): void => {
+    writePerm({ ...permRec, requests: requestAccess(permRec.requests, doc.id, ME, Date.now()) });
+  };
+  // Granting is what a request was FOR: it hands the requester edit rights in
+  // the same write, so the read-only notice clears the moment it is answered.
+  const resolvePermRequest = (id: string, state: RequestState): void => {
+    const req = permRec.requests.find((r) => r.id === id);
+    const grants = state === "granted" && req !== undefined
+      ? grantRole(permRec.grants, req.principal, "editor")
+      : permRec.grants;
+    writePerm({ grants, requests: resolveRequest(permRec.requests, id, state) });
+  };
   const styling = useMemo(
     () => ({ ...(doc.styling ?? {}), ...(styleOverride ?? {}) }),
     [doc.styling, styleOverride],
@@ -1871,6 +1940,7 @@ export function App() {
             if (fmt === "pdf") window.print();
             else downloadText(name + (fmt === "md" ? ".md" : ".textbundle"), serializeMarkdown(rowDoc.blocks));
           }}
+          onPermissions={() => openPerm(rowDoc.id)}
           onDelete={() => deleteDocAt(rowDoc.id)}
         />
       ) : null}
@@ -2009,7 +2079,7 @@ export function App() {
               blocks={blocks}
               editing={editing}
               onJump={(i) => {
-                setEditing(i);
+                if (canEdit) setEditing(i);
                 document
                   .querySelector('[data-testid="block-' + i + '"]')
                   ?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2022,7 +2092,7 @@ export function App() {
               blocks={blocks}
               editing={editing}
               onJump={(i) => {
-                setEditing(i);
+                if (canEdit) setEditing(i);
                 document
                   .querySelector('[data-testid="block-' + i + '"]')
                   ?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2642,7 +2712,7 @@ export function App() {
                       if (j >= 0) openDoc(j);
                       return;
                     }
-                    setEditing(i);
+                    if (canEdit) setEditing(i);
                   }}
                 >
                   <span className="blk-badge" aria-hidden>{REGISTRY[b.type].icon}</span>
@@ -2651,9 +2721,11 @@ export function App() {
                     editing={editing === i}
                     spellcheck={spellcheck && config.flags.spellcheck}
                     spellLang={spellLang}
-                    onCommit={b.type === "text" ? rowHandlers[i]!.onCommit : undefined}
+                    onCommit={canEdit && b.type === "text" ? rowHandlers[i]!.onCommit : undefined}
                     onCancel={rowHandlers[i]!.onCancel}
-                    onMarkdown={b.type === "table" ? rowHandlers[i]!.onMarkdown : undefined}
+                    // A read-only document carries no table write either: the
+                    // cell editor commits through this one handler.
+                    onMarkdown={canEdit && b.type === "table" ? rowHandlers[i]!.onMarkdown : undefined}
                     onEdit={
                       b.type === "drawing"
                         ? () => { setDrawingIdx(i); setDrawingOpen(true); }
@@ -2957,6 +3029,19 @@ export function App() {
         onResolve={(id, side) => decideConflict(id, side)}
         onResolveAll={(side) => decideConflict("", side, true)}
         onClose={() => setConflictOpen(false)}
+      />
+      {/* FEAT-44 — who may view and edit this document, and the access
+          requests waiting on an answer. Escape and the scrim both close it. */}
+      <PermissionsPanel
+        open={permOpen}
+        result={perm}
+        docTitle={doc.title}
+        onRole={setPermRole}
+        onRemove={removePerm}
+        onAdd={addPerm}
+        onRequest={requestPermAccess}
+        onResolveRequest={resolvePermRequest}
+        onClose={() => setPermOpen(false)}
       />
       {/* FEAT-37 — legacy whiteboard migration: the only two actions are
           Create new version (a current-framework copy directly below the

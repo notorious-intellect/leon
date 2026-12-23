@@ -2467,6 +2467,60 @@ export async function runJourney(page: Page, base: string = BASE, evidenceDir?: 
     await page.unroute("**/leon-live.json");
   });
 
+  // FEAT-44 — document permissions. The panel belongs to a document, so the
+  // step derives one at runtime (a text block gives the read-only check
+  // something to click) rather than hardcoding an id an earlier step moved.
+  await step("who may edit a document is a permission you grant and revoke", async () => {
+    await page.keyboard.press("Escape"); // clear any surface a failed prior step left open
+    await page.getByTestId("search-input").fill(""); // an earlier step may have filtered rows
+    const target = await page.evaluate(() => {
+      const docs = (window as unknown as { __leonDocs?: { id: string; blocks: { type: string }[] }[] }).__leonDocs;
+      for (const d of docs ?? []) {
+        const i = d.blocks.findIndex((b) => b.type === "text");
+        if (i >= 0) return { docId: d.id, index: i };
+      }
+      return null;
+    });
+    if (target === null) throw new Error("no document with a text block");
+    const row = page.locator(".docrow").filter({ has: page.getByTestId("doc-" + target.docId) }).first();
+    await row.scrollIntoViewIfNeeded();
+    // The ⋯ is a sibling of the row button inside the .docrow wrapper and is
+    // hidden at rest by opacity only, so hover the wrapper first.
+    await row.hover();
+    await row.locator(".docrow-more").click();
+    await page.getByTestId("docrow-perm").click();
+    await expect(page.getByTestId("perm-panel")).toBeVisible();
+    // A document nobody has been granted belongs to its owner, and nobody else
+    // is in.
+    await expect(page.getByTestId("perm-role-me")).toHaveValue("owner");
+    await expect(page.getByTestId("perm-empty")).toBeVisible();
+    await page.getByTestId("perm-add-name").fill("Journey");
+    await page.getByTestId("perm-add").click();
+    await expect(page.getByTestId("perm-row-Journey")).toBeVisible();
+    // Drop your own grant: the document turns read-only and the edit
+    // affordance stops opening at all.
+    await page.getByTestId("perm-role-me").selectOption("viewer");
+    await expect(page.getByTestId("perm-readonly")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("perm-panel")).toHaveCount(0);
+    await page.getByTestId("block-" + target.index).click();
+    await expect(page.getByTestId("edit-area")).toHaveCount(0);
+    // A request, answered, hands the write back.
+    await row.hover();
+    await row.locator(".docrow-more").click();
+    await page.getByTestId("docrow-perm").click();
+    await expect(page.getByTestId("perm-panel")).toBeVisible();
+    await page.getByTestId("perm-request").click();
+    await expect(page.getByTestId("perm-waiting")).toBeVisible();
+    await page.locator('[data-testid^="perm-grant-"]').first().click();
+    await expect(page.getByTestId("perm-readonly")).toHaveCount(0);
+    await expect(page.getByTestId("perm-role-me")).toHaveValue("editor");
+    await page.getByTestId("perm-remove-Journey").click();
+    await expect(page.getByTestId("perm-empty")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("perm-panel")).toHaveCount(0);
+  });
+
   // The restoration reload (step 20c) lands on a fresh page context and wipes
   // window.__leonRenderMs, so the final budget snapshot would read null.
   // Re-run the stress render on the restored page — the in-browser budget
