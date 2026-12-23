@@ -2191,7 +2191,7 @@ export function App() {
         <header>
           <div className="brandrow">
             <BrandMark size={18} />
-            <h1>LEON</h1>
+            <div className="brand">LEON</div>
             <span className="vault">Notorious Intellect</span>
             <button
               className="ws-menu-btn" data-ws-trigger

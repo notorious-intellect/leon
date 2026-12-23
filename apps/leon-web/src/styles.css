@@ -278,7 +278,7 @@ figure.code pre.shiki { background-color: #17110b !important; }
 
 table.table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
 table.table th, table.table td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
-table.table th { background: var(--lift); }
+table.table th { background: var(--lift); color: var(--ink); }
 /* FEAT-47: formula cells + the keyboard cell editor. Formula results swap
    instantly (data surface, no spring); the error marker is the only hot
    colour in the grid. */
